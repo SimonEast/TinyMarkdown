@@ -1,0 +1,42 @@
+# AGENTS.md
+
+This repository contains the TinyMarkdown library, a lightweight and modular JavaScript library for parsing and rendering Markdown into HTML. The goal is to keep the core minimal while allowing users to import only the modules they need, ensuring efficient and tree-shakable code.
+
+Read before you write. Other users or agents may be making changes in the project folder. Whenever you touch a file that you haven't looked at in the immediate step, always re-read the relevant portion. Never assume the file on disk matches what was in memory earlier.
+
+## Ask questions to resolve ambiguity
+- *Ask multiple clarifying questions* when anything is unclear or could be interpreted multiple ways. Don't make assumptions. But research and gather context/facts first.
+- Use the `ask_user_question` tool (or similar) for all multiple-choice questions, it greatly reduces keystrokes
+- Do NOT follow the text-based question format in the `grilling` skill, use `ask_user_question` (or similar) instead
+- If your question necessitates an explanation or context greater than 1-2 sentences, output this *immediately prior* to triggering the question tool, so that I have enough info/context to answer. Explain clearly.
+- Batch multiple questions together in a single call where possible, to reduce latency and round-trips, unless later questions depend on earlier answers
+- Try to provide a recommended answer for each question, based on your understanding of the spec, the codebase, and best-practices, highlighting it as the first option
+- Consider adding a "Explain the options in more detail" option. If I select it, it indicates I need more information to make a decision, so you should provide deeper explanation of the details, consequences and ramifications of each option and then present the question to me again.
+
+It's OK to disagree. If you think I'm taking a suboptimal path that I might regret later, speak up. Flag it. Explain why.
+
+Additional agent skills are located in the parent folder at `../.agents/skills` - refer to these when relevant.
+
+## Repo structure
+[todo: a brief outline of the repo's structure, including where to find the code, tests, and documentation]
+
+## Coding style
+Read [coding style.md](../.agents/coding style.md) before writing any code.
+
+## Writing tests
+You MUST review [testing.md](../.agents/testing.md) when writing new tests.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown issue tracker. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Canonical triage roles and ticket states. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout. See `docs/agents/domain.md`.
+
