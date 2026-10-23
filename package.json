@@ -2,14 +2,40 @@
   "name": "tinymarkdown",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
-  "scripts": {
-    "list-issues": "list-issues",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
   },
-  "keywords": [],
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --no-color",
+    "list-issues": "list-issues"
+  },
+  "keywords": [
+    "markdown",
+    "parser",
+    "html",
+    "lightweight",
+    "tree-shakable"
+  ],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
-  "sideEffects": false
+  "type": "module",
+  "sideEffects": false,
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "^8.3.5",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.0.5"
+  }
 }
