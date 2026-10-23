@@ -7,7 +7,7 @@ A comprehensive technical specification ([spec.md](spec.md)) defining TinyMarkdo
 ## Notes
 
 - Domain: Markdown parsing, lightweight universal JavaScript (Node/SSR + Browser), modular tree-shakable architecture.
-- Core philosophy: Ultra-minimal core (< 500 bytes budget), modular opt-in extensions, zero runtime dependencies.
+- Core philosophy: Ultra-minimal core (< 500 bytes budget), modular opt-in extensions, zero runtime dependencies. Keep it light: cut fat ruthlessly, prefer clean functional primitives (filter/map/flat), and avoid speculative abstractions or procedural overengineering.
 - Relevant skills: `prototype`, `grilling`, `domain-modeling`, `research`.
 - Standing preferences: Flat IR tuples `['tag', 'content', attrs]`, multi-phase pipeline (Block -> Sentinel Stash -> Inline -> Render), sentinel stashing for protected code.
 

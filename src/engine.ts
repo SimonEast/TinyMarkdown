@@ -67,36 +67,18 @@ export function tinyMarkdown(
     (h): h is Hook => Boolean(h) && typeof h === 'object' && 'phase' in h
   );
 
-  const blockHooks: BlockHook[] = [];
-  const preInlineHooks: InlineHook[] = [];
-  const postInlineHooks: InlineHook[] = [];
-  const renderHooks: RenderHook[] = [];
-
-  for (const hook of flattened) {
-    if (hook.phase === 'block') blockHooks.push(hook);
-    else if (hook.phase === 'inline') {
-      if (hook.priority < 50) preInlineHooks.push(hook);
-      else postInlineHooks.push(hook);
-    } else if (hook.phase === 'render') {
-      renderHooks.push(hook);
-    }
-  }
-
   const byPriority = (a: Hook, b: Hook) => a.priority - b.priority;
-  blockHooks.sort(byPriority);
-  preInlineHooks.sort(byPriority);
-  postInlineHooks.sort(byPriority);
-  renderHooks.sort(byPriority);
+  const blockHooks = flattened.filter((h): h is BlockHook => h.phase === 'block').sort(byPriority);
+  const preInlineHooks = flattened.filter((h): h is InlineHook => h.phase === 'inline' && h.priority < 50).sort(byPriority);
+  const postInlineHooks = flattened.filter((h): h is InlineHook => h.phase === 'inline' && h.priority >= 50).sort(byPriority);
+  const renderHooks = flattened.filter((h): h is RenderHook => h.phase === 'render').sort(byPriority);
 
   // Step 2: Define parser runner
   const parse = function (input: string): ParserResult {
-    if (input === null || input === undefined) {
+    if (!input || !String(input).trim()) {
       return { html: () => '', toString: () => '', ir: [] };
     }
     const raw = String(input);
-    if (!raw.trim()) {
-      return { html: () => '', toString: () => '', ir: [] };
-    }
 
     // Per-render request context and stash for protected sentinels
     const stashList: string[] = [];

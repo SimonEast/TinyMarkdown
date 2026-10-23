@@ -23,6 +23,11 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 ## Coding style
 Read [coding style.md](../.agents/coding style.md) before writing any code.
 
+## Core philosophy: Extreme minimalism
+- **Keep it light**: Do NOT overengineer. Avoid speculative abstractions, unnecessary defensive gymnastics, and verbose procedural loops.
+- **Prefer clean functional primitives**: Use native array methods (`filter`, `map`, `flat`) over multi-line procedural code whenever it makes code shorter and clearer.
+- **Cut fat ruthlessly**: If the IR or data structure can represent the output directly, don't invent complex runtime state machines to transform it.
+
 ## Writing tests
 You MUST review [testing.md](../.agents/testing.md) when writing new tests.
 
