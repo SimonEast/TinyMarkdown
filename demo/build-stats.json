@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-10-23T06:21:06.843Z",
+  "updatedAt": "2026-10-23T07:11:39.004Z",
   "bundles": {
     "core": {
       "rawBytes": 1353,
       "gzipBytes": 679
     },
     "full": {
-      "rawBytes": 8582,
-      "gzipBytes": 3196
+      "rawBytes": 9606,
+      "gzipBytes": 3560
     },
     "presets": {
       "rawBytes": 6828,
@@ -66,6 +66,10 @@
     "lists": {
       "rawBytes": 1535,
       "gzipBytes": 690
+    },
+    "tables": {
+      "rawBytes": 1032,
+      "gzipBytes": 569
     }
   }
 }

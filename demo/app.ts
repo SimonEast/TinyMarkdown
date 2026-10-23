@@ -80,6 +80,23 @@ Dangerous protocol URLs are stripped to plain text:
 [VBScript Link](vbscript:msgbox(1))
 [Data URI Link](data:text/html,<script>alert(1)</script>)
 [Safe HTTPS Link](https://google.com)`,
+
+  tables: `# GFM Tables Demonstration
+
+| Language | Popularity | Growth | Performance |
+| :--- | :---: | ---: | :--- |
+| **TypeScript** | High | +35% | \`Fast\` |
+| **Rust** | Medium | +85% | \`Ultra-fast\` |
+| **Go** | High | +40% | \`Compiled\` |
+| **Python** | Highest | +20% | \`Dynamic\` |
+
+Compact table without outer boundary pipes:
+
+Command | Description | Default
+--- | --- | ---
+build | Compiles production bundle | dist/
+test | Runs automated test suite | all
+size | Enforces strict size limits | 3.5 KB`,
 };
 
 const BASIC_MODULE_IDS = new Set(['headings', 'bold', 'italics', 'inlineCode', 'links']);
