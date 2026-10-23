@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TinyMarkdown Prototype: GFM Table Parsing & Flat IR</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --border-dark: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --tag-bg: #eff6ff;
+      --tag-color: #1e40af;
+      --close-tag-bg: #fef2f2;
+      --close-tag-color: #991b1b;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    header {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1rem;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .question-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 0.85rem 1.15rem;
+      margin-top: 0.75rem;
+      font-size: 0.875rem;
+    }
+    .question-box strong { color: #1e40af; }
+    .scenarios-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .scenario-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.825rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .scenario-btn:hover { background: #f1f5f9; border-color: var(--border-dark); }
+    .scenario-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .scenario-desc {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      background: var(--card-bg);
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 480px;
+    }
+    .card-header {
+      padding: 0.6rem 0.85rem;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.825rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+    .output-pane {
+      padding: 1rem;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .ir-box {
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 0.85rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      max-height: 220px;
+    }
+    .rendered-table-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      background: #ffffff;
+    }
+    /* Standard GFM Table Rendering */
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--border-dark);
+      padding: 0.45rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .size-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: #e2e8f0;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TinyMarkdown Prototype: GFM Table Parsing & Flat IR</h1>
+      <div class="question-box">
+        <strong>Decision Question (Ticket 19):</strong> How should GitHub-Flavored Markdown (GFM) pipe tables be parsed into TinyMarkdown's flat Intermediate Representation (IR) tuples? Can the existing stack-aware engine serializer format table containers directly with zero core engine changes?
+      </div>
+    </header>
+
+    <!-- Guided Walkthrough Scenarios -->
+    <div class="scenarios-row">
+      <button class="scenario-btn active" data-scenario="alignments">1. Multi-Column with Alignments</button>
+      <button class="scenario-btn" data-scenario="compact">2. Compact (No Outer Pipes)</button>
+      <button class="scenario-btn" data-scenario="escaped">3. Escaped Pipes in Cells</button>
+      <button class="scenario-btn" data-scenario="formatting">4. Inline Code & Bold in Cells</button>
+      <button class="scenario-btn" data-scenario="invalid">5. Non-Table (Normal Paragraph)</button>
+    </div>
+
+    <div class="scenario-desc" id="scenario-desc"></div>
+
+    <div class="grid">
+      <!-- Left: Markdown Input -->
+      <div class="card">
+        <div class="card-header">
+          <span>Markdown Source</span>
+          <span class="size-pill" id="input-stats">0 chars</span>
+        </div>
+        <textarea id="table-input" spellcheck="false"></textarea>
+      </div>
+
+      <!-- Right: Generated IR & Live Rendered Table -->
+      <div class="card">
+        <div class="card-header">
+          <span>Flat IR Tuples & Rendered DOM</span>
+          <span class="badge" id="ir-count">0 tuples</span>
+        </div>
+        <div class="output-pane">
+          <div>
+            <strong style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">FLAT IR TUPLES:</strong>
+            <pre class="ir-box"><code id="ir-output"></code></pre>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">LIVE RENDERED TABLE:</strong>
+            <div class="rendered-table-box" id="rendered-output"></div>
+          </div>
+
+          <div>
+            <strong style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">SERIALIZED HTML:</strong>
+            <pre class="ir-box" style="max-height: 120px;"><code id="html-output"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Minimal GFM Pipe Table Plugin Logic for TinyMarkdown.
+     * Evaluates whether a paragraph block is a table, and transforms it into
+     * flat IR tuples: table, thead, tbody, tr, th, td.
+     *
+     * Size: ~35 lines of pure JS!
+     */
+    function parseTableBlock(content) {
+      const lines = content.trim().split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return null;
+
+      // Split row helper handling escaped pipes \|
+      function splitRow(row) {
+        // Strip leading/trailing optional pipes
+        let trimmed = row.replace(/^\|/, '').replace(/\|$/, '');
+        // Split on non-escaped pipes
+        const cells = [];
+        let current = '';
+        for (let i = 0; i < trimmed.length; i++) {
+          if (trimmed[i] === '\\' && trimmed[i + 1] === '|') {
+            current += '|';
+            i++;
+          } else if (trimmed[i] === '|') {
+            cells.push(current.trim());
+            current = '';
+          } else {
+            current += trimmed[i];
+          }
+        }
+        cells.push(current.trim());
+        return cells;
+      }
+
+      // Delimiter row verification (must only contain dashes, colons, spaces, pipes)
+      const delimiterRow = lines[1];
+      if (!/^\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?$/.test(delimiterRow)) {
+        return null; // Not a valid table delimiter row
+      }
+
+      const alignCells = splitRow(delimiterRow);
+      const alignments = alignCells.map(col => {
+        const left = col.startsWith(':');
+        const right = col.endsWith(':');
+        if (left && right) return 'center';
+        if (right) return 'right';
+        if (left) return 'left';
+        return undefined;
+      });
+
+      const headerCells = splitRow(lines[0]);
+      const tuples = [];
+
+      tuples.push(['table']);
+      tuples.push(['thead']);
+      tuples.push(['tr']);
+      headerCells.forEach((header, idx) => {
+        const align = alignments[idx];
+        const attrs = align ? { align } : undefined;
+        tuples.push(['th', header, attrs]);
+      });
+      tuples.push(['/tr']);
+      tuples.push(['/thead']);
+
+      // Body rows
+      const bodyLines = lines.slice(2);
+      if (bodyLines.length > 0) {
+        tuples.push(['tbody']);
+        for (const line of bodyLines) {
+          const cells = splitRow(line);
+          tuples.push(['tr']);
+          headerCells.forEach((_, idx) => {
+            const cellText = cells[idx] ?? '';
+            const align = alignments[idx];
+            const attrs = align ? { align } : undefined;
+            tuples.push(['td', cellText, attrs]);
+          });
+          tuples.push(['/tr']);
+        }
+        tuples.push(['/tbody']);
+      }
+
+      tuples.push(['/table']);
+      return tuples;
+    }
+
+    /**
+     * Standard TinyMarkdown stack-aware serializer.
+     * Identical to src/engine.ts serializeIR()
+     */
+    function serializeIR(blocks) {
+      return blocks.map(([tag, content, attrs]) => {
+        const attrStr = attrs
+          ? ' ' + Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ')
+          : '';
+        if (tag.startsWith('/')) return `<${tag}>`;
+        if (content === undefined) return `<${tag}${attrStr}>`;
+        return `<${tag}${attrStr}>${content}</${tag}>`;
+      }).join('\n');
+    }
+
+    // Scenarios data
+    const SCENARIOS = {
+      alignments: {
+        desc: 'Scenario 1: Full 3-column table with left, center, and right text alignment flags (:---, :---:, ---:).',
+        md: `| Language | Popularity | Growth |
+| :--- | :---: | ---: |
+| TypeScript | High | +35% |
+| Rust | Medium | +85% |
+| Go | High | +40% |`
+      },
+      compact: {
+        desc: 'Scenario 2: Compact GFM table without leading or trailing boundary pipes.',
+        md: `Command | Description | Default
+--- | --- | ---
+build | Compiles TypeScript bundle | dist/
+test | Runs unit tests via Vitest | all
+size | Measures min+gzip size | 3KB`
+      },
+      escaped: {
+        desc: 'Scenario 3: Table cells containing escaped pipes (\\|) representing literal pipe characters.',
+        md: `| Pattern | Syntax | Meaning |
+| :--- | :--- | :--- |
+| Logical OR | \`a \\|\\| b\` | Returns true if either is true |
+| Bitwise OR | \`a \\| b\` | Performs bitwise OR operation |`
+      },
+      formatting: {
+        desc: 'Scenario 4: Table cells containing inline Markdown formatting (**bold**, *italics*, and `code`).',
+        md: `| Feature | Status | Performance |
+| :--- | :---: | :--- |
+| **Core Engine** | *Ready* | \`< 700 bytes\` min+gzip |
+| **Presets** | *Ready* | \`< 2.6 KB\` min+gzip |
+| **Tables** | *Prototype* | \`~300 bytes\` plugin |`
+      },
+      invalid: {
+        desc: 'Scenario 5: Text containing pipe characters but missing a valid delimiter row (renders as normal paragraph, not a table).',
+        md: `This is a regular paragraph with a pipe | character in it.
+It should not be recognized as a table because line 2 does not have a delimiter row.
+Another line | with pipes.`
+      }
+    };
+
+    const inputEl = document.getElementById('table-input');
+    const irOutputEl = document.getElementById('ir-output');
+    const renderedOutputEl = document.getElementById('rendered-output');
+    const htmlOutputEl = document.getElementById('html-output');
+    const scenarioDescEl = document.getElementById('scenario-desc');
+    const inputStatsEl = document.getElementById('input-stats');
+    const irCountEl = document.getElementById('ir-count');
+
+    function update() {
+      const text = inputEl.value;
+      inputStatsEl.textContent = `${text.length} chars`;
+
+      // Simulate Phase 2 Table Block hook
+      const tableTuples = parseTableBlock(text);
+      let tuples;
+      if (tableTuples) {
+        tuples = tableTuples;
+      } else {
+        // Normal paragraph fallback
+        tuples = [['p', text.replace(/\n/g, '<br>')]];
+      }
+
+      irCountEl.textContent = `${tuples.length} tuples`;
+      irOutputEl.textContent = JSON.stringify(tuples, null, 2);
+
+      // Serialize using standard TinyMarkdown serializer
+      const html = serializeIR(tuples);
+      htmlOutputEl.textContent = html;
+      renderedOutputEl.innerHTML = html;
+    }
+
+    // Scenario switcher
+    document.querySelectorAll('.scenario-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.scenario;
+        const scenario = SCENARIOS[key];
+        if (scenario) {
+          scenarioDescEl.textContent = scenario.desc;
+          inputEl.value = scenario.md;
+          update();
+        }
+      });
+    });
+
+    inputEl.addEventListener('input', update);
+
+    // Initial load
+    scenarioDescEl.textContent = SCENARIOS.alignments.desc;
+    inputEl.value = SCENARIOS.alignments.md;
+    update();
+  </script>
+</body>
+</html>

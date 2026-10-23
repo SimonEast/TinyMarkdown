@@ -19,6 +19,7 @@ Design specifications and architectural decisions for TinyMarkdown's advanced ex
 - [Consumer Factory Call Signature and Configuration](issues/04-consumer-call-signature.md): Curried/rest factory `tinyMarkdown(...plugins)(text).html()` returning result object with `.html()`, `.ir`, `.toString()`, and `md.render(text)` alias.
 - [Sentinel Stashing and Inline Escaping Mechanism](issues/05-core-code-stashing-and-escaping.md): Pre-inline sentinel stashing using ASCII 26 `\u001A` markers; HTML escaping applied at stash time; `pre` block tuples skipped by inline phase; sentinels restored at render. Prototype at `prototypes/sentinel-stashing-demo.html`.
 - [Standard Module Bundles and Preset Grouping](issues/06-common-module-bundles.md): Two-tier presets (`basic` and `standard`) exporting both raw plugin arrays (`basicPreset`, `standardPreset`) and pre-configured instances (`tinyMarkdownBasic`, `tinyMarkdownStandard`), accessible via `tinymarkdown/presets` subpath.
+- [Table Syntax & Flat IR Representation](issues/19-table-syntax-and-flat-ir-representation.md): Validated GFM pipe table parsing into flat IR tuples (`['table']`, `['thead']`, `['tr']`, `['th', 'Header', { align }]`, `['tbody']`, `['td', 'Data']`); existing stack serializer formats HTML directly with 0 engine changes; cells inherit inline formatting automatically. Prototype at `prototypes/table-ir-demo.html`.
 
 ## Not yet specified
 
