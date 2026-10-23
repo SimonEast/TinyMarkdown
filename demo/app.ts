@@ -438,8 +438,6 @@ function setupDropdowns() {
 
   const modulesDropdown = document.getElementById('dropdown-modules');
   const btnModules = document.getElementById('btn-modules');
-  const closeModulesBtn = document.getElementById('close-modules');
-  const doneModulesBtn = document.getElementById('done-modules');
 
   btnSamples?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -451,17 +449,6 @@ function setupDropdowns() {
     e.stopPropagation();
     samplesDropdown?.classList.remove('open');
     modulesDropdown?.classList.toggle('open');
-  });
-
-  // Explicit Close & Done buttons inside the popover
-  closeModulesBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    modulesDropdown?.classList.remove('open');
-  });
-
-  doneModulesBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    modulesDropdown?.classList.remove('open');
   });
 
   // Sample items

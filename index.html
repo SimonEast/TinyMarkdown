@@ -117,10 +117,25 @@
       border-radius: 999px;
       background: #dbeafe;
       color: #1e40af;
+      border: 1px solid #bfdbfe;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.2;
     }
     .badge-success {
       background: #dcfce7;
       color: #15803d;
+      border-color: #bbf7d0;
+    }
+    [data-theme="dark"] .badge-pill {
+      background: rgba(37, 99, 235, 0.15);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    [data-theme="dark"] .badge-pill.badge-success {
+      background: rgba(16, 185, 129, 0.15);
+      color: #86efac;
+      border-color: rgba(16, 185, 129, 0.35);
     }
 
     /* Top-Right Dropdown Menus */
@@ -167,8 +182,11 @@
       display: none;
       min-width: 230px;
     }
-    .dropdown.open .dropdown-menu {
+    .dropdown.open > .dropdown-menu {
       display: block;
+    }
+    .dropdown.open > .dropdown-menu.modules-popover {
+      display: flex;
     }
     .popover-title-row {
       display: flex;
@@ -177,32 +195,6 @@
       margin-bottom: 0.5rem;
       font-size: 0.825rem;
       color: var(--text);
-    }
-    .close-popover-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 0.9rem;
-      padding: 0.2rem 0.4rem;
-      border-radius: 4px;
-      line-height: 1;
-      transition: all 0.15s ease;
-    }
-    .close-popover-btn:hover {
-      background: var(--border);
-      color: var(--text);
-    }
-    .popover-footer {
-      padding: 0.5rem 0.75rem;
-      border-top: 1px solid var(--border);
-      background: var(--card-header-bg);
-      border-bottom-left-radius: 7px;
-      border-bottom-right-radius: 7px;
-    }
-    .popover-footer .btn {
-      width: 100%;
-      text-align: center;
     }
     .menu-item {
       padding: 0.5rem 0.875rem;
@@ -232,7 +224,6 @@
     .modules-popover {
       min-width: 340px;
       max-height: 520px;
-      display: flex;
       flex-direction: column;
     }
     .popover-header {
@@ -276,6 +267,10 @@
       justify-content: space-between;
       align-items: center;
     }
+    .popover-size {
+      font-weight: 600;
+      color: var(--primary);
+    }
     .popover-list {
       overflow-y: auto;
       padding: 0.5rem;
@@ -314,13 +309,35 @@
     }
     .mod-badge {
       font-size: 0.7rem;
-      padding: 0.1rem 0.35rem;
-      border-radius: 3px;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
       font-weight: 600;
       font-family: var(--font-mono);
+      line-height: 1.2;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
     }
-    .badge-block { background: #f3e8ff; color: #6b21a8; }
-    .badge-inline { background: #e0f2fe; color: #0369a1; }
+    .badge-block {
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-color: #e9d5ff;
+    }
+    .badge-inline {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+    [data-theme="dark"] .badge-block {
+      background: rgba(168, 85, 247, 0.15);
+      color: #d8b4fe;
+      border-color: rgba(168, 85, 247, 0.35);
+    }
+    [data-theme="dark"] .badge-inline {
+      background: rgba(14, 165, 233, 0.15);
+      color: #7dd3fc;
+      border-color: rgba(14, 165, 233, 0.35);
+    }
     .badge-size {
       font-size: 0.7rem;
       color: var(--text-muted);
@@ -658,7 +675,6 @@
             <div class="popover-header">
               <div class="popover-title-row">
                 <strong>Configure Modules</strong>
-                <button type="button" class="close-popover-btn" id="close-modules" title="Close" aria-label="Close">✕</button>
               </div>
               <div class="presets-row">
                 <button type="button" class="preset-btn" id="preset-core">Core</button>
@@ -668,13 +684,10 @@
               </div>
               <div class="popover-summary">
                 <span id="active-count-label">11 modules enabled</span>
-                <span id="active-size-label" style="font-weight: 600; color: #1e40af;">~2.52 KB gzip</span>
+                <span id="active-size-label" class="popover-size">~2.52 KB gzip</span>
               </div>
             </div>
             <div class="popover-list" id="module-list"></div>
-            <div class="popover-footer">
-              <button type="button" class="btn primary" id="done-modules">Done</button>
-            </div>
           </div>
         </div>
 

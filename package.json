@@ -25,6 +25,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --no-color",
+    "test:ui": "node scripts/test-ui-headless.mjs",
     "size": "node scripts/verify-size.mjs",
     "list-issues": "list-issues"
   },
@@ -40,6 +41,7 @@
   "type": "module",
   "sideEffects": false,
   "devDependencies": {
+    "puppeteer-core": "^25.16.0",
     "terser": "^5.51.2",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",

@@ -92,5 +92,17 @@ Create an interactive testing UI styled after the early prototype (`flat-ir-nest
    - `demo/modules-registry.ts`: Dynamically discovers all exported modules from `src/index.ts`, automatically adding new modules to the UI without manual code changes.
    - `scripts/verify-size.mjs`: Automatically measures individual module sizes and writes `demo/build-stats.json` on every build/size run, keeping UI size stats synchronized.
 
-### Root Cause Reflection
-- The `irStatsEl` null error occurred because the initial HTML template used `html-stats` in the header without an `ir-stats` element, but the TypeScript code attempted to write to `irStatsEl` unconditionally. In future UI builds, automated headless DOM tests or stricter null checking (`?.`) will be used to catch DOM element mismatches before review.
+5. **Resolved Modules Dropdown Display Bug & Removed Redundant Buttons**:
+   - **Root Cause**: `.modules-popover` specified `display: flex;` after `.dropdown-menu { display: none; }` with equal specificity (`(0, 1, 0)`). Consequently, `#menu-modules` was displayed with `display: flex;` unconditionally from page load, even when `.open` was not on parent `#dropdown-modules`.
+   - **Resolution**: Scoped `display: flex;` strictly to `.dropdown.open > .dropdown-menu.modules-popover`. Default display inherits `display: none` from `.dropdown-menu`.
+   - Removed redundant "Done" and `✕` close buttons per user specification; clicking the toggle button or clicking anywhere outside cleanly dismisses the dropdown.
+6. **Dark Mode Badge Styling**:
+   - Upgraded `.badge-pill` and `.mod-badge` (`.badge-block`, `.badge-inline`) in `[data-theme="dark"]` to use darker, translucent backgrounds (`rgba(...)`) with soft pastel text and rounded borders (`border-radius: 999px; border: 1px solid rgba(...)`), eliminating bright neon pastels in dark mode.
+7. **Headless Browser Automated Verification Infrastructure**:
+   - Configured `puppeteer-core` connected to macOS system Chrome (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`) for zero-download, lightning-fast DOM and computed style verification (`npm run test:ui`).
+   - Automated tests confirm computed styles toggle between `'none'` and `'flex'`, outside clicks dismiss, inside clicks stay open, and dark mode badge styles apply correctly.
+
+### Root Cause Reflection (Dropdown Defect)
+- **Why did the failure occur?** CSS cascade order: `.modules-popover { display: flex; }` was defined after `.dropdown-menu { display: none; }`, overriding it with equal specificity.
+- **Why didn't earlier tests catch it?** Previous checks asserted JavaScript class toggling (`el.classList.contains('open')`), rather than querying the browser's computed style (`getComputedStyle(el).display`).
+- **Preventive mechanism**: Automated headless testing via `puppeteer-core` (`npm run test:ui`) directly asserts real computed styles, click coordinates, and DOM visibility.
