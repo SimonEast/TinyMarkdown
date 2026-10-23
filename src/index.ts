@@ -17,6 +17,12 @@ export { brs } from './modules/brs';
 export { links } from './modules/links';
 export { images } from './modules/images';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
+export {
+  basicPreset,
+  standardPreset,
+  tinyMarkdownBasic,
+  tinyMarkdownStandard,
+} from './presets';
 export type {
   IRTuple,
   TagName,

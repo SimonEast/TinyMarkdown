@@ -10,6 +10,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./presets": {
+      "types": "./dist/presets/index.d.ts",
+      "import": "./dist/presets.js",
+      "require": "./dist/presets.cjs"
     }
   },
   "files": [
@@ -19,6 +24,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --no-color",
+    "size": "node scripts/verify-size.mjs",
     "list-issues": "list-issues"
   },
   "keywords": [
@@ -33,6 +39,7 @@
   "type": "module",
   "sideEffects": false,
   "devDependencies": {
+    "terser": "^5.51.2",
     "typescript": "^6.0.3",
     "vite": "^8.3.5",
     "vite-plugin-dts": "^5.1.2",
