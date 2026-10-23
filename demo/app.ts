@@ -113,6 +113,20 @@ Command | Description | Default
 build | Compiles production bundle | dist/
 test | Runs automated test suite | all
 size | Enforces strict size limits | 3.5 KB`,
+
+  footnotes: `# Footnotes Demonstration
+
+Here is a paragraph with a standard numeric footnote[^1] and a named reference[^details].
+
+Footnotes are numbered sequentially based on their order of appearance in the text, not definition order.
+
+Multiple citations can also reuse the exact same footnote[^1]!
+
+Unmatched markers without definitions remain literal: [^missing].
+
+[^1]: This is the first footnote text with a backlink ↩.
+[^details]: Named footnotes can contain **bold text**, \`code\`, and [links](https://github.com).
+    Indented multi-line continuation is also fully supported.`,
 };
 
 const BASIC_MODULE_IDS = new Set(['headings', 'bold', 'italics', 'inlineCode', 'links']);

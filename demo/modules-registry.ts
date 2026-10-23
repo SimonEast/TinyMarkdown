@@ -37,6 +37,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   brs: 'Line Breaks',
   indentedCodeBlocks: 'Indented Code',
   tables: 'Tables (GFM)',
+  footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
 };
 

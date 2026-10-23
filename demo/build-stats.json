@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-10-23T07:38:55.221Z",
+  "updatedAt": "2026-10-23T07:45:23.645Z",
   "bundles": {
     "core": {
       "rawBytes": 1353,
       "gzipBytes": 679
     },
     "full": {
-      "rawBytes": 10329,
-      "gzipBytes": 3871
+      "rawBytes": 11859,
+      "gzipBytes": 4387
     },
     "presets": {
       "rawBytes": 7551,
@@ -30,6 +30,10 @@
     "codeBlocks": {
       "rawBytes": 853,
       "gzipBytes": 530
+    },
+    "footnotes": {
+      "rawBytes": 1540,
+      "gzipBytes": 801
     },
     "headings": {
       "rawBytes": 465,
