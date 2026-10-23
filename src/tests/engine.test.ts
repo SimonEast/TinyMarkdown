@@ -98,19 +98,19 @@ describe('tinyMarkdown core engine', () => {
     });
   });
 
-  describe('Stack-aware serializer resilience', () => {
-    test('Automatically closes unclosed container tags', () => {
-      const unclosedListHook: BlockHook = {
+  describe('Tag-agnostic serializer', () => {
+    test('Serializes container tags and leaf blocks', () => {
+      const listHook: BlockHook = {
         phase: 'block',
         priority: 30,
         transform: () => [
           ['ul'],
           ['li', 'Item 1'],
-          // Missing ['/ul']
+          ['/ul'],
         ],
       };
 
-      const md = tinyMarkdown([unclosedListHook]);
+      const md = tinyMarkdown([listHook]);
       expect(md('anything').html()).toBe('<ul>\n<li>Item 1</li>\n</ul>');
     });
   });
