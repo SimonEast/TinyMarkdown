@@ -34,6 +34,8 @@ export function createInspectorParser(
   return {
     parse(input: string): InspectionResult {
       const snapshots: IRSnapshot[] = [];
+      const renderSnapshots: IRSnapshot[] = [];
+      let preRenderHtml = '';
 
       // Hook 1: Capture Phase 1 Initial Block Partitioning (before any block hook runs)
       const capturePhase1: BlockHook = {
@@ -78,7 +80,7 @@ export function createInspectorParser(
               ...hook,
               transform: (html) => {
                 const transformed = hook.transform(html);
-                snapshots.push({
+                renderSnapshots.push({
                   id: `render-${name.toLowerCase()}`,
                   name: `Phase 6b: After ${name} Render Hook`,
                   description: `HTML post-processing applied by ${name} (priority ${hook.priority})`,
@@ -109,11 +111,23 @@ export function createInspectorParser(
           return blocks;
         },
       };
-      instrumentedPlugins.push([capturePhase2Complete]);
+
+      // Hook 4: Capture Phase 6 Initial HTML (before any render hooks execute)
+      const capturePhase6Initial: RenderHook = {
+        phase: 'render',
+        priority: -9999,
+        transform: (html) => {
+          preRenderHtml = html;
+          return html;
+        },
+      };
+
+      instrumentedPlugins.push([capturePhase2Complete, capturePhase6Initial]);
 
       // Instantiate parser with instrumented plugins
       const parser: ParserInstance = tinyMarkdown(...instrumentedPlugins);
       const result = parser(input);
+      const finalHtml = result.html();
 
       // Snapshot: Phase 5 Final IR
       snapshots.push({
@@ -123,14 +137,18 @@ export function createInspectorParser(
         ir: JSON.parse(JSON.stringify(result.ir)),
       });
 
-      // Snapshot: Phase 6 Final Serialized HTML
-      const finalHtml = result.html();
+      // Snapshot: Phase 6 Final Serialized HTML (prior to render hooks)
       snapshots.push({
         id: 'phase-6-html',
         name: 'Phase 6: Serialized HTML',
-        description: 'Final HTML string output after tag-agnostic serialization and sentinel restoration',
-        html: finalHtml,
+        description: 'Freshly serialized HTML after IR tag formatting and sentinel restoration',
+        html: preRenderHtml || finalHtml,
       });
+
+      // Snapshots: Phase 6b Render Hooks (post-processing transforms)
+      for (const renderSnapshot of renderSnapshots) {
+        snapshots.push(renderSnapshot);
+      }
 
       return {
         result,

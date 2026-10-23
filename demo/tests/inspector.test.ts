@@ -19,14 +19,17 @@ describe('Demo Phase Inspector', () => {
     expect(result.html).toContain('<ul>');
     expect(result.html).toContain('<strong>bold</strong>');
 
-    // Verify snapshot progression
+    // Verify snapshot progression and exact chronological order
     const snapshotIds = result.snapshots.map((s) => s.id);
-    expect(snapshotIds).toContain('phase-1');
-    expect(snapshotIds).toContain('block-headings');
-    expect(snapshotIds).toContain('block-lists');
-    expect(snapshotIds).toContain('phase-2-complete');
-    expect(snapshotIds).toContain('phase-5-final-ir');
-    expect(snapshotIds).toContain('phase-6-html');
+    expect(snapshotIds).toEqual([
+      'phase-1',
+      'block-headings',
+      'block-lists',
+      'phase-2-complete',
+      'phase-5-final-ir',
+      'phase-6-html',
+      'render-lists',
+    ]);
 
     // Phase 1 has initial paragraph tuples
     const phase1 = result.snapshots.find((s) => s.id === 'phase-1');
