@@ -496,11 +496,37 @@ function setupTabs() {
   });
 }
 
+// Theme toggle handler (Dark / Light mode)
+function setupTheme() {
+  const btnTheme = document.getElementById('btn-theme');
+  const themeIcon = document.getElementById('theme-icon');
+
+  const savedTheme = localStorage.getItem('tinymd-theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+
+  function applyTheme(theme: string) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (themeIcon) {
+      themeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+    localStorage.setItem('tinymd-theme', theme);
+  }
+
+  applyTheme(initialTheme);
+
+  btnTheme?.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDark ? 'light' : 'dark');
+  });
+}
+
 // Initial setup
 initModulesUI();
 setupPresets();
 setupDropdowns();
 setupTabs();
+setupTheme();
 
 if (inputEl) {
   inputEl.value = SAMPLES.standard;
