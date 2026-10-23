@@ -178,8 +178,39 @@ const STANDARD_MODULE_IDS = new Set([
 // Dynamic modules discovered from src/index
 const modules: DiscoveredModule[] = getDiscoveredModules();
 
+const COOKIE_MODULES_KEY = 'tinymd_modules';
+
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function setCookie(name: string, value: string, days = 365) {
+  const maxAge = days * 24 * 60 * 60;
+  document.cookie = `${name}=${encodeURIComponent(value)};path=/;max-age=${maxAge};SameSite=Lax`;
+}
+
+function loadSavedModules(): Set<string> {
+  const saved = getCookie(COOKIE_MODULES_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.filter((id) => modules.some((m) => m.id === id)));
+      }
+    } catch {
+      // ignore JSON parse error
+    }
+  }
+  return new Set(STANDARD_MODULE_IDS);
+}
+
+function saveActiveModules() {
+  setCookie(COOKIE_MODULES_KEY, JSON.stringify([...activeModules]));
+}
+
 // State
-const activeModules = new Set<string>(STANDARD_MODULE_IDS);
+const activeModules = loadSavedModules();
 let currentTab: 'rendered' | 'html' | 'ir' | 'pipeline' = 'rendered';
 let lastHtml = '';
 let lastTupleCount = 0;
@@ -220,6 +251,7 @@ function initModulesUI() {
       } else {
         activeModules.delete(mod.id);
       }
+      saveActiveModules();
       updateActiveStats();
       renderMarkdown();
     });
@@ -484,6 +516,7 @@ function renderMarkdown() {
 function setupPresets() {
   document.getElementById('preset-core')?.addEventListener('click', () => {
     activeModules.clear();
+    saveActiveModules();
     updateCheckboxes();
     renderMarkdown();
   });
@@ -491,6 +524,7 @@ function setupPresets() {
   document.getElementById('preset-basic')?.addEventListener('click', () => {
     activeModules.clear();
     BASIC_MODULE_IDS.forEach((id) => activeModules.add(id));
+    saveActiveModules();
     updateCheckboxes();
     renderMarkdown();
   });
@@ -498,12 +532,14 @@ function setupPresets() {
   document.getElementById('preset-standard')?.addEventListener('click', () => {
     activeModules.clear();
     STANDARD_MODULE_IDS.forEach((id) => activeModules.add(id));
+    saveActiveModules();
     updateCheckboxes();
     renderMarkdown();
   });
 
   document.getElementById('preset-all')?.addEventListener('click', () => {
     modules.forEach((m) => activeModules.add(m.id));
+    saveActiveModules();
     updateCheckboxes();
     renderMarkdown();
   });
