@@ -1,0 +1,95 @@
+import { describe, expect, test } from 'vitest';
+import { tinyMarkdown } from '../../engine';
+import { blockquotes } from '../blockquotes';
+import { headings } from '../headings';
+import { hr } from '../hr';
+import { bold } from '../bold';
+import { italics } from '../italics';
+import { inlineCode } from '../inlineCode';
+import { links } from '../links';
+
+describe('blockquotes plugin', () => {
+  const md = tinyMarkdown(blockquotes);
+
+  test.each([
+    // Single-line blockquote
+    ['> Single quote', '<blockquote>\n<p>Single quote</p>\n</blockquote>'],
+    // Multi-line blockquote (same paragraph)
+    ['> Line 1\n> Line 2', '<blockquote>\n<p>Line 1\nLine 2</p>\n</blockquote>'],
+    // Multi-paragraph blockquote
+    ['> Para 1\n>\n> Para 2', '<blockquote>\n<p>Para 1</p>\n<p>Para 2</p>\n</blockquote>'],
+    // Prefix without space
+    ['>NoSpace', '<blockquote>\n<p>NoSpace</p>\n</blockquote>'],
+    // Indented prefix (0-3 spaces)
+    ['   > Indented quote', '<blockquote>\n<p>Indented quote</p>\n</blockquote>'],
+  ])('parses blockquote: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test('nested blockquotes (2 levels)', () => {
+    const input = '> Level 1\n>> Level 2';
+    expect(md(input).html()).toBe(
+      '<blockquote>\n' +
+      '<p>Level 1</p>\n' +
+      '<blockquote>\n' +
+      '<p>Level 2</p>\n' +
+      '</blockquote>\n' +
+      '</blockquote>'
+    );
+  });
+
+  test('deeply nested blockquotes (3 levels)', () => {
+    const input = '> Level 1\n>> Level 2\n>>> Level 3';
+    expect(md(input).html()).toBe(
+      '<blockquote>\n' +
+      '<p>Level 1</p>\n' +
+      '<blockquote>\n' +
+      '<p>Level 2</p>\n' +
+      '<blockquote>\n' +
+      '<p>Level 3</p>\n' +
+      '</blockquote>\n' +
+      '</blockquote>\n' +
+      '</blockquote>'
+    );
+  });
+
+  test('adjacent paragraphs before and after blockquote without blank lines', () => {
+    const input = 'Before quote\n> Quoted text\nAfter quote';
+    expect(md(input).html()).toBe(
+      '<p>Before quote</p>\n<blockquote>\n<p>Quoted text</p>\n</blockquote>\n<p>After quote</p>'
+    );
+  });
+});
+
+describe('blockquotes integration with other plugins', () => {
+  const md = tinyMarkdown(blockquotes, headings, hr, bold, italics, inlineCode, links);
+
+  test('renders headings, horizontal rules, and inline formatting inside blockquotes', () => {
+    const input = [
+      '> # Quoted Heading',
+      '> ---',
+      '> Quoted text with **bold** and `code` and [link](https://example.com).',
+    ].join('\n');
+
+    expect(md(input).html()).toBe(
+      '<blockquote>\n' +
+      '<h1>Quoted Heading</h1>\n' +
+      '<hr>\n' +
+      '<p>Quoted text with <strong>bold</strong> and <code>code</code> and <a href="https://example.com">link</a>.</p>\n' +
+      '</blockquote>'
+    );
+
+    // Verify IR structure directly
+    expect(md(input).ir).toEqual([
+      ['blockquote', undefined, undefined],
+      ['h1', 'Quoted Heading', undefined],
+      ['hr', undefined, undefined],
+      [
+        'p',
+        'Quoted text with <strong>bold</strong> and \u001A0\u001A and <a href="https://example.com">link</a>.',
+        undefined,
+      ],
+      ['/blockquote', undefined, undefined],
+    ]);
+  });
+});
