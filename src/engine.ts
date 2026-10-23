@@ -102,8 +102,11 @@ export function tinyMarkdown(
       },
     };
 
-    // Phase 1: Input Normalization (CRLF -> LF and trim)
-    const normalized = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+    // Phase 1: Input Normalization (CRLF -> LF and strip outer blank lines)
+    const normalized = raw
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/^(\s*\n)+|(\n\s*)+$/g, '');
 
     // Phase 1b: Block Partitioning (split by blank lines into paragraphs)
     let blocks: IRTuple[] = normalized

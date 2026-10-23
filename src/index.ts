@@ -5,6 +5,7 @@
 
 export { tinyMarkdown } from './engine';
 export { codeBlocks } from './modules/codeBlocks';
+export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
 export { headings } from './modules/headings';
 export { hr } from './modules/hr';
