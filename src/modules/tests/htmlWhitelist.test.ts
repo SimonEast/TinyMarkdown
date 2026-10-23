@@ -16,6 +16,11 @@ describe('htmlWhitelist plugin - defaults', () => {
       '<details open><summary>Summary</summary>Details text</details>',
       '<p><details open><summary>Summary</summary>Details text</details></p>',
     ],
+    ['<a href="https://example.com" target="_blank" title="Site">Link</a>', '<p><a href="https://example.com" target="_blank" title="Site">Link</a></p>'],
+    ['<img src="https://example.com/img.png" alt="Photo" width="100" height="50" />', '<p><img src="https://example.com/img.png" alt="Photo" width="100" height="50" /></p>'],
+    ['<div class="card" id="main" dir="ltr" lang="en"><span>Text</span></div>', '<p><div class="card" id="main" dir="ltr" lang="en"><span>Text</span></div></p>'],
+    ['<h1>Title</h1><p>Body</p><hr>', '<p><h1>Title</h1><p>Body</p><hr></p>'],
+    ['<video src="https://example.com/video.mp4" controls><source src="https://example.com/video.mp4" type="video/mp4" /></video>', '<p><video src="https://example.com/video.mp4" controls><source src="https://example.com/video.mp4" type="video/mp4" /></video></p>'],
   ])('permits whitelisted semantic tags: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -25,6 +30,7 @@ describe('htmlWhitelist plugin - defaults', () => {
     ['<iframe src="evil.com"></iframe>', '<p>&lt;iframe src="evil.com"&gt;&lt;/iframe&gt;</p>'],
     ['<style>body{color:red}</style>', '<p>&lt;style&gt;body{color:red}&lt;/style&gt;</p>'],
     ['<object data="evil.swf"></object>', '<p>&lt;object data="evil.swf"&gt;&lt;/object&gt;</p>'],
+    ['<embed src="evil.swf">', '<p>&lt;embed src="evil.swf"&gt;</p>'],
   ])('neutralizes disallowed HTML tags: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -33,6 +39,12 @@ describe('htmlWhitelist plugin - defaults', () => {
     ['<kbd onclick="alert(1)">Key</kbd>', '<p><kbd>Key</kbd></p>'],
     ['<b style="color:red">Bold</b>', '<p><b>Bold</b></p>'],
     ['<mark onmouseover="alert(1)" class="badge">Text</mark>', '<p><mark class="badge">Text</mark></p>'],
+    ['<div href="https://example.com">No href on div</div>', '<p><div>No href on div</div></p>'],
+    ['<span open>No open on span</span>', '<p><span>No open on span</span></p>'],
+    ['<p src="https://example.com/img.png">No src on p</p>', '<p><p>No src on p</p></p>'],
+    ['<a href="javascript:alert(1)">Evil JS Link</a>', '<p><a>Evil JS Link</a></p>'],
+    ['<a href="data:text/html,<script>alert(1)</script>">Evil Data Link</a>', '<p><a>Evil Data Link</a></p>'],
+    ['<img src="javascript:alert(1)" alt="Evil Pic">', '<p><img alt="Evil Pic"></p>'],
   ])('strips disallowed attributes and event handlers: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -73,6 +85,32 @@ describe('htmlWhitelist plugin - custom options', () => {
     // Dangerous javascript: URL is stripped
     expect(md('<a href="javascript:alert(1)">Click</a>').html()).toBe(
       '<p><a>Click</a></p>'
+    );
+  });
+
+  test('supports custom tagAttributes and globalAttributes options', () => {
+    const md = tinyMarkdown(
+      htmlWhitelist({
+        tags: ['button', 'dialog'],
+        globalAttributes: ['id'],
+        tagAttributes: {
+          button: ['type', 'disabled'],
+          dialog: ['open'],
+        },
+      })
+    );
+
+    // Allowed global and tag-specific attributes
+    expect(md('<button id="b1" type="submit" disabled>Submit</button>').html()).toBe(
+      '<p><button id="b1" type="submit" disabled>Submit</button></p>'
+    );
+    expect(md('<dialog id="d1" open>Hello</dialog>').html()).toBe(
+      '<p><dialog id="d1" open>Hello</dialog></p>'
+    );
+
+    // Attribute not in tagAttributes for button is stripped
+    expect(md('<button open>Button</button>').html()).toBe(
+      '<p><button>Button</button></p>'
     );
   });
 });

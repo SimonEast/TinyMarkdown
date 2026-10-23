@@ -7,12 +7,17 @@ import { escapeAttr, isSafeUrl } from '../utils';
 export interface HtmlWhitelistOptions {
   /** List of permitted HTML tag names (e.g. ['kbd', 'b', 'details']) */
   tags?: string[];
-  /** List of permitted HTML attribute names (e.g. ['class', 'title', 'open']) */
+  /** Globally permitted attributes allowed on any allowed tag (e.g. ['class', 'title', 'id', 'dir', 'lang']) */
+  globalAttributes?: string[];
+  /** Backwards-compatible alias for globalAttributes */
   attributes?: string[];
+  /** Tag-specific permitted attributes map (e.g. { a: ['href', 'target'], img: ['src', 'alt'] }) */
+  tagAttributes?: Record<string, string[]>;
 }
 
 /** Default safe semantic HTML tags allowed when no custom tags are specified */
 const DEFAULT_TAGS = [
+  // Formatting & Typography
   'b',
   'i',
   'strong',
@@ -26,55 +31,78 @@ const DEFAULT_TAGS = [
   'sup',
   'del',
   'ins',
-  'table',
-  'tbody',
-  'tr',
-  'th',
-  'td',
-  'thead',
-  'tfoot',
-  'caption',
-  'colgroup',
-  'col',
-  'hr',
-  'img',
-  'a',
-  'video',
-  'source',
+  // Structure & Layout
   'p',
   'div',
   'span',
-  'ul',
-  'ol',
-  'li',
   'blockquote',
+  'hr',
   'pre',
   'code',
+  // Headings
   'h1',
   'h2',
   'h3',
   'h4',
   'h5',
   'h6',
-  
+  // Lists
+  'ul',
+  'ol',
+  'li',
+  // Tables
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'th',
+  'td',
+  'caption',
+  'colgroup',
+  'col',
+  // Links & Media
+  'a',
+  'img',
+  'video',
+  'source',
+
   // KEEP THESE OFF - NOT SAFE BY DEFAULT:
   // User can explicitly allow these if needed
   // iframe, svg, object, embed, script, style, link, meta
 ];
 
-/** Default safe HTML attributes allowed when no custom attributes are specified */
-const DEFAULT_ATTRIBUTES = ['class', 'title', 'open', 'id', 'target'];
+/** Default globally safe HTML attributes allowed on all whitelisted tags */
+const DEFAULT_GLOBAL_ATTRIBUTES = ['class', 'title', 'id', 'dir', 'lang'];
+
+/** Default tag-specific attributes permitted only on specific elements */
+const DEFAULT_TAG_ATTRIBUTES: Record<string, string[]> = {
+  a: ['href', 'target', 'title', 'rel'],
+  img: ['src', 'alt', 'title', 'width', 'height'],
+  details: ['open'],
+  ol: ['start', 'reversed', 'type'],
+  li: ['value'],
+  th: ['align', 'colspan', 'rowspan', 'scope'],
+  td: ['align', 'colspan', 'rowspan'],
+  video: ['src', 'controls', 'poster', 'width', 'height', 'loop', 'muted'],
+  source: ['src', 'type'],
+  col: ['span', 'width'],
+  colgroup: ['span', 'width'],
+};
 
 /**
  * Matches an opening, closing, or self-closing HTML tag.
+ * Correctly accounts for quoted attribute values that may contain angle brackets (`>`).
  *
  * Subpattern breakdown:
  * - <(\/)?: Matches opening `<` and captures optional `/` for closing tags.
  * - ([a-zA-Z0-9-]+): Captures HTML tag name.
- * - ((?:\s+[^>]*)?): Captures raw attribute string before closing delimiter.
+ * - ((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*):
+ *   Captures zero or more attributes, handling double-quoted, single-quoted, and unquoted values.
  * - \s*(\/)?>: Captures optional self-closing `/` and closing `>`.
  */
-const HTML_TAG_REGEX = /<(\/)?([a-zA-Z0-9-]+)((?:\s+[^>]*)?)\s*(\/)?>/g;
+const HTML_TAG_REGEX =
+  /<(\/)?([a-zA-Z0-9-]+)((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/)?>/g;
 
 /**
  * Matches individual key="value" or boolean attributes within an HTML tag.
@@ -93,10 +121,14 @@ const ATTR_REGEX =
  * allowing Phase 4 (Base Escaping) to automatically neutralize all disallowed tags (`<script>`, `<iframe>`)
  * into escaped text.
  *
+ * Differentiates between globally allowed attributes (`class`, `title`, `id`) and tag-specific
+ * attributes (e.g. `href` on `<a>`, `src` on `<img>`), while enforcing strict safe URL protocol
+ * validation (`https:`, `http:`, `mailto:`, `tel:`) on link and media destinations.
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, htmlWhitelist } from 'tinymarkdown';
- * const md = tinyMarkdown(htmlWhitelist({ tags: ['kbd'], attributes: ['class'] }));
+ * const md = tinyMarkdown(htmlWhitelist());
  * md('<kbd class="btn">Ctrl</kbd> <script>alert(1)</script>').html();
  * // '<p><kbd class="btn">Ctrl</kbd> &lt;script&gt;alert(1)&lt;/script&gt;</p>'
  * ```
@@ -105,9 +137,20 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
   const allowedTags = new Set(
     (options.tags ?? DEFAULT_TAGS).map((t) => t.toLowerCase())
   );
-  const allowedAttrs = new Set(
-    (options.attributes ?? DEFAULT_ATTRIBUTES).map((a) => a.toLowerCase())
+  const allowedGlobalAttrs = new Set(
+    (options.globalAttributes ?? options.attributes ?? DEFAULT_GLOBAL_ATTRIBUTES).map(
+      (a) => a.toLowerCase()
+    )
   );
+
+  const tagAttrsMap = new Map<string, Set<string>>();
+  const tagAttrsSource = options.tagAttributes ?? DEFAULT_TAG_ATTRIBUTES;
+  for (const [tag, attrs] of Object.entries(tagAttrsSource)) {
+    tagAttrsMap.set(
+      tag.toLowerCase(),
+      new Set(attrs.map((a) => a.toLowerCase()))
+    );
+  }
 
   return [
     {
@@ -137,7 +180,13 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
               if (attrName.startsWith('on') || attrName === 'style') {
                 continue;
               }
-              if (!allowedAttrs.has(attrName)) {
+
+              const allowedForTag = tagAttrsMap.get(tagName);
+              const isAllowed =
+                allowedGlobalAttrs.has(attrName) ||
+                (allowedForTag ? allowedForTag.has(attrName) : false);
+
+              if (!isAllowed) {
                 continue;
               }
 
