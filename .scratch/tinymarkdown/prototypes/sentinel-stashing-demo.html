@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TinyMarkdown Prototype: Sentinel Stashing & Code Escaping</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+    h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .question-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+    }
+    .question-box strong { color: #1e40af; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f1f5f9; }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .scenario-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      background: var(--card-bg);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-header {
+      padding: 0.75rem 1rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea {
+      width: 100%;
+      height: 220px;
+      border: none;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+    }
+    pre.code-view {
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: #fafafa;
+      height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .preview-card { grid-column: span 2; }
+    @media (max-width: 800px) { .preview-card { grid-column: span 1; } }
+    .rendered-content { padding: 1.5rem; min-height: 100px; }
+    .rendered-content code {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+    .rendered-content pre {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+    }
+    .rendered-content pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .stats-badge {
+      background: #e2e8f0;
+      color: #475569;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TinyMarkdown: Sentinel Stashing & Code Escaping</h1>
+      <div class="question-box">
+        <strong>Design Question:</strong> How should inline code (<code>`code`</code>) and fenced code blocks be shielded and escaped so subsequent inline rules (bold, italic, links) never corrupt code contents or HTML entities?
+      </div>
+    </header>
+
+    <div class="tabs" id="scenario-tabs"></div>
+    <div class="scenario-desc" id="scenario-desc"></div>
+
+    <div class="grid">
+      <!-- Input -->
+      <div class="card">
+        <div class="card-header">
+          <span>Markdown Source</span>
+          <span class="stats-badge" id="input-stats">0 chars</span>
+        </div>
+        <textarea id="md-input" spellcheck="false"></textarea>
+      </div>
+
+      <!-- Pipeline Trace -->
+      <div class="card">
+        <div class="card-header">
+          <span>Pipeline Stage: Stashed Sentinels</span>
+          <span class="stats-badge" id="stash-stats">0 items stashed</span>
+        </div>
+        <pre class="code-view" id="pipeline-trace"></pre>
+      </div>
+
+      <!-- Serialized HTML -->
+      <div class="card">
+        <div class="card-header">
+          <span>Serialized HTML Output</span>
+          <span class="stats-badge" id="html-stats">0 bytes</span>
+        </div>
+        <pre class="code-view" id="html-output"></pre>
+      </div>
+
+      <!-- DOM Preview -->
+      <div class="card">
+        <div class="card-header">
+          <span>Live Rendered HTML</span>
+          <span class="stats-badge" id="dom-status">Safe</span>
+        </div>
+        <div class="rendered-content" id="render-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Pure Logic: Sentinel Stashing Pipeline
+    function runPipeline(markdown) {
+      const stash = [];
+      const trace = [];
+
+      // Phase 1: Block Split
+      const rawBlocks = markdown.trim().split(/\n\s*\n/);
+      let blocks = [];
+
+      for (const block of rawBlocks) {
+        // Fenced code block check
+        const fenceMatch = block.match(/^```([a-zA-Z0-9_-]*)\n([\s\S]*?)\n```$/);
+        if (fenceMatch) {
+          const lang = fenceMatch[1];
+          const code = fenceMatch[2];
+          const langClass = lang ? ` class="language-${lang}"` : '';
+          blocks.push(['pre', `<code${langClass}>${escapeHtml(code)}</code>`]);
+          continue;
+        }
+
+        // Default Paragraph
+        blocks.push(['p', block]);
+      }
+
+      // Phase 2: Sentinel Stash for Inline Code (only in text-bearing blocks)
+      blocks = blocks.map(([tag, content, attrs]) => {
+        if (tag === 'pre') return [tag, content, attrs]; // Pre is already code!
+        
+        // Stash backticked code
+        const stashedContent = content.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g, (_, ticks, code) => {
+          const idx = stash.length;
+          const escaped = escapeHtml(code.trim());
+          stash.push(`<code>${escaped}</code>`);
+          return `\u001A${idx}\u001A`;
+        });
+        return [tag, stashedContent, attrs];
+      });
+
+      trace.push("--- STASH CONTENTS ---");
+      stash.forEach((val, i) => trace.push(`[${i}] -> ${val}`));
+      trace.push("\n--- INTERMEDIATE BLOCKS (Sentinels Active) ---");
+      blocks.forEach(([tag, c]) => trace.push(`<${tag}>: ${c}`));
+
+      // Phase 3: Inline Transformations (Bold, Italic, Links)
+      blocks = blocks.map(([tag, content, attrs]) => {
+        if (tag === 'pre') return [tag, content, attrs];
+
+        let text = content;
+        // Bold: **text**
+        text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        // Italic: *text*
+        text = text.replace(/\*([^*]+?)\*/g, '<em>$1</em>');
+        // Link: [text](url)
+        text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+
+        return [tag, text, attrs];
+      });
+
+      // Phase 4: Render & Restore Sentinels
+      let html = '';
+      for (const [tag, content] of blocks) {
+        const restored = content.replace(/\u001A(\d+)\u001A/g, (_, i) => stash[Number(i)]);
+        html += `<${tag}>${restored}</${tag}>\n`;
+      }
+
+      return { html: html.trim(), stashCount: stash.length, trace: trace.join('\n') };
+    }
+
+    const SCENARIOS = [
+      {
+        title: 'Inline Code Protection',
+        desc: 'Ensures asterisks and HTML brackets inside inline code are NOT formatted as bold or elements.',
+        markdown: 'Check this: `const isBold = **not bold** && 1 < 2;` outside is **bold**!'
+      },
+      {
+        title: 'Fenced Code Block',
+        desc: 'Ensures multi-line fenced code blocks preserve raw syntax and HTML tags safely.',
+        markdown: '```javascript\nfunction greet() {\n  return "<div class=\\"box\\">Hello **World**</div>";\n}\n```\n\nAnd a paragraph with `inline code`.'
+      },
+      {
+        title: 'Mixed Entities & Links',
+        desc: 'Tests characters (&, <, >) inside code alongside markdown links with query parameters.',
+        markdown: 'Run `npm test -- --filter="foo & bar <baz>"` then visit [Documentation](https://example.com/docs?lang=en&version=2).'
+      }
+    ];
+
+    const inputEl = document.getElementById('md-input');
+    const traceEl = document.getElementById('pipeline-trace');
+    const htmlEl = document.getElementById('html-output');
+    const renderEl = document.getElementById('render-output');
+    const tabsContainer = document.getElementById('scenario-tabs');
+    const descEl = document.getElementById('scenario-desc');
+    const stashStats = document.getElementById('stash-stats');
+
+    function update() {
+      const md = inputEl.value;
+      const res = runPipeline(md);
+
+      traceEl.textContent = res.trace;
+      stashStats.textContent = res.stashCount + ' items stashed';
+      htmlEl.textContent = res.html;
+      renderEl.innerHTML = res.html;
+    }
+
+    SCENARIOS.forEach((scenario, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
+      btn.textContent = scenario.title;
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        descEl.textContent = scenario.desc;
+        inputEl.value = scenario.markdown;
+        update();
+      };
+      tabsContainer.appendChild(btn);
+    });
+
+    descEl.textContent = SCENARIOS[0].desc;
+    inputEl.value = SCENARIOS[0].markdown;
+    inputEl.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 ## Destination
 
-A comprehensive technical specification (`spec.md`) defining TinyMarkdown's core pipeline, Intermediate Representation (IR), module plugin contract, and API design, followed by an actionable implementation roadmap to achieve a working v1 with commonly required modules.
+A comprehensive technical specification ([spec.md](spec.md)) defining TinyMarkdown's core pipeline, Intermediate Representation (IR), module plugin contract, and API design, followed by an actionable implementation roadmap to achieve a working v1 with commonly required modules. (Completed)
 
 ## Notes
 
@@ -13,7 +13,12 @@ A comprehensive technical specification (`spec.md`) defining TinyMarkdown's core
 
 ## Decisions so far
 
-<!-- the index: one line per closed ticket, enough to judge relevance, then zoom the link for the detail the ticket holds -->
+- [Validate Flat IR Tuple Structure for Nested Blocks](issues/01-flat-ir-tuple-structure.md): Validated flat IR tuples with opening/closing sentinels (`['ul']`, `['/ul']`); list items stay single tuples `['li', text]`; 15-line stack-aware serializer produces strict HTML5 nested markup. Prototype at `prototypes/flat-ir-nesting-demo.html`.
+- [Universal HTML Entity Decoding Strategy](issues/02-html-entity-decoding-strategy.md): Adopt pure JS regex decoding for 6 core entities + full numeric hex/dec references (~180B gzipped); avoid browser DOM APIs (mXSS & SSR mismatch); support full named entities via pluggable module.
+- [Module Plugin Contract and Lifecycle Registration](issues/03-plugin-contract-and-phase-api.md): Modules export an array of hook objects `[{ phase, priority, transform }]`. Inline transforms are pure `(text: string) => string`; block transforms are `(blocks: IRTuple[]) => IRTuple[]`. Full TypeScript and plain JS support.
+- [Consumer Factory Call Signature and Configuration](issues/04-consumer-call-signature.md): Curried/rest factory `tinyMarkdown(...plugins)(text).html()` returning result object with `.html()`, `.ir`, `.toString()`, and `md.render(text)` alias.
+- [Sentinel Stashing and Inline Escaping Mechanism](issues/05-core-code-stashing-and-escaping.md): Pre-inline sentinel stashing using ASCII 26 `\u001A` markers; HTML escaping applied at stash time; `pre` block tuples skipped by inline phase; sentinels restored at render. Prototype at `prototypes/sentinel-stashing-demo.html`.
+- [Standard Module Bundles and Preset Grouping](issues/06-common-module-bundles.md): Two-tier presets (`basic` and `standard`) exporting both raw plugin arrays (`basicPreset`, `standardPreset`) and pre-configured instances (`tinyMarkdownBasic`, `tinyMarkdownStandard`), accessible via `tinymarkdown/presets` subpath.
 
 ## Not yet specified
 

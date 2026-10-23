@@ -8,6 +8,12 @@ A structural chunk of markdown, typically delineated by blank lines (paragraphs,
 ### Block Phase
 The lifecycle stage where raw text is split into blocks and block modules transform or restructure the block array.
 
+### Hook
+An individual lifecycle entry exported by a module, specifying a `phase` (`block`, `inline`, or `render`), an execution `priority`, and a `transform` function.
+
+### HookPhase
+The designated execution stage for a hook: `block` (transforms `IRTuple[]`), `inline` (transforms `string => string`), or `render` (transforms during serialization).
+
 ### Inline Phase
 The lifecycle stage where inline formatting rules (bold, italic, links) transform the text content within individual blocks.
 

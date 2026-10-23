@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TinyMarkdown Prototype: Flat IR Tuple Nesting</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --tag-bg: #eff6ff;
+      --tag-color: #1e40af;
+      --close-tag-bg: #fef2f2;
+      --close-tag-color: #991b1b;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+    h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .question-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+    }
+    .question-box strong { color: #1e40af; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #f1f5f9; }
+    .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .scenario-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      background: var(--card-bg);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-header {
+      padding: 0.75rem 1rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    textarea {
+      width: 100%;
+      height: 220px;
+      border: none;
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+    }
+    .ir-view, .html-view {
+      padding: 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      background: #fafafa;
+      height: 260px;
+      overflow-y: auto;
+    }
+    .ir-row { padding: 0.2rem 0; display: flex; gap: 0.5rem; }
+    .ir-tag {
+      font-weight: 600;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .ir-tag.open { background: var(--tag-bg); color: var(--tag-color); }
+    .ir-tag.close { background: var(--close-tag-bg); color: var(--close-tag-color); }
+    .ir-tag.block { background: #f3e8ff; color: #6b21a8; }
+    .ir-content { color: #334155; }
+    .preview-card { grid-column: span 2; }
+    @media (max-width: 800px) { .preview-card { grid-column: span 1; } }
+    .rendered-content { padding: 1.5rem; min-height: 100px; }
+    .rendered-content ul, .rendered-content ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
+    .rendered-content li { margin-bottom: 0.25rem; }
+    .rendered-content blockquote {
+      border-left: 4px solid #cbd5e1;
+      padding-left: 1rem;
+      color: #475569;
+      margin: 0.5rem 0;
+    }
+    .stats-badge {
+      background: #e2e8f0;
+      color: #475569;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TinyMarkdown: Flat IR Tuple Prototype</h1>
+      <div class="question-box">
+        <strong>Design Question:</strong> Can a flat Intermediate Representation (IR) tuple list with opening/closing sentinels (e.g. <code>['ul']</code>, <code>['li', ...]</code>, <code>['/ul']</code>) reliably represent nested lists, blockquotes, and mixed containers without an AST tree?
+      </div>
+    </header>
+
+    <div class="tabs" id="scenario-tabs"></div>
+    <div class="scenario-desc" id="scenario-desc"></div>
+
+    <div class="grid">
+      <!-- Input -->
+      <div class="card">
+        <div class="card-header">
+          <span>Markdown Source</span>
+          <span class="stats-badge" id="input-stats">0 chars</span>
+        </div>
+        <textarea id="md-input" spellcheck="false"></textarea>
+      </div>
+
+      <!-- Flat IR -->
+      <div class="card">
+        <div class="card-header">
+          <span>Flat IR Tuples Array</span>
+          <span class="stats-badge" id="ir-stats">0 tuples</span>
+        </div>
+        <div class="ir-view" id="ir-output"></div>
+      </div>
+
+      <!-- Serialized HTML -->
+      <div class="card">
+        <div class="card-header">
+          <span>Serialized HTML</span>
+          <span class="stats-badge" id="html-stats">0 bytes</span>
+        </div>
+        <pre class="html-view" id="html-output"></pre>
+      </div>
+
+      <!-- Browser Render -->
+      <div class="card">
+        <div class="card-header">
+          <span>Live Browser DOM Rendering</span>
+          <span class="stats-badge" id="dom-stats">Valid HTML</span>
+        </div>
+        <div class="rendered-content" id="render-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // Pure Logic Module: Flat IR Parser & Serializer Prototype
+    // -------------------------------------------------------------------------
+
+    /**
+     * Parses raw markdown lines into flat IR tuples.
+     * Each tuple is: [tag, content?, attributes?]
+     * Opening tags: ['ul'], ['ol'], ['blockquote']
+     * Closing tags: ['/ul'], ['/ol'], ['/blockquote']
+     * Block items:  ['li', text], ['p', text], ['h1', text], etc.
+     */
+    function parseToFlatIR(markdown) {
+      const rawBlocks = markdown.trim().split(/\n\s*\n/);
+      const ir = [];
+
+      for (const block of rawBlocks) {
+        const lines = block.split('\n');
+        
+        // 1. Heading check
+        const headingMatch = lines[0].match(/^(#{1,6})\s+(.*)$/);
+        if (lines.length === 1 && headingMatch) {
+          ir.push(['h' + headingMatch[1].length, headingMatch[2]]);
+          continue;
+        }
+
+        // 2. Blockquote check
+        if (lines.every(l => l.startsWith('> ') || l === '>')) {
+          const stripped = lines.map(l => l.replace(/^>\s?/, '')).join('\n');
+          ir.push(['blockquote']);
+          ir.push(...parseToFlatIR(stripped));
+          ir.push(['/blockquote']);
+          continue;
+        }
+
+        // 3. List check (unordered or ordered)
+        const isList = lines.some(l => /^\s*([-*+]|\d+\.)\s+/.test(l));
+        if (isList) {
+          const stack = []; // Track active list containers [{ tag: 'ul'|'ol', indent: number }]
+
+          for (const line of lines) {
+            const match = line.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+            if (!match) {
+              // Indented continuation line
+              const trimmed = line.trim();
+              if (ir.length > 0 && ir[ir.length - 1][0] === 'li') {
+                ir[ir.length - 1][1] += '\n' + trimmed;
+              }
+              continue;
+            }
+
+            const indent = match[1].length;
+            const bullet = match[2];
+            const content = match[3];
+            const listTag = /^\d+\./.test(bullet) ? 'ol' : 'ul';
+
+            // Check indentation against container stack
+            if (stack.length === 0 || indent > stack[stack.length - 1].indent) {
+              stack.push({ tag: listTag, indent });
+              ir.push([listTag]);
+            } else {
+              while (stack.length > 0 && indent < stack[stack.length - 1].indent) {
+                const closed = stack.pop();
+                ir.push(['/' + closed.tag]);
+              }
+              // If indentation is equal but list type changed (e.g. from ul to ol)
+              if (stack.length > 0 && stack[stack.length - 1].tag !== listTag && indent === stack[stack.length - 1].indent) {
+                ir.push(['/' + stack.pop().tag]);
+                stack.push({ tag: listTag, indent });
+                ir.push([listTag]);
+              }
+            }
+
+            ir.push(['li', content]);
+          }
+
+          // Close remaining list tags in reverse order
+          while (stack.length > 0) {
+            const closed = stack.pop();
+            ir.push(['/' + closed.tag]);
+          }
+          continue;
+        }
+
+        // 4. Default Paragraph
+        ir.push(['p', block]);
+      }
+
+      return ir;
+    }
+
+    /**
+     * Serializes flat IR tuples into an HTML string with strict HTML5 list nesting.
+     */
+    function serializeFlatIR(ir) {
+      let html = '';
+      let indentLevel = 0;
+      const listStack = [];
+
+      for (const item of ir) {
+        const [tag, content, attrs] = item;
+        const attrStr = attrs ? ' ' + Object.entries(attrs).map(([k, v]) => `${k}="${v}"`).join(' ') : '';
+
+        if (tag === 'ul' || tag === 'ol') {
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<${tag}${attrStr}>\n`;
+          listStack.push({ tag, hasOpenLi: false });
+          indentLevel++;
+        } else if (tag === '/ul' || tag === '/ol') {
+          indentLevel = Math.max(0, indentLevel - 1);
+          const top = listStack.pop();
+          if (top && top.hasOpenLi) {
+            html += `${'  '.repeat(indentLevel + 1)}</li>\n`;
+          }
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<${tag}>\n`;
+        } else if (tag === 'li') {
+          const top = listStack[listStack.length - 1];
+          if (top && top.hasOpenLi) {
+            html += `${'  '.repeat(indentLevel)}</li>\n`;
+          }
+          if (top) top.hasOpenLi = true;
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<li${attrStr}>${escapeHtml(content)}`;
+          // If followed by nested list, don't close </li> immediately; let nested list be its child
+          html += '\n';
+        } else if (tag.startsWith('/')) {
+          indentLevel = Math.max(0, indentLevel - 1);
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<${tag}>\n`;
+        } else if (content === undefined) {
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<${tag}${attrStr}>\n`;
+          indentLevel++;
+        } else {
+          const indent = '  '.repeat(indentLevel);
+          html += `${indent}<${tag}${attrStr}>${escapeHtml(content)}</${tag}>\n`;
+        }
+      }
+
+      while (listStack.length > 0) {
+        const top = listStack.pop();
+        if (top.hasOpenLi) html += '</li>\n';
+        html += `</${top.tag}>\n`;
+      }
+
+      return html.trim();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // -------------------------------------------------------------------------
+    // UI & Walkthrough Controller
+    // -------------------------------------------------------------------------
+
+    const SCENARIOS = [
+      {
+        id: 'nested-lists',
+        title: '3-Level Nested Lists',
+        desc: 'Tests indenting deeper (ul -> ul -> ul) and unwinding back to root depth.',
+        markdown: `- Apple
+  - Gala
+    - Washington Gala
+    - New Zealand Gala
+  - Honeycrisp
+- Orange
+  - Navel
+- Banana`
+      },
+      {
+        id: 'mixed-lists',
+        title: 'Mixed Ordered & Unordered',
+        desc: 'Tests ordered step list containing nested bullet points and subsequent ordered step.',
+        markdown: `1. Preparation
+   - Gather ingredients
+   - Preheat oven to 180C
+2. Cooking
+   - Mix dry ingredients
+   - Bake for 25 minutes
+3. Serving`
+      },
+      {
+        id: 'blockquote-list',
+        title: 'Blockquote with Lists',
+        desc: 'Tests nested block container (blockquote) containing a full multi-level list.',
+        markdown: `> Rules of engagement:
+> - Keep it simple
+>   - No unnecessary dependencies
+>   - Fast execution
+> - Test thoroughly`
+      },
+      {
+        id: 'tight-and-paragraphs',
+        title: 'Headings & Paragraphs Interleaved',
+        desc: 'Tests standard block document structure with mixed headings, paragraphs, and lists.',
+        markdown: `# TinyMarkdown Overview
+
+A tiny modular parser.
+
+- Ultra light
+- Tree-shakable
+- Fast
+
+Designed for modern web applications.`
+      }
+    ];
+
+    const inputEl = document.getElementById('md-input');
+    const irOutputEl = document.getElementById('ir-output');
+    const htmlOutputEl = document.getElementById('html-output');
+    const renderOutputEl = document.getElementById('render-output');
+    const tabsContainer = document.getElementById('scenario-tabs');
+    const descEl = document.getElementById('scenario-desc');
+
+    const inputStats = document.getElementById('input-stats');
+    const irStats = document.getElementById('ir-stats');
+    const htmlStats = document.getElementById('html-stats');
+
+    function update() {
+      const md = inputEl.value;
+      inputStats.textContent = md.length + ' chars';
+
+      const ir = parseToFlatIR(md);
+      irStats.textContent = ir.length + ' tuples';
+
+      // Render IR view
+      irOutputEl.innerHTML = '';
+      let depth = 0;
+      ir.forEach(tuple => {
+        const [tag, content] = tuple;
+        if (tag.startsWith('/')) depth = Math.max(0, depth - 1);
+
+        const row = document.createElement('div');
+        row.className = 'ir-row';
+        row.style.paddingLeft = (depth * 14) + 'px';
+
+        const tagBadge = document.createElement('span');
+        tagBadge.className = 'ir-tag ' + (tag.startsWith('/') ? 'close' : content === undefined ? 'open' : 'block');
+        tagBadge.textContent = tag;
+
+        const contentSpan = document.createElement('span');
+        contentSpan.className = 'ir-content';
+        contentSpan.textContent = content !== undefined ? JSON.stringify(content) : '';
+
+        row.appendChild(tagBadge);
+        if (content !== undefined) row.appendChild(contentSpan);
+        irOutputEl.appendChild(row);
+
+        if (!tag.startsWith('/') && content === undefined) depth++;
+      });
+
+      // Render HTML view
+      const html = serializeFlatIR(ir);
+      htmlOutputEl.textContent = html;
+      htmlStats.textContent = new Blob([html]).size + ' bytes';
+
+      // Browser render
+      renderOutputEl.innerHTML = html;
+    }
+
+    // Initialize tabs
+    SCENARIOS.forEach((scenario, index) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (index === 0 ? ' active' : '');
+      btn.textContent = scenario.title;
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        descEl.textContent = scenario.desc;
+        inputEl.value = scenario.markdown;
+        update();
+      };
+      tabsContainer.appendChild(btn);
+    });
+
+    // Initial load
+    descEl.textContent = SCENARIOS[0].desc;
+    inputEl.value = SCENARIOS[0].markdown;
+    inputEl.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
