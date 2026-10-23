@@ -151,6 +151,10 @@
       background: var(--card-header-bg);
       border-color: var(--border-dark);
     }
+    .dropdown.open .dropdown-btn {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
     .dropdown-menu {
       position: absolute;
       top: calc(100% + 6px);
@@ -165,6 +169,40 @@
     }
     .dropdown.open .dropdown-menu {
       display: block;
+    }
+    .popover-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.825rem;
+      color: var(--text);
+    }
+    .close-popover-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+    .close-popover-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+    .popover-footer {
+      padding: 0.5rem 0.75rem;
+      border-top: 1px solid var(--border);
+      background: var(--card-header-bg);
+      border-bottom-left-radius: 7px;
+      border-bottom-right-radius: 7px;
+    }
+    .popover-footer .btn {
+      width: 100%;
+      text-align: center;
     }
     .menu-item {
       padding: 0.5rem 0.875rem;
@@ -618,6 +656,10 @@
           </button>
           <div class="dropdown-menu modules-popover" id="menu-modules">
             <div class="popover-header">
+              <div class="popover-title-row">
+                <strong>Configure Modules</strong>
+                <button type="button" class="close-popover-btn" id="close-modules" title="Close" aria-label="Close">✕</button>
+              </div>
               <div class="presets-row">
                 <button type="button" class="preset-btn" id="preset-core">Core</button>
                 <button type="button" class="preset-btn" id="preset-basic">Basic</button>
@@ -630,6 +672,9 @@
               </div>
             </div>
             <div class="popover-list" id="module-list"></div>
+            <div class="popover-footer">
+              <button type="button" class="btn primary" id="done-modules">Done</button>
+            </div>
           </div>
         </div>
 

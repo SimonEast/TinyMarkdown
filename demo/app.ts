@@ -438,6 +438,8 @@ function setupDropdowns() {
 
   const modulesDropdown = document.getElementById('dropdown-modules');
   const btnModules = document.getElementById('btn-modules');
+  const closeModulesBtn = document.getElementById('close-modules');
+  const doneModulesBtn = document.getElementById('done-modules');
 
   btnSamples?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -449,6 +451,17 @@ function setupDropdowns() {
     e.stopPropagation();
     samplesDropdown?.classList.remove('open');
     modulesDropdown?.classList.toggle('open');
+  });
+
+  // Explicit Close & Done buttons inside the popover
+  closeModulesBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    modulesDropdown?.classList.remove('open');
+  });
+
+  doneModulesBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    modulesDropdown?.classList.remove('open');
   });
 
   // Sample items
@@ -463,15 +476,23 @@ function setupDropdowns() {
     });
   });
 
-  // Prevent clicks inside modules popover from closing it
-  document.getElementById('menu-modules')?.addEventListener('click', (e) => {
-    e.stopPropagation();
+  // Close dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node;
+    if (modulesDropdown && !modulesDropdown.contains(target)) {
+      modulesDropdown.classList.remove('open');
+    }
+    if (samplesDropdown && !samplesDropdown.contains(target)) {
+      samplesDropdown.classList.remove('open');
+    }
   });
 
-  // Close dropdowns on outside click
-  document.addEventListener('click', () => {
-    samplesDropdown?.classList.remove('open');
-    modulesDropdown?.classList.remove('open');
+  // Close dropdowns on Escape key press
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modulesDropdown?.classList.remove('open');
+      samplesDropdown?.classList.remove('open');
+    }
   });
 }
 
