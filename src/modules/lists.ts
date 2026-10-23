@@ -128,4 +128,50 @@ export const lists: Plugin = [
       return result;
     },
   },
+  {
+    phase: 'render',
+    priority: 50,
+    transform: fixListNesting,
+  },
 ];
+
+/**
+ * Post-processes serialized HTML to ensure strict HTML5 list nesting
+ * (`<li>Parent<ul><li>Child</li></ul></li>`).
+ * Delays closing `</li>` when immediately followed by a child list container.
+ *
+ * Subpattern breakdown:
+ * - /^<[uo]l[ >]/: Matches opening `<ul>` or `<ol>` tag with boundary.
+ * - /^<\/[uo]l>/: Matches closing `</ul>` or `</ol>` tag.
+ */
+function fixListNesting(html: string): string {
+  if (!html.includes('<ul') && !html.includes('<ol')) return html;
+
+  const lines = html.split('\n');
+  const result: string[] = [];
+  const liStack: number[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (/^<[uo]l[ >]/.test(trimmed)) {
+      if (result.length > 0 && result[result.length - 1].endsWith('</li>')) {
+        result[result.length - 1] = result[result.length - 1].slice(0, -5);
+        liStack.push(1);
+      } else {
+        liStack.push(0);
+      }
+      result.push(line);
+    } else if (/^<\/[uo]l>/.test(trimmed)) {
+      result.push(line);
+      if (liStack.pop()) {
+        result.push('</li>');
+      }
+    } else {
+      result.push(line);
+    }
+  }
+
+  return result.join('\n');
+}
