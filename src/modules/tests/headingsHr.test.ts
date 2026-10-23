@@ -1,0 +1,136 @@
+import { describe, expect, test } from 'vitest';
+import { tinyMarkdown } from '../../engine';
+import { headings } from '../headings';
+import { hr } from '../hr';
+import { bold } from '../bold';
+import { italics } from '../italics';
+import { links } from '../links';
+
+describe('headings plugin', () => {
+  const md = tinyMarkdown(headings);
+
+  //---- Happy path ATX headings ----
+  test.each([
+    ['# Heading 1', '<h1>Heading 1</h1>'],
+    ['## Heading 2', '<h2>Heading 2</h2>'],
+    ['### Heading 3', '<h3>Heading 3</h3>'],
+    ['#### Heading 4', '<h4>Heading 4</h4>'],
+    ['##### Heading 5', '<h5>Heading 5</h5>'],
+    ['###### Heading 6', '<h6>Heading 6</h6>'],
+    // Closing hashes
+    ['# Heading 1 #', '<h1>Heading 1</h1>'],
+    ['## Heading 2 ##', '<h2>Heading 2</h2>'],
+    ['### Heading 3 ##########', '<h3>Heading 3</h3>'],
+    // Heading with internal hash
+    ['### Heading with # inside ###', '<h3>Heading with # inside</h3>'],
+    // Empty heading
+    ['# ', '<h1></h1>'],
+  ])('parses valid heading: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Non-headings / edge cases ----
+  test.each([
+    ['#NoSpace', '<p>#NoSpace</p>'],
+    ['####### SevenHashes', '<p>####### SevenHashes</p>'],
+    ['Just a paragraph', '<p>Just a paragraph</p>'],
+  ])('ignores non-headings: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test('interleaved adjacent headings and paragraphs without blank lines', () => {
+    const input = '# Heading 1\n## Heading 2\nParagraph text';
+    expect(md(input).html()).toBe(
+      '<h1>Heading 1</h1>\n<h2>Heading 2</h2>\n<p>Paragraph text</p>'
+    );
+  });
+
+  test('heading preceding paragraph', () => {
+    const input = '# Title\nBody text directly under';
+    expect(md(input).html()).toBe(
+      '<h1>Title</h1>\n<p>Body text directly under</p>'
+    );
+  });
+
+  test('paragraph preceding heading', () => {
+    const input = 'Intro text\n# Section Title';
+    expect(md(input).html()).toBe(
+      '<p>Intro text</p>\n<h1>Section Title</h1>'
+    );
+  });
+});
+
+describe('hr plugin', () => {
+  const md = tinyMarkdown(hr);
+
+  test.each([
+    ['---', '<hr>'],
+    ['***', '<hr>'],
+    ['___', '<hr>'],
+    ['- - -', '<hr>'],
+    ['* * *', '<hr>'],
+    ['_ _ _', '<hr>'],
+    ['  -  -  -  ', '<hr>'],
+    ['-------------------', '<hr>'],
+    ['*******************', '<hr>'],
+    ['___________________', '<hr>'],
+  ])('parses horizontal rule: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test.each([
+    ['--', '<p>--</p>'],
+    ['**', '<p>**</p>'],
+    ['__', '<p>__</p>'],
+    ['-*-', '<p>-*-</p>'],
+    ['---text', '<p>---text</p>'],
+  ])('ignores invalid horizontal rules: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test('adjacent hr without blank lines', () => {
+    const input = 'Paragraph before\n---\nParagraph after';
+    expect(md(input).html()).toBe(
+      '<p>Paragraph before</p>\n<hr>\n<p>Paragraph after</p>'
+    );
+  });
+});
+
+describe('headings and hr integration', () => {
+  const md = tinyMarkdown(headings, hr, bold, italics, links);
+
+  test('supports inline formatting in headings', () => {
+    const input = '# **Bold** and *Italic* [Link](https://example.com)';
+    expect(md(input).html()).toBe(
+      '<h1><strong>Bold</strong> and <em>Italic</em> <a href="https://example.com">Link</a></h1>'
+    );
+  });
+
+  test('full document with headings, paragraphs, and divider rules', () => {
+    const doc = [
+      '# Document Title',
+      '',
+      'First introduction paragraph.',
+      '',
+      '---',
+      '',
+      '## Subtitle',
+      '',
+      'Second paragraph.',
+    ].join('\n');
+
+    const res = md(doc);
+    expect(res.html()).toBe(
+      '<h1>Document Title</h1>\n<p>First introduction paragraph.</p>\n<hr>\n<h2>Subtitle</h2>\n<p>Second paragraph.</p>'
+    );
+
+    // Verify IR structure directly
+    expect(res.ir).toEqual([
+      ['h1', 'Document Title', undefined],
+      ['p', 'First introduction paragraph.', undefined],
+      ['hr', undefined, undefined],
+      ['h2', 'Subtitle', undefined],
+      ['p', 'Second paragraph.', undefined],
+    ]);
+  });
+});

@@ -4,6 +4,8 @@
  */
 
 export { tinyMarkdown } from './engine';
+export { headings } from './modules/headings';
+export { hr } from './modules/hr';
 export { inlineCode } from './modules/inlineCode';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
