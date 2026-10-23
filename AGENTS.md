@@ -30,7 +30,7 @@ Read [coding style.md](../.agents/coding style.md) before writing any code.
 
 ## Writing tests
 You MUST review [testing.md](../.agents/testing.md) when writing new tests.
-- For UI components, verify real computed styles and user interaction flows using the headless browser suite (`npm run test:ui`). Never rely on class name checks alone.
+- For UI components, verify real computed styles and user interaction flows using the headless browser suite (`npm run test:ui`). Never rely on class name checks alone (see [UI verification memory](../.agents/memory/failures/ui-verification.md)).
 
 ## Agent skills
 
