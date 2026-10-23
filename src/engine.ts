@@ -9,7 +9,7 @@ import type {
   Plugin,
   RenderHook,
 } from './types';
-import { escapeHtml } from './utils';
+import { escapeAttr, escapeHtml } from './utils';
 
 /**
  * Serializes Intermediate Representation (IR) tuples into an HTML string.
@@ -24,7 +24,7 @@ function serializeIR(blocks: IRTuple[]): string {
       const attrStr = attrs
         ? ' ' +
           Object.entries(attrs)
-            .map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`)
+            .map(([k, v]) => `${k}="${escapeAttr(String(v))}"`)
             .join(' ')
         : '';
       if (tag.startsWith('/')) return `<${tag}>`;

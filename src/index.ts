@@ -8,7 +8,9 @@ export { inlineCode } from './modules/inlineCode';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { brs } from './modules/brs';
-export { escapeHtml } from './utils';
+export { links } from './modules/links';
+export { images } from './modules/images';
+export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export type {
   IRTuple,
   TagName,
