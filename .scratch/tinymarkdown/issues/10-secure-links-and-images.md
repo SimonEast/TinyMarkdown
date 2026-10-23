@@ -49,3 +49,7 @@ Implement the `links` and `images` modules with strict security enforcement. Par
 ## Code improvement opportunities
 
 - Could support reference-style links (`[text][ref]`) in a future optional extension module if requested by users.
+
+## Standards Cleanups Applied
+- **Regex Subpattern Documentation**: Documented subpattern breakdowns for `SAFE_PROTOCOLS` in `src/utils.ts`.
+- **Attribute Formatting Deduplication**: Extracted `formatTitleAttr(rawTitle: string | undefined): string` into `src/utils.ts` and reused it across `src/modules/links.ts` and `src/modules/images.ts`, reducing code duplication and standardizing title quote unescaping.

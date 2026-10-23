@@ -62,3 +62,6 @@ Implement inline text styling modules: `bold`, `italics`, and `brs`. Each module
 
 - Intraword emphasis rules (e.g. `foo_bar_baz` in snake_case identifiers) can be supported via word-boundary checks if CommonMark-style intraword suppression is desired in future extensions.
 
+## Standards Cleanups Applied
+- **Regex Subpattern Breakdown Documentation**: Added comprehensive subpattern breakdown comments for `TRIPLE_ASTERISK_REGEX`, `TRIPLE_UNDERSCORE_REGEX`, `DOUBLE_ASTERISK_REGEX`, and `DOUBLE_UNDERSCORE_REGEX` in `src/modules/bold.ts`, matching the project's coding standards.
+

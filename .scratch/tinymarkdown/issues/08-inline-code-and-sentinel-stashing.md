@@ -62,3 +62,6 @@ Implement the `inlineCode` module that shields inline backticked code (`` `code`
 - CommonMark specifies that backtick strings inside code spans can be arbitrarily long (e.g. ```` ```` `foo` ```` ````). Our linear regex `/(`+)([\s\S]*?)\1(?!`)/g` supports arbitrary backtick depths efficiently.
 - In future, if syntax highlighting is desired for inline code spans with language tags (e.g. ``` `js:const x = 1;` ```), an optional adapter can hook into this stashing mechanism.
 
+## Standards Cleanups Applied
+- **Removed Unused `getStash`**: Pruned `getStash(index)` from `ParseContext` (`src/types.ts`) and `src/engine.ts`. Sentinel tokens (`\u001A${index}\u001A`) are restored automatically in the pipeline serialization step; removing the uncalled retrieval method saved bundle bytes and simplified the context contract to `{ stash(html: string): string }`.
+

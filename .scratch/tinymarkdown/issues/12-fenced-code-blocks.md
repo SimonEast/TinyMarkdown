@@ -41,3 +41,6 @@ Implement the `codeBlocks` block module for fenced code blocks (```` ``` ```` or
 
 - Indented code blocks (4 spaces) could be added as an optional module if legacy markdown support is needed.
 - Code block line numbering or copy buttons could be supported as opt-in render hooks.
+
+## Standards Cleanups Applied
+- **Test Suite Refactoring**: Consolidated repeated individual unit assertions into a single tabular `test.each()` in `src/modules/tests/codeBlocks.test.ts`, conforming to testing guidelines (`testing.md`).
