@@ -84,14 +84,38 @@ Indented code block (requires Indented Code module):
     const y = 20;
     console.log(x + y);`,
 
-  security: `# Security & XSS Penetration Tests
+  security: `# HTML Whitelist & Security Demonstration
 
-Raw HTML tags are neutralized by default in Phase 4:
+### 1. Safe Semantic HTML (Requires "HTML Whitelist" Module)
+> *Tip: Enable "HTML Whitelist" in the Modules dropdown above to render these tags live!*
+
+Keyboard shortcuts: Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to copy, or <kbd>Cmd</kbd> + <kbd>V</kbd> to paste.
+
+Highlighted text: Use <mark>this highlighted note</mark> for emphasis.
+
+Collapsible details widget:
+<details open>
+<summary>System Specifications</summary>
+Supports semantic HTML elements:
+- <sub>subscript</sub> and <sup>superscript</sup>
+- <del>deleted text</del> and <ins>inserted text</ins>
+- Safe formatting: <b class="highlight">bold with class</b>
+</details>
+
+---
+
+### 2. Neutralized Malicious Code (Neutralized by default in Phase 4)
+Dangerous script execution is safely escaped:
 <script>alert('xss')</script>
+
+Malicious inline handlers are stripped:
 <img src="x" onerror="alert(1)">
+<b onclick="alert('hack')">Unsafe Event Handler</b>
+
+Unsafe iframe embeds:
 <iframe src="https://malicious.example.com"></iframe>
 
-Dangerous protocol URLs are stripped to plain text:
+Dangerous protocol URLs are neutralized:
 [Dangerous Javascript Link](javascript:alert(1))
 [VBScript Link](vbscript:msgbox(1))
 [Data URI Link](data:text/html,<script>alert(1)</script>)
