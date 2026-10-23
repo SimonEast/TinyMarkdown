@@ -87,6 +87,7 @@ Create an interactive testing UI styled after the early prototype (`flat-ir-nest
    - Removed the bulky horizontal `.controls-panel` to maximize vertical editing space.
    - Added **Samples** dropdown in header right for quick scenario switching.
    - Added **Enabled Modules** popover dropdown with quick preset buttons (`Core`, `Basic`, `Standard`, `All`), individual checkboxes with category tags, individual module gzip sizes, and dynamic total bundle size calculation.
+   - Resolved dropdown dismiss behavior: Added explicit `✕` close button, "Done" button at bottom of popover, `Escape` key dismiss, and robust outside-click detection using `!dropdown.contains(target)` instead of aggressive `stopPropagation`.
 4. **Dynamic Module Discovery & Build Stats Automation**:
    - `demo/modules-registry.ts`: Dynamically discovers all exported modules from `src/index.ts`, automatically adding new modules to the UI without manual code changes.
    - `scripts/verify-size.mjs`: Automatically measures individual module sizes and writes `demo/build-stats.json` on every build/size run, keeping UI size stats synchronized.
