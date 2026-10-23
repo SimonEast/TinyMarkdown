@@ -13,20 +13,39 @@ import { escapeAttr, escapeHtml } from './utils';
 
 /**
  * Serializes Intermediate Representation (IR) tuples into an HTML string.
- * Completely tag-agnostic:
+ * Completely tag-agnostic while ensuring strict HTML5 list nesting:
  * - Tags starting with '/' render as closing tags: `</tag>`
  * - Undefined content renders as opening container tags: `<tag>`
  * - Defined content renders as full elements: `<tag>content</tag>`
+ * - For `<li>` followed by child list container (`<ul>`/`<ol>`), leaves `<li>` unclosed
+ *   until child container closes, producing strict HTML5 `<li>Parent<ul>...</ul></li>`.
  */
 function serializeIR(blocks: IRTuple[]): string {
+  const nestedInLi: boolean[] = [];
   return blocks
-    .map(([tag, content, attrs]) => {
+    .map(([tag, content, attrs], i) => {
       const attrStr = attrs
         ? ' ' +
           Object.entries(attrs)
             .map(([k, v]) => `${k}="${escapeAttr(String(v))}"`)
             .join(' ')
         : '';
+
+      if (tag === 'ul' || tag === 'ol') {
+        nestedInLi.push(blocks[i - 1]?.[0] === 'li');
+        return `<${tag}${attrStr}>`;
+      }
+      if (tag === '/ul' || tag === '/ol') {
+        const inLi = nestedInLi.pop();
+        return inLi ? `<${tag}>\n</li>` : `<${tag}>`;
+      }
+      if (tag === 'li') {
+        const nextTag = blocks[i + 1]?.[0];
+        const hasChildList = nextTag === 'ul' || nextTag === 'ol';
+        return hasChildList
+          ? `<li${attrStr}>${content}`
+          : `<li${attrStr}>${content}</li>`;
+      }
       if (tag.startsWith('/')) return `<${tag}>`;
       if (content === undefined) return `<${tag}${attrStr}>`;
       return `<${tag}${attrStr}>${content}</${tag}>`;

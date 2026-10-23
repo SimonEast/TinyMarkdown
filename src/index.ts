@@ -8,6 +8,7 @@ export { codeBlocks } from './modules/codeBlocks';
 export { blockquotes } from './modules/blockquotes';
 export { headings } from './modules/headings';
 export { hr } from './modules/hr';
+export { lists } from './modules/lists';
 export { inlineCode } from './modules/inlineCode';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
