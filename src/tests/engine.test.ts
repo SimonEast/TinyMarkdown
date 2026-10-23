@@ -73,12 +73,12 @@ describe('tinyMarkdown core engine', () => {
     test('Inline hooks transform text-bearing blocks in priority order', () => {
       const step1Hook: InlineHook = {
         phase: 'inline',
-        priority: 10,
+        priority: 70,
         transform: (text) => text.replace(/world/g, 'earth'),
       };
       const step2Hook: InlineHook = {
         phase: 'inline',
-        priority: 20,
+        priority: 80,
         transform: (text) => text.replace(/earth/g, '<strong>earth</strong>'),
       };
 

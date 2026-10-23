@@ -4,6 +4,7 @@
  */
 
 export { tinyMarkdown } from './engine';
+export { inlineCode } from './modules/inlineCode';
 export type {
   IRTuple,
   TagName,
@@ -17,4 +18,5 @@ export type {
   Plugin,
   ParserResult,
   ParserInstance,
+  ParseContext,
 } from './types';

@@ -3,6 +3,7 @@ import type {
   Hook,
   InlineHook,
   IRTuple,
+  ParseContext,
   ParserInstance,
   ParserResult,
   Plugin,
@@ -162,6 +163,10 @@ export function tinyMarkdown(
   inlineHooks.sort(byPriority);
   renderHooks.sort(byPriority);
 
+  // Split inline hooks into pre-escape (priority < 50) and post-escape (priority >= 50)
+  const preInlineHooks = inlineHooks.filter((h) => h.priority < 50);
+  const postInlineHooks = inlineHooks.filter((h) => h.priority >= 50);
+
   // Step 3: Define parser runner
   const parse = function (input: string): ParserResult {
     // Handle nullish and non-string inputs
@@ -172,6 +177,19 @@ export function tinyMarkdown(
     if (!raw.trim()) {
       return { html: () => '', toString: () => '', ir: [] };
     }
+
+    // Per-render request context and stash for protected sentinels
+    const stashList: string[] = [];
+    const context: ParseContext = {
+      stash(html: string): string {
+        const idx = stashList.length;
+        stashList.push(html);
+        return `\u001A${idx}\u001A`;
+      },
+      getStash(index: number): string | undefined {
+        return stashList[index];
+      },
+    };
 
     // Pipeline Phase 1: Input Normalization (CRLF -> LF and trim)
     const normalized = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
@@ -185,6 +203,16 @@ export function tinyMarkdown(
       blocks = hook.transform(blocks);
     }
 
+    // Pipeline Phase 3: Sentinel Stashing (Pre-Escape Inline Hooks, e.g. inlineCode)
+    for (const hook of preInlineHooks) {
+      blocks = blocks.map(([tag, content, attrs]) => {
+        if (tag !== 'pre' && typeof content === 'string') {
+          return [tag, hook.transform(content, context), attrs];
+        }
+        return [tag, content, attrs];
+      });
+    }
+
     // Pipeline Phase 4: Pre-Inline Base Escaping (Secure by Default)
     // Escape all raw < and > in text-bearing tuples, protecting against XSS
     blocks = blocks.map(([tag, content, attrs]) => {
@@ -194,11 +222,11 @@ export function tinyMarkdown(
       return [tag, content, attrs];
     });
 
-    // Pipeline Phase 5: Inline Phase Hooks
-    for (const hook of inlineHooks) {
+    // Pipeline Phase 5: Standard Inline Phase Hooks (Bold, Italics, Links)
+    for (const hook of postInlineHooks) {
       blocks = blocks.map(([tag, content, attrs]) => {
         if (tag !== 'pre' && typeof content === 'string') {
-          return [tag, hook.transform(content), attrs];
+          return [tag, hook.transform(content, context), attrs];
         }
         return [tag, content, attrs];
       });
@@ -206,6 +234,11 @@ export function tinyMarkdown(
 
     // Pipeline Phase 6: HTML Serialization
     let html = serializeIR(blocks);
+
+    // Restore stashed sentinels (\u001A<index>\u001A)
+    if (stashList.length > 0) {
+      html = html.replace(/\u001A(\d+)\u001A/g, (_, idx) => stashList[Number(idx)] ?? '');
+    }
 
     // Pipeline Phase 6b: Render Phase Hooks
     for (const hook of renderHooks) {

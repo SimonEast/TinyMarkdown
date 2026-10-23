@@ -47,12 +47,35 @@ export interface BlockHook {
 }
 
 /**
+ * Per-render parsing context provided to hooks for stashing sentinels
+ * and accessing request-scoped data.
+ */
+export interface ParseContext {
+  /**
+   * Stores pre-escaped or trusted HTML in the request stash and returns
+   * a non-colliding sentinel token (`\u001A${index}\u001A`).
+   *
+   * @param html - Pre-escaped or trusted HTML string
+   * @returns Sentinel marker string
+   */
+  stash(html: string): string;
+
+  /**
+   * Retrieves a previously stashed HTML string by index.
+   *
+   * @param index - Index in the stash array
+   * @returns Stashed HTML string or undefined
+   */
+  getStash(index: number): string | undefined;
+}
+
+/**
  * Inline phase hook: pure string transformation mapped across text-bearing block tuples.
  */
 export interface InlineHook {
   phase: 'inline';
   priority: number;
-  transform: (text: string) => string;
+  transform: (text: string, context: ParseContext) => string;
 }
 
 /**
