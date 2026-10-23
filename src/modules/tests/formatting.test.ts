@@ -15,6 +15,8 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Bold with surrounding text', 'Hello **world** today', '<p>Hello <strong>world</strong> today</p>'],
       ['Multiple bold in same line', '**one** and **two**', '<p><strong>one</strong> and <strong>two</strong></p>'],
       ['Unmatched double asterisks', '**not bold', '<p>**not bold</p>'],
+      ['Intraword double underscores suppressed', 'foo__bar__baz', '<p>foo__bar__baz</p>'],
+      ['Double underscore bold with punctuation', '(__bold__)', '<p>(<strong>bold</strong>)</p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
@@ -29,6 +31,10 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Italics with surrounding text', 'Hello *world* today', '<p>Hello <em>world</em> today</p>'],
       ['Multiple italics in same line', '*one* and *two*', '<p><em>one</em> and <em>two</em></p>'],
       ['Unmatched single asterisk', '*not italic', '<p>*not italic</p>'],
+      ['Intraword underscores suppressed', 'foo_bar_baz', '<p>foo_bar_baz</p>'],
+      ['Underscore with punctuation', '(_parenthesized_)', '<p>(<em>parenthesized</em>)</p>'],
+      ['Underscore followed by punctuation', '_hello_!', '<p><em>hello</em>!</p>'],
+      ['Asterisks allow intraword emphasis', 'foo*bar*baz', '<p>foo<em>bar</em>baz</p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });

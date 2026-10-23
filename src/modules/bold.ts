@@ -2,12 +2,14 @@ import type { Plugin } from '../types';
 
 /**
  * Matches triple or double asterisks/underscores for bold and bold-italic.
+ * Uses word-boundary checks (\b) on underscore delimiters to avoid false bolding
+ * in code identifiers (e.g. `foo__bar__baz`).
  * Strict negated character classes prevent catastrophic backtracking (ReDoS safe).
  */
 const TRIPLE_ASTERISK_REGEX = /\*\*\*([^*]+?)\*\*\*/g;
-const TRIPLE_UNDERSCORE_REGEX = /___([^_]+?)___/g;
+const TRIPLE_UNDERSCORE_REGEX = /\b___([^_]+?)___\b/g;
 const DOUBLE_ASTERISK_REGEX = /\*\*([^*]+?)\*\*/g;
-const DOUBLE_UNDERSCORE_REGEX = /__([^_]+?)__/g;
+const DOUBLE_UNDERSCORE_REGEX = /\b__([^_]+?)__\b/g;
 
 /**
  * Bold text plugin module.
