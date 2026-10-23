@@ -1,8 +1,8 @@
-# Wayfinder Map: TinyMarkdown Core & Standard Modules
+# Wayfinder Map: TinyMarkdown Core & Extended Modules
 
 ## Destination
 
-A comprehensive technical specification ([spec.md](spec.md)) defining TinyMarkdown's core pipeline, Intermediate Representation (IR), module plugin contract, and API design, followed by an actionable implementation roadmap to achieve a working v1 with commonly required modules. (Completed)
+Design specifications and architectural decisions for TinyMarkdown's advanced extended modules (GFM Tables, Loose/Tight Lists, and Footnotes), preserving ultra-lean bundle size and 100% modular isolation.
 
 ## Notes
 
@@ -22,11 +22,9 @@ A comprehensive technical specification ([spec.md](spec.md)) defining TinyMarkdo
 
 ## Not yet specified
 
-- **List parsing edge cases and CommonMark differences**: Handling loose vs tight lists, multi-line items without blank lines, mixing ordered and unordered lists, and documenting deliberate deviations from full CommonMark.
-- **Table syntax and alignment**: Parsing pipe tables, column alignments (`:---:`, `---:`), and headerless table variations into flat IR tuples.
 - **Mix of HTML and Markdown (`markdown=1`)**: Rules for interleaving raw HTML block elements with markdown blocks, and parsing inner markdown when `markdown=1` is specified without pulling in an HTML parser.
-- **Footnotes reference and definition tracking**: Mechanism for collecting inline footnote references `[^1]` while accumulating footnote definitions to render in a definition list block at document end.
-- **Size budget & bundle verification tooling**: Automated bundle size measurement and linting (e.g. `size-limit`) to enforce strict size thresholds in CI.
+- **Task lists (`- [x]`) and Definition lists (`<dl>`, `<dt>`, `<dd>`)**: Extended list formatting and metadata representations in flat IR.
+- **Mathematical equations / LaTeX rendering ($...$ and $$...$$)**: Sentinel stashing for math delimiters and KaTeX/MathJax compatibility.
 
 ## Out of scope
 
