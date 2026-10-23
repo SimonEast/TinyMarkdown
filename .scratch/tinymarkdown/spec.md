@@ -49,14 +49,14 @@ List items stay single tuples `['li', 'Item text']`. A stack-aware serializer au
 
 ## 3. Multi-Phase Pipeline
 
-Execution follows a deterministic 5-stage lifecycle:
+Execution follows a deterministic 6-stage lifecycle, guaranteeing that all user-supplied raw HTML is neutralized before formatting rules execute:
 
 ```
 [Markdown Input String]
           │
           ▼
 ┌─────────────────────────┐
-│ 1. Block Partitioning   │  Splits by `\n\s*\n` into raw `['p', text]` blocks
+│ 1. Input Normalization  │  Normalizes `\r\n` -> `\n`, splits by `\n\s*\n` into raw `['p', text]`
 └─────────────────────────┘
           │
           ▼
@@ -71,12 +71,17 @@ Execution follows a deterministic 5-stage lifecycle:
           │
           ▼
 ┌─────────────────────────┐
-│ 4. Inline Phase Hooks   │  Maps `string => string` over text-bearing block tuples (Bold, Italic, Link)
+│ 4. Pre-Inline Escaping  │  Base Escaping: converts remaining `<` and `>` into `&lt;` and `&gt;`
 └─────────────────────────┘
           │
           ▼
 ┌─────────────────────────┐
-│ 5. Render & Restore     │  Serializes IR to HTML and restores stashed sentinels
+│ 5. Inline Phase Hooks   │  Maps `string => string` over text-bearing block tuples (Bold, Italic, Link)
+└─────────────────────────┘
+          │
+          ▼
+┌─────────────────────────┐
+│ 6. Render & Restore     │  Serializes IR to HTML5 and restores stashed sentinels
 └─────────────────────────┘
           │
           ▼
@@ -87,7 +92,12 @@ Execution follows a deterministic 5-stage lifecycle:
 - Prevents subsequent inline rules (like `**bold**` or `[links](url)`) from corrupting code contents.
 - Delimiter: ASCII 26 Substitute character (`\u001A${index}\u001A`).
 - Inline code spans are escaped (`&`, `<`, `>`) immediately when stashed and wrapped in `<code>...</code>`.
-- During Phase 5 (Render), `\u001A(\d+)\u001A` is restored directly without re-escaping.
+- During Phase 6 (Render), `\u001A(\d+)\u001A` is restored directly without re-escaping.
+
+### 3.2 Pre-Inline Base Escaping (Secure by Default)
+- In Phase 4, the core engine transforms all remaining `<` and `>` into `&lt;` and `&gt;` across text-bearing block tuples (`p`, `li`, `h1`-`h6`, `blockquote`).
+- Any user-typed `<script>`, `<iframe>`, or `<img onerror=...>` is immediately rendered harmless as plain text.
+- Inline plugins in Phase 5 only generate trusted HTML tags (`<strong>`, `<em>`, `<a>`, `<img />`), preventing double-escaping.
 
 ---
 
@@ -178,11 +188,45 @@ Configured in `package.json`:
 
 ---
 
-## 7. Security & Entity Handling
+## 7. Security Architecture & Threat Model
 
-1. **No Browser DOM APIs for Decoding**: Avoids mutation XSS (mXSS) via `textarea.innerHTML`, data loss on `</textarea>`, and SSR hydration mismatches.
-2. **Deterministic Regex Decoding**: Core handles the 6 primary entities (`&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&nbsp;`) plus full numeric decimal/hex code points with Unicode `\uFFFD` fallback.
-3. **Pluggable Named Entities**: Full WHATWG 2,125 named character references table is available via an optional plugin (`@tinymarkdown/plugin-entities`), keeping the core under size budget.
+TinyMarkdown is **secure by default**. It is designed to safely parse untrusted, arbitrary user input without requiring third-party HTML sanitizers for baseline safety.
+
+### 7.1 Secure by Default Baseline
+1. **Raw HTML Neutralization**: All user-supplied `<` and `>` characters outside protected code blocks are neutralized into `&lt;` and `&gt;` during Phase 4 (Pre-Inline Escaping). `<script>`, `<iframe style="...">`, `<object>`, and `<svg onload="...">` are rendered as harmless plain text.
+2. **Safe Link Protocol Allowlist**:
+   - The `links` module validates destination URLs against an allowlist of safe schemes: `http:`, `https:`, `mailto:`, `tel:`, `#anchor`, or relative paths (`/`, `./`, `../`).
+   - Disallowed protocols (`javascript:`, `vbscript:`, `data:text/html`, etc.) are stripped: the link wrapper `<a href="...">` is omitted, rendering **only the inner plain text** (e.g., `[Click me](javascript:alert(1))` renders safely as `Click me`).
+3. **Attribute Breakout Prevention**:
+   - URL targets and titles inside `<a href="...">` and `<img src="..." alt="...">` are strictly attribute-escaped (`"` -> `&quot;`, `&` -> `&amp;`), preventing quote breakouts (e.g. `[link](https://x.com" onmouseover="...)`).
+4. **ReDoS (Regular Expression Denial of Service) Immunity**:
+   - All parser regexes must strictly avoid nested quantifiers (`(a+)+`).
+   - Use non-backtracking negated character sets (`[^*]+`, `[^\]]+`, `[^)]+`) to ensure linear-time $O(n)$ parsing performance even against adversarial deeply-nested inputs.
+5. **Universal Entity Decoding**:
+   - No browser DOM APIs (`textarea.innerHTML`, `DOMParser`) are used, eliminating mutation XSS (mXSS) and SSR hydration mismatches.
+   - Core handles the 6 essential entities (`&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, `&nbsp;`) plus full numeric decimal/hex code points with Unicode `\uFFFD` fallback.
+
+### 7.2 Opt-in HTML Whitelist Plugin (`htmlWhitelist`)
+For use cases requiring specific HTML tags (e.g. `<kbd>`, `<details>`, `<b>`, `<span>`), TinyMarkdown provides an optional plugin:
+
+```javascript
+import { tinyMarkdown, htmlWhitelist } from 'tinymarkdown';
+
+const md = tinyMarkdown(
+  htmlWhitelist({
+    tags: ['b', 'i', 'kbd', 'details', 'summary', 'mark', 'del', 'ins'],
+    attributes: ['class', 'title', 'open']
+  })
+);
+```
+
+#### How `htmlWhitelist` Works:
+1. Registers an early block/inline hook running **before** Phase 4 (Pre-Inline Escaping).
+2. Scans for tags matching the configured whitelist.
+3. Validates attributes, strictly stripping event handlers (`on*`), `style`, or `javascript:` URLs.
+4. Stashes valid allowed tags into safe sentinels (`\u001A...`).
+5. Phase 4 automatically escapes all remaining disallowed tags (e.g. `<script>`, `<iframe>`) to `&lt;` and `&gt;`.
+6. Phase 6 (Render) restores the whitelisted HTML tags intact.
 
 ---
 
@@ -190,13 +234,14 @@ Configured in `package.json`:
 
 ### Step 1: Engine Foundation & Build Setup
 - Set up Vite / TypeScript build config producing ESM & CJS with `.d.ts`.
-- Implement `core/engine.ts` (pipeline runner, sentinel stasher, stack-aware HTML5 serializer).
-- Unit tests for core engine runner.
+- Set `"sideEffects": false` in `package.json`.
+- Implement `core/engine.ts` (input normalizer, pipeline runner, sentinel stasher, base pre-inline escaper, stack-aware HTML5 serializer).
+- Unit tests for core engine runner and security escaping.
 
 ### Step 2: Inline Modules
 - Implement `modules/inlineCode.ts` (sentinel stasher hook).
 - Implement `modules/bold.ts`, `modules/italics.ts`.
-- Implement `modules/links.ts` and `modules/images.ts`.
+- Implement `modules/links.ts` (with protocol allowlist & attribute escaping) and `modules/images.ts`.
 - Implement `modules/brs.ts`.
 
 ### Step 3: Block Modules
@@ -206,7 +251,11 @@ Configured in `package.json`:
 - Implement `modules/lists.ts` (ordered + unordered with nested indentation).
 - Implement `modules/hr.ts`.
 
-### Step 4: Presets & Packaging
+### Step 4: Security & Extension Plugins
+- Implement `modules/htmlWhitelist.ts` (opt-in safe tag/attribute stashing).
+- Comprehensive XSS and ReDoS attack vector security test suite.
+
+### Step 5: Presets & Packaging
 - Implement `presets/basic.ts` and `presets/standard.ts`.
 - Configure `package.json` subpath exports and bundle size tracking (`size-limit`).
 - Complete integration tests and verification.
