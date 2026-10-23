@@ -5,6 +5,10 @@
 
 export { tinyMarkdown } from './engine';
 export { inlineCode } from './modules/inlineCode';
+export { bold } from './modules/bold';
+export { italics } from './modules/italics';
+export { brs } from './modules/brs';
+export { escapeHtml } from './utils';
 export type {
   IRTuple,
   TagName,

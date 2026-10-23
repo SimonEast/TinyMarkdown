@@ -1,17 +1,5 @@
 import type { Plugin } from '../types';
-
-/**
- * Escapes raw HTML syntax characters in code content.
- *
- * @param str - Untrusted code text
- * @returns Escaped string
- */
-function escapeCode(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+import { escapeHtml } from '../utils';
 
 /**
  * Matches inline code spans surrounded by one or more backticks.
@@ -58,7 +46,7 @@ export const inlineCode: Plugin = [
         }
 
         // Step 3: Escape HTML characters and stash as a sentinel
-        const escaped = escapeCode(content);
+        const escaped = escapeHtml(content);
         return context.stash(`<code>${escaped}</code>`);
       });
     },

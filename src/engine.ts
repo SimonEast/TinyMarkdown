@@ -9,17 +9,7 @@ import type {
   Plugin,
   RenderHook,
 } from './types';
-
-/**
- * Escapes raw HTML syntax characters in untrusted user text.
- * Converts &, <, and > into their corresponding safe HTML entities.
- */
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
+import { escapeHtml } from './utils';
 
 /**
  * Serializes Intermediate Representation (IR) tuples into an HTML string.
