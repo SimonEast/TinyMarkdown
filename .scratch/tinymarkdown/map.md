@@ -10,6 +10,7 @@ Design specifications and architectural decisions for TinyMarkdown's advanced ex
 - Core philosophy: Ultra-minimal core (< 500 bytes budget), modular opt-in extensions, zero runtime dependencies. Keep it light: cut fat ruthlessly, prefer clean functional primitives (filter/map/flat), and avoid speculative abstractions or procedural overengineering.
 - Relevant skills: `prototype`, `grilling`, `domain-modeling`, `research`.
 - Standing preferences: Flat IR tuples `['tag', 'content', attrs]`, multi-phase pipeline (Block -> Sentinel Stash -> Inline -> Render), sentinel stashing for protected code.
+- Extension reference: MultiMarkdown (MultiMD) serves as the primary syntax reference standard for extensions outside CommonMark/GFM to ensure portability.
 
 ## Decisions so far
 
