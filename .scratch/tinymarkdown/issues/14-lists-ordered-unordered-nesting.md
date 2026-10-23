@@ -1,7 +1,7 @@
 # Lists (Ordered & Unordered) with Arbitrary Nesting
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: 09, 11
 
 ## What to build

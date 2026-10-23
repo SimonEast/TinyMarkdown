@@ -1,7 +1,7 @@
 # Headings & Horizontal Rules
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: 07
 
 ## What to build

@@ -1,7 +1,7 @@
 # Indented Code Blocks (4 Spaces / Tab)
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: 12, 14
 
 ## What to build

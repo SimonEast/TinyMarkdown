@@ -1,7 +1,7 @@
 # Interactive Testing UI & Phase Inspector
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: 16, 17
 
 ## What to build

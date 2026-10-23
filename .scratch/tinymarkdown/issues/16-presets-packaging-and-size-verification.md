@@ -1,7 +1,7 @@
 # Presets, Packaging, Tree-Shaking & Size Verification
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: 10, 12, 13, 14, 15
 
 ## What to build

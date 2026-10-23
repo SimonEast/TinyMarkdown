@@ -1,7 +1,7 @@
 # Inline Formatting (Bold, Italics, Line Breaks)
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: 08
 
 ## What to build

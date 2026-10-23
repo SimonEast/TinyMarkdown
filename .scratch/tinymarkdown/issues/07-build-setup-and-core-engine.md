@@ -1,7 +1,7 @@
 # Build Setup & Minimal Core Engine Tracer Bullet
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build

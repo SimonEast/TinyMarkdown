@@ -1,7 +1,7 @@
 # Fenced Code Blocks
 
 Type: task
-Status: ready-for-review
+Status: resolved
 Blocked by: 08
 
 ## What to build
