@@ -5,6 +5,24 @@ import type { Plugin } from '../types';
  * Uses word-boundary checks (\b) on underscore delimiters to avoid false bolding
  * in code identifiers (e.g. `foo__bar__baz`).
  * Strict negated character classes prevent catastrophic backtracking (ReDoS safe).
+ *
+ * Subpattern breakdown:
+ * - TRIPLE_ASTERISK_REGEX:
+ *   - \*\*\*: Matches 3 opening asterisks.
+ *   - ([^*]+?): Non-greedy capture of inner content without asterisks.
+ *   - \*\*\*: Matches 3 closing asterisks.
+ * - TRIPLE_UNDERSCORE_REGEX:
+ *   - \b___: Matches 3 opening underscores preceded by word boundary.
+ *   - ([^_]+?): Non-greedy capture of inner content without underscores.
+ *   - ___\b: Matches 3 closing underscores followed by word boundary.
+ * - DOUBLE_ASTERISK_REGEX:
+ *   - \*\*: Matches 2 opening asterisks.
+ *   - ([^*]+?): Non-greedy capture of inner content without asterisks.
+ *   - \*\*: Matches 2 closing asterisks.
+ * - DOUBLE_UNDERSCORE_REGEX:
+ *   - \b__: Matches 2 opening underscores preceded by word boundary.
+ *   - ([^_]+?): Non-greedy capture of inner content without underscores.
+ *   - __\b: Matches 2 closing underscores followed by word boundary.
  */
 const TRIPLE_ASTERISK_REGEX = /\*\*\*([^*]+?)\*\*\*/g;
 const TRIPLE_UNDERSCORE_REGEX = /\b___([^_]+?)___\b/g;

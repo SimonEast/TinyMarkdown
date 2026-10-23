@@ -1,5 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeAttr, isSafeUrl } from '../utils';
+import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
 
 /**
  * Matches markdown link syntax `[text](url "title")` or `[text](url 'title')`.
@@ -36,10 +36,7 @@ export const links: Plugin = [
     transform: (text) =>
       text.replace(LINK_REGEX, (_, linkText, url, titleDouble, titleSingle) => {
         if (!isSafeUrl(url)) return linkText;
-        const rawTitle = titleDouble ?? titleSingle;
-        const titleAttr = rawTitle
-          ? ` title="${escapeAttr(rawTitle.replace(/\\(["'])/g, '$1'))}"`
-          : '';
+        const titleAttr = formatTitleAttr(titleDouble ?? titleSingle);
         return `<a href="${escapeAttr(url)}"${titleAttr}>${linkText}</a>`;
       }),
   },

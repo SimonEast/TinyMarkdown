@@ -25,47 +25,20 @@ describe('codeBlocks plugin', () => {
     ['```js\n  const a = 1;\n    const b = 2;\n```', '<pre><code class="language-js">  const a = 1;\n    const b = 2;</code></pre>'],
     // Unclosed code block
     ['```ts\nlet a = 10;', '<pre><code class="language-ts">let a = 10;</code></pre>'],
+    // Preserves blank lines inside code block
+    ['```js\nfunction test() {\n\n  return 42;\n}\n```', '<pre><code class="language-js">function test() {\n\n  return 42;\n}</code></pre>'],
+    // Escapes HTML tags and special entities inside code block
+    ['```html\n<script>alert("xss")</script>\n<div class="box">&copy;</div>\n```', '<pre><code class="language-html">&lt;script&gt;alert("xss")&lt;/script&gt;\n&lt;div class="box"&gt;&amp;copy;&lt;/div&gt;</code></pre>'],
+    // Sanitizes language identifier attribute against XSS breakout (separated by space)
+    ['```js" onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-js">console.log(1);</code></pre>'],
+    // Sanitizes language identifier attribute against XSS breakout (without space)
+    ['```js"onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-jsonclickalert1">console.log(1);</code></pre>'],
+    // Supports 4-backtick fence containing 3 backticks
+    ['````markdown\n```js\nconst x = 1;\n```\n````', '<pre><code class="language-markdown">```js\nconst x = 1;\n```</code></pre>'],
+    // Handles code block with adjacent text without blank lines
+    ['Intro text\n```js\nconst a = 1;\n```\nOutro text', '<p>Intro text</p>\n<pre><code class="language-js">const a = 1;</code></pre>\n<p>Outro text</p>'],
   ])('parses code block: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
-  });
-
-  test('preserves blank lines inside code block', () => {
-    const input = '```js\nfunction test() {\n\n  return 42;\n}\n```';
-    expect(md(input).html()).toBe(
-      '<pre><code class="language-js">function test() {\n\n  return 42;\n}</code></pre>'
-    );
-  });
-
-  test('escapes HTML tags and special entities inside code block', () => {
-    const input = '```html\n<script>alert("xss")</script>\n<div class="box">&copy;</div>\n```';
-    expect(md(input).html()).toBe(
-      '<pre><code class="language-html">&lt;script&gt;alert("xss")&lt;/script&gt;\n&lt;div class="box"&gt;&amp;copy;&lt;/div&gt;</code></pre>'
-    );
-  });
-
-  test('sanitizes language identifier attribute against XSS breakout', () => {
-    // When separated by space: ignores subsequent attribute attempts
-    expect(md('```js" onclick="alert(1)\nconsole.log(1);\n```').html()).toBe(
-      '<pre><code class="language-js">console.log(1);</code></pre>'
-    );
-    // When without space: strips quotes and dangerous characters
-    expect(md('```js"onclick="alert(1)\nconsole.log(1);\n```').html()).toBe(
-      '<pre><code class="language-jsonclickalert1">console.log(1);</code></pre>'
-    );
-  });
-
-  test('supports 4-backtick fence containing 3 backticks', () => {
-    const input = '````markdown\n```js\nconst x = 1;\n```\n````';
-    expect(md(input).html()).toBe(
-      '<pre><code class="language-markdown">```js\nconst x = 1;\n```</code></pre>'
-    );
-  });
-
-  test('handles code block with adjacent text without blank lines', () => {
-    const input = 'Intro text\n```js\nconst a = 1;\n```\nOutro text';
-    expect(md(input).html()).toBe(
-      '<p>Intro text</p>\n<pre><code class="language-js">const a = 1;</code></pre>\n<p>Outro text</p>'
-    );
   });
 });
 

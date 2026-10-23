@@ -24,7 +24,11 @@ export function escapeAttr(str: string): string {
 
 /**
  * Protocol scheme allowlist for safe navigation and media loading.
- * Only HTTP, HTTPS, Mailto, and Tel schemes are allowed.
+ *
+ * Subpattern breakdown:
+ * - ^: Asserts start of protocol string.
+ * - (https?:|mailto:|tel:): Matches allowed schemes (http, https, mailto, tel) followed by colon.
+ * - i: Case-insensitive flag.
  */
 const SAFE_PROTOCOLS = /^(https?:|mailto:|tel:)/i;
 
@@ -51,5 +55,24 @@ export function isSafeUrl(url: string): boolean {
     }
   }
   return true;
+}
+
+/**
+ * Formats an optional HTML title attribute with escaped quotes and resolved escapes.
+ * Returns an empty string if no title is present.
+ *
+ * Examples:
+ * ```javascript
+ * formatTitleAttr('My Title') // ' title="My Title"'
+ * formatTitleAttr(undefined) // ''
+ * ```
+ *
+ * @param rawTitle - Optional unescaped title string
+ * @returns Formatted HTML title attribute string with leading space, or empty string
+ */
+export function formatTitleAttr(rawTitle: string | undefined): string {
+  return rawTitle
+    ? ` title="${escapeAttr(rawTitle.replace(/\\(["'])/g, '$1'))}"`
+    : '';
 }
 

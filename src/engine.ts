@@ -97,9 +97,6 @@ export function tinyMarkdown(
         stashList.push(html);
         return `\u001A${idx}\u001A`;
       },
-      getStash(index: number): string | undefined {
-        return stashList[index];
-      },
     };
 
     // Phase 1: Input Normalization (CRLF -> LF and strip outer blank lines)

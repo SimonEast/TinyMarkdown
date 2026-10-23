@@ -1,5 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeAttr, isSafeUrl } from '../utils';
+import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
 
 /**
  * Matches markdown image syntax `![alt](url "title")` or `![alt](url 'title')`.
@@ -34,10 +34,7 @@ export const images: Plugin = [
     transform: (text) =>
       text.replace(IMAGE_REGEX, (_, alt, url, titleDouble, titleSingle) => {
         if (!isSafeUrl(url)) return alt;
-        const rawTitle = titleDouble ?? titleSingle;
-        const titleAttr = rawTitle
-          ? ` title="${escapeAttr(rawTitle.replace(/\\(["'])/g, '$1'))}"`
-          : '';
+        const titleAttr = formatTitleAttr(titleDouble ?? titleSingle);
         return `<img src="${escapeAttr(url)}" alt="${escapeAttr(alt)}"${titleAttr} />`;
       }),
   },

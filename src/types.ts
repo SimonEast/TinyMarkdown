@@ -59,14 +59,6 @@ export interface ParseContext {
    * @returns Sentinel marker string
    */
   stash(html: string): string;
-
-  /**
-   * Retrieves a previously stashed HTML string by index.
-   *
-   * @param index - Index in the stash array
-   * @returns Stashed HTML string or undefined
-   */
-  getStash(index: number): string | undefined;
 }
 
 /**
