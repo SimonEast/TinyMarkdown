@@ -15,7 +15,10 @@ export interface HtmlWhitelistOptions {
 const DEFAULT_TAGS = [
   'b',
   'i',
+  'strong',
+  'em',
   'kbd',
+  'br',
   'details',
   'summary',
   'mark',
@@ -23,10 +26,44 @@ const DEFAULT_TAGS = [
   'sup',
   'del',
   'ins',
+  'table',
+  'tbody',
+  'tr',
+  'th',
+  'td',
+  'thead',
+  'tfoot',
+  'caption',
+  'colgroup',
+  'col',
+  'hr',
+  'img',
+  'a',
+  'video',
+  'source',
+  'p',
+  'div',
+  'span',
+  'ul',
+  'ol',
+  'li',
+  'blockquote',
+  'pre',
+  'code',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  
+  // KEEP THESE OFF - NOT SAFE BY DEFAULT:
+  // User can explicitly allow these if needed
+  // iframe, svg, object, embed, script, style, link, meta
 ];
 
 /** Default safe HTML attributes allowed when no custom attributes are specified */
-const DEFAULT_ATTRIBUTES = ['class', 'title', 'open'];
+const DEFAULT_ATTRIBUTES = ['class', 'title', 'open', 'id', 'target'];
 
 /**
  * Matches an opening, closing, or self-closing HTML tag.

@@ -41,6 +41,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   headerlessTables: 'Headerless Tables',
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
+  htmlUnrestricted: 'HTML Unrestricted',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

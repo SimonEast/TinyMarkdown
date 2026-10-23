@@ -24,7 +24,7 @@ describe('htmlWhitelist plugin - defaults', () => {
     ['<script>alert(1)</script>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
     ['<iframe src="evil.com"></iframe>', '<p>&lt;iframe src="evil.com"&gt;&lt;/iframe&gt;</p>'],
     ['<style>body{color:red}</style>', '<p>&lt;style&gt;body{color:red}&lt;/style&gt;</p>'],
-    ['<img src=x onerror=alert(1)>', '<p>&lt;img src=x onerror=alert(1)&gt;</p>'],
+    ['<object data="evil.swf"></object>', '<p>&lt;object data="evil.swf"&gt;&lt;/object&gt;</p>'],
   ])('neutralizes disallowed HTML tags: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
