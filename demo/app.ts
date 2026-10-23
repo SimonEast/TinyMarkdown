@@ -112,7 +112,14 @@ Command | Description | Default
 --- | --- | ---
 build | Compiles production bundle | dist/
 test | Runs automated test suite | all
-size | Enforces strict size limits | 3.5 KB`,
+size | Enforces strict size limits | 3.5 KB
+
+### Headerless Tables (MultiMD Syntax)
+
+| :--- | ---: |
+| Engine | \`TinyMarkdown\` |
+| Status | **Active** |
+| Footprint | < 200 bytes |`,
 
   footnotes: `# Footnotes Demonstration
 

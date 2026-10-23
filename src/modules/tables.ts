@@ -1,13 +1,19 @@
 import type { IRTuple, Plugin } from '../types';
 
 /**
+ * Shared Symbol identifying that the tables plugin is registered and active.
+ * Checked by extended table modules (e.g. headerlessTables).
+ */
+export const TABLES_ACTIVE = Symbol.for('tinymarkdown.tables.active');
+
+/**
  * Splits a table row string into individual trimmed cell strings,
  * respecting escaped pipes (`\|`).
  *
  * Example:
  * `| Col 1 | Col 2 \| with pipe |` -> `['Col 1', 'Col 2 | with pipe']`
  */
-function splitCells(row: string): string[] {
+export function splitCells(row: string): string[] {
   const trimmed = row.trim().replace(/^\|/, '').replace(/\|$/, '');
   const cells: string[] = [];
   let current = '';
@@ -30,7 +36,7 @@ function splitCells(row: string): string[] {
 /**
  * Matches a valid delimiter cell consisting of one or more hyphens with optional alignment colons.
  */
-const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
+export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
 
 /**
  * Tables plugin module for TinyMarkdown.
@@ -47,8 +53,8 @@ export const tables: Plugin = [
   {
     phase: 'block',
     priority: 40,
-    transform: (blocks: IRTuple[]): IRTuple[] =>
-      blocks.flatMap(([tag, content, attrs]): IRTuple[] => {
+    transform: (blocks: IRTuple[]): IRTuple[] => {
+      const result = blocks.flatMap(([tag, content, attrs]): IRTuple[] => {
         if (tag !== 'p' || typeof content !== 'string') {
           return [[tag, content, attrs]];
         }
@@ -65,6 +71,7 @@ export const tables: Plugin = [
         if (
           headerCells.length === 0 ||
           headerCells.length !== delimiterCells.length ||
+          headerCells.every((c) => c === '') ||
           !delimiterCells.every((c) => DELIMITER_CELL_REGEX.test(c))
         ) {
           return [[tag, content, attrs]];
@@ -111,6 +118,10 @@ export const tables: Plugin = [
 
         tuples.push(['/table']);
         return tuples;
-      }),
+      });
+
+      (result as unknown as Record<symbol, boolean>)[TABLES_ACTIVE] = true;
+      return result;
+    },
   },
 ];

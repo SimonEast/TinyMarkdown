@@ -21,6 +21,7 @@ const EXCLUDED_KEYS = new Set([
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
+  'TABLES_ACTIVE',
 ]);
 
 const FRIENDLY_NAMES: Record<string, string> = {
@@ -37,6 +38,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   brs: 'Line Breaks',
   indentedCodeBlocks: 'Indented Code',
   tables: 'Tables (GFM)',
+  headerlessTables: 'Headerless Tables',
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
 };

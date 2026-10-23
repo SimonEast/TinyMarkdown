@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-10-23T07:45:23.645Z",
+  "updatedAt": "2026-10-23T07:50:54.074Z",
   "bundles": {
     "core": {
       "rawBytes": 1353,
       "gzipBytes": 679
     },
     "full": {
-      "rawBytes": 11859,
-      "gzipBytes": 4387
+      "rawBytes": 12776,
+      "gzipBytes": 4622
     },
     "presets": {
       "rawBytes": 7551,
@@ -34,6 +34,10 @@
     "footnotes": {
       "rawBytes": 1540,
       "gzipBytes": 801
+    },
+    "headerlessTables": {
+      "rawBytes": 1097,
+      "gzipBytes": 623
     },
     "headings": {
       "rawBytes": 465,
@@ -72,8 +76,8 @@
       "gzipBytes": 1027
     },
     "tables": {
-      "rawBytes": 1032,
-      "gzipBytes": 569
+      "rawBytes": 1187,
+      "gzipBytes": 676
     }
   }
 }
