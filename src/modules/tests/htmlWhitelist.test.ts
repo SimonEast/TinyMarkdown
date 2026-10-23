@@ -1,0 +1,88 @@
+import { describe, expect, test } from 'vitest';
+import { tinyMarkdown } from '../../engine';
+import { htmlWhitelist } from '../htmlWhitelist';
+import { bold } from '../bold';
+
+describe('htmlWhitelist plugin - defaults', () => {
+  const md = tinyMarkdown(htmlWhitelist());
+
+  test.each([
+    ['<kbd>Ctrl</kbd>', '<p><kbd>Ctrl</kbd></p>'],
+    ['<b>Bold</b> and <i>Italic</i>', '<p><b>Bold</b> and <i>Italic</i></p>'],
+    ['<mark class="highlight">Marked</mark>', '<p><mark class="highlight">Marked</mark></p>'],
+    ['<sub>sub</sub> and <sup>sup</sup>', '<p><sub>sub</sub> and <sup>sup</sup></p>'],
+    ['<del>deleted</del> and <ins>inserted</ins>', '<p><del>deleted</del> and <ins>inserted</ins></p>'],
+    [
+      '<details open><summary>Summary</summary>Details text</details>',
+      '<p><details open><summary>Summary</summary>Details text</details></p>',
+    ],
+  ])('permits whitelisted semantic tags: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test.each([
+    ['<script>alert(1)</script>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
+    ['<iframe src="evil.com"></iframe>', '<p>&lt;iframe src="evil.com"&gt;&lt;/iframe&gt;</p>'],
+    ['<style>body{color:red}</style>', '<p>&lt;style&gt;body{color:red}&lt;/style&gt;</p>'],
+    ['<img src=x onerror=alert(1)>', '<p>&lt;img src=x onerror=alert(1)&gt;</p>'],
+  ])('neutralizes disallowed HTML tags: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test.each([
+    ['<kbd onclick="alert(1)">Key</kbd>', '<p><kbd>Key</kbd></p>'],
+    ['<b style="color:red">Bold</b>', '<p><b>Bold</b></p>'],
+    ['<mark onmouseover="alert(1)" class="badge">Text</mark>', '<p><mark class="badge">Text</mark></p>'],
+  ])('strips disallowed attributes and event handlers: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});
+
+describe('htmlWhitelist plugin - custom options', () => {
+  test('respects custom tags and attributes allowlist', () => {
+    const md = tinyMarkdown(
+      htmlWhitelist({
+        tags: ['span', 'div'],
+        attributes: ['id', 'class'],
+      })
+    );
+
+    expect(md('<span id="s1" class="custom">Span</span>').html()).toBe(
+      '<p><span id="s1" class="custom">Span</span></p>'
+    );
+
+    // Tags not in custom list are neutralized
+    expect(md('<b>Not in custom tags</b>').html()).toBe(
+      '<p>&lt;b&gt;Not in custom tags&lt;/b&gt;</p>'
+    );
+  });
+
+  test('validates safe URL schemes on custom href/src attributes', () => {
+    const md = tinyMarkdown(
+      htmlWhitelist({
+        tags: ['a'],
+        attributes: ['href', 'title'],
+      })
+    );
+
+    // Safe URL
+    expect(md('<a href="https://example.com" title="Example">Link</a>').html()).toBe(
+      '<p><a href="https://example.com" title="Example">Link</a></p>'
+    );
+
+    // Dangerous javascript: URL is stripped
+    expect(md('<a href="javascript:alert(1)">Click</a>').html()).toBe(
+      '<p><a>Click</a></p>'
+    );
+  });
+});
+
+describe('htmlWhitelist integration with markdown formatting', () => {
+  const md = tinyMarkdown(htmlWhitelist(), bold);
+
+  test('combines whitelisted tags with markdown bold', () => {
+    expect(md('<kbd>**Ctrl**</kbd>').html()).toBe(
+      '<p><kbd><strong>Ctrl</strong></kbd></p>'
+    );
+  });
+});

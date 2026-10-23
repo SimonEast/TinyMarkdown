@@ -10,6 +10,7 @@ export { headings } from './modules/headings';
 export { hr } from './modules/hr';
 export { lists } from './modules/lists';
 export { inlineCode } from './modules/inlineCode';
+export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { brs } from './modules/brs';
