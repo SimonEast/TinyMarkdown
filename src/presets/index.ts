@@ -10,6 +10,7 @@ import { codeBlocks } from '../modules/codeBlocks';
 import { blockquotes } from '../modules/blockquotes';
 import { images } from '../modules/images';
 import { hr } from '../modules/hr';
+import { brs } from '../modules/brs';
 
 /**
  * Basic Markdown preset for chat, comments, and notifications.
@@ -25,7 +26,7 @@ export const basicPreset: Plugin[] = [
 
 /**
  * Standard Markdown preset for articles, READMEs, and documentation.
- * Includes all basicPreset modules plus: lists, codeBlocks, blockquotes, images, hr.
+ * Includes all basicPreset modules plus: lists, codeBlocks, blockquotes, images, hr, brs.
  */
 export const standardPreset: Plugin[] = [
   ...basicPreset,
@@ -34,6 +35,7 @@ export const standardPreset: Plugin[] = [
   blockquotes,
   images,
   hr,
+  brs,
 ];
 
 /**

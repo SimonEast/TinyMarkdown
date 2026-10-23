@@ -62,6 +62,11 @@ describe('tinyMarkdownStandard preset instance', () => {
     expect(html).toContain('<p><img src="https://example.com/logo.png" alt="Logo" title="Tiny Logo" /></p>');
   });
 
+  test('standard preset supports trailing line breaks (brs)', () => {
+    const input = 'First line  \nSecond line';
+    expect(tinyMarkdownStandard(input).html()).toBe('<p>First line<br>\nSecond line</p>');
+  });
+
   test('standard preset is exportable array usable in factory', () => {
     const custom = tinyMarkdown(...standardPreset);
     expect(custom('---').html()).toBe('<hr>');

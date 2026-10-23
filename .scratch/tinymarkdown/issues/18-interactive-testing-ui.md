@@ -72,3 +72,24 @@ Create an interactive testing UI styled after the early prototype (`flat-ir-nest
 
 - Could add a "Copy HTML" button and "Download IR JSON" button in the testing UI.
 - Dark mode toggle could be added using CSS color-scheme variables.
+
+## Follow-up Fixes & Enhancements Applied
+
+### Issues Identified & Resolved
+1. **Added `brs` (Line breaks) to Standard Preset**:
+   - `src/presets/index.ts`: Included `brs` in `standardPreset` and `tinyMarkdownStandard`.
+   - `src/presets/tests/presets.test.ts`: Added unit test asserting trailing space line breaks in standard preset.
+2. **Fixed JS Runtime Error in IR Rendering**:
+   - In `demo/app.ts`, `irStatsEl` referenced an element ID not present in `index.html`, which threw a `TypeError` preventing `renderIRTuples` and `renderPipeline` from running.
+   - Fixed by removing broken DOM references, unifying stats in `header-stats`, and adding defensive null checks across all DOM manipulations.
+   - Enhanced the IR tab into an **IR Tree Graph** view with visual nesting guides (`├─`, `└─`, `•`), container depth indentation, and tuple index badges.
+3. **Moved Config Controls into Sleek Top-Right Dropdowns**:
+   - Removed the bulky horizontal `.controls-panel` to maximize vertical editing space.
+   - Added **Samples** dropdown in header right for quick scenario switching.
+   - Added **Enabled Modules** popover dropdown with quick preset buttons (`Core`, `Basic`, `Standard`, `All`), individual checkboxes with category tags, individual module gzip sizes, and dynamic total bundle size calculation.
+4. **Dynamic Module Discovery & Build Stats Automation**:
+   - `demo/modules-registry.ts`: Dynamically discovers all exported modules from `src/index.ts`, automatically adding new modules to the UI without manual code changes.
+   - `scripts/verify-size.mjs`: Automatically measures individual module sizes and writes `demo/build-stats.json` on every build/size run, keeping UI size stats synchronized.
+
+### Root Cause Reflection
+- The `irStatsEl` null error occurred because the initial HTML template used `html-stats` in the header without an `ir-stats` element, but the TypeScript code attempted to write to `irStatsEl` unconditionally. In future UI builds, automated headless DOM tests or stricter null checking (`?.`) will be used to catch DOM element mismatches before review.

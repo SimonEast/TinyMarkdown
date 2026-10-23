@@ -1,6 +1,7 @@
 import { build } from 'vite';
 import zlib from 'node:zlib';
-import { resolve } from 'node:path';
+import { resolve, basename } from 'node:path';
+import fs from 'node:fs';
 
 async function measureBundle(entry, name) {
   const result = await build({
@@ -50,3 +51,37 @@ for (const m of measurements) {
   );
 }
 console.log('--------------------------------------');
+
+// Measure individual modules and generate demo/build-stats.json
+const modulesDir = resolve(process.cwd(), 'src/modules');
+const moduleFiles = fs.readdirSync(modulesDir).filter((f) => f.endsWith('.ts') && !f.includes('test'));
+const moduleStats = {};
+
+for (const file of moduleFiles) {
+  const modName = basename(file, '.ts');
+  const stat = await measureBundle(`src/modules/${file}`, modName);
+  moduleStats[modName] = {
+    rawBytes: stat.rawBytes,
+    gzipBytes: stat.gzipBytes,
+  };
+}
+
+const buildStats = {
+  updatedAt: new Date().toISOString(),
+  bundles: {
+    core: { rawBytes: measurements[0].rawBytes, gzipBytes: measurements[0].gzipBytes },
+    full: { rawBytes: measurements[1].rawBytes, gzipBytes: measurements[1].gzipBytes },
+    presets: { rawBytes: measurements[2].rawBytes, gzipBytes: measurements[2].gzipBytes },
+  },
+  modules: moduleStats,
+};
+
+const demoDir = resolve(process.cwd(), 'demo');
+if (!fs.existsSync(demoDir)) {
+  fs.mkdirSync(demoDir, { recursive: true });
+}
+fs.writeFileSync(
+  resolve(demoDir, 'build-stats.json'),
+  JSON.stringify(buildStats, null, 2)
+);
+console.log('Updated demo/build-stats.json with individual module sizes.');

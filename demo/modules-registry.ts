@@ -1,0 +1,83 @@
+import * as TinyMD from '../src/index';
+import type { Plugin, Hook } from '../src/types';
+import buildStatsRaw from './build-stats.json';
+
+export interface DiscoveredModule {
+  id: string;
+  name: string;
+  plugin: Plugin;
+  category: 'block' | 'inline' | 'render';
+  rawBytes?: number;
+  gzipBytes?: number;
+  priority?: number;
+}
+
+const EXCLUDED_KEYS = new Set([
+  'tinyMarkdown',
+  'tinyMarkdownBasic',
+  'tinyMarkdownStandard',
+  'basicPreset',
+  'standardPreset',
+  'escapeHtml',
+  'escapeAttr',
+  'isSafeUrl',
+]);
+
+const FRIENDLY_NAMES: Record<string, string> = {
+  headings: 'Headings',
+  bold: 'Bold',
+  italics: 'Italics',
+  inlineCode: 'Inline Code',
+  codeBlocks: 'Fenced Code Blocks',
+  blockquotes: 'Blockquotes',
+  lists: 'Lists',
+  hr: 'Horizontal Rule',
+  links: 'Links',
+  images: 'Images',
+  brs: 'Line Breaks',
+  indentedCodeBlocks: 'Indented Code',
+  htmlWhitelist: 'HTML Whitelist',
+};
+
+export function getDiscoveredModules(): DiscoveredModule[] {
+  const result: DiscoveredModule[] = [];
+  const stats = (buildStatsRaw as unknown as { modules?: Record<string, { rawBytes: number; gzipBytes: number }> })?.modules ?? {};
+
+  for (const [key, value] of Object.entries(TinyMD)) {
+    if (EXCLUDED_KEYS.has(key)) continue;
+
+    let plugin: Plugin | undefined;
+    if (Array.isArray(value)) {
+      plugin = value as Plugin;
+    } else if (typeof value === 'function' && key === 'htmlWhitelist') {
+      plugin = (value as () => Plugin)();
+    }
+
+    if (!plugin) continue;
+
+    const firstHook = plugin[0] as Hook | undefined;
+    const category: 'block' | 'inline' | 'render' = firstHook?.phase ?? 'inline';
+    const priority = firstHook?.priority;
+
+    const modStats = stats[key];
+
+    result.push({
+      id: key,
+      name: FRIENDLY_NAMES[key] ?? key,
+      plugin,
+      category,
+      rawBytes: modStats?.rawBytes,
+      gzipBytes: modStats?.gzipBytes,
+      priority,
+    });
+  }
+
+  // Sort by category (block, inline) then priority
+  return result.sort((a, b) => {
+    if (a.category !== b.category) {
+      if (a.category === 'block') return -1;
+      if (b.category === 'block') return 1;
+    }
+    return (a.priority ?? 0) - (b.priority ?? 0);
+  });
+}

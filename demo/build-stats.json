@@ -1,0 +1,71 @@
+{
+  "updatedAt": "2026-10-23T05:27:05.466Z",
+  "bundles": {
+    "core": {
+      "rawBytes": 1353,
+      "gzipBytes": 679
+    },
+    "full": {
+      "rawBytes": 8582,
+      "gzipBytes": 3196
+    },
+    "presets": {
+      "rawBytes": 6828,
+      "gzipBytes": 2523
+    }
+  },
+  "modules": {
+    "blockquotes": {
+      "rawBytes": 618,
+      "gzipBytes": 372
+    },
+    "bold": {
+      "rawBytes": 314,
+      "gzipBytes": 183
+    },
+    "brs": {
+      "rawBytes": 109,
+      "gzipBytes": 122
+    },
+    "codeBlocks": {
+      "rawBytes": 853,
+      "gzipBytes": 530
+    },
+    "headings": {
+      "rawBytes": 465,
+      "gzipBytes": 329
+    },
+    "hr": {
+      "rawBytes": 486,
+      "gzipBytes": 313
+    },
+    "htmlWhitelist": {
+      "rawBytes": 1129,
+      "gzipBytes": 695
+    },
+    "images": {
+      "rawBytes": 574,
+      "gzipBytes": 396
+    },
+    "indentedCodeBlocks": {
+      "rawBytes": 732,
+      "gzipBytes": 447
+    },
+    "inlineCode": {
+      "rawBytes": 350,
+      "gzipBytes": 259
+    },
+    "italics": {
+      "rawBytes": 161,
+      "gzipBytes": 149
+    },
+    "links": {
+      "rawBytes": 570,
+      "gzipBytes": 397
+    },
+    "lists": {
+      "rawBytes": 1535,
+      "gzipBytes": 690
+    }
+  }
+}

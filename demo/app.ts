@@ -1,46 +1,7 @@
-import {
-  headings,
-  bold,
-  italics,
-  inlineCode,
-  codeBlocks,
-  blockquotes,
-  lists,
-  hr,
-  links,
-  images,
-  brs,
-  htmlWhitelist,
-  indentedCodeBlocks,
-} from '../src/index';
-import { basicPreset, standardPreset } from '../src/presets/index';
+import { getDiscoveredModules, type DiscoveredModule } from './modules-registry';
 import { createInspectorParser, type IRSnapshot } from './inspector';
-import type { IRTuple, Plugin } from '../src/types';
-
-interface ModuleDef {
-  id: string;
-  name: string;
-  description: string;
-  plugin: Plugin;
-  category: 'block' | 'inline' | 'render';
-  defaultEnabled: boolean;
-}
-
-const ALL_MODULES: ModuleDef[] = [
-  { id: 'headings', name: 'Headings', description: 'ATX headings # to ######', plugin: headings, category: 'block', defaultEnabled: true },
-  { id: 'bold', name: 'Bold', description: '**bold** and __bold__', plugin: bold, category: 'inline', defaultEnabled: true },
-  { id: 'italics', name: 'Italics', description: '*italic* and _italic_', plugin: italics, category: 'inline', defaultEnabled: true },
-  { id: 'inlineCode', name: 'Inline Code', description: '`code` spans with stashing', plugin: inlineCode, category: 'inline', defaultEnabled: true },
-  { id: 'links', name: 'Links', description: '[text](url) with safe schemes', plugin: links, category: 'inline', defaultEnabled: true },
-  { id: 'images', name: 'Images', description: '![alt](url) images', plugin: images, category: 'inline', defaultEnabled: true },
-  { id: 'codeBlocks', name: 'Code Blocks', description: '``` fenced code blocks', plugin: codeBlocks, category: 'block', defaultEnabled: true },
-  { id: 'blockquotes', name: 'Blockquotes', description: '> quoted containers', plugin: blockquotes, category: 'block', defaultEnabled: true },
-  { id: 'lists', name: 'Lists', description: 'Nested ordered & unordered lists', plugin: lists, category: 'block', defaultEnabled: true },
-  { id: 'hr', name: 'Horizontal Rule', description: '---, ***, ___ dividers', plugin: hr, category: 'block', defaultEnabled: true },
-  { id: 'brs', name: 'Line Breaks', description: '2 trailing spaces or \\ before newline', plugin: brs, category: 'inline', defaultEnabled: false },
-  { id: 'indentedCodeBlocks', name: 'Indented Code', description: '4-space / 1-tab indented code', plugin: indentedCodeBlocks, category: 'block', defaultEnabled: false },
-  { id: 'htmlWhitelist', name: 'HTML Whitelist', description: 'Opt-in safe HTML tags/attributes', plugin: htmlWhitelist(), category: 'inline', defaultEnabled: false },
-];
+import type { IRTuple } from '../src/types';
+import buildStatsRaw from './build-stats.json';
 
 const SAMPLES: Record<string, string> = {
   standard: `# TinyMarkdown Interactive Demo
@@ -121,79 +82,191 @@ Dangerous protocol URLs are stripped to plain text:
 [Safe HTTPS Link](https://google.com)`,
 };
 
+const BASIC_MODULE_IDS = new Set(['headings', 'bold', 'italics', 'inlineCode', 'links']);
+const STANDARD_MODULE_IDS = new Set([
+  'headings',
+  'bold',
+  'italics',
+  'inlineCode',
+  'links',
+  'images',
+  'codeBlocks',
+  'blockquotes',
+  'lists',
+  'hr',
+  'brs',
+]);
+
+// Dynamic modules discovered from src/index
+const modules: DiscoveredModule[] = getDiscoveredModules();
+
 // State
-const activeModules = new Set<string>(
-  ALL_MODULES.filter((m) => m.defaultEnabled).map((m) => m.id)
-);
+const activeModules = new Set<string>(STANDARD_MODULE_IDS);
 let currentTab: 'rendered' | 'html' | 'ir' | 'pipeline' = 'rendered';
+let lastHtml = '';
+let lastTupleCount = 0;
+let lastStepCount = 0;
 
 // DOM elements
-const inputEl = document.getElementById('md-input') as HTMLTextAreaElement;
-const inputStatsEl = document.getElementById('input-stats') as HTMLElement;
-const renderedViewEl = document.getElementById('view-rendered') as HTMLElement;
-const htmlCodeEl = document.getElementById('html-code') as HTMLElement;
-const htmlStatsEl = document.getElementById('html-stats') as HTMLElement;
-const irContainerEl = document.getElementById('ir-container') as HTMLElement;
-const irStatsEl = document.getElementById('ir-stats') as HTMLElement;
-const pipelineContainerEl = document.getElementById('pipeline-container') as HTMLElement;
-const moduleListEl = document.getElementById('module-list') as HTMLElement;
-const activeCountEl = document.getElementById('active-count') as HTMLElement;
+const inputEl = document.getElementById('md-input') as HTMLTextAreaElement | null;
+const inputStatsEl = document.getElementById('input-stats');
+const renderedViewEl = document.getElementById('view-rendered');
+const htmlCodeEl = document.getElementById('html-code');
+const headerStatsEl = document.getElementById('header-stats');
+const irContainerEl = document.getElementById('ir-container');
+const pipelineContainerEl = document.getElementById('pipeline-container');
+const moduleListEl = document.getElementById('module-list');
+const modulesBtnLabelEl = document.getElementById('modules-btn-label');
+const activeCountLabelEl = document.getElementById('active-count-label');
+const activeSizeLabelEl = document.getElementById('active-size-label');
 
 function initModulesUI() {
+  if (!moduleListEl) return;
   moduleListEl.innerHTML = '';
-  for (const mod of ALL_MODULES) {
-    const label = document.createElement('label');
-    label.className = `mod-pill ${activeModules.has(mod.id) ? 'active' : ''}`;
-    label.title = `${mod.name} (${mod.category}): ${mod.description}`;
+
+  for (const mod of modules) {
+    const item = document.createElement('label');
+    item.className = 'mod-item';
+
+    const left = document.createElement('div');
+    left.className = 'mod-item-left';
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = activeModules.has(mod.id);
+    checkbox.dataset.moduleId = mod.id;
+
     checkbox.addEventListener('change', () => {
       if (checkbox.checked) {
         activeModules.add(mod.id);
-        label.classList.add('active');
       } else {
         activeModules.delete(mod.id);
-        label.classList.remove('active');
       }
-      updateActiveCount();
+      updateActiveStats();
       renderMarkdown();
     });
 
-    const text = document.createElement('span');
-    text.textContent = mod.name;
+    const name = document.createElement('span');
+    name.textContent = mod.name;
 
-    label.appendChild(checkbox);
-    label.appendChild(text);
-    moduleListEl.appendChild(label);
+    left.appendChild(checkbox);
+    left.appendChild(name);
+
+    const right = document.createElement('div');
+    right.className = 'mod-item-right';
+
+    const categoryBadge = document.createElement('span');
+    categoryBadge.className = `mod-badge badge-${mod.category}`;
+    categoryBadge.textContent = mod.category;
+
+    right.appendChild(categoryBadge);
+
+    if (mod.gzipBytes) {
+      const sizeSpan = document.createElement('span');
+      sizeSpan.className = 'badge-size';
+      sizeSpan.textContent = `${mod.gzipBytes} B`;
+      right.appendChild(sizeSpan);
+    }
+
+    item.appendChild(left);
+    item.appendChild(right);
+    moduleListEl.appendChild(item);
   }
-  updateActiveCount();
+
+  updateActiveStats();
 }
 
-function updateActiveCount() {
-  activeCountEl.textContent = `${activeModules.size}/${ALL_MODULES.length} active`;
+function updateActiveStats() {
+  if (modulesBtnLabelEl) {
+    modulesBtnLabelEl.textContent = `Modules (${activeModules.size}/${modules.length})`;
+  }
+  if (activeCountLabelEl) {
+    activeCountLabelEl.textContent = `${activeModules.size} modules enabled`;
+  }
+
+  // Calculate estimated gzipped size
+  const stats = (buildStatsRaw as unknown as {
+    bundles?: { core?: { gzipBytes: number } };
+    modules?: Record<string, { gzipBytes: number }>;
+  });
+  const coreGzip = stats?.bundles?.core?.gzipBytes ?? 679;
+  let totalGzip = coreGzip;
+
+  for (const modId of activeModules) {
+    const modGzip = stats?.modules?.[modId]?.gzipBytes ?? 200;
+    totalGzip += Math.round(modGzip * 0.65); // account for gzip deduplication across shared code
+  }
+
+  if (activeSizeLabelEl) {
+    activeSizeLabelEl.textContent = `~${(totalGzip / 1024).toFixed(2)} KB gzip`;
+  }
+
+  // Update preset button active state
+  updatePresetButtonsState();
 }
 
-function renderIRTuples(tuples: readonly IRTuple[] | undefined, container: HTMLElement) {
+function updatePresetButtonsState() {
+  const isCore = activeModules.size === 0;
+  const isBasic =
+    activeModules.size === BASIC_MODULE_IDS.size &&
+    [...BASIC_MODULE_IDS].every((id) => activeModules.has(id));
+  const isStandard =
+    activeModules.size === STANDARD_MODULE_IDS.size &&
+    [...STANDARD_MODULE_IDS].every((id) => activeModules.has(id));
+  const isAll = activeModules.size === modules.length;
+
+  document.getElementById('preset-core')?.classList.toggle('active', isCore);
+  document.getElementById('preset-basic')?.classList.toggle('active', isBasic);
+  document.getElementById('preset-standard')?.classList.toggle('active', isStandard);
+  document.getElementById('preset-all')?.classList.toggle('active', isAll);
+}
+
+function updateCheckboxes() {
+  if (!moduleListEl) return;
+  const checkboxes = moduleListEl.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
+  checkboxes.forEach((cb) => {
+    const modId = cb.dataset.moduleId;
+    if (modId) {
+      cb.checked = activeModules.has(modId);
+    }
+  });
+  updateActiveStats();
+}
+
+function renderIRTreeGraph(tuples: readonly IRTuple[] | undefined, container: HTMLElement) {
   container.innerHTML = '';
   if (!tuples || tuples.length === 0) {
     container.innerHTML = '<div class="empty-state">No IR tuples generated</div>';
     return;
   }
 
+  let depth = 0;
+
   tuples.forEach(([tag, content, attrs], idx) => {
+    const isClose = tag.startsWith('/');
+    const isOpenContainer = content === undefined && !isClose;
+
+    if (isClose) {
+      depth = Math.max(0, depth - 1);
+    }
+
     const row = document.createElement('div');
-    row.className = 'ir-row';
+    row.className = 'ir-tree-row';
+    row.style.paddingLeft = `${depth * 18}px`;
+
+    // Visual tree guide connector
+    const guideSpan = document.createElement('span');
+    guideSpan.className = 'ir-guide';
+    guideSpan.textContent = depth > 0 ? (isOpenContainer ? '┌─ ' : isClose ? '└─ ' : '├─ ') : '• ';
 
     const indexSpan = document.createElement('span');
     indexSpan.className = 'ir-index';
     indexSpan.textContent = String(idx).padStart(2, '0');
 
     const tagBadge = document.createElement('span');
-    if (tag.startsWith('/')) {
+    if (isClose) {
       tagBadge.className = 'ir-tag close';
-    } else if (content === undefined) {
+    } else if (isOpenContainer) {
       tagBadge.className = 'ir-tag open';
     } else {
       tagBadge.className = 'ir-tag block';
@@ -205,9 +278,10 @@ function renderIRTuples(tuples: readonly IRTuple[] | undefined, container: HTMLE
     if (content !== undefined) {
       contentSpan.textContent = JSON.stringify(content);
     } else {
-      contentSpan.innerHTML = '<span class="ir-empty">container open</span>';
+      contentSpan.innerHTML = '<span class="ir-empty">container</span>';
     }
 
+    row.appendChild(guideSpan);
     row.appendChild(indexSpan);
     row.appendChild(tagBadge);
     row.appendChild(contentSpan);
@@ -220,10 +294,15 @@ function renderIRTuples(tuples: readonly IRTuple[] | undefined, container: HTMLE
     }
 
     container.appendChild(row);
+
+    if (isOpenContainer) {
+      depth++;
+    }
   });
 }
 
 function renderPipeline(snapshots: IRSnapshot[]) {
+  if (!pipelineContainerEl) return;
   pipelineContainerEl.innerHTML = '';
   if (snapshots.length === 0) {
     pipelineContainerEl.innerHTML = '<div class="empty-state">No phase snapshots captured</div>';
@@ -252,7 +331,7 @@ function renderPipeline(snapshots: IRSnapshot[]) {
     body.className = 'phase-body';
 
     if (snap.ir) {
-      renderIRTuples(snap.ir, body);
+      renderIRTreeGraph(snap.ir, body);
     } else if (snap.html !== undefined) {
       const pre = document.createElement('pre');
       pre.className = 'phase-html';
@@ -267,84 +346,132 @@ function renderPipeline(snapshots: IRSnapshot[]) {
   });
 }
 
+function updateHeaderStats() {
+  if (!headerStatsEl) return;
+  if (currentTab === 'rendered' || currentTab === 'html') {
+    const bytes = new Blob([lastHtml]).size;
+    headerStatsEl.textContent = `${bytes} bytes`;
+  } else if (currentTab === 'ir') {
+    headerStatsEl.textContent = `${lastTupleCount} tuples`;
+  } else if (currentTab === 'pipeline') {
+    headerStatsEl.textContent = `${lastStepCount} steps`;
+  }
+}
+
 function renderMarkdown() {
+  if (!inputEl) return;
   const input = inputEl.value;
-  inputStatsEl.textContent = `${input.length} chars, ${input.split('\n').length} lines`;
+  if (inputStatsEl) {
+    inputStatsEl.textContent = `${input.length} chars, ${input.split('\n').length} lines`;
+  }
 
   // Get active plugins
-  const enabled = ALL_MODULES.filter((m) => activeModules.has(m.id)).map((m) => ({
-    name: m.name,
-    plugin: m.plugin,
-  }));
+  const enabled = modules
+    .filter((m) => activeModules.has(m.id))
+    .map((m) => ({
+      name: m.name,
+      plugin: m.plugin,
+    }));
 
   const inspector = createInspectorParser(enabled);
   const result = inspector.parse(input);
 
+  lastHtml = result.html;
+  lastTupleCount = result.ir.length;
+  lastStepCount = result.snapshots.length;
+
   // 1. Rendered DOM
-  renderedViewEl.innerHTML = result.html;
+  if (renderedViewEl) {
+    renderedViewEl.innerHTML = result.html;
+  }
 
   // 2. Raw HTML
-  htmlCodeEl.textContent = result.html;
-  htmlStatsEl.textContent = `${new Blob([result.html]).size} bytes`;
+  if (htmlCodeEl) {
+    htmlCodeEl.textContent = result.html;
+  }
 
-  // 3. Final IR
-  irStatsEl.textContent = `${result.ir.length} tuples`;
-  renderIRTuples(result.ir, irContainerEl);
+  // 3. Final IR Tree Graph
+  if (irContainerEl) {
+    renderIRTreeGraph(result.ir, irContainerEl);
+  }
 
   // 4. Phase Pipeline
   renderPipeline(result.snapshots);
+
+  // Update header stats badge
+  updateHeaderStats();
 }
 
 // Preset button handlers
 function setupPresets() {
   document.getElementById('preset-core')?.addEventListener('click', () => {
     activeModules.clear();
-    initModulesUI();
+    updateCheckboxes();
     renderMarkdown();
   });
 
   document.getElementById('preset-basic')?.addEventListener('click', () => {
     activeModules.clear();
-    ['headings', 'bold', 'italics', 'inlineCode', 'links'].forEach((id) =>
-      activeModules.add(id)
-    );
-    initModulesUI();
+    BASIC_MODULE_IDS.forEach((id) => activeModules.add(id));
+    updateCheckboxes();
     renderMarkdown();
   });
 
   document.getElementById('preset-standard')?.addEventListener('click', () => {
     activeModules.clear();
-    [
-      'headings',
-      'bold',
-      'italics',
-      'inlineCode',
-      'links',
-      'images',
-      'codeBlocks',
-      'blockquotes',
-      'lists',
-      'hr',
-    ].forEach((id) => activeModules.add(id));
-    initModulesUI();
+    STANDARD_MODULE_IDS.forEach((id) => activeModules.add(id));
+    updateCheckboxes();
     renderMarkdown();
   });
 
   document.getElementById('preset-all')?.addEventListener('click', () => {
-    ALL_MODULES.forEach((m) => activeModules.add(m.id));
-    initModulesUI();
+    modules.forEach((m) => activeModules.add(m.id));
+    updateCheckboxes();
     renderMarkdown();
   });
+}
 
-  // Sample buttons
-  document.querySelectorAll<HTMLButtonElement>('.sample-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const sampleKey = btn.dataset.sample;
-      if (sampleKey && SAMPLES[sampleKey]) {
+// Dropdown handlers
+function setupDropdowns() {
+  const samplesDropdown = document.getElementById('dropdown-samples');
+  const btnSamples = document.getElementById('btn-samples');
+
+  const modulesDropdown = document.getElementById('dropdown-modules');
+  const btnModules = document.getElementById('btn-modules');
+
+  btnSamples?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    modulesDropdown?.classList.remove('open');
+    samplesDropdown?.classList.toggle('open');
+  });
+
+  btnModules?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    samplesDropdown?.classList.remove('open');
+    modulesDropdown?.classList.toggle('open');
+  });
+
+  // Sample items
+  document.querySelectorAll<HTMLElement>('.sample-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const sampleKey = item.dataset.sample;
+      if (sampleKey && SAMPLES[sampleKey] && inputEl) {
         inputEl.value = SAMPLES[sampleKey];
         renderMarkdown();
       }
+      samplesDropdown?.classList.remove('open');
     });
+  });
+
+  // Prevent clicks inside modules popover from closing it
+  document.getElementById('menu-modules')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', () => {
+    samplesDropdown?.classList.remove('open');
+    modulesDropdown?.classList.remove('open');
   });
 }
 
@@ -363,6 +490,8 @@ function setupTabs() {
         pane.classList.remove('active');
       });
       document.getElementById(`tab-${targetTab}`)?.classList.add('active');
+
+      updateHeaderStats();
     });
   });
 }
@@ -370,8 +499,11 @@ function setupTabs() {
 // Initial setup
 initModulesUI();
 setupPresets();
+setupDropdowns();
 setupTabs();
 
-inputEl.value = SAMPLES.standard;
-inputEl.addEventListener('input', renderMarkdown);
-renderMarkdown();
+if (inputEl) {
+  inputEl.value = SAMPLES.standard;
+  inputEl.addEventListener('input', renderMarkdown);
+  renderMarkdown();
+}
