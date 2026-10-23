@@ -52,7 +52,23 @@ Ordered inside unordered:
   1. First prerequisite
   2. Second prerequisite
 - Task Group B
-  1. Follow-up step`,
+  1. Follow-up step
+
+### Loose Lists & Multi-Paragraph Continuation
+
+- **Item 1 with continuation paragraph**:
+
+  This paragraph continues the first list item cleanly across blank lines.
+
+- **Item 2 (CommonMark loose list)**:
+
+  Separating list items with blank lines generates loose list semantics with paragraph wrappers.
+
+### Custom Ordered Numbering
+
+3. Third item (starts at 3)
+4. Fourth item
+5. Fifth item`,
 
   code: `# Code Blocks & Legacy Indentation
 

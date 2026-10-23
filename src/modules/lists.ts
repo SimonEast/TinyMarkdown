@@ -3,6 +3,8 @@ import type { IRTuple, Plugin } from '../types';
 interface ListContainer {
   tag: 'ul' | 'ol';
   indent: number;
+  items: IRTuple[];
+  isLoose?: boolean;
 }
 
 /**
@@ -46,21 +48,31 @@ export const lists: Plugin = [
         }
       };
 
+      const popContainer = () => {
+        const closed = stack.pop()!;
+        if (closed.isLoose) {
+          for (const item of closed.items) {
+            if (typeof item[1] === 'string' && !item[1].startsWith('\u0002')) {
+              item[1] = item[1]
+                .split(/\n\s*\n/)
+                .map((p) => `\u0002${p}\u0003`)
+                .join('\n');
+            }
+          }
+        }
+        result.push([`/${closed.tag}`, undefined, undefined]);
+      };
+
       const closeContainersUntil = (targetIndent: number) => {
         while (stack.length > 0 && targetIndent < stack[stack.length - 1].indent) {
-          const closed = stack.pop()!;
-          result.push([`/${closed.tag}`, undefined, undefined]);
+          popContainer();
         }
       };
 
-      const closeAllContainers = () => {
-        while (stack.length > 0) {
-          const closed = stack.pop()!;
-          result.push([`/${closed.tag}`, undefined, undefined]);
-        }
-      };
+      const closeAllContainers = () => closeContainersUntil(-1);
 
-      for (const [tag, content, attrs] of blocks) {
+      for (let b = 0; b < blocks.length; b++) {
+        const [tag, content, attrs] = blocks[b];
         if (tag !== 'p' || typeof content !== 'string') {
           closeAllContainers();
           flushP();
@@ -72,24 +84,52 @@ export const lists: Plugin = [
         const hasListLine = lines.some((l) => LIST_ITEM_REGEX.test(l));
 
         if (!hasListLine) {
+          if (stack.length > 0 && lines.every((l) => !l.trim() || /^[ ]{2,}|\t/.test(l))) {
+            const isCodeIndent = lines.some((l) => /^(?: {4}|\t)/.test(l));
+            const hasFutureList =
+              isCodeIndent &&
+              blocks
+                .slice(b + 1)
+                .some(([, c]) => typeof c === 'string' && c.split('\n').some((l) => LIST_ITEM_REGEX.test(l)));
+
+            if (!isCodeIndent || hasFutureList) {
+              const current = stack[stack.length - 1];
+              const lastLi = current.items[current.items.length - 1];
+              if (lastLi) {
+                const unindented = lines.map((l) => l.replace(/^[ ]{2,4}|\t/, '')).join('\n');
+                lastLi[1] = (lastLi[1] ? lastLi[1] + '\n\n' : '') + unindented;
+                stack.forEach((c) => (c.isLoose = true));
+                continue;
+              }
+            }
+          }
           closeAllContainers();
           flushP();
           result.push([tag, content, attrs]);
           continue;
         }
 
-        for (const line of lines) {
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
           const match = line.match(LIST_ITEM_REGEX);
           if (match) {
             flushP();
             const indent = match[1].length;
             const marker = match[2];
             const itemText = match[3];
-            const listTag = /^\d+\./.test(marker) ? 'ol' : 'ul';
+            const isOl = /^\d+\./.test(marker);
+            const listTag = isOl ? 'ol' : 'ul';
+
+            if (i === 0 && stack.length > 0) {
+              closeContainersUntil(indent);
+              stack.forEach((c) => (c.isLoose = true));
+            }
 
             if (stack.length === 0 || indent > stack[stack.length - 1].indent) {
-              stack.push({ tag: listTag, indent });
-              result.push([listTag, undefined, undefined]);
+              const startNum = isOl ? parseInt(marker, 10) : 1;
+              const startAttr = isOl && startNum !== 1 ? { start: startNum } : undefined;
+              stack.push({ tag: listTag, indent, items: [] });
+              result.push([listTag, undefined, startAttr]);
             } else {
               closeContainersUntil(indent);
 
@@ -99,14 +139,17 @@ export const lists: Plugin = [
                 stack[stack.length - 1].indent === indent &&
                 stack[stack.length - 1].tag !== listTag
               ) {
-                const closed = stack.pop()!;
-                result.push([`/${closed.tag}`, undefined, undefined]);
-                stack.push({ tag: listTag, indent });
-                result.push([listTag, undefined, undefined]);
+                popContainer();
+                const startNum = isOl ? parseInt(marker, 10) : 1;
+                const startAttr = isOl && startNum !== 1 ? { start: startNum } : undefined;
+                stack.push({ tag: listTag, indent, items: [] });
+                result.push([listTag, undefined, startAttr]);
               }
             }
 
-            result.push(['li', itemText, undefined]);
+            const liTuple: IRTuple = ['li', itemText, undefined];
+            stack[stack.length - 1].items.push(liTuple);
+            result.push(liTuple);
           } else if (stack.length > 0 && (line.startsWith(' ') || line.startsWith('\t'))) {
             // Indented continuation line for previous li item
             const lastTuple = result[result.length - 1];
@@ -173,5 +216,5 @@ function fixListNesting(html: string): string {
     }
   }
 
-  return result.join('\n');
+  return result.join('\n').replace(/\u0002/g, '<p>').replace(/\u0003/g, '</p>');
 }

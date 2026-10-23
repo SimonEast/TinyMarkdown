@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-10-23T07:11:39.004Z",
+  "updatedAt": "2026-10-23T07:38:55.221Z",
   "bundles": {
     "core": {
       "rawBytes": 1353,
       "gzipBytes": 679
     },
     "full": {
-      "rawBytes": 9606,
-      "gzipBytes": 3560
+      "rawBytes": 10329,
+      "gzipBytes": 3871
     },
     "presets": {
-      "rawBytes": 6828,
-      "gzipBytes": 2523
+      "rawBytes": 7551,
+      "gzipBytes": 2846
     }
   },
   "modules": {
@@ -64,8 +64,8 @@
       "gzipBytes": 397
     },
     "lists": {
-      "rawBytes": 1535,
-      "gzipBytes": 690
+      "rawBytes": 2258,
+      "gzipBytes": 1027
     },
     "tables": {
       "rawBytes": 1032,

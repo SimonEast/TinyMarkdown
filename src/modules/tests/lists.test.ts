@@ -97,10 +97,98 @@ describe('lists plugin', () => {
     );
   });
 
-  test('handles loose lists separated by blank lines', () => {
+  test('handles loose lists separated by blank lines with <p> wrappers', () => {
     const input = '- First\n\n- Second';
     expect(md(input).html()).toBe(
-      '<ul>\n<li>First</li>\n<li>Second</li>\n</ul>'
+      '<ul>\n<li><p>First</p></li>\n<li><p>Second</p></li>\n</ul>'
+    );
+  });
+
+  test('marks entire list as loose if any item is separated by a blank line', () => {
+    const input = '- Item 1\n- Item 2\n\n- Item 3';
+    expect(md(input).html()).toBe(
+      '<ul>\n' +
+      '<li><p>Item 1</p></li>\n' +
+      '<li><p>Item 2</p></li>\n' +
+      '<li><p>Item 3</p></li>\n' +
+      '</ul>'
+    );
+  });
+
+  //---- Custom ordered list start numbers ----
+  test('ordered list starting at 1 omits start attribute', () => {
+    expect(md('1. First\n2. Second').html()).toBe(
+      '<ol>\n<li>First</li>\n<li>Second</li>\n</ol>'
+    );
+  });
+
+  test('ordered list starting at number other than 1 emits start attribute', () => {
+    expect(md('3. Third\n4. Fourth').html()).toBe(
+      '<ol start="3">\n<li>Third</li>\n<li>Fourth</li>\n</ol>'
+    );
+    expect(md('10. Ten').html()).toBe(
+      '<ol start="10">\n<li>Ten</li>\n</ol>'
+    );
+  });
+
+  test('loose ordered list maintains start attribute and single container', () => {
+    const input = '5. Fifth\n\n6. Sixth\n\n7. Seventh';
+    expect(md(input).html()).toBe(
+      '<ol start="5">\n' +
+      '<li><p>Fifth</p></li>\n' +
+      '<li><p>Sixth</p></li>\n' +
+      '<li><p>Seventh</p></li>\n' +
+      '</ol>'
+    );
+  });
+
+  //---- Multi-paragraph list continuation ----
+  test('supports multi-paragraph list items indented by 2+ spaces', () => {
+    const input = [
+      '- First item',
+      '',
+      '  Second paragraph of first item',
+      '',
+      '- Second item',
+    ].join('\n');
+
+    expect(md(input).html()).toBe(
+      '<ul>\n' +
+      '<li><p>First item</p>\n<p>Second paragraph of first item</p></li>\n' +
+      '<li><p>Second item</p></li>\n' +
+      '</ul>'
+    );
+  });
+
+  test('supports multi-paragraph list items indented by tabs', () => {
+    const input = '- First item\n\n\tTab-indented paragraph\n\n- Second item';
+    expect(md(input).html()).toBe(
+      '<ul>\n' +
+      '<li><p>First item</p>\n<p>Tab-indented paragraph</p></li>\n' +
+      '<li><p>Second item</p></li>\n' +
+      '</ul>'
+    );
+  });
+
+  test('renders tight nested sublist inside loose outer list', () => {
+    const input = [
+      '- Outer 1',
+      '  - Inner 1',
+      '  - Inner 2',
+      '',
+      '- Outer 2',
+    ].join('\n');
+
+    expect(md(input).html()).toBe(
+      '<ul>\n' +
+      '<li><p>Outer 1</p>\n' +
+      '<ul>\n' +
+      '<li>Inner 1</li>\n' +
+      '<li>Inner 2</li>\n' +
+      '</ul>\n' +
+      '</li>\n' +
+      '<li><p>Outer 2</p></li>\n' +
+      '</ul>'
     );
   });
 });
@@ -122,6 +210,23 @@ describe('lists integration with inline formatting', () => {
       '<li><em>Italic</em> item</li>\n' +
       '<li><code>code</code> item</li>\n' +
       '<li><a href="https://example.com">Link</a></li>\n' +
+      '</ul>'
+    );
+  });
+
+  test('formats inline styles inside loose multi-paragraph list items', () => {
+    const input = [
+      '- **Bold** item',
+      '',
+      '  *Italic* paragraph',
+      '',
+      '- Final `item`',
+    ].join('\n');
+
+    expect(md(input).html()).toBe(
+      '<ul>\n' +
+      '<li><p><strong>Bold</strong> item</p>\n<p><em>Italic</em> paragraph</p></li>\n' +
+      '<li><p>Final <code>item</code></p></li>\n' +
       '</ul>'
     );
   });
