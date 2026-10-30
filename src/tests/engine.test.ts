@@ -113,5 +113,52 @@ describe('tinyMarkdown core engine', () => {
       const md = tinyMarkdown([listHook]);
       expect(md('anything').html()).toBe('<ul>\n<li>Item 1</li>\n</ul>');
     });
+
+    test('Bypasses inline escaping when IR tuple has raw: true on arbitrary tags', () => {
+      const mathBlockHook: BlockHook = {
+        phase: 'block',
+        priority: 20,
+        transform: () => [
+          ['math', '<mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow>', undefined, true],
+        ],
+      };
+
+      const md = tinyMarkdown([mathBlockHook]);
+      // Should not escape < or > inside math block because raw: true was passed
+      expect(md('$$ a < b $$').html()).toBe('<math><mrow><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow></math>');
+    });
+
+    test('Passes shared request context with data map across block, inline, and render phases', () => {
+      const stateKey = Symbol('test.state');
+      const blockHook: BlockHook = {
+        phase: 'block',
+        priority: 10,
+        transform: (blocks, context) => {
+          context.data.set(stateKey, 'block-data');
+          return blocks;
+        },
+      };
+
+      const inlineHook: InlineHook = {
+        phase: 'inline',
+        priority: 60,
+        transform: (text, context) => {
+          const fromBlock = context.data.get(stateKey);
+          return `${text} [from-block:${fromBlock}]`;
+        },
+      };
+
+      const renderHook: RenderHook = {
+        phase: 'render',
+        priority: 90,
+        transform: (html, context) => {
+          const fromBlock = context.data.get(stateKey);
+          return `${html}<!-- rendered with ${fromBlock} -->`;
+        },
+      };
+
+      const md = tinyMarkdown([blockHook, inlineHook, renderHook]);
+      expect(md('Test message').html()).toBe('<p>Test message [from-block:block-data]</p><!-- rendered with block-data -->');
+    });
   });
 });

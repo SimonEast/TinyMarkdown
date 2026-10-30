@@ -26,8 +26,8 @@ import type { Plugin } from '../types';
  */
 const TRIPLE_ASTERISK_REGEX = /\*\*\*([^*]+?)\*\*\*/g;
 const TRIPLE_UNDERSCORE_REGEX = /\b___([^_]+?)___\b/g;
-const DOUBLE_ASTERISK_REGEX = /\*\*([^*]+?)\*\*/g;
-const DOUBLE_UNDERSCORE_REGEX = /\b__([^_]+?)__\b/g;
+const DOUBLE_ASTERISK_REGEX = /\*\*((?:[^*]|\*(?!\*))+?)\*\*/g;
+const DOUBLE_UNDERSCORE_REGEX = /\b__((?:[^_]|_(?!_))+?)__\b/g;
 
 /**
  * Bold text plugin module.

@@ -33,9 +33,9 @@ export const headerlessTables: Plugin = [
   {
     phase: 'block',
     priority: 45,
-    transform: (blocks: IRTuple[]): IRTuple[] => {
+    transform: (blocks: IRTuple[], context): IRTuple[] => {
       // Require the core tables plugin to be active
-      if (!(blocks as unknown as Record<symbol, boolean>)[TABLES_ACTIVE]) {
+      if (!context.data.get(TABLES_ACTIVE) && !(blocks as unknown as Record<symbol, boolean>)[TABLES_ACTIVE]) {
         return blocks;
       }
 

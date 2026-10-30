@@ -36,6 +36,7 @@ function parseIndentedCodeBlocks(blocks: IRTuple[]): IRTuple[] {
         'pre',
         `<code>${escapeHtml(codeLines.join('\n'))}</code>`,
         undefined,
+        true,
       ]);
       inCode = false;
       codeLines = [];

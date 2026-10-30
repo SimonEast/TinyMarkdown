@@ -70,6 +70,9 @@ describe('links plugin', () => {
     ],
     // Query string with & (Phase 4 escaped)
     ['[Search](https://google.com?q=hi&hl=en)', '<p><a href="https://google.com?q=hi&amp;hl=en">Search</a></p>'],
+    // Escaped brackets in link text
+    ['[link with \\] bracket](https://example.com)', '<p><a href="https://example.com">link with ] bracket</a></p>'],
+    ['[both \\[ and \\] brackets](https://example.com)', '<p><a href="https://example.com">both [ and ] brackets</a></p>'],
     // Empty link text
     ['[](https://google.com)', '<p><a href="https://google.com"></a></p>'],
   ])('renders valid link: %s', (input, expected) => {
@@ -110,6 +113,7 @@ describe('images plugin', () => {
       '<p><img src="https://example.com/cat.png" alt="Cat" title="Cute Cat" /></p>',
     ],
     ['![Alt](/images/local.jpg)', '<p><img src="/images/local.jpg" alt="Alt" /></p>'],
+    ['![Alt with \\] bracket](/images/local.jpg)', '<p><img src="/images/local.jpg" alt="Alt with ] bracket" /></p>'],
   ])('renders valid image: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });

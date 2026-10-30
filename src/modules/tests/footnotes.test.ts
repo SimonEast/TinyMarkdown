@@ -242,4 +242,24 @@ describe('footnotes integration with inline formatting and block plugins', () =>
       '</section>'
     );
   });
+
+  test('maintains isolated request state across multiple parser calls without data leakage', () => {
+    const md1 = tinyMarkdown(footnotes);
+    const md2 = tinyMarkdown(footnotes);
+
+    const docA = 'Doc A with note[^a].\n\n[^a]: Definition A';
+    const docB = 'Doc B with note[^b].\n\n[^b]: Definition B';
+
+    const resA = md1(docA).html();
+    const resB = md2(docB).html();
+    const resA2 = md1(docA).html();
+
+    expect(resA).toContain('Definition A');
+    expect(resA).not.toContain('Definition B');
+
+    expect(resB).toContain('Definition B');
+    expect(resB).not.toContain('Definition A');
+
+    expect(resA2).toBe(resA);
+  });
 });

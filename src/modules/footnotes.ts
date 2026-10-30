@@ -1,4 +1,4 @@
-import type { IRTuple, Plugin } from '../types';
+import type { IRTuple, ParseContext, Plugin } from '../types';
 
 /**
  * Matches a footnote definition line starting with `[^id]:`.
@@ -36,9 +36,21 @@ const FOOTNOTE_REF_REGEX = /\[\^([^\]]+)\]/g;
  */
 const RENDERED_DEF_REGEX = /<footnote-def data-fn-id="([^"]+)">([\s\S]*?)<\/footnote-def>\n?/g;
 
-// Per-parse state tracking definitions and appearance order
-let definitions = new Map<string, string>();
-let referencedOrder: string[] = [];
+interface FootnoteState {
+  definitions: Map<string, string>;
+  referencedOrder: string[];
+}
+
+const FOOTNOTE_STATE_KEY = Symbol.for('tinymarkdown.footnotes.state');
+
+function getFootnoteState(context: ParseContext): FootnoteState {
+  let state = context.data.get(FOOTNOTE_STATE_KEY) as FootnoteState | undefined;
+  if (!state) {
+    state = { definitions: new Map(), referencedOrder: [] };
+    context.data.set(FOOTNOTE_STATE_KEY, state);
+  }
+  return state;
+}
 
 /**
  * Footnotes plugin module.
@@ -61,10 +73,8 @@ export const footnotes: Plugin = [
   {
     phase: 'block',
     priority: 35,
-    transform: (blocks) => {
-      definitions = new Map();
-      referencedOrder = [];
-
+    transform: (blocks, context) => {
+      const state = getFootnoteState(context);
       const result: IRTuple[] = [];
       let currentId: string | null = null;
       let currentLines: string[] = [];
@@ -80,7 +90,7 @@ export const footnotes: Plugin = [
       const flushDef = () => {
         if (currentId) {
           const text = currentLines.join('\n');
-          definitions.set(currentId, text);
+          state.definitions.set(currentId, text);
           result.push(['footnote-def', text, { 'data-fn-id': currentId }]);
           currentId = null;
           currentLines = [];
@@ -133,39 +143,42 @@ export const footnotes: Plugin = [
   {
     phase: 'inline',
     priority: 85,
-    transform: (text) =>
-      text.replace(FOOTNOTE_REF_REGEX, (match, id) => {
-        if (!definitions.has(id)) {
+    transform: (text, context) => {
+      const state = getFootnoteState(context);
+      return text.replace(FOOTNOTE_REF_REGEX, (match, id) => {
+        if (!state.definitions.has(id)) {
           return match;
         }
 
-        let idx = referencedOrder.indexOf(id);
+        let idx = state.referencedOrder.indexOf(id);
         if (idx === -1) {
-          referencedOrder.push(id);
-          idx = referencedOrder.length - 1;
+          state.referencedOrder.push(id);
+          idx = state.referencedOrder.length - 1;
         }
         const num = idx + 1;
         return `<sup id="fnref-${num}"><a href="#fn-${num}" class="footnote-ref">${num}</a></sup>`;
-      }),
+      });
+    },
   },
   {
     phase: 'render',
     priority: 60,
-    transform: (html) => {
+    transform: (html, context) => {
+      const state = getFootnoteState(context);
       const renderedDefs = new Map<string, string>();
       const cleanedHtml = html.replace(RENDERED_DEF_REGEX, (_, id, content) => {
         renderedDefs.set(id, content);
         return '';
       });
 
-      if (referencedOrder.length === 0) {
+      if (state.referencedOrder.length === 0) {
         return cleanedHtml.trim();
       }
 
-      const items = referencedOrder
+      const items = state.referencedOrder
         .map((id, i) => {
           const num = i + 1;
-          const content = renderedDefs.get(id) || definitions.get(id) || '';
+          const content = renderedDefs.get(id) || state.definitions.get(id) || '';
           return `<li id="fn-${num}">${content} <a href="#fnref-${num}" class="footnote-backref">↩</a></li>`;
         })
         .join('\n');

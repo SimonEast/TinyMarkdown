@@ -48,6 +48,9 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Asterisk bold inside underscore italics', '_**bold italic**_', '<p><em><strong>bold italic</strong></em></p>'],
       ['Triple asterisks', '***bold italic***', '<p><strong><em>bold italic</em></strong></p>'],
       ['Separate bold and italic words', '**bold** and *italic*', '<p><strong>bold</strong> and <em>italic</em></p>'],
+      ['Bold with nested italics inside asterisks', '**bold *italic* bold**', '<p><strong>bold <em>italic</em> bold</strong></p>'],
+      ['Bold with nested italics inside underscores', '__bold _italic_ bold__', '<p><strong>bold <em>italic</em> bold</strong></p>'],
+      ['Italics with nested bold inside asterisks', '*italic **bold** italic*', '<p><em>italic <strong>bold</strong> italic</em></p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });

@@ -13,13 +13,14 @@ import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
  * - \s*\): Matches optional trailing whitespace and closing parenthesis.
  */
 const LINK_REGEX =
-  /(?<!\!)\[([^\]]*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
+  /(?<!\!)\[((?:\\.|[^\]])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
 
 /**
  * Links plugin module.
  * Converts `[text](url)` and `[text](url "title")` into `<a href="url">text</a>`.
  * Enforces protocol allowlist: dangerous schemes (javascript:, data:, etc.) are stripped,
  * rendering only inner text as plain text.
+ * Supports escaped brackets (`\[`, `\]`) within link text.
  *
  * Example:
  * ```javascript
@@ -35,9 +36,10 @@ export const links: Plugin = [
     priority: 68,
     transform: (text) =>
       text.replace(LINK_REGEX, (_, linkText, url, titleDouble, titleSingle) => {
-        if (!isSafeUrl(url)) return linkText;
+        const displayText = linkText.replace(/\\([\[\]])/g, '$1');
+        if (!isSafeUrl(url)) return displayText;
         const titleAttr = formatTitleAttr(titleDouble ?? titleSingle);
-        return `<a href="${escapeAttr(url)}"${titleAttr}>${linkText}</a>`;
+        return `<a href="${escapeAttr(url)}"${titleAttr}>${displayText}</a>`;
       }),
   },
 ];

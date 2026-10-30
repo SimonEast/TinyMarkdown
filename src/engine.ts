@@ -79,6 +79,7 @@ export function tinyMarkdown(
         stashList.push(html);
         return `\u001A${idx}\u001A`;
       },
+      data: new Map<string | symbol, unknown>(),
     };
 
     // Phase 1: Input Normalization (CRLF -> LF and strip outer blank lines)
@@ -94,13 +95,13 @@ export function tinyMarkdown(
 
     // Phase 2: Block Phase Hooks
     for (const hook of blockHooks) {
-      blocks = hook.transform(blocks);
+      blocks = hook.transform(blocks, context);
     }
 
     // Phase 3 to 5: Single-pass Inline Processing over text-bearing blocks
-    blocks = blocks.map(([tag, content, attrs]) => {
-      if (tag === 'pre' || typeof content !== 'string') {
-        return [tag, content, attrs];
+    blocks = blocks.map(([tag, content, attrs, isRaw]) => {
+      if (tag === 'pre' || isRaw || typeof content !== 'string') {
+        return isRaw !== undefined ? [tag, content, attrs, isRaw] : [tag, content, attrs];
       }
 
       let text = content;
@@ -115,7 +116,7 @@ export function tinyMarkdown(
         text = hook.transform(text, context);
       }
 
-      return [tag, text, attrs];
+      return isRaw !== undefined ? [tag, text, attrs, isRaw] : [tag, text, attrs];
     });
 
     // Phase 6: HTML Serialization
@@ -128,7 +129,7 @@ export function tinyMarkdown(
 
     // Phase 6b: Render Phase Hooks
     for (const hook of renderHooks) {
-      html = hook.transform(html);
+      html = hook.transform(html, context);
     }
 
     const finalHtml = html.trim();

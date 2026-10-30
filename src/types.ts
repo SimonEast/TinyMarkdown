@@ -25,11 +25,13 @@ export type TagAttributes = Record<string, string | number | boolean> | undefine
  * [0] tag: TagName
  * [1] content?: BlockContent
  * [2] attributes?: TagAttributes
+ * [3] raw?: boolean (if true, bypasses Phase 3-5 inline escaping and processing)
  */
 export type IRTuple = [
   tag: TagName,
   content?: BlockContent,
-  attributes?: TagAttributes
+  attributes?: TagAttributes,
+  raw?: boolean
 ];
 
 /**
@@ -43,12 +45,12 @@ export type HookPhase = 'block' | 'inline' | 'render';
 export interface BlockHook {
   phase: 'block';
   priority: number;
-  transform: (blocks: IRTuple[]) => IRTuple[];
+  transform: (blocks: IRTuple[], context: ParseContext) => IRTuple[];
 }
 
 /**
  * Per-render parsing context provided to hooks for stashing sentinels
- * and accessing request-scoped data.
+ * and accessing request-scoped data across all lifecycle phases.
  */
 export interface ParseContext {
   /**
@@ -59,6 +61,11 @@ export interface ParseContext {
    * @returns Sentinel marker string
    */
   stash(html: string): string;
+
+  /**
+   * Request-scoped shared data map for passing state between phases and hooks.
+   */
+  readonly data: Map<string | symbol, unknown>;
 }
 
 /**
@@ -76,7 +83,7 @@ export interface InlineHook {
 export interface RenderHook {
   phase: 'render';
   priority: number;
-  transform: (html: string) => string;
+  transform: (html: string, context: ParseContext) => string;
 }
 
 /**

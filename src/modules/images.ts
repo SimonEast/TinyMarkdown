@@ -12,12 +12,13 @@ import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
  * - \s*\): Matches optional trailing whitespace and closing parenthesis.
  */
 const IMAGE_REGEX =
-  /!\[([^\]]*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
+  /!\[((?:\\.|[^\]])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
 
 /**
  * Images plugin module.
  * Converts `![alt](url)` and `![alt](url "title")` into `<img src="url" alt="alt" />`.
  * Enforces protocol allowlist: if url scheme is dangerous, renders alt text as plain text.
+ * Supports escaped brackets (`\[`, `\]`) within alt text.
  *
  * Example:
  * ```javascript
@@ -33,9 +34,10 @@ export const images: Plugin = [
     priority: 65,
     transform: (text) =>
       text.replace(IMAGE_REGEX, (_, alt, url, titleDouble, titleSingle) => {
-        if (!isSafeUrl(url)) return alt;
+        const displayAlt = alt.replace(/\\([\[\]])/g, '$1');
+        if (!isSafeUrl(url)) return displayAlt;
         const titleAttr = formatTitleAttr(titleDouble ?? titleSingle);
-        return `<img src="${escapeAttr(url)}" alt="${escapeAttr(alt)}"${titleAttr} />`;
+        return `<img src="${escapeAttr(url)}" alt="${escapeAttr(displayAlt)}"${titleAttr} />`;
       }),
   },
 ];

@@ -65,7 +65,7 @@ export const codeBlocks: Plugin = [
         const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.-]/g, '');
         const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
         const escaped = escapeHtml(codeLines.join('\n'));
-        result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined]);
+        result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined, true]);
         inCodeBlock = false;
         codeLines = [];
         codeLang = '';

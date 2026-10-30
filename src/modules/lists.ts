@@ -36,7 +36,7 @@ export const lists: Plugin = [
   {
     phase: 'block',
     priority: 50,
-    transform: (blocks) => {
+    transform: (blocks, context) => {
       const result: IRTuple[] = [];
       const stack: ListContainer[] = [];
       let currentP: string[] = [];
@@ -51,11 +51,13 @@ export const lists: Plugin = [
       const popContainer = () => {
         const closed = stack.pop()!;
         if (closed.isLoose) {
+          const openP = context.stash('<p>');
+          const closeP = context.stash('</p>');
           for (const item of closed.items) {
-            if (typeof item[1] === 'string' && !item[1].startsWith('\u0002')) {
+            if (typeof item[1] === 'string' && !item[1].startsWith(openP)) {
               item[1] = item[1]
                 .split(/\n\s*\n/)
-                .map((p) => `\u0002${p}\u0003`)
+                .map((p) => `${openP}${p}${closeP}`)
                 .join('\n');
             }
           }
@@ -216,5 +218,5 @@ function fixListNesting(html: string): string {
     }
   }
 
-  return result.join('\n').replace(/\u0002/g, '<p>').replace(/\u0003/g, '</p>');
+  return result.join('\n');
 }
