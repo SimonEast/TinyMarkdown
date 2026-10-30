@@ -25,7 +25,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --no-color",
-    "test:ui": "node scripts/test-ui-headless.mjs",
+    "test:ui": "vitest run demo/tests/ui.test.ts --no-color",
     "size": "node scripts/verify-size.mjs",
     "list-issues": "list-issues"
   },

@@ -1,4 +1,4 @@
-import type { IRTuple, Plugin } from '../types';
+import type { IRTuple, ParseContext, Plugin } from '../types';
 import { DELIMITER_CELL_REGEX, splitCells, TABLES_ACTIVE } from './tables';
 
 /**
@@ -33,9 +33,9 @@ export const headerlessTables: Plugin = [
   {
     phase: 'block',
     priority: 45,
-    transform: (blocks: IRTuple[], context): IRTuple[] => {
+    transform: (blocks: IRTuple[], context?: ParseContext): IRTuple[] => {
       // Require the core tables plugin to be active
-      if (!context.data.get(TABLES_ACTIVE) && !(blocks as unknown as Record<symbol, boolean>)[TABLES_ACTIVE]) {
+      if (!context?.data?.get(TABLES_ACTIVE) && !(blocks as unknown as Record<symbol, boolean>)[TABLES_ACTIVE]) {
         return blocks;
       }
 

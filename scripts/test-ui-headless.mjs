@@ -17,6 +17,13 @@ async function run() {
   });
 
   const page = await browser.newPage();
+
+  const pageErrors = [];
+  page.on('pageerror', (err) => {
+    console.error('Page error in browser:', err);
+    pageErrors.push(err);
+  });
+
   await page.goto(url, { waitUntil: 'networkidle0' });
 
   async function getMenuDisplay() {
@@ -144,6 +151,31 @@ async function run() {
   // Close modules popover
   await page.click('#btn-modules');
   assert.equal(await getMenuDisplay(), 'none');
+
+  // 7. Verify rendering with all modules enabled (including headerlessTables, tables, footnotes)
+  console.log('7. Verifying render with all modules enabled...');
+  await page.click('#btn-modules');
+  await page.click('#preset-all');
+  await page.click('#btn-modules');
+
+  // Set markdown with headerless table and footnote
+  const testMarkdown = '| --- | --- |\n| Status | Active[^1] |\n\n[^1]: Active status note';
+  await page.$eval('#md-input', (el, val) => {
+    el.value = val;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, testMarkdown);
+
+  // Brief pause for render cycle
+  await new Promise((r) => setTimeout(r, 100));
+
+  const renderedHtml = await page.$eval('#view-rendered', (el) => el.innerHTML);
+  assert.ok(renderedHtml.includes('<table'), 'Rendered view must contain <table>');
+  assert.ok(renderedHtml.includes('Status'), 'Rendered view must contain table cell Status');
+  assert.ok(renderedHtml.includes('footnotes'), 'Rendered view must contain footnotes section');
+
+  // Verify zero browser uncaught errors occurred
+  assert.equal(pageErrors.length, 0, `Expected 0 page errors, got: ${pageErrors.map((e) => e.message).join(', ')}`);
+  console.log('7. All modules rendered successfully with 0 browser errors.');
 
   console.log('--- ALL HEADLESS VERIFICATIONS PASSED SUCCESSFULLY ---');
 

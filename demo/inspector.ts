@@ -62,8 +62,8 @@ export function createInspectorParser(
           if (hook.phase === 'block') {
             return {
               ...hook,
-              transform: (blocks) => {
-                const transformed = hook.transform(blocks);
+              transform: (blocks, context) => {
+                const transformed = hook.transform(blocks, context);
                 snapshots.push({
                   id: `block-${name.toLowerCase()}`,
                   name: `Phase 2: After ${name}`,
@@ -78,8 +78,8 @@ export function createInspectorParser(
           if (hook.phase === 'render') {
             return {
               ...hook,
-              transform: (html) => {
-                const transformed = hook.transform(html);
+              transform: (html, context) => {
+                const transformed = hook.transform(html, context);
                 renderSnapshots.push({
                   id: `render-${name.toLowerCase()}`,
                   name: `Phase 6b: After ${name} Render Hook`,

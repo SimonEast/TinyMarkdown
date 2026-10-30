@@ -43,7 +43,10 @@ interface FootnoteState {
 
 const FOOTNOTE_STATE_KEY = Symbol.for('tinymarkdown.footnotes.state');
 
-function getFootnoteState(context: ParseContext): FootnoteState {
+function getFootnoteState(context?: ParseContext): FootnoteState {
+  if (!context?.data) {
+    return { definitions: new Map(), referencedOrder: [] };
+  }
   let state = context.data.get(FOOTNOTE_STATE_KEY) as FootnoteState | undefined;
   if (!state) {
     state = { definitions: new Map(), referencedOrder: [] };

@@ -3,6 +3,9 @@ import { createInspectorParser } from '../inspector';
 import { headings } from '../../src/modules/headings';
 import { bold } from '../../src/modules/bold';
 import { lists } from '../../src/modules/lists';
+import { tables } from '../../src/modules/tables';
+import { headerlessTables } from '../../src/modules/headerlessTables';
+import { footnotes } from '../../src/modules/footnotes';
 
 describe('Demo Phase Inspector', () => {
   test('captures IR snapshots across phases without modifying output', () => {
@@ -46,5 +49,27 @@ describe('Demo Phase Inspector', () => {
     // Final IR contains formatted bold
     const finalIr = result.snapshots.find((s) => s.id === 'phase-5-final-ir');
     expect(JSON.stringify(finalIr?.ir)).toContain('<strong>bold</strong>');
+  });
+
+  test('correctly passes context through wrapped block and render hooks (tables, headerlessTables, footnotes)', () => {
+    const inspector = createInspectorParser([
+      { name: 'tables', plugin: tables },
+      { name: 'headerlessTables', plugin: headerlessTables },
+      { name: 'footnotes', plugin: footnotes },
+    ]);
+
+    const input = [
+      '| --- | --- |',
+      '| Key | Value[^1] |',
+      '',
+      '[^1]: Footnote for value',
+    ].join('\n');
+
+    const result = inspector.parse(input);
+
+    expect(result.html).toContain('<table>');
+    expect(result.html).toContain('<td>Key</td>');
+    expect(result.html).toContain('<section class="footnotes">');
+    expect(result.html).toContain('Footnote for value');
   });
 });

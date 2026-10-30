@@ -1,4 +1,4 @@
-import type { IRTuple, Plugin } from '../types';
+import type { IRTuple, ParseContext, Plugin } from '../types';
 
 /**
  * Shared Symbol identifying that the tables plugin is registered and active.
@@ -53,7 +53,7 @@ export const tables: Plugin = [
   {
     phase: 'block',
     priority: 40,
-    transform: (blocks: IRTuple[], context): IRTuple[] => {
+    transform: (blocks: IRTuple[], context?: ParseContext): IRTuple[] => {
       const result = blocks.flatMap(([tag, content, attrs]): IRTuple[] => {
         if (tag !== 'p' || typeof content !== 'string') {
           return [[tag, content, attrs]];
@@ -120,7 +120,8 @@ export const tables: Plugin = [
         return tuples;
       });
 
-      context.data.set(TABLES_ACTIVE, true);
+      context?.data?.set(TABLES_ACTIVE, true);
+      (result as unknown as Record<symbol, boolean>)[TABLES_ACTIVE] = true;
       return result;
     },
   },
