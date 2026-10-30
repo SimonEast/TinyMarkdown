@@ -47,16 +47,8 @@ This list may be incorporated into documentation (`README.md`) to guide consumer
 - **Pattern**: A list item containing an embedded table, code block, and blockquote with 8+ spaces indentation.
 - **Behavior**: Nested lists and multi-paragraph loose lists are fully supported. However, embedding arbitrary complex block elements (e.g. a table inside a list item) is not supported; the table will be rendered as a separate sibling block.
 
-### D. Setext Headings
-- **Pattern**:
-  ```markdown
-  Heading Level 1
-  ===============
-
-  Heading Level 2
-  ---------------
-  ```
-- **Behavior**: TinyMarkdown only supports ATX-style headings (`#`, `##`, `###`, etc.). Setext underlines are not converted to headings.
+### D. Setext Headings (Now Supported in #30)
+- **Status**: Supported as of ticket #30. Both Level 1 (`===`) and Level 2 (`---`) Setext headings are parsed into `<h1>` and `<h2>` elements. Standalone `---` preceded by a blank line remains a horizontal rule (`<hr>`).
 
 ---
 

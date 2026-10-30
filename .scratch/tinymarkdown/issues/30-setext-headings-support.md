@@ -1,7 +1,7 @@
 # Setext Headings Support (Underline Syntax for H1 and H2)
 
 Type: feature
-Status: open
+Status: ready-for-review
 Blocked by: None
 
 ## What to build
@@ -36,40 +36,73 @@ Enhance `src/modules/headings.ts` to support CommonMark §4.3 **Setext headings*
 
 ## Acceptance Criteria
 
-- [ ] `Text\n===` parses as `<h1>Text</h1>`.
-- [ ] `Text\n---` parses as `<h2>Text</h2>`.
-- [ ] Underlines with varying lengths (`=`, `==`, `========`, `-`, `--`, `--------`) parse correctly.
-- [ ] Underlines with up to 3 leading spaces (`   ===`) parse correctly.
-- [ ] Underlines with trailing spaces/tabs parse correctly.
-- [ ] Standalone `===` without preceding text renders as a paragraph (`<p>===</p>`).
-- [ ] Standalone `---` without preceding text (or preceded by a blank line) renders as a thematic break (`<hr>`).
-- [ ] Multi-line heading text before an underline is supported (`Line 1\nLine 2\n===`).
-- [ ] Text before a Setext heading in the same paragraph is flushed as a normal paragraph (`Intro\n\nTitle\n===` or `Intro\nTitle\n===`).
-- [ ] Rich inline formatting (bold, italic, links, inline code) inside Setext headings is correctly rendered.
-- [ ] Fully integrated into `basicPreset` and `standardPreset` via the existing `headings` module export.
-- [ ] Zero engine bloat (`src/engine.ts` remains untouched).
-- [ ] Unit tests in `src/modules/tests/headingsHr.test.ts` updated with 100% passing tests.
-- [ ] Update companion ticket #29 (`.scratch/tinymarkdown/issues/29-known-limitations-and-unsupported-syntax.md`) removing Setext headings from the unsupported limitations list.
+- [x] `Text\n===` parses as `<h1>Text</h1>`.
+- [x] `Text\n---` parses as `<h2>Text</h2>`.
+- [x] Underlines with varying lengths (`=`, `==`, `========`, `-`, `--`, `--------`) parse correctly.
+- [x] Underlines with up to 3 leading spaces (`   ===`) parse correctly.
+- [x] Underlines with trailing spaces/tabs parse correctly.
+- [x] Standalone `===` without preceding text renders as a paragraph (`<p>===</p>`).
+- [x] Standalone `---` without preceding text (or preceded by a blank line) renders as a thematic break (`<hr>`).
+- [x] Multi-line heading text before an underline is supported (`Line 1\nLine 2\n===`).
+- [x] Text before a Setext heading in the same paragraph is flushed as a normal paragraph (`Intro\n\nTitle\n===` or `Intro\nTitle\n===`).
+- [x] Rich inline formatting (bold, italic, links, inline code) inside Setext headings is correctly rendered.
+- [x] Fully integrated into `basicPreset` and `standardPreset` via the existing `headings` module export.
+- [x] Zero engine bloat (`src/engine.ts` remains untouched).
+- [x] Unit tests in `src/modules/tests/headingsHr.test.ts` updated with 100% passing tests.
+- [x] Update companion ticket #29 (`.scratch/tinymarkdown/issues/29-known-limitations-and-unsupported-syntax.md`) removing Setext headings from the unsupported limitations list.
 
 ---
 
 ## Implementation Tasks
 
-- [ ] **Task 1: Unit Test Suite (`src/modules/tests/headingsHr.test.ts`)**:
+- [x] **Task 1: Unit Test Suite (`src/modules/tests/headingsHr.test.ts`)**:
   - Add test cases for Setext H1 (`===`) and Setext H2 (`---`).
   - Add test cases for varying underline lengths and whitespace indentation.
   - Add test cases for precedence between Setext H2 and standalone `<hr>` rules.
   - Add test cases for inline formatting inside Setext headings.
   - Add test cases for paragraphs containing both intro text and Setext headings.
-- [ ] **Task 2: Implementation (`src/modules/headings.ts`)**:
+- [x] **Task 2: Implementation (`src/modules/headings.ts`)**:
   - Define `SETEXT_UNDERLINE_REGEX = /^[ \t]{0,3}(=+|-+)[ \t]*$/`.
   - Update fast path check in `parseHeadingBlock` to also include `=` and `-` characters.
   - Update line loop to look ahead or inspect previous accumulated text lines when matching an underline.
   - If underline matches and previous text lines exist, flush any earlier paragraph lines and emit `['h1', text]` or `['h2', text]`.
-- [ ] **Task 3: Verification & Audits**:
+- [x] **Task 3: Verification & Audits**:
   - Run `npm test` across all 19 test files.
   - Run `npm run test:ui`.
   - Run `npm run typecheck`.
   - Run `npm run size`.
-- [ ] **Task 4: Documentation**:
+- [x] **Task 4: Documentation**:
   - Update `.scratch/tinymarkdown/issues/29-known-limitations-and-unsupported-syntax.md`.
+
+## Changes made
+
+- **Setext Headings Parsing**:
+  - Implemented `SETEXT_UNDERLINE_REGEX = /^[ \t]{0,3}(=+|-+)[ \t]*$/` in `src/modules/headings.ts`.
+  - Updated `parseHeadingBlock` fast-path condition to check for `#`, `=`, or `-`.
+  - Added line-by-line inspection: when a Setext underline is encountered after preceding text, the text is consumed as the heading content and an `h1` (for `=`) or `h2` (for `-`) IR tuple is emitted.
+  - Standalone `===` or `---` without preceding text in the block are preserved as paragraphs, allowing `hr.ts` (at priority 35) to handle horizontal rules without conflict.
+- **Unit Tests**:
+  - Added 11 Setext unit test cases in `src/modules/tests/headingsHr.test.ts` covering varying underline lengths, leading/trailing whitespace, multi-line heading text, and ATX/Setext integration.
+  - Added integration tests covering inline formatting inside Setext headings and distinguishing Setext H2 from standalone `<hr>` rules.
+- **Documentation**:
+  - Updated `.scratch/tinymarkdown/issues/29-known-limitations-and-unsupported-syntax.md` marking Setext headings as supported.
+
+## Steps to verify
+
+1. Run unit test suite: `npm test` (all 19 test files, 316 tests pass).
+2. Run UI tests: `npm run test:ui` (passes 100% in Vitest).
+3. Run TypeScript check: `npm run typecheck` (0 errors).
+4. Run size audit: `npm run size` (Core engine 728 B gzip, full bundle 5.08 KB gzip).
+5. In markdown input, test:
+   ```markdown
+   Heading 1
+   =========
+
+   Heading 2
+   ---------
+   ```
+   Renders as `<h1>Heading 1</h1>` and `<h2>Heading 2</h2>`.
+
+## Code improvement opportunities
+
+- Support trailing `#` removal or stripping within Setext headings if CommonMark edge-case parity is desired.

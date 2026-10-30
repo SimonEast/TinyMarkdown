@@ -58,6 +58,25 @@ describe('headings plugin', () => {
       '<p>Intro text</p>\n<h1>Section Title</h1>'
     );
   });
+
+  //---- Setext headings (underlined syntax) ----
+  describe('Setext headings', () => {
+    test.each([
+      ['Single equals H1', 'Heading 1\n=', '<h1>Heading 1</h1>'],
+      ['Multiple equals H1', 'Heading 1\n=======', '<h1>Heading 1</h1>'],
+      ['Single hyphen H2', 'Heading 2\n-', '<h2>Heading 2</h2>'],
+      ['Multiple hyphens H2', 'Heading 2\n-------', '<h2>Heading 2</h2>'],
+      ['Underline with up to 3 leading spaces', 'Heading 1\n   ===', '<h1>Heading 1</h1>'],
+      ['Underline with trailing whitespace', 'Heading 2\n---   \t', '<h2>Heading 2</h2>'],
+      ['Multi-line text Setext heading', 'Line 1\nLine 2\n=====', '<h1>Line 1\nLine 2</h1>'],
+      ['Intro paragraph before Setext heading', 'Intro text\n\nHeading\n===', '<p>Intro text</p>\n<h1>Heading</h1>'],
+      ['Setext heading before outro text', 'Heading\n===\nOutro text', '<h1>Heading</h1>\n<p>Outro text</p>'],
+      ['Standalone === without preceding text', '===', '<p>===</p>'],
+      ['Standalone --- without preceding text (headings only)', '---', '<p>---</p>'],
+    ])('parses setext heading: %s', (_, input, expected) => {
+      expect(md(input).html()).toBe(expected);
+    });
+  });
 });
 
 describe('hr plugin', () => {
@@ -103,6 +122,28 @@ describe('headings and hr integration', () => {
     const input = '# **Bold** and *Italic* [Link](https://example.com)';
     expect(md(input).html()).toBe(
       '<h1><strong>Bold</strong> and <em>Italic</em> <a href="https://example.com">Link</a></h1>'
+    );
+  });
+
+  test('supports inline formatting in Setext headings', () => {
+    const input = '**Bold** and *Italic* [Link](https://example.com)\n=================================================';
+    expect(md(input).html()).toBe(
+      '<h1><strong>Bold</strong> and <em>Italic</em> <a href="https://example.com">Link</a></h1>'
+    );
+  });
+
+  test('differentiates between Setext H2 and standalone horizontal rules', () => {
+    const doc = [
+      'Setext Heading Level 2',
+      '----------------------',
+      '',
+      '---',
+      '',
+      'Paragraph text.',
+    ].join('\n');
+
+    expect(md(doc).html()).toBe(
+      '<h2>Setext Heading Level 2</h2>\n<hr>\n<p>Paragraph text.</p>'
     );
   });
 
