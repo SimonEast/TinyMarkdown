@@ -3,6 +3,7 @@
 For an overview of open issues, run the terminal command `list-issues --format md` from any folder in this repo.
 - `list-issues --format md --feature <feature-slug>` lists only issues for a single feature
 - `list-issues --format md --resolved` includes `resolved` and `wontfix` issues
+- `list-issues --next-id` returns the next available issue number
 - `npm run list-issues` is the same command, but defaults to console table output (for humans, not agents)
 
 Issues and specs for this repo live as markdown files in `.scratch/`.
