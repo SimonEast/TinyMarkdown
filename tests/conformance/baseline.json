@@ -4,9 +4,9 @@
   "totalExamples": 652,
   "profiles": {
     "standard": {
-      "passed": 211,
-      "failed": 441,
-      "passRate": "32.4%",
+      "passed": 214,
+      "failed": 438,
+      "passRate": "32.8%",
       "sections": {
         "Tabs": {
           "passed": 2,
@@ -49,9 +49,9 @@
           "passRate": "8.3%"
         },
         "Fenced code blocks": {
-          "passed": 3,
+          "passed": 5,
           "total": 29,
-          "passRate": "10.3%"
+          "passRate": "17.2%"
         },
         "HTML blocks": {
           "passed": 0,
@@ -74,9 +74,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 13,
+          "passed": 14,
           "total": 25,
-          "passRate": "52.0%"
+          "passRate": "56.0%"
         },
         "List items": {
           "passed": 13,
@@ -229,14 +229,12 @@
         135,
         136,
         137,
-        138,
         139,
         140,
         141,
         142,
         143,
         144,
-        145,
         146,
         147,
         148,
@@ -316,7 +314,6 @@
         232,
         233,
         236,
-        237,
         238,
         239,
         240,
@@ -584,9 +581,9 @@
       ]
     },
     "fullSafe": {
-      "passed": 218,
-      "failed": 434,
-      "passRate": "33.4%",
+      "passed": 221,
+      "failed": 431,
+      "passRate": "33.9%",
       "sections": {
         "Tabs": {
           "passed": 2,
@@ -629,9 +626,9 @@
           "passRate": "8.3%"
         },
         "Fenced code blocks": {
-          "passed": 3,
+          "passed": 5,
           "total": 29,
-          "passRate": "10.3%"
+          "passRate": "17.2%"
         },
         "HTML blocks": {
           "passed": 3,
@@ -654,9 +651,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 13,
+          "passed": 14,
           "total": 25,
-          "passRate": "52.0%"
+          "passRate": "56.0%"
         },
         "List items": {
           "passed": 12,
@@ -810,14 +807,12 @@
         135,
         136,
         137,
-        138,
         139,
         140,
         141,
         142,
         143,
         144,
-        145,
         146,
         147,
         148,
@@ -894,7 +889,6 @@
         232,
         233,
         236,
-        237,
         238,
         239,
         240,
@@ -1157,9 +1151,9 @@
       ]
     },
     "fullCommonMark": {
-      "passed": 227,
-      "failed": 425,
-      "passRate": "34.8%",
+      "passed": 230,
+      "failed": 422,
+      "passRate": "35.3%",
       "sections": {
         "Tabs": {
           "passed": 2,
@@ -1202,9 +1196,9 @@
           "passRate": "8.3%"
         },
         "Fenced code blocks": {
-          "passed": 3,
+          "passed": 5,
           "total": 29,
-          "passRate": "10.3%"
+          "passRate": "17.2%"
         },
         "HTML blocks": {
           "passed": 3,
@@ -1227,9 +1221,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 13,
+          "passed": 14,
           "total": 25,
-          "passRate": "52.0%"
+          "passRate": "56.0%"
         },
         "List items": {
           "passed": 13,
@@ -1382,14 +1376,12 @@
         135,
         136,
         137,
-        138,
         139,
         140,
         141,
         142,
         143,
         144,
-        145,
         146,
         147,
         148,
@@ -1465,7 +1457,6 @@
         232,
         233,
         236,
-        237,
         238,
         239,
         240,

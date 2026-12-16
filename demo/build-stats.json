@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-16T04:41:30.743Z",
+  "updatedAt": "2026-12-16T04:54:06.716Z",
   "bundles": {
     "core": {
       "rawBytes": 1445,
       "gzipBytes": 730
     },
     "full": {
-      "rawBytes": 16650,
-      "gzipBytes": 6221
+      "rawBytes": 16815,
+      "gzipBytes": 6262
     },
     "presets": {
-      "rawBytes": 8177,
-      "gzipBytes": 3096
+      "rawBytes": 8269,
+      "gzipBytes": 3124
     }
   },
   "modules": {
@@ -32,8 +32,8 @@
       "gzipBytes": 122
     },
     "codeBlocks": {
-      "rawBytes": 1075,
-      "gzipBytes": 667
+      "rawBytes": 1167,
+      "gzipBytes": 703
     },
     "footnotes": {
       "rawBytes": 1978,
@@ -56,8 +56,8 @@
       "gzipBytes": 172
     },
     "htmlWhitelist": {
-      "rawBytes": 2122,
-      "gzipBytes": 1168
+      "rawBytes": 2192,
+      "gzipBytes": 1198
     },
     "images": {
       "rawBytes": 622,
