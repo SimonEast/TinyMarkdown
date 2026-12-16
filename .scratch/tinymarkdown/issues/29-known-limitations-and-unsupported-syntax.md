@@ -1,7 +1,7 @@
 # Known Limitations, Unsupported Syntax & Markdown Edge Cases Reference
 
 Type: research
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## Purpose

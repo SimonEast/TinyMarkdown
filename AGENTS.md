@@ -35,6 +35,14 @@ Every module under `src/modules/*.ts` that implements Markdown syntax MUST inclu
 
 All `/verify-simon` verification passes MUST check that any new or modified syntax module follows this rule.
 
+### README & Website Freshness Rule (Mandatory After Feature Changes)
+Whenever a ticket adds, removes, or changes a Markdown module, preset, default option, or materially shifts bundle sizes or CommonMark parity, update both `README.md` and the GitHub Pages showcase site before closing the milestone:
+- Module list and presets membership
+- Minified + gzipped bundle and per-module sizes
+- Default options (e.g., `autolink()`, `htmlWhitelist()`) and runnable code examples
+- CommonMark 0.31.2 parity numbers and high-coverage highlights
+- Run `npm run docs:stats` (once available) to dump verified Markdown tables straight from `demo/build-stats.json` and `tests/conformance/baseline.json`.
+
 ## Core philosophy: Extreme minimalism & Security First
 - **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases. Always consult and update [docs/SECURITY.md](docs/SECURITY.md) during security audits and fixes so past vectors are mutated to hunt for novel bypasses.
 - **Keep it light**: Do NOT overengineer. Avoid speculative abstractions, unnecessary defensive gymnastics, and verbose procedural loops.

@@ -1,7 +1,22 @@
 {
   "name": "tinymarkdown",
   "version": "1.0.0",
-  "description": "",
+  "description": "A tiny, safe, zero-dependency, tree-shakable Markdown-to-HTML parser for JavaScript and TypeScript.",
+  "author": "Simon East",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SimonEast/TinyMarkdown.git"
+  },
+  "homepage": "https://simoneast.github.io/TinyMarkdown/",
+  "bugs": {
+    "url": "https://github.com/SimonEast/TinyMarkdown/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,30 +33,38 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:site": "vite build --config vite.site.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --no-color",
     "test:ui": "vitest run demo/tests/ui.test.ts --no-color",
     "conformance": "npm run build --silent && node tests/conformance/run.mjs",
     "size": "node scripts/verify-size.mjs",
     "size:check": "node scripts/verify-size.mjs --check",
-    "list-issues": "list-issues"
+    "list-issues": "list-issues",
+    "prepublishOnly": "npm run typecheck && npm test && npm run size:check && npm run build",
+    "docs:stats": "node scripts/dump-docs-stats.mjs"
   },
   "keywords": [
     "markdown",
     "parser",
     "html",
     "lightweight",
-    "tree-shakable"
+    "tree-shakable",
+    "zero-dependency",
+    "typescript",
+    "modular",
+    "xss",
+    "safe",
+    "tiny",
+    "multimarkdown"
   ],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "sideEffects": false,
   "devDependencies": {
     "commonmark-spec": "^0.31.2",
     "puppeteer-core": "^25.16.0",

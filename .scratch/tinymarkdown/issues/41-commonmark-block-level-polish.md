@@ -1,6 +1,6 @@
 # Ticket #41: High-Priority CommonMark Block-Level Polish
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** task
 - **Priority:** high
 - **Review:** batch

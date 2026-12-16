@@ -11,10 +11,11 @@ It's built to handle untrusted user input safely out of the box: raw HTML is esc
 ## Why TinyMarkdown?
 
 - **847 bytes gzipped core** — Zero dependencies, works in JavaScript and TypeScript (ESM, CommonJS, and built-in types), and tree-shakes cleanly (`sideEffects: false`).
-- **Only ship what you use** — 23 small plugins for headings, lists, tables, footnotes, safe HTML, and more. You pay zero bytes for features you don't import.
+- **Only ship what you use** — 24 small plugins for headings, lists, tables, footnotes, safe HTML, and more. You pay zero bytes for features you don't import.
 - **Safe by default** — Escapes raw HTML, blocks unsafe URLs, and avoids slow regex backtracking (see [`docs/SECURITY.md`](docs/SECURITY.md)).
 - **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`440 bytes` combined) for simple UIs, or swap in `emphasis` (`1.19 KB`) when you need nested formatting and stricter CommonMark rules.
 - **MultiMarkdown extras** — Features outside standard Markdown (like headerless tables and footnotes) follow [MultiMarkdown](https://fletcherpenney.net/multimarkdown/) syntax.
+- **Thoroughly tested** — Over 1,640 automated tests covering every module, adversarial XSS/obfuscation vectors, ReDoS guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
 
 ---
 
@@ -182,12 +183,12 @@ const md = tinyMarkdown(
 
 | Feature | TinyMarkdown | `marked` | `markdown-it` |
 | :--- | :--- | :--- | :--- |
-| **Size (minified + gzipped)** | **0.83 KB** core · **6.06 KB** presets · **11.80 KB** full | ~12–14 KB | ~28–33 KB |
-| **Only bundle what you use** | **Yes** (23 individual plugins) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
+| **Size (minified + gzipped)** | **0.83 KB** core · **6.06 KB** presets · **23.31 KB** full *(11.80 KB without opt-in `htmlEntities`)* | ~12–14 KB | ~28–33 KB |
+| **Only bundle what you use** | **Yes** (24 individual plugins) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
 | **Dependencies** | **0** | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
 | **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | No (passes raw HTML through; needs DOMPurify) | Yes (`html: false` by default) |
 | **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:` in links, images, autolinks, and `htmlWhitelist`) | No (allows `javascript:` links; needs DOMPurify) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
-| **CommonMark 0.31.2 tests** | **83.6%** (with CommonMark modules enabled) | ~95%+ | ~100% |
+| **CommonMark 0.31.2 tests** | **85.0%** (with CommonMark modules enabled) | ~95%+ | ~100% |
 | **Best for** | Small client bundles, tight formatting control, untrusted user input | Fast full GFM rendering (pair with DOMPurify) | Full CommonMark support and a large plugin ecosystem |
 
 *TinyMarkdown sizes come directly from `npm run size` (`terser` + gzip). `marked` and `markdown-it` sizes are typical published minified + gzipped ranges.*
@@ -202,7 +203,7 @@ Measured with `npm run size` (`terser` minified + gzipped):
 | :--- | :--- | :--- |
 | **Core Engine** (`tinyMarkdown` + utils) | 1,643 bytes | **847 bytes** (0.83 KB) |
 | **Presets Bundle** (`basicPreset` + `standardPreset`) | 16,964 bytes | **6,206 bytes** (6.06 KB) |
-| **Full Library** (all 23 modules) | 32,981 bytes | **12,088 bytes** (11.80 KB) |
+| **Full Library** (all 24 modules, incl. opt-in `htmlEntities`) | 56,012 bytes | **23,865 bytes** (23.31 KB) |
 
 <details>
 <summary>Individual module sizes (minified + gzipped)</summary>
@@ -232,6 +233,7 @@ Measured with `npm run size` (`terser` minified + gzipped):
 | `lists` | 1,544 bytes | `standard` | Ordered, unordered, nested, tight, and loose lists |
 | `htmlUnrestricted` | 1,717 bytes | — | Raw HTML blocks and inline tags (trusted input only) |
 | `referenceLinks` | 2,501 bytes | `standard` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
+| `htmlEntities` | 11,126 bytes | — | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
 
 </details>
 
@@ -245,7 +247,7 @@ Tested against all **652** examples in `commonmark-spec@0.31.2` (`npm run confor
 
 | Modules enabled | Passing | Rate |
 | :--- | :--- | :--- |
-| `standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted` | **545 / 652** | **83.6%** |
+| `standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`, `htmlEntities` | **554 / 652** | **85.0%** |
 | `standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` *(XSS-safe)* | **443 / 652** | **67.9%** |
 | `tinyMarkdownStandard` *(minimal default preset)* | **397 / 652** | **60.9%** |
 
@@ -270,8 +272,9 @@ npm run typecheck      # Check TypeScript types
 npm test               # Run full test suite (unit, security, headless Chromium UI)
 npm run size:check     # Check gzipped bundle size limits
 npm run conformance    # Run CommonMark 0.31.2 spec tests
+npm run docs:stats     # Dump Markdown/JSON bundle & parity tables
 ```
 
 ## License
 
-ISC
+MIT

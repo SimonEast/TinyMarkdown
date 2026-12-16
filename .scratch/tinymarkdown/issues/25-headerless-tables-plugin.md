@@ -1,7 +1,7 @@
 # Headerless Tables Plugin (MultiMD Syntax)
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: 22
 
 ## What to build

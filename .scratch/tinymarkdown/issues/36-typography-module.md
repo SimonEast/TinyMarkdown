@@ -1,7 +1,7 @@
 # Issue #36: Typography (`typography`) Plugin Module (Smart Quotes, En/Em-Dashes & Ellipsis)
 
 - **Type:** feature
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Created:** 2026-12-16
 

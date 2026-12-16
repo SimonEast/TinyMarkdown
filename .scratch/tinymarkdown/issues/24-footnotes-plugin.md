@@ -1,7 +1,7 @@
 # Footnotes Plugin
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build

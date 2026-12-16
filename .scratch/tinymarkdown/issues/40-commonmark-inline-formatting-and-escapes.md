@@ -1,6 +1,6 @@
 # Ticket #40: High-Priority CommonMark Inline Formatting & Escape Accuracy
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** task
 - **Priority:** high
 - **Review:** batch

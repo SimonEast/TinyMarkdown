@@ -1,6 +1,6 @@
 # Ticket #48: CommonMark Autolinks + `indentedCodeBlocks` Fixes
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

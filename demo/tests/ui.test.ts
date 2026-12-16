@@ -4,6 +4,8 @@ import { createServer, type ViteDevServer } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getExpectedModuleIds } from './helpers';
+import buildStats from '../build-stats.json';
+import conformanceBaseline from '../../tests/conformance/baseline.json';
 
 /**
  * Resolves an installed Chrome/Chromium executable across Linux, macOS, and Windows.
@@ -78,6 +80,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
   let browser: Browser;
   let page: Page;
   let pageErrors: Error[] = [];
+  let consoleErrors: string[] = [];
   let baseUrl: string;
 
   beforeAll(async () => {
@@ -99,10 +102,16 @@ describe('Demo Playground UI (Headless Browser)', () => {
     });
 
     page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 800 });
 
-    // Listen to browser uncaught runtime errors
+    // Listen to browser uncaught runtime errors and console errors
     page.on('pageerror', (err) => {
       pageErrors.push(err);
+    });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
     });
 
     // 3. Navigate to the demo app (fall back to IPv6 loopback if managed browser policy blocks localhost)
@@ -297,5 +306,127 @@ describe('Demo Playground UI (Headless Browser)', () => {
 
     // Ensure zero uncaught runtime errors occurred in the browser
     expect(pageErrors.length).toBe(0);
+  });
+
+  test('renders all showcase sections hydrated dynamically from build-stats.json and conformance baseline', async () => {
+    const sections = await page.evaluate(() => {
+      const ids = ['hero', 'playground', 'features', 'quickstart', 'compare', 'stats'];
+      return ids.map((id) => {
+        const el = document.getElementById(id);
+        const rect = el?.getBoundingClientRect();
+        return {
+          id,
+          exists: Boolean(el),
+          height: rect?.height ?? 0,
+        };
+      });
+    });
+
+    for (const sec of sections) {
+      expect(sec.exists, `section #${sec.id} should exist`).toBe(true);
+      expect(sec.height, `section #${sec.id} should have non-zero rendered height`).toBeGreaterThan(50);
+    }
+
+    const coreBadgeText = await page.$eval('#core-size-badge', (el) => el.textContent?.trim() ?? '');
+    expect(coreBadgeText).toContain(`${buildStats.bundles.core.gzipBytes} B`);
+
+    const bundleRowCount = await page.$$eval('#bundle-summary-body tr', (rows) => rows.length);
+    expect(bundleRowCount).toBe(3);
+
+    const moduleRowCount = await page.$$eval('#module-sizes-body tr', (rows) => rows.length);
+    expect(moduleRowCount).toBe(Object.keys(buildStats.modules).length);
+
+    const conformanceText = await page.$eval('#conformance-profiles', (el) => el.textContent ?? '');
+    expect(conformanceText).toContain(conformanceBaseline.profiles.fullCommonMark.passRate);
+    expect(conformanceText).toContain(
+      `${conformanceBaseline.profiles.fullCommonMark.passed} / ${conformanceBaseline.totalExamples}`
+    );
+
+    const highlightCount = await page.$$eval('#conformance-highlights .highlight-chip', (chips) => chips.length);
+    expect(highlightCount).toBeGreaterThanOrEqual(8);
+  });
+
+  test('switches Quickstart code tabs with real computed display changes', async () => {
+    const getPanelDisplays = async () =>
+      page.evaluate(() => ({
+        presets: getComputedStyle(document.getElementById('qs-panel-presets')!).display,
+        minimal: getComputedStyle(document.getElementById('qs-panel-minimal')!).display,
+        safeHtml: getComputedStyle(document.getElementById('qs-panel-safe-html')!).display,
+        commonmark: getComputedStyle(document.getElementById('qs-panel-commonmark')!).display,
+      }));
+
+    expect(await getPanelDisplays()).toEqual({
+      presets: 'block',
+      minimal: 'none',
+      safeHtml: 'none',
+      commonmark: 'none',
+    });
+
+    await page.click('.qs-tab-btn[data-qs-tab="safe-html"]');
+    expect(await getPanelDisplays()).toEqual({
+      presets: 'none',
+      minimal: 'none',
+      safeHtml: 'block',
+      commonmark: 'none',
+    });
+
+    const safeHtmlCode = await page.$eval('#qs-panel-safe-html pre code', (el) => el.textContent ?? '');
+    expect(safeHtmlCode).toContain('bareUrls: true');
+    expect(safeHtmlCode).toContain('globalAttributes:');
+
+    await page.click('.qs-tab-btn[data-qs-tab="commonmark"]');
+    expect(await getPanelDisplays()).toEqual({
+      presets: 'none',
+      minimal: 'none',
+      safeHtml: 'none',
+      commonmark: 'block',
+    });
+  });
+
+  test('maintains responsive computed layout and zero horizontal overflow on desktop and mobile', async () => {
+    // Desktop (1280x800)
+    await page.setViewport({ width: 1280, height: 800 });
+    const desktopMetrics = await page.evaluate(() => {
+      const gridCols = getComputedStyle(document.querySelector('.grid')!).gridTemplateColumns.split(' ').length;
+      const featureCols = getComputedStyle(document.querySelector('.features-grid')!).gridTemplateColumns.split(' ').length;
+      const statCols = getComputedStyle(document.querySelector('.hero-stats')!).gridTemplateColumns.split(' ').length;
+      return {
+        gridCols,
+        featureCols,
+        statCols,
+        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+
+    expect(desktopMetrics.gridCols).toBe(2);
+    expect(desktopMetrics.featureCols).toBe(2);
+    expect(desktopMetrics.statCols).toBe(4);
+    expect(desktopMetrics.overflowX).toBe(false);
+
+    // Mobile (390x844)
+    await page.setViewport({ width: 390, height: 844 });
+    const mobileMetrics = await page.evaluate(() => {
+      const gridCols = getComputedStyle(document.querySelector('.grid')!).gridTemplateColumns.split(' ').length;
+      const featureCols = getComputedStyle(document.querySelector('.features-grid')!).gridTemplateColumns.split(' ').length;
+      const statCols = getComputedStyle(document.querySelector('.hero-stats')!).gridTemplateColumns.split(' ').length;
+      return {
+        gridCols,
+        featureCols,
+        statCols,
+        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+
+    expect(mobileMetrics.gridCols).toBe(1);
+    expect(mobileMetrics.featureCols).toBe(1);
+    expect(mobileMetrics.statCols).toBe(2);
+    expect(mobileMetrics.overflowX).toBe(false);
+
+    // Restore desktop viewport
+    await page.setViewport({ width: 1280, height: 800 });
+
+    // Confirm zero console or page errors throughout all tests
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   });
 });

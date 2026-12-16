@@ -3,852 +3,601 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TinyMarkdown: Interactive Playground & Pipeline Inspector</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --card-header-bg: #f8fafc;
-      --border: #e2e8f0;
-      --border-dark: #cbd5e1;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --tag-bg: #eff6ff;
-      --tag-color: #1e40af;
-      --close-tag-bg: #fef2f2;
-      --close-tag-color: #991b1b;
-      --block-tag-bg: #f3e8ff;
-      --block-tag-color: #6b21a8;
-      --badge-bg: #e2e8f0;
-      --badge-text: #475569;
-      --rendered-bg: #ffffff;
-      --code-bg: #0f172a;
-      --code-text: #f8fafc;
-      --inline-code-bg: #f1f5f9;
-      --inline-code-text: #0f172a;
-      --tree-hover: #f8fafc;
-      --guide-color: #cbd5e1;
-      --popover-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      color-scheme: light;
-    }
-
-    [data-theme="dark"] {
-      --bg: #090d16;
-      --card-bg: #111827;
-      --card-header-bg: #1e293b;
-      --border: #1f293d;
-      --border-dark: #374151;
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --primary: #3b82f6;
-      --primary-hover: #60a5fa;
-      --tag-bg: #1e3a8a;
-      --tag-color: #bfdbfe;
-      --close-tag-bg: #450a0a;
-      --close-tag-color: #fca5a5;
-      --block-tag-bg: #3b0764;
-      --block-tag-color: #e9d5ff;
-      --badge-bg: #1e293b;
-      --badge-text: #9ca3af;
-      --rendered-bg: #111827;
-      --code-bg: #030712;
-      --code-text: #f9fafb;
-      --inline-code-bg: #1e293b;
-      --inline-code-text: #e2e8f0;
-      --tree-hover: #1e293b;
-      --guide-color: #4b5563;
-      --popover-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 1rem 1.5rem;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .container {
-      max-width: 1500px;
-      margin: 0 auto;
-      width: 100%;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Header */
-    header {
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.875rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      position: relative;
-    }
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .header-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .badge-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      background: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      display: inline-flex;
-      align-items: center;
-      line-height: 1.2;
-    }
-    .badge-success {
-      background: #dcfce7;
-      color: #15803d;
-      border-color: #bbf7d0;
-    }
-    [data-theme="dark"] .badge-pill {
-      background: rgba(37, 99, 235, 0.15);
-      color: #93c5fd;
-      border-color: rgba(59, 130, 246, 0.35);
-    }
-    [data-theme="dark"] .badge-pill.badge-success {
-      background: rgba(16, 185, 129, 0.15);
-      color: #86efac;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    /* Top-Right Dropdown Menus */
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-    .dropdown {
-      position: relative;
-    }
-    .dropdown-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.45rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    }
-    .dropdown-btn:hover {
-      background: var(--card-header-bg);
-      border-color: var(--border-dark);
-    }
-    .dropdown.open .dropdown-btn {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
-    }
-    .dropdown-menu {
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      box-shadow: var(--popover-shadow);
-      z-index: 1000;
-      display: none;
-      min-width: 230px;
-    }
-    .dropdown.open > .dropdown-menu {
-      display: block;
-    }
-    .dropdown.open > .dropdown-menu.modules-popover {
-      display: flex;
-    }
-    .popover-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-      font-size: 0.825rem;
-      color: var(--text);
-    }
-    .menu-item {
-      padding: 0.5rem 0.875rem;
-      font-size: 0.85rem;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      transition: background 0.1s ease;
-      text-decoration: none;
-    }
-    .menu-item:hover {
-      background: var(--card-header-bg);
-      color: var(--primary);
-    }
-    .menu-item:first-child {
-      border-top-left-radius: 7px;
-      border-top-right-radius: 7px;
-    }
-    .menu-item:last-child {
-      border-bottom-left-radius: 7px;
-      border-bottom-right-radius: 7px;
-    }
-
-    /* Modules Dropdown Popover */
-    .modules-popover {
-      min-width: 340px;
-      max-height: 520px;
-      flex-direction: column;
-    }
-    .popover-header {
-      padding: 0.75rem 0.875rem;
-      background: var(--card-header-bg);
-      border-bottom: 1px solid var(--border);
-      border-top-left-radius: 7px;
-      border-top-right-radius: 7px;
-    }
-    .presets-row {
-      display: flex;
-      gap: 0.35rem;
-      margin-bottom: 0.5rem;
-    }
-    .preset-btn {
-      flex: 1;
-      padding: 0.25rem 0.4rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--card-bg);
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.1s ease;
-    }
-    .preset-btn:hover {
-      background: var(--card-header-bg);
-      border-color: var(--border-dark);
-    }
-    .preset-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-    .popover-summary {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .popover-size {
-      font-weight: 600;
-      color: var(--primary);
-    }
-    .popover-list {
-      overflow-y: auto;
-      padding: 0.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-      max-height: 380px;
-    }
-    .mod-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.35rem 0.5rem;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: background 0.1s ease;
-      font-size: 0.825rem;
-      user-select: none;
-    }
-    .mod-item:hover {
-      background: var(--card-header-bg);
-    }
-    .mod-item-left {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .mod-item input {
-      cursor: pointer;
-      margin: 0;
-    }
-    .mod-item-right {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-    .mod-badge {
-      font-size: 0.7rem;
-      padding: 0.12rem 0.45rem;
-      border-radius: 999px;
-      font-weight: 600;
-      font-family: var(--font-mono);
-      line-height: 1.2;
-      border: 1px solid transparent;
-      display: inline-flex;
-      align-items: center;
-    }
-    .badge-block {
-      background: #f3e8ff;
-      color: #6b21a8;
-      border-color: #e9d5ff;
-    }
-    .badge-inline {
-      background: #e0f2fe;
-      color: #0369a1;
-      border-color: #bae6fd;
-    }
-    [data-theme="dark"] .badge-block {
-      background: rgba(168, 85, 247, 0.15);
-      color: #d8b4fe;
-      border-color: rgba(168, 85, 247, 0.35);
-    }
-    [data-theme="dark"] .badge-inline {
-      background: rgba(14, 165, 233, 0.15);
-      color: #7dd3fc;
-      border-color: rgba(14, 165, 233, 0.35);
-    }
-    .badge-size {
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    /* Main Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      flex: 1;
-      min-height: 0;
-    }
-    @media (max-width: 900px) {
-      .grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 120px);
-      min-height: 550px;
-    }
-    .card-header {
-      padding: 0.65rem 1rem;
-      background: var(--card-header-bg);
-      border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .stats-badge {
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      font-family: var(--font-mono);
-    }
-
-    /* Textarea */
-    textarea {
-      width: 100%;
-      height: 100%;
-      border: none;
-      padding: 1rem;
-      font-family: var(--font-mono);
-      font-size: 0.875rem;
-      line-height: 1.6;
-      resize: none;
-      outline: none;
-      color: var(--text);
-      background: var(--card-bg);
-    }
-
-    /* Tabs */
-    .tab-nav {
-      display: flex;
-      gap: 0.25rem;
-    }
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      padding: 0.25rem 0.65rem;
-      border-radius: 5px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover {
-      background: var(--card-header-bg);
-      color: var(--text);
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-    .card-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 1rem;
-      background: var(--bg);
-    }
-    .tab-pane {
-      display: none;
-      height: 100%;
-    }
-    .tab-pane.active {
-      display: block;
-    }
-
-    /* Rendered Tab Styles */
-    .rendered-content {
-      line-height: 1.6;
-      background: var(--rendered-bg);
-      padding: 1.25rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      min-height: 100%;
-    }
-    .rendered-content h1 { font-size: 1.75rem; margin-bottom: 0.5rem; font-weight: 700; }
-    .rendered-content h2 { font-size: 1.4rem; margin-top: 1rem; margin-bottom: 0.5rem; font-weight: 600; }
-    .rendered-content h3 { font-size: 1.15rem; margin-top: 0.75rem; margin-bottom: 0.4rem; font-weight: 600; }
-    .rendered-content p { margin-bottom: 0.75rem; }
-    .rendered-content ul, .rendered-content ol { padding-left: 1.5rem; margin-bottom: 0.75rem; }
-    .rendered-content li { margin-bottom: 0.25rem; }
-    .rendered-content blockquote {
-      border-left: 4px solid var(--border-dark);
-      padding-left: 1rem;
-      color: var(--text-muted);
-      margin: 0.75rem 0;
-      font-style: italic;
-    }
-    .rendered-content pre {
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 0.875rem;
-      border-radius: 6px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      margin: 0.75rem 0;
-    }
-    .rendered-content code {
-      font-family: var(--font-mono);
-      background: var(--inline-code-bg);
-      color: var(--inline-code-text);
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.85em;
-    }
-    .rendered-content pre code {
-      background: transparent;
-      color: inherit;
-      padding: 0;
-    }
-    .rendered-content hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 1.25rem 0;
-    }
-    .rendered-content a {
-      color: var(--primary);
-      text-decoration: underline;
-    }
-    .rendered-content img {
-      max-width: 100%;
-      border-radius: 4px;
-    }
-    .rendered-content sup {
-      font-size: 0.75em;
-      line-height: 0;
-    }
-    .rendered-content .footnotes {
-      margin-top: 1.5rem;
-      padding-top: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--text-muted);
-    }
-    .rendered-content .footnotes ol {
-      padding-left: 1.5rem;
-    }
-    .rendered-content .footnote-backref {
-      text-decoration: none;
-      margin-left: 0.35rem;
-    }
-
-    /* GitHub-style Tables */
-    .rendered-content table {
-      border-collapse: collapse;
-      border-spacing: 0;
-      width: 100%;
-      margin: 1rem 0;
-      display: block;
-      overflow-x: auto;
-    }
-    .rendered-content thead {
-      background-color: var(--card-header-bg);
-    }
-    .rendered-content th,
-    .rendered-content td {
-      padding: 0.5rem 0.85rem;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-    .rendered-content th {
-      font-weight: 600;
-      color: var(--text);
-      background-color: var(--card-header-bg);
-    }
-    .rendered-content tr {
-      background-color: var(--card-bg);
-      border-top: 1px solid var(--border);
-    }
-    .rendered-content tbody tr:nth-child(2n) {
-      background-color: var(--tree-hover);
-    }
-    .rendered-content th[align="left"],
-    .rendered-content td[align="left"] {
-      text-align: left;
-    }
-    .rendered-content th[align="center"],
-    .rendered-content td[align="center"] {
-      text-align: center;
-    }
-    .rendered-content th[align="right"],
-    .rendered-content td[align="right"] {
-      text-align: right;
-    }
-
-    /* HTML Whitelist Semantic Styles */
-    .rendered-content kbd {
-      display: inline-block;
-      padding: 0.15rem 0.35rem;
-      font-family: var(--font-mono);
-      font-size: 0.8em;
-      line-height: 1.2;
-      color: var(--text);
-      vertical-align: middle;
-      background-color: var(--card-header-bg);
-      border: 1px solid var(--border);
-      border-bottom-width: 2px;
-      border-radius: 4px;
-      box-shadow: inset 0 -1px 0 var(--border);
-    }
-    .rendered-content mark {
-      background-color: #fef08a;
-      color: #713f12;
-      padding: 0.1rem 0.3rem;
-      border-radius: 3px;
-    }
-    [data-theme="dark"] .rendered-content mark {
-      background-color: #854d0e;
-      color: #fef08a;
-    }
-    .rendered-content details {
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem 0.75rem;
-      margin: 0.75rem 0;
-      background: var(--card-bg);
-    }
-    .rendered-content summary {
-      cursor: pointer;
-      font-weight: 600;
-      color: var(--text);
-      user-select: none;
-    }
-    .rendered-content details[open] summary {
-      margin-bottom: 0.5rem;
-    }
-
-    /* Raw HTML View */
-    .html-view {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-all;
-      background: var(--card-bg);
-      padding: 1.25rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    /* IR Graph / Tree View */
-    .ir-tree-container {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 1rem;
-      font-family: var(--font-mono);
-      font-size: 0.825rem;
-    }
-    .ir-tree-row {
-      display: flex;
-      align-items: baseline;
-      gap: 0.4rem;
-      padding: 0.25rem 0;
-      border-radius: 4px;
-      transition: background 0.1s ease;
-    }
-    .ir-tree-row:hover {
-      background: var(--tree-hover);
-    }
-    .ir-guide {
-      color: var(--guide-color);
-      font-weight: 400;
-      user-select: none;
-      white-space: pre;
-    }
-    .ir-index {
-      color: #94a3b8;
-      font-size: 0.75rem;
-      min-width: 22px;
-      user-select: none;
-    }
-    .ir-tag {
-      font-weight: 600;
-      padding: 0.1rem 0.4rem;
-      border-radius: 4px;
-      display: inline-block;
-      font-size: 0.75rem;
-    }
-    .ir-tag.open { background: var(--tag-bg); color: var(--tag-color); }
-    .ir-tag.close { background: var(--close-tag-bg); color: var(--close-tag-color); }
-    .ir-tag.block { background: var(--block-tag-bg); color: var(--block-tag-color); }
-    .ir-content {
-      color: var(--text);
-      overflow-wrap: anywhere;
-      flex: 1;
-    }
-    .ir-empty {
-      color: #94a3b8;
-      font-style: italic;
-    }
-    .ir-attrs {
-      font-size: 0.7rem;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 0.1rem 0.35rem;
-      border-radius: 3px;
-    }
-
-    /* Pipeline Step Cards */
-    .pipeline-view {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .phase-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .phase-header {
-      padding: 0.5rem 0.75rem;
-      background: var(--card-header-bg);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-    }
-    .phase-title {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .phase-step {
-      background: #0284c7;
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.4rem;
-      border-radius: 4px;
-    }
-    .phase-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      color: var(--badge-text);
-      background: var(--badge-bg);
-      padding: 0.15rem 0.4rem;
-      border-radius: 999px;
-    }
-    .phase-desc {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      background: var(--card-bg);
-      border-bottom: 1px solid var(--border);
-    }
-    .phase-body {
-      padding: 0.75rem;
-    }
-    .phase-html {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: var(--text);
-    }
-    .empty-state {
-      text-align: center;
-      padding: 2rem;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-  </style>
+  <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser &amp; Interactive Playground</title>
+  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 847 bytes gzipped core with 23 tree-shakable plugins.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./demo/styles.css">
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="header-left">
-        <h1 class="header-title">
-          TinyMarkdown Playground
-          <span class="badge-pill">v1.0.0</span>
-          <span class="badge-pill badge-success" id="core-size-badge">Core: 728 B min+gzip</span>
-        </h1>
+  <!-- Sticky Navigation -->
+  <header class="site-nav">
+    <div class="site-nav-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">md</span>
+          <span>TinyMarkdown</span>
+        </a>
+        <span class="badge-pill">v1.0.0</span>
+        <span class="badge-pill badge-success" id="core-size-badge">Core: 847 B min+gzip</span>
       </div>
 
-      <div class="header-right">
-        <!-- Samples Dropdown -->
-        <div class="dropdown" id="dropdown-samples">
-          <button type="button" class="dropdown-btn" id="btn-samples">
-            <span>Samples</span>
-            <span style="font-size: 0.7rem;">▾</span>
-          </button>
-          <div class="dropdown-menu" id="menu-samples">
-            <div class="menu-item sample-item" data-sample="standard">Standard Demo</div>
-            <div class="menu-item sample-item" data-sample="tables">GFM Tables</div>
-            <div class="menu-item sample-item" data-sample="footnotes">Footnotes</div>
-            <div class="menu-item sample-item" data-sample="lists">Nested Lists & Mixed</div>
-            <div class="menu-item sample-item" data-sample="code">Code Blocks & Quotes</div>
-            <div class="menu-item sample-item" data-sample="security">HTML Whitelist & Security</div>
-          </div>
-        </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#playground">Playground</a>
+        <a href="#features">Why TinyMarkdown</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#compare">Compare</a>
+        <a href="#stats">Sizes &amp; Parity</a>
+      </nav>
 
-        <!-- Enabled Modules Dropdown -->
-        <div class="dropdown" id="dropdown-modules">
-          <button type="button" class="dropdown-btn" id="btn-modules">
-            <span id="modules-btn-label">Modules (11/13)</span>
-            <span style="font-size: 0.7rem;">▾</span>
-          </button>
-          <div class="dropdown-menu modules-popover" id="menu-modules">
-            <div class="popover-header">
-              <div class="popover-title-row">
-                <strong>Configure Modules</strong>
-              </div>
-              <div class="presets-row">
-                <button type="button" class="preset-btn" id="preset-core">Core</button>
-                <button type="button" class="preset-btn" id="preset-basic">Basic</button>
-                <button type="button" class="preset-btn active" id="preset-standard">Standard</button>
-                <button type="button" class="preset-btn" id="preset-all">All</button>
-              </div>
-              <div class="popover-summary">
-                <span id="active-count-label">11 modules enabled</span>
-                <span id="active-size-label" class="popover-size">~2.52 KB gzip</span>
-              </div>
-            </div>
-            <div class="popover-list" id="module-list"></div>
-          </div>
-        </div>
-
-        <!-- Theme Toggle Button -->
-        <button type="button" class="dropdown-btn theme-btn" id="btn-theme" title="Toggle theme (Light / Dark)" aria-label="Toggle dark mode">
+      <div class="nav-actions">
+        <a
+          class="nav-github-link"
+          href="https://github.com/SimonEast/TinyMarkdown"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+        <button
+          type="button"
+          class="dropdown-btn theme-btn"
+          id="btn-theme"
+          title="Toggle theme (Light / Dark)"
+          aria-label="Toggle dark mode"
+        >
           <span id="theme-icon">🌙</span>
         </button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Main Grid: Input on Left, Result on Right -->
-    <div class="grid">
-      <!-- Left: Markdown Input -->
-      <div class="card">
-        <div class="card-header">
-          <span>Markdown Source</span>
-          <span class="stats-badge" id="input-stats">0 chars</span>
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="site-container hero-inner">
+        <div class="hero-eyebrow">
+          <span>Zero dependencies</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>ESM &amp; CJS + TypeScript</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>XSS-safe by default</span>
         </div>
-        <textarea id="md-input" spellcheck="false" placeholder="Type or paste Markdown here..."></textarea>
+
+        <h1 class="hero-title">A tiny, safe Markdown parser — import only the syntax you need.</h1>
+
+        <p class="hero-subtitle">
+          TinyMarkdown starts with a <strong data-stat="core-bytes-long">847 bytes</strong> (minified + gzipped) core and
+          <strong data-stat="module-count">23</strong> tree-shakable plugins. Raw HTML is escaped by default,
+          dangerous URLs are blocked, and anything you don't import is dropped by your bundler.
+        </p>
+
+        <div class="hero-actions">
+          <div class="install-box">
+            <span class="install-prompt" aria-hidden="true">$</span>
+            <code id="install-cmd">npm install tinymarkdown</code>
+            <button
+              type="button"
+              class="copy-btn"
+              id="btn-copy-install"
+              data-copy="npm install tinymarkdown"
+              aria-label="Copy npm install command"
+            >
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <a href="#playground" class="btn-primary">Try the Playground</a>
+          <a
+            href="https://github.com/SimonEast/TinyMarkdown"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary"
+          >
+            View on GitHub
+          </a>
+        </div>
+
+        <div class="hero-stats" aria-label="Key metrics">
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-stat="core-bytes">847 B</span>
+            <span class="hero-stat-label">Core min+gzip</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-stat="module-count">23</span>
+            <span class="hero-stat-label">Tree-shakable plugins</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">0</span>
+            <span class="hero-stat-label">Runtime dependencies</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value" data-stat="cm-full-rate">83.6%</span>
+            <span class="hero-stat-label">CommonMark 0.31.2 opt-in</span>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <!-- Right: Tabbed Result Pane -->
-      <div class="card">
-        <div class="card-header">
-          <div class="tab-nav">
-            <button type="button" class="tab-btn active" data-tab="rendered">Rendered</button>
-            <button type="button" class="tab-btn" data-tab="html">HTML</button>
-            <button type="button" class="tab-btn" data-tab="ir">IR Graph</button>
-            <button type="button" class="tab-btn" data-tab="pipeline">Phase Pipeline</button>
+    <!-- Live Interactive Playground -->
+    <section class="playground-section" id="playground" aria-labelledby="playground-title">
+      <div class="playground-container">
+        <div class="playground-toolbar">
+          <div class="playground-heading">
+            <h2 id="playground-title">Interactive Playground &amp; Pipeline Inspector</h2>
           </div>
-          <span class="stats-badge" id="header-stats">0 bytes</span>
+
+          <div class="playground-controls">
+            <!-- Samples Dropdown -->
+            <div class="dropdown" id="dropdown-samples">
+              <button type="button" class="dropdown-btn" id="btn-samples">
+                <span>Samples</span>
+                <span style="font-size: 0.7rem;">▾</span>
+              </button>
+              <div class="dropdown-menu" id="menu-samples">
+                <div class="menu-item sample-item" data-sample="standard">Standard Demo</div>
+                <div class="menu-item sample-item" data-sample="tables">GFM Tables</div>
+                <div class="menu-item sample-item" data-sample="footnotes">Footnotes</div>
+                <div class="menu-item sample-item" data-sample="lists">Nested Lists &amp; Mixed</div>
+                <div class="menu-item sample-item" data-sample="code">Code Blocks &amp; Quotes</div>
+                <div class="menu-item sample-item" data-sample="security">HTML Whitelist &amp; Security</div>
+              </div>
+            </div>
+
+            <!-- Enabled Modules Dropdown -->
+            <div class="dropdown" id="dropdown-modules">
+              <button type="button" class="dropdown-btn" id="btn-modules">
+                <span id="modules-btn-label">Modules (12/23)</span>
+                <span style="font-size: 0.7rem;">▾</span>
+              </button>
+              <div class="dropdown-menu modules-popover" id="menu-modules">
+                <div class="popover-header">
+                  <div class="popover-title-row">
+                    <strong>Configure Modules</strong>
+                  </div>
+                  <div class="presets-row">
+                    <button type="button" class="preset-btn" id="preset-core">Core</button>
+                    <button type="button" class="preset-btn" id="preset-basic">Basic</button>
+                    <button type="button" class="preset-btn active" id="preset-standard">Standard</button>
+                    <button type="button" class="preset-btn" id="preset-all">All</button>
+                  </div>
+                  <div class="popover-summary">
+                    <span id="active-count-label">12 modules enabled</span>
+                    <span id="active-size-label" class="popover-size">~6.06 KB gzip</span>
+                  </div>
+                </div>
+                <div class="popover-list" id="module-list"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="card-body">
-          <!-- Rendered Live DOM -->
-          <div class="tab-pane active" id="tab-rendered">
-            <div class="rendered-content" id="view-rendered"></div>
+
+        <!-- Main Grid: Input on Left, Result on Right -->
+        <div class="grid">
+          <!-- Left: Markdown Input -->
+          <div class="card">
+            <div class="card-header">
+              <span>Markdown Source</span>
+              <span class="stats-badge" id="input-stats">0 chars</span>
+            </div>
+            <textarea id="md-input" spellcheck="false" placeholder="Type or paste Markdown here..." aria-label="Markdown input"></textarea>
           </div>
 
-          <!-- Raw HTML Source -->
-          <div class="tab-pane" id="tab-html">
-            <pre class="html-view"><code id="html-code"></code></pre>
-          </div>
+          <!-- Right: Tabbed Result Pane -->
+          <div class="card">
+            <div class="card-header">
+              <div class="tab-nav">
+                <button type="button" class="tab-btn active" data-tab="rendered">Rendered</button>
+                <button type="button" class="tab-btn" data-tab="html">HTML</button>
+                <button type="button" class="tab-btn" data-tab="ir">IR Graph</button>
+                <button type="button" class="tab-btn" data-tab="pipeline">Phase Pipeline</button>
+              </div>
+              <span class="stats-badge" id="header-stats">0 bytes</span>
+            </div>
+            <div class="card-body">
+              <!-- Rendered Live DOM -->
+              <div class="tab-pane active" id="tab-rendered">
+                <div class="rendered-content" id="view-rendered"></div>
+              </div>
 
-          <!-- Final IR Tree Graph -->
-          <div class="tab-pane" id="tab-ir">
-            <div class="ir-tree-container" id="ir-container"></div>
-          </div>
+              <!-- Raw HTML Source -->
+              <div class="tab-pane" id="tab-html">
+                <pre class="html-view"><code id="html-code"></code></pre>
+              </div>
 
-          <!-- Step-by-Step Phase Pipeline -->
-          <div class="tab-pane" id="tab-pipeline">
-            <div class="pipeline-view" id="pipeline-container"></div>
+              <!-- Final IR Tree Graph -->
+              <div class="tab-pane" id="tab-ir">
+                <div class="ir-tree-container" id="ir-container"></div>
+              </div>
+
+              <!-- Step-by-Step Phase Pipeline -->
+              <div class="tab-pane" id="tab-pipeline">
+                <div class="pipeline-view" id="pipeline-container"></div>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Why TinyMarkdown / Feature Highlights -->
+    <section class="showcase-section alt-bg" id="features" aria-labelledby="features-title">
+      <div class="site-container">
+        <div class="section-header">
+          <div class="section-kicker">Why TinyMarkdown</div>
+          <h2 class="section-title" id="features-title">Small by design, strict about safety</h2>
+          <p class="section-lead">
+            Most Markdown parsers ship every feature at once, even if your app only needs bold, italics, and links.
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <h3><span data-stat="core-bytes-long">847 bytes</span> gzipped core</h3>
+            <p>
+              Zero dependencies, built-in TypeScript types, ESM &amp; CommonJS outputs, and clean tree-shaking
+              (<code>sideEffects: false</code>). Pay zero bytes for syntax you never import.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3><span data-stat="module-count">23</span> modular plugins</h3>
+            <p>
+              Pick from presets (<code>basicPreset</code>, <code>standardPreset</code>) or compose individual plugins for
+              headings, lists, GFM tables, footnotes, task lists, smart typography, and safe HTML.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Safe by default</h3>
+            <p>
+              Raw HTML is escaped unless you opt in, dangerous URLs (<code>javascript:</code>, <code>vbscript:</code>,
+              <code>data:</code>, <code>file:</code>) are blocked, and linear-time parsing avoids ReDoS freezes.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3>Two-tier emphasis &amp; MultiMarkdown extras</h3>
+            <p>
+              Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-bytes">440 bytes</span>
+              combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-kb">1.19 KB</span>)
+              for nested CommonMark rules. Extras like headerless tables and footnotes follow MultiMarkdown syntax.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart Code Examples -->
+    <section class="showcase-section" id="quickstart" aria-labelledby="quickstart-title">
+      <div class="site-container">
+        <div class="section-header">
+          <div class="section-kicker">Quickstart</div>
+          <h2 class="section-title" id="quickstart-title">Start with a preset or compose your own</h2>
+          <p class="section-lead">
+            All examples work in both JavaScript and TypeScript with full type inference.
+          </p>
+        </div>
+
+        <div class="qs-tabs" role="tablist" aria-label="Quickstart examples">
+          <button type="button" class="qs-tab-btn active" role="tab" aria-selected="true" data-qs-tab="presets">
+            Presets
+          </button>
+          <button type="button" class="qs-tab-btn" role="tab" aria-selected="false" data-qs-tab="minimal">
+            Custom Minimal
+          </button>
+          <button type="button" class="qs-tab-btn" role="tab" aria-selected="false" data-qs-tab="safe-html">
+            Safe HTML &amp; Extras
+          </button>
+          <button type="button" class="qs-tab-btn" role="tab" aria-selected="false" data-qs-tab="commonmark">
+            CommonMark Opt-in
+          </button>
+        </div>
+
+        <!-- Tab 1: Presets -->
+        <div class="qs-panel active" id="qs-panel-presets" role="tabpanel">
+          <div class="qs-panel-header">
+            <span class="qs-panel-title">Ready-to-use presets for comments or full docs</span>
+            <button type="button" class="qs-copy-btn">Copy</button>
+          </div>
+          <pre><code>import { tinyMarkdownBasic, tinyMarkdownStandard } from 'tinymarkdown/presets';
+
+// Basic preset: headings, bold, italics, links, inlineCode
+const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
+
+// Standard preset: basic + lists, codeBlocks, blockquotes, images, referenceLinks, hr, brs
+const docHtml = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();</code></pre>
+        </div>
+
+        <!-- Tab 2: Custom Minimal -->
+        <div class="qs-panel" id="qs-panel-minimal" role="tabpanel">
+          <div class="qs-panel-header">
+            <span class="qs-panel-title">Import only the plugins your UI needs</span>
+            <button type="button" class="qs-copy-btn">Copy</button>
+          </div>
+          <pre><code>import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymarkdown';
+
+const md = tinyMarkdown(bold, italics, links, inlineCode);
+const html = md('Check **this** out: `npm i tinymarkdown`').html();
+// =&gt; &lt;p&gt;Check &lt;strong&gt;this&lt;/strong&gt; out: &lt;code&gt;npm i tinymarkdown&lt;/code&gt;&lt;/p&gt;</code></pre>
+        </div>
+
+        <!-- Tab 3: Safe HTML & Extras -->
+        <div class="qs-panel" id="qs-panel-safe-html" role="tabpanel">
+          <div class="qs-panel-header">
+            <span class="qs-panel-title">Tables, footnotes, autolinks, and htmlWhitelist() defaults</span>
+            <button type="button" class="qs-copy-btn">Copy</button>
+          </div>
+          <pre><code>import {
+  tinyMarkdown,
+  standardPreset,
+  tables,
+  headerlessTables,
+  taskLists,
+  strikethrough,
+  footnotes,
+  autolink,
+  htmlWhitelist,
+} from 'tinymarkdown';
+
+const md = tinyMarkdown(
+  ...standardPreset,
+  tables,
+  headerlessTables,
+  taskLists,
+  strikethrough,
+  footnotes,
+
+  // Default options for autolink() — angle-bracket &lt;https://...&gt; links are always on
+  autolink({
+    bareUrls: true,     // link bare http:// and https:// URLs
+    emails: false,      // link email addresses and mailto: links
+    bareDomains: false, // link bare domains like example.com
+  }),
+
+  // Default options for htmlWhitelist() — remove or add tags/attributes as needed
+  htmlWhitelist({
+    tags: [
+      'b', 'i', 'strong', 'em', 'kbd', 'br', 'details', 'summary', 'mark', 'sub', 'sup', 'del', 'ins',
+      'p', 'div', 'span', 'blockquote', 'hr', 'pre', 'code',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'ul', 'ol', 'li',
+      'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+      'a', 'img', 'video', 'source',
+    ],
+    globalAttributes: ['class', 'title', 'id', 'dir', 'lang'],
+    tagAttributes: {
+      a: ['href', 'target', 'title', 'rel'],
+      img: ['src', 'alt', 'title', 'width', 'height'],
+      details: ['open'],
+      ol: ['start', 'reversed', 'type'],
+      li: ['value'],
+      th: ['align', 'colspan', 'rowspan', 'scope'],
+      td: ['align', 'colspan', 'rowspan'],
+      video: ['src', 'controls', 'poster', 'width', 'height', 'loop', 'muted'],
+      source: ['src', 'type'],
+      col: ['span', 'width'],
+      colgroup: ['span', 'width'],
+    },
+  }),
+);
+
+const html = md('- [x] Ship **v1** with &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; support — see https://example.com').html();</code></pre>
+          <p class="qs-note">
+            Call <code>autolink()</code> or <code>htmlWhitelist()</code> with no arguments to use these defaults.
+            Unlisted tags (like <code>&lt;script&gt;</code>, <code>&lt;iframe&gt;</code>, <code>&lt;svg&gt;</code>) are
+            escaped as plain text, and <code>on*</code> handlers, <code>style</code> attributes, and unsafe URLs are always stripped.
+          </p>
+        </div>
+
+        <!-- Tab 4: CommonMark Opt-in -->
+        <div class="qs-panel" id="qs-panel-commonmark" role="tabpanel">
+          <div class="qs-warning">
+            <strong>Warning:</strong> <code>htmlUnrestricted</code> allows full raw HTML tags, so only use it with trusted
+            input (like your own Markdown files). For user input, use <code>htmlWhitelist()</code> instead.
+          </div>
+          <div class="qs-panel-header">
+            <span class="qs-panel-title">Swap bold + italics for emphasis to maximize CommonMark 0.31.2 parity</span>
+            <button type="button" class="qs-copy-btn">Copy</button>
+          </div>
+          <pre><code>import {
+  tinyMarkdown,
+  headings,
+  links,
+  referenceLinks,
+  lists,
+  codeBlocks,
+  indentedCodeBlocks,
+  blockquotes,
+  images,
+  hr,
+  brs,
+  inlineCode,
+  emphasis,         // full CommonMark bold &amp; italic nesting (replaces bold + italics)
+  autolink,
+  htmlUnrestricted, // trusted input only
+} from 'tinymarkdown';
+
+const md = tinyMarkdown(
+  headings,
+  emphasis,
+  links,
+  referenceLinks,
+  lists,
+  codeBlocks,
+  indentedCodeBlocks,
+  blockquotes,
+  images,
+  hr,
+  brs,
+  inlineCode,
+  autolink({ emails: true, bareUrls: false }),
+  htmlUnrestricted,
+);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Comparison Table -->
+    <section class="showcase-section alt-bg" id="compare" aria-labelledby="compare-title">
+      <div class="site-container">
+        <div class="section-header">
+          <div class="section-kicker">Honest Comparison</div>
+          <h2 class="section-title" id="compare-title">How TinyMarkdown compares</h2>
+          <p class="section-lead">
+            Trade-offs side-by-side against <code>marked</code> and <code>markdown-it</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th class="col-tinymd">TinyMarkdown</th>
+                <th><code>marked</code></th>
+                <th><code>markdown-it</code></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Size (min + gzip)</strong></td>
+                <td class="col-tinymd">
+                  <strong data-stat="core-kb">0.83 KB</strong> core &middot;
+                  <strong data-stat="presets-kb">6.06 KB</strong> presets &middot;
+                  <strong data-stat="full-kb">11.80 KB</strong> full
+                </td>
+                <td>~12–14 KB</td>
+                <td>~28–33 KB</td>
+              </tr>
+              <tr>
+                <td><strong>Only bundle what you use</strong></td>
+                <td class="col-tinymd">
+                  <strong>Yes</strong> (<span data-stat="module-count">23</span> individual plugins)
+                </td>
+                <td>No (all-in-one core + extensions)</td>
+                <td>Partial (core rules + plugins)</td>
+              </tr>
+              <tr>
+                <td><strong>Dependencies</strong></td>
+                <td class="col-tinymd"><strong>0</strong></td>
+                <td>0</td>
+                <td>3 (<code>uc.micro</code>, <code>entities</code>, <code>linkify-it</code>, etc.)</td>
+              </tr>
+              <tr>
+                <td><strong>Escapes raw HTML by default</strong></td>
+                <td class="col-tinymd"><strong>Yes</strong> (escaped unless you opt in)</td>
+                <td>No (passes raw HTML through; needs DOMPurify)</td>
+                <td>Yes (<code>html: false</code> by default)</td>
+              </tr>
+              <tr>
+                <td><strong>URL sanitization</strong></td>
+                <td class="col-tinymd">
+                  <strong>Yes</strong> (blocks <code>javascript:</code>, <code>data:</code>, <code>vbscript:</code>, <code>file:</code> across links, images, autolinks, and <code>htmlWhitelist</code>)
+                </td>
+                <td>No (allows <code>javascript:</code> links; needs DOMPurify)</td>
+                <td>Partial (blocks bad schemes in Markdown links, not inside raw HTML when <code>html: true</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>CommonMark <span data-stat="cm-version">0.31.2</span> tests</strong></td>
+                <td class="col-tinymd">
+                  <strong data-stat="cm-full-rate">83.6%</strong> (with CommonMark modules enabled)
+                </td>
+                <td>~95%+</td>
+                <td>~100%</td>
+              </tr>
+              <tr>
+                <td><strong>Best for</strong></td>
+                <td class="col-tinymd">Small client bundles, tight formatting control, untrusted user input</td>
+                <td>Fast full GFM rendering (pair with DOMPurify)</td>
+                <td>Full CommonMark support and a large plugin ecosystem</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">
+          TinyMarkdown figures are loaded directly from <code>demo/build-stats.json</code> (<code>terser</code> + gzip) and
+          <code>tests/conformance/baseline.json</code>. <code>marked</code> and <code>markdown-it</code> sizes are typical published minified + gzipped ranges.
+        </p>
+      </div>
+    </section>
+
+    <!-- Live Bundle Size & CommonMark 0.31.2 Parity -->
+    <section class="showcase-section" id="stats" aria-labelledby="stats-title">
+      <div class="site-container">
+        <div class="section-header">
+          <div class="section-kicker">Verified Numbers</div>
+          <h2 class="section-title" id="stats-title">Live bundle sizes &amp; CommonMark parity</h2>
+          <p class="section-lead">
+            Populated automatically from <code>demo/build-stats.json</code> and
+            <code>tests/conformance/baseline.json</code> so every metric stays in sync with the repository.
+          </p>
+        </div>
+
+        <div class="stats-layout">
+          <!-- Left: Bundle Sizes -->
+          <div>
+            <h3 class="stats-panel-title">Bundle sizes (terser + gzip)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Bundle</th>
+                    <th class="num-cell">Minified</th>
+                    <th class="num-cell">Min + Gzip</th>
+                  </tr>
+                </thead>
+                <tbody id="bundle-summary-body"></tbody>
+              </table>
+            </div>
+
+            <details class="module-details">
+              <summary>Individual module sizes (<span data-stat="module-count">23</span> plugins, smallest first)</summary>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Module</th>
+                      <th class="num-cell">Min + Gzip</th>
+                      <th>Presets</th>
+                      <th>What it adds</th>
+                    </tr>
+                  </thead>
+                  <tbody id="module-sizes-body"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+
+          <!-- Right: CommonMark Conformance -->
+          <div>
+            <h3 class="stats-panel-title">
+              CommonMark <span data-stat="cm-version">0.31.2</span> (<span data-stat="cm-total">652</span> examples)
+            </h3>
+            <div class="conformance-list" id="conformance-profiles"></div>
+
+            <div class="highlights-box">
+              <p class="highlights-label">High-coverage areas (CommonMark opt-in):</p>
+              <div class="highlights-grid" id="conformance-highlights"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="site-container footer-inner">
+      <div>
+        <strong>TinyMarkdown</strong> &middot; MIT License
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/SimonEast/TinyMarkdown" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/SimonEast/TinyMarkdown/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="https://github.com/SimonEast/TinyMarkdown/security/advisories/new" target="_blank" rel="noopener noreferrer">Security Advisories</a>
+        <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
       </div>
     </div>
-  </div>
+  </footer>
 
   <script type="module" src="./demo/app.ts"></script>
 </body>

@@ -1,7 +1,7 @@
 # GitHub-Compatible HTML Whitelist & Tag-Specific Attribute Sanitization
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build

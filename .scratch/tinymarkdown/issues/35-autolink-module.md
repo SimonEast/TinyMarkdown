@@ -1,7 +1,7 @@
 # Issue #35: Auto-Hyperlinking (`autolink`) Plugin Module
 
 - **Type:** feature
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Created:** 2026-12-16
 

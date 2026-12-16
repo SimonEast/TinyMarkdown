@@ -1,7 +1,7 @@
 # Issue #31: Security Hardening — Fix Confirmed XSS & ReDoS Vulnerabilities (#24, #26, #27, #28)
 
 - **Type:** bug
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Priority:** Critical (blocks resolving #24, #26, #27, #28)
 - **Created:** 2026-12-16

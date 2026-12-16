@@ -1,7 +1,7 @@
 # Issue #33: Bundle, Demo UI & Test Coverage Audit Fixes (Focus c)
 
 - **Type:** chore
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Created:** 2026-12-16
 

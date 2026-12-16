@@ -1,6 +1,6 @@
 # Ticket #47: Unified O(N) Emphasis & Strong Delimiter Stack (`emphasis` module)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

@@ -1,6 +1,6 @@
 # Ticket #44: Backslash Escape Audit Fixes & Cross-Module Unit Tests
 
-- **Status:** ready-for-review-for-review
+- **Status:** resolved
 - **Type:** bug
 - **Priority:** high
 - **Review:** batch

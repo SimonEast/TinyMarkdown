@@ -1,7 +1,7 @@
 # Issue #34: External Markdown Conformance Test Suites Research & Harness Plan
 
 - **Type:** research
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Created:** 2026-12-16
 

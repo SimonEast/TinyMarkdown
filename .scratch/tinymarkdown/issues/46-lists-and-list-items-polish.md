@@ -1,6 +1,6 @@
 # Ticket #46: Lists & List Items CommonMark Polish
 
-- **Status:** ready-for-review-for-review
+- **Status:** resolved
 - **Type:** bug
 - **Priority:** high
 - **Review:** batch

@@ -1,6 +1,6 @@
 # Ticket #50: HTML Blocks + Tighter Raw HTML Grammar (`htmlUnrestricted`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

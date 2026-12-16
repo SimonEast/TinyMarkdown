@@ -1,6 +1,6 @@
 # Ticket #51: Backfill Supported / Not Supported Syntax Docs Across All Modules
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** docs
 - **Priority:** medium
 - **Review:** batch

@@ -1,7 +1,7 @@
 # Issue #37: Unusual & Obfuscated HTML Tag Security Test Suite (Spaces, Tabs, Entities, Control Chars & Line Returns)
 
 - **Type:** feature
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Review:** batch
 - **Priority:** High (Security / XSS hardening)
 - **Created:** 2026-12-16

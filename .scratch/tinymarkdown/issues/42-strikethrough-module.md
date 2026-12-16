@@ -1,6 +1,6 @@
 # Ticket #42: Opt-in `strikethrough` Module (GFM `~~text~~`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** task
 - **Priority:** medium
 - **Review:** batch

@@ -1,6 +1,6 @@
 # Ticket #43: Opt-in `taskLists` Module (GFM `- [ ]` / `- [x]`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** task
 - **Priority:** medium
 - **Review:** batch

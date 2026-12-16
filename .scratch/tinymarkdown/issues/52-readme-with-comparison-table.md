@@ -1,6 +1,6 @@
 # Ticket #52: README.md with Quickstarts, Comparison Table, Bundle Sizes & CommonMark Parity
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** docs
 - **Priority:** high
 - **Review:** batch

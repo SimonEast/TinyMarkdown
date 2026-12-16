@@ -1,6 +1,6 @@
 # Ticket #45: Reference-Style Links & Images (`referenceLinks` Module + Image Plain-Text Alt)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

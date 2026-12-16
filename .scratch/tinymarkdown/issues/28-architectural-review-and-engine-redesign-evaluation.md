@@ -1,7 +1,7 @@
 # Architectural Review: Engine Suitability, Friction Points & Redesign Evaluation
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## Executive Summary & Verdict

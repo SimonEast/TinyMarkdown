@@ -51,11 +51,14 @@ const FRIENDLY_NAMES: Record<string, string> = {
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
+  htmlEntities: 'HTML Entities (Opt-in)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
+  htmlEntities:
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; never bundled in presets).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

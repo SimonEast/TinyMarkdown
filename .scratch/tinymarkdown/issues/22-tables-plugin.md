@@ -1,7 +1,7 @@
 # Tables Plugin (GFM Pipe Tables)
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build

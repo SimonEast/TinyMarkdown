@@ -1,5 +1,6 @@
 import { getDiscoveredModules, type DiscoveredModule } from './modules-registry';
 import { createInspectorParser, type IRSnapshot } from './inspector';
+import { initShowcase } from './showcase';
 import type { IRTuple } from '../src/types';
 import buildStatsRaw from './build-stats.json';
 
@@ -9,7 +10,7 @@ type BuildStats = {
 };
 
 const buildStats = buildStatsRaw as unknown as BuildStats;
-const CORE_GZIP_BYTES = buildStats?.bundles?.core?.gzipBytes ?? 728;
+const CORE_GZIP_BYTES = buildStats?.bundles?.core?.gzipBytes ?? 847;
 
 const SAMPLES: Record<string, string> = {
   standard: `# TinyMarkdown Interactive Demo
@@ -40,8 +41,9 @@ Here is an unordered list with nesting:
   1. Correct parent li closure
   2. Safe protocol enforcement
 
-Visit the [GitHub Project](https://github.com) or check out an image:
-![Tiny Logo](https://via.placeholder.com/120x40/2563eb/ffffff?text=TinyMD "TinyMarkdown Logo")
+Visit the [GitHub Repository][repo] or explore the IR Graph and Phase Pipeline tabs above.
+
+[repo]: https://github.com/SimonEast/TinyMarkdown "TinyMarkdown on GitHub"
 
 ---
 *Built with care for modern web applications.*`,
@@ -144,14 +146,14 @@ Command | Description | Default
 --- | --- | ---
 build | Compiles production bundle | dist/
 test | Runs automated test suite | all
-size | Enforces strict size limits | 3.5 KB
+size | Enforces strict size limits | 1 KB core
 
 ### Headerless Tables (MultiMD Syntax)
 
 | :--- | ---: |
 | Engine | \`TinyMarkdown\` |
 | Status | **Active** |
-| Footprint | < 200 bytes |`,
+| Core Footprint | ${CORE_GZIP_BYTES} B gzip |`,
 
   footnotes: `# Footnotes Demonstration
 
@@ -164,7 +166,7 @@ Multiple citations can also reuse the exact same footnote[^1]!
 Unmatched markers without definitions remain literal: [^missing].
 
 [^1]: This is the first footnote text with a backlink ↩.
-[^details]: Named footnotes can contain **bold text**, \`code\`, and [links](https://github.com).
+[^details]: Named footnotes can contain **bold text**, \`code\`, and [links](https://github.com/SimonEast/TinyMarkdown).
     Indented multi-line continuation is also fully supported.`,
 };
 
@@ -175,6 +177,7 @@ const STANDARD_MODULE_IDS = new Set([
   'italics',
   'inlineCode',
   'links',
+  'referenceLinks',
   'images',
   'codeBlocks',
   'blockquotes',
@@ -651,6 +654,7 @@ const coreSizeBadgeEl = document.getElementById('core-size-badge');
 if (coreSizeBadgeEl) {
   coreSizeBadgeEl.textContent = `Core: ${CORE_GZIP_BYTES} B min+gzip`;
 }
+initShowcase();
 initModulesUI();
 setupPresets();
 setupDropdowns();

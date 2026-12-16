@@ -746,9 +746,9 @@
       ]
     },
     "fullCommonMark": {
-      "passed": 545,
-      "failed": 107,
-      "passRate": "83.6%",
+      "passed": 554,
+      "failed": 98,
+      "passRate": "85.0%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -761,9 +761,9 @@
           "passRate": "92.3%"
         },
         "Entity and numeric character references": {
-          "passed": 6,
+          "passed": 14,
           "total": 17,
-          "passRate": "35.3%"
+          "passRate": "82.4%"
         },
         "Precedence": {
           "passed": 1,
@@ -846,9 +846,9 @@
           "passRate": "95.5%"
         },
         "Links": {
-          "passed": 71,
+          "passed": 72,
           "total": 90,
-          "passRate": "78.9%"
+          "passRate": "80.0%"
         },
         "Images": {
           "passed": 19,
@@ -886,17 +886,9 @@
         6,
         7,
         14,
-        25,
-        26,
-        27,
         32,
         33,
         34,
-        37,
-        38,
-        39,
-        40,
-        41,
         56,
         61,
         82,
@@ -965,7 +957,6 @@
         503,
         504,
         505,
-        506,
         507,
         508,
         512,

@@ -1,7 +1,7 @@
 # Loose/Tight Lists & Multi-Paragraph Support
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build

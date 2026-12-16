@@ -31,6 +31,7 @@ const {
   headerlessTables,
   htmlWhitelist,
   htmlUnrestricted,
+  htmlEntities,
 } = await import(pathToFileURL(distEntry).href);
 
 /**
@@ -40,8 +41,8 @@ const {
  * - `fullSafe`: `standardPreset` + safe opt-in modules (`autolink({ emails: true, bareUrls: false })`,
  *   `tables`, `indentedCodeBlocks`, `footnotes`, `headerlessTables`, `htmlWhitelist()`).
  * - `fullCommonMark`: `standardPreset` (with `emphasis` replacing `bold` + `italics`) + CommonMark-aligned
- *   opt-ins (`autolink({ emails: true, bareUrls: false })`, `tables`, `indentedCodeBlocks`, `htmlUnrestricted`)
- *   for upper-bound spec parity measurement.
+ *   opt-ins (`autolink({ emails: true, bareUrls: false })`, `tables`, `indentedCodeBlocks`, `htmlUnrestricted`,
+ *   `htmlEntities`) for upper-bound spec parity measurement.
  */
 export const PROFILES = {
   standard: {
@@ -69,7 +70,7 @@ export const PROFILES = {
   fullCommonMark: {
     name: 'fullCommonMark',
     description:
-      'standardPreset (with emphasis) + autolink(angle), tables, indentedCodeBlocks, htmlUnrestricted',
+      'standardPreset (with emphasis) + autolink(angle), tables, indentedCodeBlocks, htmlUnrestricted, htmlEntities',
     parse: (() => {
       const baseWithoutRegexEmphasis = standardPreset.filter(
         (plugin) => plugin !== bold && plugin !== italics
@@ -80,7 +81,8 @@ export const PROFILES = {
         autolink({ emails: true, bareUrls: false }),
         tables,
         indentedCodeBlocks,
-        htmlUnrestricted
+        htmlUnrestricted,
+        htmlEntities
       );
       return (md) => parser(md).html();
     })(),
