@@ -26,7 +26,7 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 - `.agents/overseer/` — Persistent Overseer state (`goals.md`, `state.md`, `friction.md`).
 
 ## Coding style
-Read [coding style.md](../.agents/coding-style.md) before writing any code.
+Read [coding-style.md](../.agents/coding-style.md) before writing any code.
 
 ## Core philosophy: Extreme minimalism & Security First
 - **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases.
