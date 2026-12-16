@@ -340,4 +340,11 @@ describe('htmlUnrestricted integration, security & isolation', () => {
     expect(html).toContain('<code>a</code>');
     expect(elapsed).toBeLessThan(50);
   });
+
+  test('allows valid inline HTML tag after an earlier inlineCode sentinel on the same line', () => {
+    const md = tinyMarkdown(htmlUnrestricted, inlineCode);
+    expect(md('`code` <span class="ok">hi</span>').html()).toBe(
+      '<p><code>code</code> <span class="ok">hi</span></p>'
+    );
+  });
 });

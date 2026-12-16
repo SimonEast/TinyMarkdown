@@ -251,3 +251,27 @@ describe('headings and hr XSS / HTML escaping', () => {
     expect(md(input).html()).toBe(expected);
   });
 });
+
+describe('Setext multi-line blocker edge cases', () => {
+  const md = tinyMarkdown(headings, lists, hr);
+
+  test.each([
+    [
+      'paragraph line followed by bullet item then --- does not become Setext H2',
+      'Intro line\n- item\n---',
+      '<p>Intro line</p>\n<ul>\n<li>item</li>\n</ul>\n<hr>',
+    ],
+    [
+      'paragraph line followed by 1. ordered item then === does not become Setext H1',
+      'Intro line\n1. item\n===',
+      '<p>Intro line</p>\n<ol>\n<li>item</li>\n</ol>\n<p>===</p>',
+    ],
+    [
+      'paragraph line followed by *** HR then --- does not become Setext H2',
+      'Intro line\n***\n---',
+      '<p>Intro line</p>\n<hr>\n<hr>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});

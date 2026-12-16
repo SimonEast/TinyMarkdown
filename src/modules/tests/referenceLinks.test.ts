@@ -437,4 +437,73 @@ describe('referenceLinks plugin', () => {
       expect(performance.now() - start).toBeLessThan(50);
     });
   });
+
+  describe('parser & resolver edge cases', () => {
+    const mdEdge = tinyMarkdown(referenceLinks, links, codeBlocks);
+
+    test.each([
+      [
+        'ignores footnote definition syntax [^1]: ...',
+        '[^1]: Not a ref link',
+        '<p>[^1]: Not a ref link</p>',
+      ],
+      [
+        'rejects definition label containing unescaped [',
+        '[foo[bar]: https://example.com',
+        '<p>[foo[bar]: https://example.com</p>',
+      ],
+      [
+        'supports backslash-escaped > inside angle-bracket destination',
+        '[go][a]\n\n[a]: <https://example.com/\\>x>',
+        '<p><a href="https://example.com/&gt;x">go</a></p>',
+      ],
+      [
+        'rejects unclosed or nested < in angle-bracket destination',
+        '[a]: <https://example.com/<bad>\n[b]: <https://example.com/unclosed',
+        '<p>[a]: &lt;https://example.com/&lt;bad&gt;\n[b]: &lt;https://example.com/unclosed</p>',
+      ],
+      [
+        'supports backslash-escaped parens in bare destination',
+        '[go][a]\n\n[a]: https://example.com/\\(x\\)',
+        '<p><a href="https://example.com/(x)">go</a></p>',
+      ],
+      [
+        'rejects unmatched closing paren or > 32 nested parens in bare destination',
+        '[a]: https://example.com/foo)bar\n[b]: https://example.com/' + '('.repeat(33) + ')'.repeat(33),
+        '<p>[a]: https://example.com/foo)bar\n[b]: https://example.com/' + '('.repeat(33) + ')'.repeat(33) + '</p>',
+      ],
+      [
+        'supports backslash-escaped quotes in definition title',
+        '[go][a]\n\n[a]: https://example.com "say \\\"hi\\\""',
+        '<p><a href="https://example.com" title="say &quot;hi&quot;">go</a></p>',
+      ],
+      [
+        'rejects unescaped ( inside parenthesized title on same line',
+        '[a]: https://example.com (foo (bar))',
+        '<p>[a]: https://example.com (foo (bar))</p>',
+      ],
+      [
+        'falls back to title-less definition when next-line title has trailing text',
+        '[go][a]\n\n[a]: https://example.com\n"title" trailing',
+        '<p><a href="https://example.com">go</a></p>\n<p>"title" trailing</p>',
+      ],
+      [
+        'prevents nested <a> when reference label already contains an inline link',
+        '[outer [inner](https://inner.example)][a]\n\n[a]: https://outer.example',
+        '<p>[outer <a href="https://inner.example">inner</a>]<a href="https://outer.example">a</a></p>',
+      ],
+      [
+        'falls back to shortcut reference when second bracket is unclosed or contains [',
+        '[a][unclosed and [a][b[c]\n\n[a]: https://example.com',
+        '<p><a href="https://example.com">a</a>[unclosed and <a href="https://example.com">a</a>[b[c]</p>',
+      ],
+      [
+        'leaves fenced code block untouched alongside reference definitions',
+        '```\n[a]: https://ignored.example\n```\n\n[a]\n\n[a]: https://used.example',
+        '<pre><code>[a]: https://ignored.example\n</code></pre>\n<p><a href="https://used.example">a</a></p>',
+      ],
+    ])('%s', (_, input, expected) => {
+      expect(mdEdge(input).html()).toBe(expected);
+    });
+  });
 });

@@ -153,4 +153,29 @@ describe('indentedCodeBlocks - security & ReDoS resistance', () => {
     expect(out.startsWith('<pre><code>line 0\n')).toBe(true);
     expect(elapsed).toBeLessThan(200);
   });
+
+  test.each([
+    [
+      'strips leading 4-space-only blank line before code',
+      '    \n    const a = 1;',
+      '<pre><code>const a = 1;\n</code></pre>',
+    ],
+    [
+      'strips trailing 4-space-only blank line after code',
+      '    const a = 1;\n    ',
+      '<pre><code>const a = 1;\n</code></pre>',
+    ],
+    [
+      'drops code block consisting only of indented blank lines',
+      '    \n    \n\nParagraph',
+      '<p>Paragraph</p>',
+    ],
+    [
+      'flushes indented code block immediately before a paragraph and indented continuation',
+      '    const a = 1;\nParagraph line\n    continued line',
+      '<pre><code>const a = 1;\n</code></pre>\n<p>Paragraph line\ncontinued line</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
 });

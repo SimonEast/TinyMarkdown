@@ -450,4 +450,11 @@ describe('lists ReDoS / linear-time O(N) safety', () => {
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(budgetMs);
   });
+
+  test('closes active list when blank-line-separated unindented paragraph precedes another list item', () => {
+    const input = '- first\n\nStandalone paragraph\n- second';
+    expect(md(input).html()).toBe(
+      '<ul>\n<li>first</li>\n</ul>\n<p>Standalone paragraph</p>\n<ul>\n<li>second</li>\n</ul>'
+    );
+  });
 });
