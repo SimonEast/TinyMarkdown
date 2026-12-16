@@ -32,7 +32,6 @@ const EXCLUDED_KEYS = new Set([
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
-  'TABLES_ACTIVE',
 ]);
 
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);

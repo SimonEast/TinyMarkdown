@@ -1,6 +1,9 @@
 /**
  * Escapes raw HTML syntax characters in untrusted text.
- * Converts &, <, and > into safe HTML entities.
+ * Converts `&`, `<`, and `>` into safe HTML entities.
+ *
+ * @param str - Untrusted text string to escape
+ * @returns HTML-escaped string safe for element text content
  */
 export function escapeHtml(str: string): string {
   return str
@@ -11,12 +14,15 @@ export function escapeHtml(str: string): string {
 
 /**
  * Escapes double quotes in attribute values to prevent attribute breakout.
- * Note: &, <, and > are already escaped in Phase 4 (Pre-Inline Escaping).
+ * Note: `&`, `<`, and `>` are already escaped in Phase 4 (Pre-Inline Escaping).
  *
  * Example:
  * ```javascript
  * escapeAttr('hello "world"') // 'hello &quot;world&quot;'
  * ```
+ *
+ * @param str - Attribute value string to escape
+ * @returns Attribute value with `"` replaced by `&quot;`
  */
 export function escapeAttr(str: string): string {
   return str.replace(/"/g, '&quot;');
@@ -33,6 +39,10 @@ export function escapeAttr(str: string): string {
  * isEscaped('\\\\`code`', 2)   // false
  * isEscaped('\\\\\\`code`', 3) // true
  * ```
+ *
+ * @param text - Input string to inspect
+ * @param index - Zero-based character index to test
+ * @returns `true` if preceded by an odd number of backslashes
  */
 export function isEscaped(text: string, index: number): boolean {
   let count = 0;
@@ -54,7 +64,7 @@ const SAFE_PROTOCOLS = /^(https?:|mailto:|tel:)/i;
 
 /**
  * Validates whether a URL uses a safe protocol or relative destination.
- * Rejects dangerous schemes such as javascript:, vbscript:, data:, file:, etc.
+ * Rejects dangerous schemes such as `javascript:`, `vbscript:`, `data:`, `file:`, etc.
  *
  * Examples:
  * ```javascript
@@ -63,6 +73,9 @@ const SAFE_PROTOCOLS = /^(https?:|mailto:|tel:)/i;
  * isSafeUrl('#section') // true
  * isSafeUrl('javascript:alert(1)') // false
  * ```
+ *
+ * @param url - Candidate URL or relative destination string
+ * @returns `true` if the URL uses an allowed scheme or is relative
  */
 export function isSafeUrl(url: string): boolean {
   // Strip control characters and whitespace that attackers might use to bypass scheme checks

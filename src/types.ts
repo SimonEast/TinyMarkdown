@@ -113,6 +113,12 @@ export type Hook = BlockHook | InlineHook | RenderHook;
 export type Plugin = Hook[];
 
 /**
+ * Accepted plugin argument for `tinyMarkdown(...)`: a plugin module,
+ * a single hook, or a (possibly nested, readonly) array of plugins/hooks.
+ */
+export type PluginInput = Plugin | Hook | readonly PluginInput[];
+
+/**
  * Result returned by executing the configured parser on markdown input.
  */
 export interface ParserResult {
