@@ -5,27 +5,24 @@
 - **Last updated**: 2026-12-16
 
 ## Current Strategic Focus
-- **Waves 1–7 (`#31`–`#44`)**: All 14 Overseer tickets complete, verified (`PASS`), merged to `main`, and pushed (`7c3bef1`).
-- **Wave 2 — Batch 1 (`#45`, `#46`, `#47`)**: ALL 3 VERIFIED (`PASS`) & MERGED LOCALLY ON `main`!
-  - `1,433/1,433` tests PASS (28/28 files incl. headless Chrome), Core Engine `847 B` gzip (`<= 1,024 B`, PASS).
-  - CommonMark 0.31.2: `standard` `397/652 (60.9%)` (`+81`), `fullSafe` `400/652 (61.3%)` (`+81`), `fullCommonMark` `450/652 (69.0%)` (`+124`).
-- **Active Now — Wave 2 Batch 2 (3 parallel worktrees)**:
-  - `#48`: CommonMark Autolinks + `indentedCodeBlocks` fixes.
-  - `#50`: HTML Blocks + tighter Raw HTML grammar (`htmlUnrestricted`).
-  - `#51`: Backfill `Supported syntax` / `Not supported` JSDoc across all `src/modules/*.ts`.
-- **Queued Next**:
-  - **v1.0 Release Track (immediately after Wave 2)**: `#52` (`README.md` with purpose, features, quickstart examples, honest comparison table vs. `markdown-it`/`marked`, verified filesize & CommonMark parity stats, GitHub issues & security reporting) → single batched push of Wave 2 + README → **`#53` Hardcore Red Team Run** (once feature set stabilizes, pre-v1.0) → GitHub Pages + demo → npm prep → release workflow.
+- **Waves 1–7 (`#31`–`#44`) + Wave 2 (`#45`–`#48`, `#50`, `#51`) + `#52` README.md**: ALL VERIFIED (`PASS`), MERGED TO `main`, AND PUSHED!
+  - **Tests**: `28/28` test files, **`1,537/1,537` tests PASS** (including headless Chromium `demo/tests/ui.test.ts` + `security.test.ts` + `html-obfuscation.test.ts`).
+  - **Bundle sizes**: Core Engine **`847 B` gzip** (`<= 1,024 B`, PASS — `+0 B` across all of Wave 2); Presets **`6,206 B` gzip** (`6.06 KB`); Full Library **`12,088 B` gzip** (`11.80 KB`).
+  - **CommonMark 0.31.2**: `standard` **`397/652 (60.9%)`** (`+81`), `fullSafe` **`443/652 (67.9%)`** (`+124`), `fullCommonMark` **`545/652 (83.6%)`** (`+219`).
+- **Queued Next (v1.0 Release Track)**:
+  - GitHub Pages showcase + interactive demo → **`#53` Hardcore Red Team Run** (once feature set stabilizes, pre-v1.0) → npm package prep → release workflow.
+  - Low-priority open ticket: `#49` (`htmlEntities` opt-in module).
 
 ## Active Queue (Multi-Request Checklist)
 - `#1`–`#21` `[x]` Waves 1–6 (`#31`–`#43`), `docs/SECURITY.md`, Git retro, `regexExceptWhen` audit + Drive upload, GFM parity breakdown
-- `#22 [Task]` `[ ]` v1.0 Release Track: **`#52` README.md** (next right after Wave 2 Batch 2) → **`#53` Hardcore Red Team Run** (once feature set stabilizes) → GitHub Pages + demo → npm prep → release workflow
-- `#23`–`#25` `[x]` Ticket `#44` (`ready-for-review`, merged & pushed `7c3bef1`), code fence lang check, flexible pre-1.0 size budgets (`6149d70`)
-- `#26 [Task]` `[ ]` Adaptive retro (end-of-cycle skill check)
-- `#27 [Task]` `[/]` CommonMark Wave 2: Batch 1 (`#45`, `#46`, `#47`) verified & merged locally; Batch 2 (`#48`, `#50`, `#51`) running in parallel
+- `#22 [Task]` `[/]` v1.0 Release Track: `#52` `README.md` `[x]` → GitHub Pages + demo `[ ]` → `#53` Hardcore Red Team Run `[ ]` → npm prep `[ ]` → release workflow `[ ]`
+- `#23`–`#25` `[x]` Ticket `#44`, code fence lang check, flexible pre-1.0 size budgets (`6149d70`)
+- `#26 [Task]` `[x]` Adaptive retro check (no pending skill updates; friction logged in `friction.md`)
+- `#27 [Task]` `[x]` CommonMark Wave 2 (`#45`, `#46`, `#47`, `#48`, `#50`, `#51`) — all verified `PASS` & merged to `main`
 - `#28`–`#32` `[x]` Emphasis design, `#49` open (`htmlEntities`), Raw HTML/Tabs assessment, `AGENTS.md` Module Syntax Doc Rule + `#51`, `#53` Red Team ticket logged
 
 ## Pending CEO Decisions / `ready-for-review`
-- `#22`–`#38`, `#40`–`#44` pushed on `main`; `#45`, `#46`, `#47` merged locally awaiting Wave 2 batch push (`#39` is `resolved`, `#49` & `#53` are `open`).
+- `#22`–`#38`, `#40`–`#48`, `#50`–`#52` are `ready-for-review` on `main` (`#39` is `resolved`, `#49` & `#53` are `open`).
 
 ## Deferred Cleanup Queue
 - `git worktree remove /home/spark/work/TinyMarkdown-t31-041551 && git branch -d agent/t31-security`
@@ -45,6 +42,9 @@
 - `git worktree remove /home/spark/work/TinyMarkdown-t45-reflinks-063503 && git branch -d agent/t45-reference-links`
 - `git worktree remove /home/spark/work/TinyMarkdown-t46-lists-063503 && git branch -d agent/t46-lists-polish`
 - `git worktree remove /home/spark/work/TinyMarkdown-t47-emphasis-063503 && git branch -d agent/t47-emphasis-stack`
+- `git worktree remove /home/spark/work/TinyMarkdown-t48-autolinks-070048 && git branch -d agent/t48-autolinks-indented`
+- `git worktree remove /home/spark/work/TinyMarkdown-t50-htmlblocks-070048 && git branch -d agent/t50-html-blocks`
+- `git worktree remove /home/spark/work/TinyMarkdown-t51-syntaxdocs-070048 && git branch -d agent/t51-syntax-docs`
 
 ## Rolling Handoff Note
-- Wave 2 Batch 1 (`#45`, `#46`, `#47`) merged locally (`450/652` `fullCommonMark`, `1,433/1,433` tests). Wave 2 Batch 2 (`#48`, `#50`, `#51`) running now in 3 parallel worktrees. Next: verify & merge Batch 2 → `#52` README.md → single batched push → executive report to Simon.
+- Wave 2 (`#45`–`#48`, `#50`, `#51`), `#52` (`README.md`), and `#53` (scheduled red-team ticket) are all committed and pushed to `main`. Ready for CEO `"Approved"` on `ready-for-review` tickets and direction on next v1.0 step (GitHub Pages + demo, npm prep, or `#53` red-team run).
