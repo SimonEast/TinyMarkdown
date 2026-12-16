@@ -54,6 +54,16 @@ function measureIndent(str: string, startCol = 0): number {
  * marker-change list splitting, tight vs. loose `<p>` wrapping, multi-paragraph list items,
  * same-line nested lists, empty items, and paragraph-interruption rules.
  *
+ * **Supported syntax:**
+ * - Unordered lists (`- item`, `* item`, `+ item`) and ordered lists (`1. item`, `1) item`, 1–9 digits, custom `start="N"`)
+ * - Nested lists via CommonMark `contentIndent` (spaces or 4-column tab stops) and same-line nesting (`- - nested`)
+ * - Tight vs. loose list `<p>` wrapping, multi-paragraph indented continuations, empty items (`-`), and marker-change list splitting
+ *
+ * **Not supported:**
+ * - Task list checkboxes (`- [ ] Todo`, `- [x] Done`) → use `taskLists` (alongside `lists`)
+ * - Indented code blocks (4+ spaces beyond container) → use `indentedCodeBlocks`
+ * - Definition lists (`Term\n: Definition`) or nested block containers (fenced code blocks / blockquotes) inside list items
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, lists } from 'tinymarkdown';

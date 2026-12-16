@@ -26,7 +26,18 @@ const ITALIC_UNDERSCORE_REGEX =
 
 /**
  * Italics text plugin module.
- * Converts `*text*` and `_text_` into `<em>text</em>`.
+ * Lightweight regex-based parser that converts `*text*` and `_text_` into `<em>text</em>`.
+ *
+ * **Supported syntax:**
+ * - Single-delimiter emphasis: `*italic*`, `_italic_`
+ * - Space-flanking enforcement (`2 * 3 * 4`, `* foo *`, `_ foo _` stay literal) and Unicode-aware
+ *   intraword underscore suppression (`foo_bar_baz` stays literal; `_foo_bar_baz_` works)
+ *
+ * **Not supported:**
+ * - Bold (`**text**`, `__text__`) or bold-italic (`***text***`) → use `bold` or `emphasis`
+ * - Full CommonMark §6.2 nested/overlapping emphasis runs (`*foo *bar* baz*`), Rule of 3,
+ *   Unicode punctuation flanking edge cases, or HTML/link scope isolation → use `emphasis`
+ * - Strikethrough (`~~text~~`) → use `strikethrough`
  *
  * Example:
  * ```javascript

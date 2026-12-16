@@ -430,18 +430,20 @@ function replaceRefLinks(
  * collapsed (`[id][]`, `![id][]`), and shortcut (`[id]`, `![id]`) references in Phase 5.
  * Enforces `isSafeUrl()` protocol validation and full HTML/attribute escaping (`docs/SECURITY.md`).
  *
- * Supported syntax:
+ * **Supported syntax:**
  * - Definitions: `[id]: https://example.com`, `[id]: <https://example.com/a b> "Title"`,
  *   single-quoted `'Title'`, parenthesized `(Title)`, next-line destination/title, multi-line
- *   titles, case-insensitive whitespace-collapsed labels, and first-definition-wins.
- * - Links: `[text][id]` (full), `[id][]` (collapsed), `[id]` (shortcut).
- * - Images: `![alt][id]` (full), `![id][]` (collapsed), `![id]` (shortcut) with plain-text `alt`.
+ *   titles, case-insensitive whitespace-collapsed labels, and first-definition-wins
+ * - Reference links: `[text][id]` (full), `[id][]` (collapsed), `[id]` (shortcut)
+ * - Reference images: `![alt][id]` (full), `![id][]` (collapsed), `![id]` (shortcut) with plain-text `alt`
  *
- * Not supported:
- * - Definitions interrupting a paragraph (e.g. `Foo\n[id]: /url`) or indented 4+ spaces.
- * - Footnote syntax (`[^id]` / `[^id]: ...`, reserved for `footnotes`).
+ * **Not supported:**
+ * - Inline links (`[text](url)`) → use `links`; inline images (`![alt](url)`) → use `images`;
+ *   bare/angle-bracket autolinks (`https://...`, `<https://...>`) → use `autolink`
+ * - Footnote syntax (`[^id]` / `[^id]: ...`) → use `footnotes`
+ * - Definitions interrupting a paragraph (`Foo\n[id]: /url`) or indented 4+ spaces
  * - Percent-encoding of literal backslashes or non-ASCII characters in URLs, or labels
- *   containing inline code spans (`` [`code`] ``).
+ *   containing inline code spans (`` [`code`] ``)
  *
  * Example:
  * ```javascript

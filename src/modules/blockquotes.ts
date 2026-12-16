@@ -91,6 +91,17 @@ function parseBlockquotes(blocks: IRTuple[]): IRTuple[] {
  * Strips quote markers and recursively parses inner blocks (supporting multi-level
  * nested quotes, headings, and subsequent inline formatting).
  *
+ * **Supported syntax:**
+ * - Single and multi-line blockquotes: `> Quoted text` (0–3 leading spaces/tabs, optional space after `>`)
+ * - Multi-paragraph blockquotes separated by blank `>` lines: `> First\n>\n> Second`
+ * - Multi-level nested blockquotes: `> Outer\n> > Inner`
+ * - Empty blockquotes: `>` → `<blockquote></blockquote>`
+ * - Inner block and inline elements (headings, lists, tables, fenced code blocks, and inline formatting)
+ *
+ * **Not supported:**
+ * - Lazy continuation lines (a non-`>` line immediately after `> text` ends the blockquote and starts a new `<p>`)
+ * - Lines indented by 4+ spaces/tabs before `>` (indented code blocks → use `indentedCodeBlocks`)
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, blockquotes } from 'tinymarkdown';

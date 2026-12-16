@@ -25,6 +25,16 @@ const TASK_ITEM_REGEX = /^(\u001A\d+\u001A)?\[([ xX])\](?=\s)/;
  * checkbox `<input>` elements while leaving paragraphs, code spans, and code blocks untouched.
  * Requires the `lists` module to produce `<li>` IR tuples.
  *
+ * **Supported syntax:**
+ * - Unchecked task items: `- [ ] Todo` → `<li><input type="checkbox" disabled> Todo</li>`
+ * - Checked task items (case-insensitive): `- [x] Done`, `- [X] Done` → `<li><input type="checkbox" checked disabled> Done</li>`
+ * - Works in unordered, ordered, nested, and loose lists (requires trailing whitespace after `]`)
+ *
+ * **Not supported:**
+ * - Standalone usage without `lists` enabled (requires `lists` to produce `<li>` tuples)
+ * - Checkboxes outside list items (paragraphs, headings, code spans/blocks), mid-sentence `[ ]`, or `[ ]text` without whitespace after `]`
+ * - Custom state markers (`[-]`, `[~]`, `[?]`) or interactive/enabled checkboxes (always emits `disabled`)
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, lists, taskLists } from 'tinymarkdown';

@@ -13,6 +13,16 @@ import { escapeHtml, isEscaped } from '../utils';
  * code span (`\`a`b`` -> `` `a<code>b</code> ``). Backslashes *inside* code
  * spans remain literal per CommonMark §6.1.
  *
+ * **Supported syntax:**
+ * - Single-backtick spans: `` `const x = 1;` `` → `<code>const x = 1;</code>`
+ * - Multi-backtick spans matching exact delimiter length: ``` ``code with `tick` `` ``` → `<code>code with `tick`</code>`
+ * - CommonMark §6.1 whitespace normalization: internal line breaks become spaces, and one leading/trailing space is stripped when padded on both sides and non-empty
+ *
+ * **Not supported:**
+ * - Fenced code blocks (`` ``` `` / `~~~`) → use `codeBlocks`
+ * - 4-space or tab-indented code blocks → use `indentedCodeBlocks`
+ * - Code spans crossing blank-line paragraph boundaries
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, inlineCode } from 'tinymarkdown';

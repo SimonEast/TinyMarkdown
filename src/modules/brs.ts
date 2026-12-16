@@ -59,6 +59,16 @@ function transformLineBreaks(text: string): string {
  * Converts two trailing spaces or a trailing backslash before a newline into `<br>\n`,
  * strips leading spaces after `<br>\n`, and trims trailing spaces at block end.
  *
+ * **Supported syntax:**
+ * - Two or more trailing spaces before a newline: `First line  \nSecond line` → `First line<br>\nSecond line`
+ * - Trailing backslash before a newline: `First line\\\nSecond line` → `First line<br>\nSecond line`
+ * - Strips leading ASCII spaces on the line following `<br>\n` and trailing ASCII spaces at block end (CommonMark §6.7)
+ *
+ * **Not supported:**
+ * - Soft line breaks converted to `<br>` (single `\n` without 2+ trailing spaces or `\` stays a newline)
+ * - Trailing tabs as hard line breaks (only ASCII spaces or `\` trigger `<br>\n`)
+ * - Raw `<br>` HTML tags → use `htmlWhitelist` or `htmlUnrestricted`
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, brs } from 'tinymarkdown';

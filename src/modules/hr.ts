@@ -54,6 +54,15 @@ function parseHrBlock([tag, content, attrs]: IRTuple): IRTuple[] {
  * Horizontal rule plugin module.
  * Parses thematic break dividers (`---`, `***`, `___`) into `<hr>` elements.
  *
+ * **Supported syntax:**
+ * - Three or more hyphens, asterisks, or underscores on a line: `---`, `***`, `___`
+ * - Optional 0–3 leading ASCII spaces and spaces/tabs between or after markers: `- - -`, ` * * * `
+ *
+ * **Not supported:**
+ * - Mixed characters on the same line (`-*-`), fewer than 3 markers (`--`, `**`, `__`), or trailing non-whitespace text (`--- foo`)
+ * - Lines indented by 4+ spaces or tabs → use `indentedCodeBlocks`
+ * - Setext `<h2>` underlines (`Heading\n---`) → handled by `headings` (at higher block priority 30)
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, hr } from 'tinymarkdown';

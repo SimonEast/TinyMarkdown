@@ -3,13 +3,19 @@ import { extractPlainAlt, replaceInlineLinks } from '../internal/inlineLinkParse
 
 /**
  * Images plugin module.
- * Converts `![alt](url)` and `![alt](url "title")` into `<img src="url" alt="alt" />`.
- * Supports `<angle-bracket>` destinations, balanced nested parentheses in URLs,
- * escaped punctuation, empty destinations (`![]()`), single-level nested brackets
- * in alt text (`![alt [foo]](/img.png)`), and CommonMark §6.4 plain-text `alt`
- * extraction (stripping inner emphasis, inline code, links, images, and HTML tags).
- * Enforces protocol allowlist: if url scheme is dangerous (including escaped schemes),
- * renders alt text as plain text.
+ * Converts inline image syntax into `<img src="url" alt="alt" />`, enforcing URL
+ * protocol allowlist validation (dangerous schemes render alt text as plain text)
+ * and CommonMark §6.4 plain-text `alt` extraction.
+ *
+ * **Supported syntax:**
+ * - Inline images with optional title: `![Cat](cat.png)`, `![Cat](cat.png "Cute Cat")`, `![Cat](cat.png 'Cute Cat')`
+ * - Angle-bracket destinations (`![alt](<my image.png>)`), balanced nested parentheses in URLs (up to 32 levels), and empty destinations (`![]()`)
+ * - Single-level nested brackets in alt text (`![alt [foo]](/img.png)`) and plain-text `alt` extraction (strips inner emphasis, code, links, and HTML tags)
+ *
+ * **Not supported:**
+ * - Reference-style images (`![alt][id]`, `![id][]`, `![id]`) → use `referenceLinks`
+ * - Parenthesized titles (`![alt](url (title))`), deeply nested brackets (`> 1` level) in alt text, or size/attribute extensions (`=100x200`, `{width=100}`)
+ * - Inline links (`[text](url)`) → use `links`; raw HTML `<img>` tags → use `htmlWhitelist` or `htmlUnrestricted`
  *
  * Example:
  * ```javascript
