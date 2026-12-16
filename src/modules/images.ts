@@ -5,14 +5,14 @@ import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
  * Matches markdown image syntax `![alt](url "title")` or `![alt](url 'title')`.
  *
  * Subpattern breakdown:
- * - !\[([^\]]*)\]: Matches `![` followed by optional alt text `([^\]]*)` up to `]`.
+ * - !\[((?:\\.|[^\]\\])*)\]: Matches `![` followed by optional alt text (escaped chars or non-`]`/non-`\`, mutually exclusive to prevent ReDoS) up to `]`.
  * - \(\s*: Matches opening parenthesis and optional leading whitespace.
  * - ((?:\([^\s)]*\)|[^\s)'"])+): Matches URL destination, supporting balanced single-level parens.
  * - (?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?: Optional title wrapped in "..." or '...'.
  * - \s*\): Matches optional trailing whitespace and closing parenthesis.
  */
 const IMAGE_REGEX =
-  /!\[((?:\\.|[^\]])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
+  /!\[((?:\\.|[^\]\\])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
 
 /**
  * Images plugin module.

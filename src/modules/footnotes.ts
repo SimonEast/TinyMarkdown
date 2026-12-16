@@ -1,4 +1,5 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
+import { escapeHtml } from '../utils';
 
 /**
  * Matches a footnote definition line starting with `[^id]:`.
@@ -27,8 +28,8 @@ const FOOTNOTE_REF_REGEX = /\[\^([^\]]+)\]/g;
  * Matches serialized `<footnote-def data-fn-id="...">...</footnote-def>` tags.
  *
  * Subpattern breakdown:
- * - <footnote-def data-fn-id=": Opening tag with attribute.
- * - ([^"]+): Captures footnote identifier.
+ * - <footnote-def data-fn-id=": Opening tag with numeric index attribute.
+ * - ([^"]+): Captures numeric definition key.
  * - ">: Closes opening tag.
  * - ([\s\S]*?): Non-greedy capture of rendered inner HTML content.
  * - <\/footnote-def>\n?: Matches closing tag and optional trailing newline.
@@ -37,6 +38,7 @@ const FOOTNOTE_REF_REGEX = /\[\^([^\]]+)\]/g;
 const RENDERED_DEF_REGEX = /<footnote-def data-fn-id="([^"]+)">([\s\S]*?)<\/footnote-def>\n?/g;
 
 interface FootnoteState {
+  /** Maps HTML-escaped footnote ID to its numeric data-fn-id key */
   definitions: Map<string, string>;
   referencedOrder: string[];
 }
@@ -93,8 +95,10 @@ export const footnotes: Plugin = [
       const flushDef = () => {
         if (currentId) {
           const text = currentLines.join('\n');
-          state.definitions.set(currentId, text);
-          result.push(['footnote-def', text, { 'data-fn-id': currentId }]);
+          // Key by numeric index so special chars (", &, <) in IDs cannot desync attribute lookup
+          const key = String(state.definitions.size);
+          state.definitions.set(escapeHtml(currentId), key);
+          result.push(['footnote-def', text, { 'data-fn-id': key }]);
           currentId = null;
           currentLines = [];
         }
@@ -169,8 +173,8 @@ export const footnotes: Plugin = [
     transform: (html, context) => {
       const state = getFootnoteState(context);
       const renderedDefs = new Map<string, string>();
-      const cleanedHtml = html.replace(RENDERED_DEF_REGEX, (_, id, content) => {
-        renderedDefs.set(id, content);
+      const cleanedHtml = html.replace(RENDERED_DEF_REGEX, (_, key, content) => {
+        renderedDefs.set(key, content);
         return '';
       });
 
@@ -181,7 +185,7 @@ export const footnotes: Plugin = [
       const items = state.referencedOrder
         .map((id, i) => {
           const num = i + 1;
-          const content = renderedDefs.get(id) || state.definitions.get(id) || '';
+          const content = renderedDefs.get(state.definitions.get(id) ?? '') ?? '';
           return `<li id="fn-${num}">${content} <a href="#fnref-${num}" class="footnote-backref">↩</a></li>`;
         })
         .join('\n');

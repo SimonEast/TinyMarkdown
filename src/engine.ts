@@ -82,10 +82,10 @@ export function tinyMarkdown(
       data: new Map<string | symbol, unknown>(),
     };
 
-    // Phase 1: Input Normalization (CRLF -> LF and strip outer blank lines)
+    // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines)
     const normalized = raw
-      .replace(/\r\n/g, '\n')
-      .replace(/\r/g, '\n')
+      .replace(/\u001A/g, '')
+      .replace(/\r\n?/g, '\n')
       .replace(/^(\s*\n)+|(\n\s*)+$/g, '');
 
     // Phase 1b: Block Partitioning (split by blank lines into paragraphs)

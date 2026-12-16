@@ -6,14 +6,14 @@ import { escapeAttr, formatTitleAttr, isSafeUrl } from '../utils';
  *
  * Subpattern breakdown:
  * - (?<!\!): Negative lookbehind ensuring bracket is not preceded by `!` (not an image).
- * - \[([^\]]*)\]: Matches `[` followed by link text `([^\]]*)` up to `]`.
+ * - \[((?:\\.|[^\]\\])*)\]: Matches `[` followed by link text (escaped chars or non-`]`/non-`\`, mutually exclusive to prevent ReDoS) up to `]`.
  * - \(\s*: Matches opening parenthesis and optional leading whitespace.
  * - ((?:\([^\s)]*\)|[^\s)'"])+): Matches URL destination, supporting balanced single-level parens.
  * - (?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?: Optional title wrapped in "..." or '...'.
  * - \s*\): Matches optional trailing whitespace and closing parenthesis.
  */
 const LINK_REGEX =
-  /(?<!\!)\[((?:\\.|[^\]])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
+  /(?<!\!)\[((?:\\.|[^\]\\])*)\]\(\s*((?:\([^\s)]*\)|[^\s)'"])+)(?:\s+(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'))?\s*\)/g;
 
 /**
  * Links plugin module.

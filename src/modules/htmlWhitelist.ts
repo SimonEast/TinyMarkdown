@@ -116,6 +116,29 @@ const ATTR_REGEX =
   /([a-zA-Z0-9_-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
 /**
+ * Decodes numeric (decimal/hex, with optional semicolon) and URL-relevant named
+ * HTML entities (`&colon;`, `&tab;`, `&newline;`) before URL scheme validation,
+ * preventing entity-obfuscated protocol bypasses (e.g. `&#106;avascript:`, `javascript&colon;`).
+ *
+ * Subpattern breakdown:
+ * - &: Leading ampersand.
+ * - (?:#(x[0-9a-f]+|\d+)|(colon|tab|newline)): Hex (`x...`) or decimal codepoint, or named entity.
+ * - ;?: Optional trailing semicolon (HTML5 permits omitted semicolons on numeric character refs).
+ */
+const decodeUrlEntities = (str: string): string =>
+  str.replace(
+    /&(?:#(x[0-9a-f]+|\d+)|(colon|tab|newline));?/gi,
+    (_, num, named) =>
+      named
+        ? named.toLowerCase() === 'colon'
+          ? ':'
+          : ''
+        : +('0' + num) < 65536
+          ? String.fromCharCode(+('0' + num))
+          : ''
+  );
+
+/**
  * HTML Whitelist plugin module.
  * Stashes permitted HTML tags and validated safe attributes via sentinels during Phase 3,
  * allowing Phase 4 (Base Escaping) to automatically neutralize all disallowed tags (`<script>`, `<iframe>`)
@@ -192,10 +215,10 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
               const attrValue = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4];
               if (attrValue !== undefined) {
-                // If URL attribute (href or src), enforce safe protocol allowlist
+                // If URL attribute (href, src, or poster), decode entities and enforce safe protocol allowlist
                 if (
-                  (attrName === 'href' || attrName === 'src') &&
-                  !isSafeUrl(attrValue)
+                  (attrName === 'href' || attrName === 'src' || attrName === 'poster') &&
+                  !isSafeUrl(decodeUrlEntities(attrValue))
                 ) {
                   continue;
                 }

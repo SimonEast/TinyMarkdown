@@ -39,7 +39,7 @@ const HTML_ANY_TAG_REGEX =
 export const htmlUnrestricted: Plugin = [
   {
     phase: 'inline',
-    priority: 10,
+    priority: 15, // Runs after inlineCode (10) so backtick code spans stay protected
     transform: (text, context) =>
       text.replace(HTML_ANY_TAG_REGEX, (match) => context.stash(match)),
   },
