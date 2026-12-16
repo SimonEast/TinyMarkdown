@@ -28,6 +28,13 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 ## Coding style
 Read [coding-style.md](../.agents/coding-style.md) before writing any code.
 
+### Module Syntax Documentation Rule (Mandatory)
+Every module under `src/modules/*.ts` that implements Markdown syntax MUST include in its top-level exported plugin JSDoc:
+- **Supported syntax**: A clear bulleted list of concrete syntax examples the module supports.
+- **Not supported**: A clear bulleted list of notable syntax or edge cases the module intentionally does **not** support, explicitly pointing to the separate TinyMarkdown module that handles each case (when one exists, e.g., *"Nested/Rule-of-3 emphasis → use `emphasis`"* or *"Reference-style `[text][id]` links → use `referenceLinks`"*).
+
+All `/verify-simon` verification passes MUST check that any new or modified syntax module follows this rule.
+
 ## Core philosophy: Extreme minimalism & Security First
 - **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases. Always consult and update [docs/SECURITY.md](docs/SECURITY.md) during security audits and fixes so past vectors are mutated to hunt for novel bypasses.
 - **Keep it light**: Do NOT overengineer. Avoid speculative abstractions, unnecessary defensive gymnastics, and verbose procedural loops.
