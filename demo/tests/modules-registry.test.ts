@@ -14,6 +14,7 @@ const EXPECTED_MODULE_IDS = [
   'autolink',
   'images',
   'brs',
+  'typography',
   'indentedCodeBlocks',
   'tables',
   'headerlessTables',

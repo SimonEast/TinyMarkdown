@@ -39,6 +39,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   autolink: 'Autolink',
   images: 'Images',
   brs: 'Line Breaks',
+  typography: 'Typography',
   indentedCodeBlocks: 'Indented Code',
   tables: 'Tables (GFM)',
   headerlessTables: 'Headerless Tables',
