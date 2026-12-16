@@ -22,6 +22,7 @@ describe('lists plugin', () => {
   test.each([
     ['1. First\n2. Second\n3. Third', '<ol>\n<li>First</li>\n<li>Second</li>\n<li>Third</li>\n</ol>'],
     ['1. One', '<ol>\n<li>One</li>\n</ol>'],
+    ['0. Zero\n1. One', '<ol start="0">\n<li>Zero</li>\n<li>One</li>\n</ol>'],
     ['1) First\n2) Second\n3) Third', '<ol>\n<li>First</li>\n<li>Second</li>\n<li>Third</li>\n</ol>'],
     ['3) Third\n4) Fourth', '<ol start="3">\n<li>Third</li>\n<li>Fourth</li>\n</ol>'],
   ])('parses ordered list: %s', (input, expected) => {
@@ -88,6 +89,68 @@ describe('lists plugin', () => {
     ['Empty ordered dot item', '1.', '<ol>\n<li></li>\n</ol>'],
     ['Empty ordered paren item', '1)', '<ol>\n<li></li>\n</ol>'],
     ['Empty item in loose list stays <li></li>', '- foo\n\n-', '<ul>\n<li><p>foo</p></li>\n<li></li>\n</ul>'],
+    [
+      'Empty item followed by blank line does not absorb indented paragraph (CommonMark #280)',
+      '-\n\n  foo',
+      '<ul>\n<li></li>\n</ul>\n<p>  foo</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Content-indent sibling vs nested rules (CommonMark §5.2) ----
+  test.each([
+    [
+      'Staircase 0-3 space indentation stays a single flat unordered list (CommonMark #310)',
+      '- a\n - b\n  - c\n   - d\n  - e\n - f\n- g',
+      '<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d</li>\n<li>e</li>\n<li>f</li>\n<li>g</li>\n</ul>',
+    ],
+    [
+      'Staircase 0-3 space loose ordered items stay a single loose <ol> (CommonMark #311)',
+      '1. a\n\n  2. b\n\n   3. c',
+      '<ol>\n<li><p>a</p></li>\n<li><p>b</p></li>\n<li><p>c</p></li>\n</ol>',
+    ],
+    [
+      '4-space indented marker below 3-space sibling is a continuation line (CommonMark #312)',
+      '- a\n - b\n  - c\n   - d\n    - e',
+      '<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>',
+    ],
+    [
+      '3-space bullet under 4-col ordered marker splits into sibling <ul> (CommonMark #297)',
+      '10) foo\n   - bar',
+      '<ol start="10">\n<li>foo</li>\n</ol>\n<ul>\n<li>bar</li>\n</ul>',
+    ],
+    [
+      'Top-level 4-space indented marker is not parsed as a list (CommonMark #289)',
+      '    1. foo\n    2. bar',
+      '<p>    1. foo\n    2. bar</p>',
+    ],
+    [
+      'Wide marker padding (4 spaces) aligns continuation paragraph to contentIndent (CommonMark #258)',
+      ' -    one\n\n      two',
+      '<ul>\n<li><p>one</p>\n<p>two</p></li>\n</ul>',
+    ],
+    [
+      'Under-indented paragraph after wide marker closes list (CommonMark #276)',
+      '-    foo\n\n  bar',
+      '<ul>\n<li>foo</li>\n</ul>\n<p>  bar</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Same-line nested lists (CommonMark #298, #299) ----
+  test.each([
+    [
+      'Same-line nested unordered list',
+      '- - foo',
+      '<ul>\n<li>\n<ul>\n<li>foo</li>\n</ul>\n</li>\n</ul>',
+    ],
+    [
+      'Same-line nested mixed ordered/unordered list',
+      '1. - 2. foo',
+      '<ol>\n<li>\n<ul>\n<li>\n<ol start="2">\n<li>foo</li>\n</ol>\n</li>\n</ul>\n</li>\n</ol>',
+    ],
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -208,7 +271,7 @@ describe('lists plugin', () => {
     );
   });
 
-  //---- Multi-paragraph list continuation ----
+  //---- Multi-paragraph list continuation & scoped looseness ----
   test('supports multi-paragraph list items indented by 2+ spaces', () => {
     const input = [
       '- First item',
@@ -256,6 +319,31 @@ describe('lists plugin', () => {
       '<li><p>Outer 2</p></li>\n' +
       '</ul>'
     );
+  });
+
+  test.each([
+    [
+      'Multi-paragraph item immediately followed by sibling marks list loose (CommonMark #316)',
+      '- a\n- b\n\n  c\n- d',
+      '<ul>\n<li><p>a</p></li>\n<li><p>b</p>\n<p>c</p></li>\n<li><p>d</p></li>\n</ul>',
+    ],
+    [
+      'Deeply nested multi-paragraph item only loosens innermost list (CommonMark #307)',
+      '- foo\n  - bar\n    - baz\n\n\n      bim',
+      '<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li><p>baz</p>\n<p>bim</p></li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>',
+    ],
+    [
+      'Loose inner sublist keeps outer list tight (CommonMark #319)',
+      '- a\n  - b\n\n    c\n- d',
+      '<ul>\n<li>a\n<ul>\n<li><p>b</p>\n<p>c</p></li>\n</ul>\n</li>\n<li>d</li>\n</ul>',
+    ],
+    [
+      'Parent continuation paragraph after tight nested sublist (CommonMark #325)',
+      '* foo\n  * bar\n\n  baz',
+      '<ul>\n<li><p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n<p>baz</p>\n</li>\n</ul>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
   });
 });
 
@@ -334,5 +422,32 @@ describe('lists XSS / HTML escaping', () => {
     ],
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
+  });
+});
+
+describe('lists ReDoS / linear-time O(N) safety', () => {
+  const md = tinyMarkdown(lists);
+
+  test.each([
+    [
+      '5,000 nested/indented list lines',
+      Array.from({ length: 5000 }, (_, i) => `${'  '.repeat(i % 5)}- Item ${i}`).join('\n'),
+      100,
+    ],
+    [
+      '2,000 indented blocks following a list (no O(N^2) lookahead)',
+      '- Start\n\n' + Array.from({ length: 2000 }, (_, i) => `    block ${i}`).join('\n\n'),
+      100,
+    ],
+    [
+      '1,000 same-line nested list markers',
+      '- '.repeat(1000) + 'deep',
+      50,
+    ],
+  ])('%s completes within budget', (_, input, budgetMs) => {
+    const start = performance.now();
+    md(input).html();
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(budgetMs);
   });
 });
