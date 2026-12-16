@@ -8,6 +8,8 @@ import { inlineCode } from '../inlineCode';
 import { blockquotes } from '../blockquotes';
 import { indentedCodeBlocks } from '../indentedCodeBlocks';
 import { italics } from '../italics';
+import { images } from '../images';
+import { links } from '../links';
 
 describe('htmlUnrestricted plugin — HTML blocks (CommonMark §4.6 Types 1–7)', () => {
   const md = tinyMarkdown(
@@ -284,6 +286,32 @@ describe('htmlUnrestricted integration, security & isolation', () => {
     expect(md(input).html()).toBe(
       '<pre><code class="language-html">&lt;div&gt;hello&lt;/div&gt;\n&lt;script&gt;alert(1)&lt;/script&gt;\n</code></pre>'
     );
+  });
+
+  test('protects fenced code blocks containing blank-line HTML comments in both plugin orders', () => {
+    const input = '```html\n<!--\n\n<script>alert(1)</script>\n-->\n```';
+    const expected =
+      '<pre><code class="language-html">&lt;!--\n\n&lt;script&gt;alert(1)&lt;/script&gt;\n--&gt;\n</code></pre>';
+    expect(tinyMarkdown(htmlUnrestricted, codeBlocks)(input).html()).toBe(expected);
+    expect(tinyMarkdown(codeBlocks, htmlUnrestricted)(input).html()).toBe(expected);
+  });
+
+  test('Type 6 HTML block consumes following fenced code block without blank line (CommonMark #161)', () => {
+    const input = '<div></div>\n``` c\nint x = 33;\n```\n';
+    const expected = '<div></div>\n``` c\nint x = 33;\n```';
+    expect(tinyMarkdown(codeBlocks, htmlUnrestricted)(input).html()).toBe(expected);
+    expect(tinyMarkdown(htmlUnrestricted, codeBlocks)(input).html()).toBe(expected);
+  });
+
+  test.each([
+    ['Angle-bracket image URL (CommonMark #580)', '![foo](<url>)', '<p><img src="url" alt="foo" /></p>'],
+    ['Angle-bracket link URL with title', '[foo](<url> "title")', '<p><a href="url" title="title">foo</a></p>'],
+    ['Unsafe angle-bracket image URL remains neutralized', '![foo](<javascript:alert(1)>)', '<p>foo</p>'],
+    ['Inline HTML inside regular parentheses stays raw HTML', 'foo (<span>hi</span>)', '<p>foo (<span>hi</span>)</p>'],
+    ['Inline HTML inside bare link destination stays SEC-10 attribute-escaped', '[foo](<span>hi</span>)', '<p><a href="&lt;span&gt;hi&lt;/span&gt;">foo</a></p>'],
+  ])('angle-bracket destinations with htmlUnrestricted: %s', (_label, input, expected) => {
+    const mdWithLinks = tinyMarkdown(images, links, htmlUnrestricted);
+    expect(mdWithLinks(input).html()).toBe(expected);
   });
 
   test('protects inline code spans containing raw HTML and prevents sentinel nesting (SEC-08)', () => {

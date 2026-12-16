@@ -77,7 +77,9 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
   };
 
   const flushCode = () => {
-    const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.-]/g, '');
+    // Allow benign language punctuation (including `;` per CommonMark #144) while stripping
+    // HTML/attribute-breaking characters (`"`, `'`, `<`, `>`, `=`, `/`, `~`, etc.)
+    const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.;-]/g, '');
     const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
     // CommonMark §4.5: strip up to opening fence indent and emit trailing `\n` for non-empty blocks
     const body =

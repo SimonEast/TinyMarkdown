@@ -4,6 +4,7 @@ import { indentedCodeBlocks } from '../indentedCodeBlocks';
 import { lists } from '../lists';
 import { headings } from '../headings';
 import { bold } from '../bold';
+import { hr } from '../hr';
 
 describe('indentedCodeBlocks plugin', () => {
   const md = tinyMarkdown(indentedCodeBlocks);
@@ -131,6 +132,14 @@ describe('indentedCodeBlocks integration with lists and formatting', () => {
     const input = '    **not bold** and `not inline code`';
     expect(md(input).html()).toBe(
       '<pre><code>**not bold** and `not inline code`\n</code></pre>'
+    );
+  });
+
+  test('handles indented code blocks between headings and hr without Setext hijacking (CommonMark #115)', () => {
+    const mdWithHr = tinyMarkdown(headings, hr, indentedCodeBlocks);
+    const input = '# Heading\n    foo\nHeading\n------\n    foo\n----\n';
+    expect(mdWithHr(input).html()).toBe(
+      '<h1>Heading</h1>\n<pre><code>foo\n</code></pre>\n<h2>Heading</h2>\n<pre><code>foo\n</code></pre>\n<hr>'
     );
   });
 });

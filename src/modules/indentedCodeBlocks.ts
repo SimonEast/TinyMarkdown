@@ -156,7 +156,6 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
  * **Not supported:**
  * - Fenced code blocks (` ``` ` / `~~~`) with language classes → use `codeBlocks`
  * - Inline backtick code spans (`` `code` ``) → use `inlineCode`
- * - Indented code block immediately followed (without a blank line) by a Setext heading underline (`---` / `===`), because `headings` runs at block priority 30 before `indentedCodeBlocks` at priority 55
  *
  * Example:
  * ```javascript

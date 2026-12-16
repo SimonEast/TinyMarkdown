@@ -16,6 +16,30 @@ import { isEscaped } from '../utils';
 const BLANK_GAP_REGEX = /^\n\s*\n$/;
 
 /**
+ * Matches a candidate fenced code block opener (0–3 spaces + 3+ backticks or tildes)
+ * so `parseHtmlBlocks` (priority 19) passes fenced code lines through untouched to
+ * `codeBlocks` (priority 20) while allowing already-open HTML blocks to consume fences
+ * verbatim until a blank line (CommonMark §4.6 #161).
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: 0 to 3 leading ASCII spaces.
+ * - (`{3,}|~{3,}): 3 or more backticks or tildes.
+ * - [ \t]*: Optional horizontal whitespace.
+ * - (\S*)(.*)$: First info-string token and remainder (checked for disallowed backticks).
+ */
+const OPEN_FENCE_REGEX = /^ {0,3}(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
+
+/**
+ * Matches a candidate fenced code block closing line (0–3 spaces + backticks or tildes).
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: 0 to 3 leading ASCII spaces.
+ * - (`+|~+): Closing fence character run.
+ * - [ \t]*$: Optional trailing spaces/tabs only.
+ */
+const CLOSE_FENCE_REGEX = /^ {0,3}(`+|~+)[ \t]*$/;
+
+/**
  * CommonMark §4.6 Type 1 start condition: rawtext HTML blocks (`<pre>`, `<script>`,
  * `<style>`, `<textarea>`), which may span blank lines until a matching end tag.
  *
@@ -187,6 +211,9 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
   let inHtmlBlock = false;
   // `RegExp` for Types 1–5 (span blank lines until end regex matches); `null` for Types 6–7 (end on blank line)
   let endRegex: RegExp | null = null;
+  let inFence = false;
+  let fenceChar = '';
+  let fenceLength = 0;
   let htmlLines: string[] = [];
   let currentP: string[] = [];
 
@@ -212,6 +239,7 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
     const [tag, content] = block;
     if (tag !== 'p' || typeof content !== 'string') {
       if (inHtmlBlock) flushHtml();
+      inFence = false;
       flushP();
       result.push(block);
       continue;
@@ -236,27 +264,41 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
       htmlLines.push(...gapLines);
     }
 
-    // Step 2: Scan lines for HTML block start and end conditions
+    // Step 2: Scan lines for HTML block start and end conditions (shielding fenced code blocks)
     const lines = content.split('\n');
     for (const line of lines) {
-      if (inHtmlBlock) {
+      if (inFence) {
+        currentP.push(line);
+        const closeMatch = line.match(CLOSE_FENCE_REGEX);
+        if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLength) {
+          inFence = false;
+        }
+      } else if (inHtmlBlock) {
         htmlLines.push(line);
         if (endRegex !== null && endRegex.test(line)) {
           flushHtml();
         }
       } else {
-        const matchedEnd = matchHtmlBlockStart(line, currentP.length > 0);
-        if (matchedEnd !== undefined) {
-          flushP();
-          inHtmlBlock = true;
-          endRegex = matchedEnd;
-          htmlLines.push(line);
-          // Types 1–5 may start and end on the same line (e.g. `<!-- foo -->*bar*`, `<!DOCTYPE html>`)
-          if (endRegex !== null && endRegex.test(line)) {
-            flushHtml();
-          }
-        } else {
+        const fenceMatch = line.match(OPEN_FENCE_REGEX);
+        if (fenceMatch && !(fenceMatch[1][0] === '`' && (fenceMatch[2] + fenceMatch[3]).includes('`'))) {
+          inFence = true;
+          fenceChar = fenceMatch[1][0];
+          fenceLength = fenceMatch[1].length;
           currentP.push(line);
+        } else {
+          const matchedEnd = matchHtmlBlockStart(line, currentP.length > 0);
+          if (matchedEnd !== undefined) {
+            flushP();
+            inHtmlBlock = true;
+            endRegex = matchedEnd;
+            htmlLines.push(line);
+            // Types 1–5 may start and end on the same line (e.g. `<!-- foo -->*bar*`, `<!DOCTYPE html>`)
+            if (endRegex !== null && endRegex.test(line)) {
+              flushHtml();
+            }
+          } else {
+            currentP.push(line);
+          }
         }
       }
     }
@@ -362,8 +404,26 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
       }
     }
 
-    // Step 3: Stash match unless it would nest an existing Phase-3 sentinel (SEC-08)
+    // Step 3: Skip angle-bracket Markdown link/image destinations (`[...](<url>)` / `![...](<url> "title")`)
+    // so Phase-5 `inlineLinkParser` parses them with full `isSafeUrl()` and `sanitizeLinkAttr()` checks (CommonMark #580)
     if (matchEnd !== -1) {
+      let prev = pos - 1;
+      while (prev >= 0 && (text[prev] === ' ' || text[prev] === '\t' || text[prev] === '\n')) {
+        prev--;
+      }
+      if (prev >= 1 && text[prev] === '(' && text[prev - 1] === ']') {
+        let after = matchEnd;
+        while (after < text.length && (text[after] === ' ' || text[after] === '\t' || text[after] === '\n')) {
+          after++;
+        }
+        const ch = text[after];
+        if (ch === ')' || ch === '"' || ch === "'") {
+          cursor = pos + 1;
+          continue;
+        }
+      }
+
+      // Step 4: Stash match unless it would nest an existing Phase-3 sentinel (SEC-08)
       if (nextSentinel !== -1 && nextSentinel < pos) {
         nextSentinel = text.indexOf('\u001A', pos);
       }
@@ -411,7 +471,6 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
  *
  * **Not supported:**
  * - Sanitized/safe HTML allowlisting for untrusted input → use `htmlWhitelist`
- * - Fenced code blocks (` ``` `) immediately following a Type 6/7 HTML block without a blank line (runs after `codeBlocks` priority 20 to guarantee code block isolation)
  * - Escaping double quotes (`"` → `&quot;`) inside rejected/escaped inline text (Core Engine `escapeHtml` intentionally escapes `&`, `<`, `>` only)
  *
  * Example:
@@ -424,12 +483,12 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
 export const htmlUnrestricted: Plugin = [
   {
     phase: 'block',
-    priority: 22, // After codeBlocks (20) to protect fenced code; before blockquotes (25)
+    priority: 19, // Before codeBlocks (20) so Type 6/7 HTML blocks consume following fences (#161) while shielding active fences
     transform: (blocks, context) => parseHtmlBlocks(blocks, context, true),
   },
   {
     phase: 'block',
-    priority: 28.5, // After post-blockquote codeBlocks (28) to parse HTML blocks inside blockquotes
+    priority: 27.5, // Before post-blockquote codeBlocks (28) to parse HTML blocks inside blockquotes
     transform: (blocks, context) =>
       blocks.some(([tag]) => tag === 'blockquote')
         ? parseHtmlBlocks(blocks, context, false)

@@ -1,8 +1,18 @@
 import type { Plugin } from '../types';
 
 /**
+ * Strips leading ASCII spaces from a string in strict O(n) time
+ * (avoids regex backtracking on long whitespace runs and preserves NBSP).
+ */
+function trimLeadingSpaces(str: string): string {
+  let start = 0;
+  while (start < str.length && str[start] === ' ') start++;
+  return start === 0 ? str : str.slice(start);
+}
+
+/**
  * Strips trailing ASCII spaces from a string in strict O(n) time
- * (avoids regex backtracking on long whitespace runs).
+ * (avoids regex backtracking on long whitespace runs and preserves NBSP).
  */
 function trimTrailingSpaces(str: string): string {
   let end = str.length;
@@ -12,38 +22,30 @@ function trimTrailingSpaces(str: string): string {
 
 /**
  * Converts hard line breaks (2+ trailing spaces or trailing `\`) into `<br>\n`,
- * strips leading spaces immediately after `<br>\n`, and strips trailing spaces at block end
- * (CommonMark §6.7) in strict O(n) time.
+ * strips leading spaces on every paragraph/continuation line (CommonMark §4.8 / §6.7–6.8),
+ * and strips trailing spaces before soft line breaks and at block end in strict O(n) time.
  */
 function transformLineBreaks(text: string): string {
   if (!text.includes('\n')) {
-    return trimTrailingSpaces(text);
+    return trimTrailingSpaces(trimLeadingSpaces(text));
   }
 
   const lines = text.split('\n');
   let out = '';
-  let afterBr = false;
 
   for (let i = 0; i < lines.length; i++) {
-    let line = lines[i];
-    // Step 1: Strip leading spaces on the line following a hard line break
-    if (afterBr) {
-      let start = 0;
-      while (start < line.length && line[start] === ' ') start++;
-      if (start > 0) line = line.slice(start);
-    }
+    // Step 1: Strip leading ASCII spaces on each line (paragraph indentation & post-break spaces)
+    const line = trimLeadingSpaces(lines[i]);
 
-    // Step 2: Convert trailing 2+ spaces or trailing backslash before newline into `<br>\n`
+    // Step 2: Convert trailing 2+ spaces or trailing backslash before newline into `<br>\n`,
+    // otherwise strip trailing space(s) before a soft line break (CommonMark §6.8)
     if (i < lines.length - 1) {
       if (line.endsWith('  ')) {
         out += trimTrailingSpaces(line) + '<br>\n';
-        afterBr = true;
       } else if (line.endsWith('\\')) {
         out += line.slice(0, -1) + '<br>\n';
-        afterBr = true;
       } else {
-        out += line + '\n';
-        afterBr = false;
+        out += trimTrailingSpaces(line) + '\n';
       }
     } else {
       // Step 3: Strip trailing spaces at block end (trailing `\` stays literal per CommonMark §6.7)
@@ -57,12 +59,14 @@ function transformLineBreaks(text: string): string {
 /**
  * Line breaks plugin module.
  * Converts two trailing spaces or a trailing backslash before a newline into `<br>\n`,
- * strips leading spaces after `<br>\n`, and trims trailing spaces at block end.
+ * strips leading ASCII spaces on paragraph/continuation lines, and trims trailing ASCII
+ * spaces before soft line breaks and at block end (CommonMark §4.8, §6.7, §6.8).
  *
  * **Supported syntax:**
  * - Two or more trailing spaces before a newline: `First line  \nSecond line` → `First line<br>\nSecond line`
  * - Trailing backslash before a newline: `First line\\\nSecond line` → `First line<br>\nSecond line`
- * - Strips leading ASCII spaces on the line following `<br>\n` and trailing ASCII spaces at block end (CommonMark §6.7)
+ * - Strips leading ASCII spaces on each paragraph/continuation line (e.g. `  aaa\n bbb` → `aaa\nbbb`)
+ * - Strips trailing ASCII space before soft line breaks (`foo \n baz` → `foo\nbaz`) and trailing spaces at block end
  *
  * **Not supported:**
  * - Soft line breaks converted to `<br>` (single `\n` without 2+ trailing spaces or `\` stays a newline)

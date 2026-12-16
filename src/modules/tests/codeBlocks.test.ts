@@ -48,6 +48,10 @@ describe('codeBlocks plugin', () => {
     ['```js" onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-js">console.log(1);\n</code></pre>'],
     // Sanitizes language identifier attribute against XSS breakout (without space)
     ['```js"onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-jsonclickalert1">console.log(1);\n</code></pre>'],
+    // Allows benign semicolon in info string (CommonMark #144)
+    ['````;\n````', '<pre><code class="language-;"></code></pre>'],
+    // Keeps attribute-breaking chars stripped even when combined with semicolon
+    ['```js;"onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-js;onclickalert1">console.log(1);\n</code></pre>'],
     // Sanitizes HTML angle brackets and single quotes in info string
     ['```<img/src=x>\ncode\n```', '<pre><code class="language-imgsrcx">code\n</code></pre>'],
     // Does not truncate backtick fence info string at tilde (sanitizes via safeLang)
