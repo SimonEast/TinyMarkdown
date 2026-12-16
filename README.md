@@ -33,31 +33,44 @@ npm install tinymarkdown
 ```js
 import { tinyMarkdownBasic, tinyMarkdownStandard } from 'tinymarkdown/presets';
 
-// Chat, comments, notifications (headings, bold, italics, links, inlineCode)
+// Using the basic preset
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
 
-// Articles, READMEs, docs (+ lists, codeBlocks, blockquotes, images, referenceLinks, hr, brs)
+// Using the standard preset
 const docHtml = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();
 ```
 
-### 3. Build your own minimal parser
+| Preset | Ready-to-use parser | Best for | Included modules |
+| :--- | :--- | :--- | :--- |
+| `basicPreset` | `tinyMarkdownBasic` | Chat, comments, notifications | `headings`, `bold`, `italics`, `links`, `inlineCode` |
+| `standardPreset` | `tinyMarkdownStandard` | Articles, READMEs, docs | Everything in `basicPreset` + `lists`, `codeBlocks`, `blockquotes`, `images`, `referenceLinks`, `hr`, `brs` |
+
+### 3. Choose only the features you need
 
 Import only the plugins your UI needs so your bundler drops the rest:
 
 ```js
 import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymarkdown';
 
+// Pass in only the modules you want to use
 const md = tinyMarkdown(bold, italics, links, inlineCode);
 
+// Render Markdown to HTML
 const html = md('Check **this** out: `npm i tinymarkdown`').html();
-// <p>Check <strong>this</strong> out: <code>npm i tinymarkdown</code></p>
 ```
 
-### 4. Add tables, footnotes, autolinks, and safe HTML
+Result:
 
-Call `autolink()` or `htmlWhitelist()` with no arguments to use their defaults, or pass options to customize them:
+```html
+<p>Check <strong>this</strong> out: <code>npm i tinymarkdown</code></p>
+```
+
+### Add tables, footnotes, autolinks, and safe HTML
+
+Call `autolink()` or `htmlWhitelist()` with no arguments to use their defaults. The full default options are shown below so you can copy, paste, and tweak them (passing `tags`, `globalAttributes`, or `tagAttributes` replaces that default list):
 
 ```js
+// Import the modules you want to use
 import {
   tinyMarkdown,
   standardPreset,
@@ -70,6 +83,7 @@ import {
   htmlWhitelist,
 } from 'tinymarkdown';
 
+// Build your custom markdown function with the standard preset plus any extra modules you want
 const md = tinyMarkdown(
   ...standardPreset,
   tables,
@@ -77,22 +91,51 @@ const md = tinyMarkdown(
   taskLists,
   strikethrough,
   footnotes,
-  // Turn URLs, email addresses, and bare domains (like example.com) into links
-  autolink({ emails: true, bareDomains: true }),
-  // Allow only specific HTML tags and attributes; strips onclick/style and unsafe URLs
+
+  // Default options for autolink() — angle-bracket <https://...> links are always on
+  autolink({
+    bareUrls: true,     // link bare http:// and https:// URLs
+    emails: false,      // link email addresses and mailto: links
+    bareDomains: false, // link bare domains like example.com
+  }),
+
+  // Default options for htmlWhitelist() — remove or add tags/attributes as needed
   htmlWhitelist({
-    tags: ['a', 'b', 'i', 'kbd', 'details', 'summary'],
-    globalAttributes: ['class', 'title'],
-    tagAttributes: { a: ['href', 'target'] },
+    tags: [
+      'b', 'i', 'strong', 'em', 'kbd', 'br', 'details', 'summary', 'mark', 'sub', 'sup', 'del', 'ins',
+      'p', 'div', 'span', 'blockquote', 'hr', 'pre', 'code',
+      'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+      'ul', 'ol', 'li',
+      'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
+      'a', 'img', 'video', 'source',
+    ],
+    globalAttributes: ['class', 'title', 'id', 'dir', 'lang'],
+    tagAttributes: {
+      a: ['href', 'target', 'title', 'rel'],
+      img: ['src', 'alt', 'title', 'width', 'height'],
+      details: ['open'],
+      ol: ['start', 'reversed', 'type'],
+      li: ['value'],
+      th: ['align', 'colspan', 'rowspan', 'scope'],
+      td: ['align', 'colspan', 'rowspan'],
+      video: ['src', 'controls', 'poster', 'width', 'height', 'loop', 'muted'],
+      source: ['src', 'type'],
+      col: ['span', 'width'],
+      colgroup: ['span', 'width'],
+    },
   }),
 );
 
-const html = md('- [x] Ship **v1** with <kbd>Ctrl+C</kbd> support — see example.com').html();
+const html = md('- [x] Ship **v1** with <kbd>Ctrl+C</kbd> support — see https://example.com').html();
 ```
 
-### 5. Stricter CommonMark (trusted input only for raw HTML)
+In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<style>`) are escaped and appear as plain text (e.g., `&lt;script&gt;`), and `on*` event handlers (like `onmouseover`), `style` attributes, and unsafe URLs (`javascript:`, `data:`, etc.) are always stripped.
 
-If you need full nested emphasis rules or unrestricted raw HTML, swap `bold` + `italics` for `emphasis` and opt into `htmlUnrestricted`:
+### CommonMark
+
+To get closer to full CommonMark 0.31.2 compliance, swap `bold` + `italics` for `emphasis` and add `autolink()` and `htmlUnrestricted`.
+
+> ⚠️ **Warning:** `htmlUnrestricted` allows full raw HTML tags, so only use it with trusted input (like your own Markdown files). For most user input, use `htmlWhitelist()` instead.
 
 ```js
 import {
@@ -108,9 +151,11 @@ import {
   hr,
   brs,
   inlineCode,
-  emphasis, // Full CommonMark bold & italic nesting (replaces bold + italics)
+  // `emphasis` provides full CommonMark bold & italic nesting (replaces bold + italics)
+  emphasis, 
   autolink,
-  htmlUnrestricted, // WARNING: trusted input only — allows raw HTML tags and blocks
+  // WARNING: use `htmlUnrestricted` only when you trust the input — allows raw HTML tags
+  htmlUnrestricted, 
 } from 'tinymarkdown';
 
 const md = tinyMarkdown(
@@ -142,7 +187,7 @@ const md = tinyMarkdown(
 | **Dependencies** | **0** | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
 | **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | No (passes raw HTML through; needs DOMPurify) | Yes (`html: false` by default) |
 | **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:` in links, images, autolinks, and `htmlWhitelist`) | No (allows `javascript:` links; needs DOMPurify) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
-| **CommonMark 0.31.2 tests** | **60.9%** standard · **83.6%** fullCommonMark | ~95%+ | ~100% |
+| **CommonMark 0.31.2 tests** | **83.6%** (with CommonMark modules enabled) | ~95%+ | ~100% |
 | **Best for** | Small client bundles, tight formatting control, untrusted user input | Fast full GFM rendering (pair with DOMPurify) | Full CommonMark support and a large plugin ecosystem |
 
 *TinyMarkdown sizes come directly from `npm run size` (`terser` + gzip). `marked` and `markdown-it` sizes are typical published minified + gzipped ranges.*
@@ -162,31 +207,31 @@ Measured with `npm run size` (`terser` minified + gzipped):
 <details>
 <summary>Individual module sizes (minified + gzipped)</summary>
 
-| Module | Min + Gzip | What it adds |
-| :--- | :--- | :--- |
-| `strikethrough` | 174 bytes | `~~deleted~~` text |
-| `italics` | 199 bytes | Simple `*italic*` / `_italic_` |
-| `bold` | 241 bytes | Simple `**bold**` / `__bold__` |
-| `taskLists` | 247 bytes | `- [ ]` / `- [x]` checkboxes |
-| `brs` | 304 bytes | Hard line breaks (two trailing spaces or `\`) |
-| `hr` | 315 bytes | `---` / `***` / `___` horizontal rules |
-| `typography` | 410 bytes | Smart quotes, `--` en-dash, `---` em-dash, `...` |
-| `blockquotes` | 439 bytes | Nested `>` blockquotes |
-| `inlineCode` | 457 bytes | `` `code` `` and `` ``code`` `` spans |
-| `headings` | 597 bytes | `# Headings` and underlined (`===` / `---`) headings |
-| `indentedCodeBlocks` | 646 bytes | 4-space indented code blocks |
-| `headerlessTables` | 712 bytes | MultiMarkdown tables without a header row |
-| `tables` | 768 bytes | GFM pipe tables with column alignment |
-| `codeBlocks` | 780 bytes | Fenced ```` ``` ```` and `~~~` code blocks |
-| `links` | 886 bytes | Inline `[text](url "title")` links |
-| `footnotes` | 962 bytes | MultiMarkdown `[^id]` footnotes |
-| `images` | 1,037 bytes | Inline `![alt](src "title")` images |
-| `autolink` | 1,146 bytes | `<https://...>`, `<email>`, and bare URLs/domains |
-| `emphasis` | 1,220 bytes | Full CommonMark bold & italic nesting |
-| `htmlWhitelist` | 1,254 bytes | Allowlist for safe HTML tags and attributes |
-| `lists` | 1,544 bytes | Ordered, unordered, nested, tight, and loose lists |
-| `htmlUnrestricted` | 1,717 bytes | Raw HTML blocks and inline tags (trusted input only) |
-| `referenceLinks` | 2,501 bytes | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
+| Module | Min + Gzip | Presets | What it adds |
+| :--- | :--- | :--- | :--- |
+| `strikethrough` | 174 bytes | — | `~~deleted~~` text |
+| `italics` | 199 bytes | `basic`, `standard` | Simple `*italic*` / `_italic_` |
+| `bold` | 241 bytes | `basic`, `standard` | Simple `**bold**` / `__bold__` |
+| `taskLists` | 247 bytes | — | `- [ ]` / `- [x]` checkboxes |
+| `brs` | 304 bytes | `standard` | Hard line breaks (two trailing spaces or `\`) |
+| `hr` | 315 bytes | `standard` | `---` / `***` / `___` horizontal rules |
+| `typography` | 410 bytes | — | Smart quotes, `--` en-dash, `---` em-dash, `...` |
+| `blockquotes` | 439 bytes | `standard` | Nested `>` blockquotes |
+| `inlineCode` | 457 bytes | `basic`, `standard` | `` `code` `` and `` ``code`` `` spans |
+| `headings` | 597 bytes | `basic`, `standard` | `# Headings` and underlined (`===` / `---`) headings |
+| `indentedCodeBlocks` | 646 bytes | — | 4-space indented code blocks |
+| `headerlessTables` | 712 bytes | — | MultiMarkdown tables without a header row |
+| `tables` | 768 bytes | — | GFM pipe tables with column alignment |
+| `codeBlocks` | 780 bytes | `standard` | Fenced ```` ``` ```` and `~~~` code blocks |
+| `links` | 886 bytes | `basic`, `standard` | Inline `[text](url "title")` links |
+| `footnotes` | 962 bytes | — | MultiMarkdown `[^id]` footnotes |
+| `images` | 1,037 bytes | `standard` | Inline `![alt](src "title")` images |
+| `autolink` | 1,146 bytes | — | `<https://...>`, `<email>`, and bare URLs/domains |
+| `emphasis` | 1,220 bytes | — | Full CommonMark bold & italic nesting |
+| `htmlWhitelist` | 1,254 bytes | — | Allowlist for safe HTML tags and attributes |
+| `lists` | 1,544 bytes | `standard` | Ordered, unordered, nested, tight, and loose lists |
+| `htmlUnrestricted` | 1,717 bytes | — | Raw HTML blocks and inline tags (trusted input only) |
+| `referenceLinks` | 2,501 bytes | `standard` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
 
 </details>
 
@@ -198,13 +243,15 @@ Each module's JSDoc lists what syntax it supports and what it leaves out (pointi
 
 Tested against all **652** examples in `commonmark-spec@0.31.2` (`npm run conformance`):
 
-| Profile | Modules | Passing | Rate |
-| :--- | :--- | :--- | :--- |
-| `standard` | `tinyMarkdownStandard` | **397 / 652** | **60.9%** |
-| `fullSafe` | `standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` | **443 / 652** | **67.9%** |
-| `fullCommonMark` | `standardPreset` (swapping `bold`+`italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted` | **545 / 652** | **83.6%** |
+| Modules enabled | Passing | Rate |
+| :--- | :--- | :--- |
+| `standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted` | **545 / 652** | **83.6%** |
+| `standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` *(XSS-safe)* | **443 / 652** | **67.9%** |
+| `tinyMarkdownStandard` *(minimal default preset)* | **397 / 652** | **60.9%** |
 
-High-coverage areas in `fullCommonMark` include **ATX headings (100%)**, **Hard line breaks (100%)**, **HTML blocks (97.7%)**, **Fenced code blocks (96.6%)**, **Emphasis & strong emphasis (95.5%)**, **Backslash escapes (92.3%)**, **Indented code blocks (91.7%)**, **Images (86.4% / 90.9% in `standard`)**, and **Lists (84.6%)**.
+Smaller setups score lower by design — `tinyMarkdownStandard` intentionally leaves out raw HTML, indented code blocks, autolinks, and complex nested emphasis to stay tiny and safe.
+
+With the full CommonMark modules enabled, high-coverage areas include **ATX headings (100%)**, **Hard line breaks (100%)**, **HTML blocks (97.7%)**, **Fenced code blocks (96.6%)**, **Emphasis & strong emphasis (95.5%)**, **Backslash escapes (92.3%)**, **Indented code blocks (91.7%)**, **Images (86.4% / 90.9% in `tinyMarkdownStandard`)**, and **Lists (84.6%)**.
 
 ---
 
