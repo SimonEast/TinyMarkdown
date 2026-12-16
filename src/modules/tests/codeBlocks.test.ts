@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../../engine';
+import { blockquotes } from '../blockquotes';
 import { codeBlocks } from '../codeBlocks';
 import { headings } from '../headings';
 import { hr } from '../hr';
@@ -76,6 +77,136 @@ describe('codeBlocks plugin', () => {
     ['Intro text\n```js\nconst a = 1;\n```\nOutro text', '<p>Intro text</p>\n<pre><code class="language-js">const a = 1;</code></pre>\n<p>Outro text</p>'],
   ])('parses code block: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
+  });
+});
+
+describe('codeBlocks inside blockquotes', () => {
+  const md = tinyMarkdown(codeBlocks, blockquotes, headings, hr, bold, italics, inlineCode);
+  const mdReversed = tinyMarkdown(blockquotes, codeBlocks);
+
+  test.each([
+    [
+      'Single-line fenced code block inside blockquote',
+      '> ```\n> const x = 1;\n> ```',
+      '<blockquote>\n<pre><code>const x = 1;</code></pre>\n</blockquote>',
+    ],
+    [
+      'Multi-line fenced code block with language info string inside blockquote',
+      '> ```js\n> const a = 1;\n> const b = 2;\n> ```',
+      '<blockquote>\n<pre><code class="language-js">const a = 1;\nconst b = 2;</code></pre>\n</blockquote>',
+    ],
+    [
+      'Tilde fenced code block with language inside blockquote',
+      '> ~~~python\n> print("hi")\n> ~~~',
+      '<blockquote>\n<pre><code class="language-python">print("hi")</code></pre>\n</blockquote>',
+    ],
+    [
+      'Empty fenced code block inside blockquote',
+      '> ```\n> ```',
+      '<blockquote>\n<pre><code></code></pre>\n</blockquote>',
+    ],
+    [
+      'Blank > line inside quoted fenced code block',
+      '> ```\n> a\n>\n> b\n> ```',
+      '<blockquote>\n<pre><code>a\n\nb</code></pre>\n</blockquote>',
+    ],
+    [
+      'Blank > line with trailing space inside quoted fenced code block',
+      '> ```\n> a\n> \n> b\n> ```',
+      '<blockquote>\n<pre><code>a\n\nb</code></pre>\n</blockquote>',
+    ],
+    [
+      'Leading blank > line inside quoted fenced code block',
+      '> ```\n>\n> a\n> ```',
+      '<blockquote>\n<pre><code>\na</code></pre>\n</blockquote>',
+    ],
+    [
+      'Trailing blank > line inside quoted fenced code block',
+      '> ```\n> a\n>\n> ```',
+      '<blockquote>\n<pre><code>a\n</code></pre>\n</blockquote>',
+    ],
+    [
+      'Nested 3-in-4 backtick fence inside blockquote',
+      '> ````markdown\n> ```js\n> const x = 1;\n> ```\n> ````',
+      '<blockquote>\n<pre><code class="language-markdown">```js\nconst x = 1;\n```</code></pre>\n</blockquote>',
+    ],
+    [
+      'Nested backticks inside tilde fence inside blockquote',
+      '> ~~~\n> ```js\n> const x = 1;\n> ```\n> ~~~',
+      '<blockquote>\n<pre><code>```js\nconst x = 1;\n```</code></pre>\n</blockquote>',
+    ],
+    [
+      'Unclosed fence inside blockquote closes cleanly at </blockquote> boundary',
+      '> ```js\n> const x = 1;\n\nOutside paragraph',
+      '<blockquote>\n<pre><code class="language-js">const x = 1;</code></pre>\n</blockquote>\n<p>Outside paragraph</p>',
+    ],
+    [
+      'CommonMark #237: unclosed quoted fence does not swallow following text or top-level fence',
+      '> ```\nfoo\n```',
+      '<blockquote>\n<pre><code></code></pre>\n</blockquote>\n<p>foo</p>\n<pre><code></code></pre>',
+    ],
+    [
+      'Deeply nested blockquote (2 levels) containing fenced code block',
+      '> > ```js\n> > const nested = true;\n> > ```',
+      '<blockquote>\n<blockquote>\n<pre><code class="language-js">const nested = true;</code></pre>\n</blockquote>\n</blockquote>',
+    ],
+    [
+      'Deeply nested blockquote (3 levels) containing fenced code block',
+      '>>> ```\n>>> deep\n>>> ```',
+      '<blockquote>\n<blockquote>\n<blockquote>\n<pre><code>deep</code></pre>\n</blockquote>\n</blockquote>\n</blockquote>',
+    ],
+    [
+      'Top-level fenced code block containing > lines remains literal code',
+      '```\n> not a quote\n> line 2\n```',
+      '<pre><code>&gt; not a quote\n&gt; line 2</code></pre>',
+    ],
+    [
+      'Adjacent paragraphs before and after quoted fenced code block',
+      '> Intro\n> ```js\n> const x = 1;\n> ```\n> Outro',
+      '<blockquote>\n<p>Intro</p>\n<pre><code class="language-js">const x = 1;</code></pre>\n<p>Outro</p>\n</blockquote>',
+    ],
+    [
+      'Shields headings, hr, and inline formatting inside quoted fenced code blocks',
+      '> ```markdown\n> # Not Heading\n> ---\n> **not bold** and `not code`\n> ```',
+      '<blockquote>\n<pre><code class="language-markdown"># Not Heading\n---\n**not bold** and `not code`</code></pre>\n</blockquote>',
+    ],
+    [
+      'XSS: sanitizes info-string attribute breakout with space inside blockquote',
+      '> ```js" onclick="alert(1)\n> console.log(1);\n> ```',
+      '<blockquote>\n<pre><code class="language-js">console.log(1);</code></pre>\n</blockquote>',
+    ],
+    [
+      'XSS: sanitizes info-string attribute breakout without space inside blockquote',
+      '> ```js"onclick="alert(1)\n> console.log(1);\n> ```',
+      '<blockquote>\n<pre><code class="language-jsonclickalert1">console.log(1);</code></pre>\n</blockquote>',
+    ],
+    [
+      'XSS: escapes script tags and closing blockquote breakout inside quoted code block',
+      '> ```html\n> <script>alert(1)</script>\n> </blockquote><img src=x onerror="alert(1)">\n> ```',
+      '<blockquote>\n<pre><code class="language-html">&lt;script&gt;alert(1)&lt;/script&gt;\n&lt;/blockquote&gt;&lt;img src=x onerror="alert(1)"&gt;</code></pre>\n</blockquote>',
+    ],
+    [
+      'XSS: strips sentinel characters inside quoted code block so stashed inline HTML cannot leak',
+      '> `safe`\n>\n> ```\n> \u001A0\u001A\n> ```',
+      '<blockquote>\n<p><code>safe</code></p>\n<pre><code>0</code></pre>\n</blockquote>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  test.each([
+    [
+      'Reversed plugin order still renders quoted code blocks',
+      '> ```js\n> const x = 1;\n> ```',
+      '<blockquote>\n<pre><code class="language-js">const x = 1;</code></pre>\n</blockquote>',
+    ],
+    [
+      'Reversed plugin order still keeps top-level > lines inside code blocks literal',
+      '```\n> not a quote\n```',
+      '<pre><code>&gt; not a quote</code></pre>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(mdReversed(input).html()).toBe(expected);
   });
 });
 

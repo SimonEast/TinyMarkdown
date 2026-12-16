@@ -1,4 +1,4 @@
-import type { IRTuple, Plugin } from '../types';
+import type { IRTuple, ParseContext, Plugin } from '../types';
 import { escapeHtml } from '../utils';
 
 /**
@@ -44,9 +44,107 @@ function isClosingFence(line: string, fenceChar: string, fenceLength: number): b
 }
 
 /**
+ * Scans `p` tuples for fenced code blocks (` ``` ` or `~~~`), flushing any open fence
+ * cleanly at non-`p` container boundaries (such as `['/blockquote']`) or EOF.
+ */
+function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
+  const result: IRTuple[] = [];
+  const raw = context?.raw;
+  let rawPos = 0;
+  let inCodeBlock = false;
+  let fenceChar = '';
+  let fenceLength = 0;
+  let codeLang = '';
+  let codeLines: string[] = [];
+  let currentP: string[] = [];
+
+  const flushP = () => {
+    if (currentP.length > 0) {
+      result.push(['p', currentP.join('\n'), undefined]);
+      currentP = [];
+    }
+  };
+
+  const flushCode = () => {
+    const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.-]/g, '');
+    const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
+    const escaped = escapeHtml(codeLines.join('\n'));
+    result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined, true]);
+    inCodeBlock = false;
+    codeLines = [];
+    codeLang = '';
+  };
+
+  for (const block of blocks) {
+    const [tag, content] = block;
+    if (tag !== 'p' || typeof content !== 'string') {
+      if (inCodeBlock) flushCode();
+      flushP();
+      result.push(block);
+      continue;
+    }
+
+    // Step 1: Recover exact blank/whitespace-only lines between blocks from normalized input
+    let gapLines: string[] = [''];
+    if (raw !== undefined) {
+      const idx = raw.indexOf(content, rawPos);
+      if (idx !== -1) {
+        if (inCodeBlock && idx > rawPos) {
+          const gap = raw.slice(rawPos, idx);
+          if (BLANK_GAP_REGEX.test(gap)) {
+            gapLines = gap.slice(1, -1).split('\n');
+          }
+        }
+        rawPos = idx + content.length;
+      }
+    }
+
+    if (inCodeBlock) {
+      // Preserve exact blank and whitespace-only lines separating blocks inside an open code block
+      codeLines.push(...gapLines);
+    }
+
+    // Step 2: Scan lines for opening/closing fences
+    const lines = content.split('\n');
+    for (const line of lines) {
+      if (inCodeBlock) {
+        if (isClosingFence(line, fenceChar, fenceLength)) {
+          flushCode();
+        } else {
+          codeLines.push(line);
+        }
+      } else {
+        const match = line.match(OPEN_FENCE_REGEX);
+        // CommonMark §4.5: backtick opening fences cannot contain backticks in their info string
+        // (prevents inline code spans like ```inline``` or ``` aa ``` from hijacking the document)
+        if (match && !(match[1][0] === '`' && (match[2] + match[3]).includes('`'))) {
+          flushP();
+          inCodeBlock = true;
+          fenceChar = match[1][0];
+          fenceLength = match[1].length;
+          codeLang = match[2];
+          codeLines = [];
+        } else {
+          currentP.push(line);
+        }
+      }
+    }
+    flushP();
+  }
+
+  if (inCodeBlock) {
+    flushCode();
+  }
+
+  return result;
+}
+
+/**
  * Fenced code blocks plugin module.
  * Converts fenced code blocks (` ``` ` or `~~~`) into `<pre><code>...</code></pre>`.
- * Extracts code blocks at priority 20, escaping HTML syntax and shielding code contents
+ * Runs at block priority 20 (shielding top-level fences containing literal `>` lines from
+ * `blockquotes` at priority 25) and re-runs at priority 28 whenever `blockquote` containers
+ * are present so fenced code blocks nested inside blockquotes are also parsed and shielded
  * from all subsequent block and inline phase hooks.
  *
  * Example:
@@ -61,95 +159,14 @@ export const codeBlocks: Plugin = [
   {
     phase: 'block',
     priority: 20,
-    transform: (blocks, context) => {
-      const result: IRTuple[] = [];
-      const raw = context?.raw;
-      let rawPos = 0;
-      let inCodeBlock = false;
-      let fenceChar = '';
-      let fenceLength = 0;
-      let codeLang = '';
-      let codeLines: string[] = [];
-      let currentP: string[] = [];
-
-      const flushP = () => {
-        if (currentP.length > 0) {
-          result.push(['p', currentP.join('\n'), undefined]);
-          currentP = [];
-        }
-      };
-
-      const flushCode = () => {
-        const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.-]/g, '');
-        const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
-        const escaped = escapeHtml(codeLines.join('\n'));
-        result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined, true]);
-        inCodeBlock = false;
-        codeLines = [];
-        codeLang = '';
-      };
-
-      for (const [tag, content, attrs] of blocks) {
-        if (tag !== 'p' || typeof content !== 'string') {
-          if (inCodeBlock) flushCode();
-          flushP();
-          result.push([tag, content, attrs]);
-          continue;
-        }
-
-        // Step 1: Recover exact blank/whitespace-only lines between blocks from normalized input
-        let gapLines: string[] = [''];
-        if (raw !== undefined) {
-          const idx = raw.indexOf(content, rawPos);
-          if (idx !== -1) {
-            if (inCodeBlock && idx > rawPos) {
-              const gap = raw.slice(rawPos, idx);
-              if (BLANK_GAP_REGEX.test(gap)) {
-                gapLines = gap.slice(1, -1).split('\n');
-              }
-            }
-            rawPos = idx + content.length;
-          }
-        }
-
-        if (inCodeBlock) {
-          // Preserve exact blank and whitespace-only lines separating blocks inside an open code block
-          codeLines.push(...gapLines);
-        }
-
-        // Step 2: Scan lines for opening/closing fences
-        const lines = content.split('\n');
-        for (const line of lines) {
-          if (inCodeBlock) {
-            if (isClosingFence(line, fenceChar, fenceLength)) {
-              flushCode();
-            } else {
-              codeLines.push(line);
-            }
-          } else {
-            const match = line.match(OPEN_FENCE_REGEX);
-            // CommonMark §4.5: backtick opening fences cannot contain backticks in their info string
-            // (prevents inline code spans like ```inline``` or ``` aa ``` from hijacking the document)
-            if (match && !(match[1][0] === '`' && (match[2] + match[3]).includes('`'))) {
-              flushP();
-              inCodeBlock = true;
-              fenceChar = match[1][0];
-              fenceLength = match[1].length;
-              codeLang = match[2];
-              codeLines = [];
-            } else {
-              currentP.push(line);
-            }
-          }
-        }
-        flushP();
-      }
-
-      if (inCodeBlock) {
-        flushCode();
-      }
-
-      return result;
-    },
+    transform: parseCodeBlocks,
+  },
+  {
+    phase: 'block',
+    priority: 28,
+    // Omit `context` on the post-blockquote pass: stripped blockquote text no longer aligns
+    // with `context.raw`, so blank `>` gaps cleanly fall back to a single empty line.
+    transform: (blocks) =>
+      blocks.some(([tag]) => tag === 'blockquote') ? parseCodeBlocks(blocks) : blocks,
   },
 ];

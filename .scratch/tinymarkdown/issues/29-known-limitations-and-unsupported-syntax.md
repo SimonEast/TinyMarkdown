@@ -50,15 +50,9 @@ This list may be incorporated into documentation (`README.md`) to guide consumer
 ### D. Setext Headings (Now Supported in #30)
 - **Status**: Supported as of ticket #30. Both Level 1 (`===`) and Level 2 (`---`) Setext headings are parsed into `<h1>` and `<h2>` elements. Standalone `---` preceded by a blank line remains a horizontal rule (`<hr>`).
 
-### E. Fenced Code Blocks Inside Blockquotes (Documented in #32)
-- **Pattern**:
-  ````markdown
-  > ```js
-  > const x = 1;
-  > ```
-  ````
-- **Behavior**: `codeBlocks` runs at block priority 20 before `blockquotes` (priority 25), and TinyMarkdown does not perform recursive container-block parsing. Fenced code blocks nested inside `>` blockquotes are parsed as paragraph text inside `<blockquote>` rather than `<blockquote><pre><code>...</code></pre></blockquote>`.
-- **Rationale**: Recursive block parsing would significantly increase core complexity and bundle size; deferred out of v1 core unless added as an opt-in module.
+### E. Fenced Code Blocks Inside Blockquotes (Now Supported in #38)
+- **Status**: Supported as of ticket #38. `codeBlocks` runs at block priority `20` (preserving literal `>` lines inside top-level fenced code blocks) and re-runs its `parseCodeBlocks` pass at priority `28` whenever `blockquote` containers are present after `blockquotes` (priority `25`) strips `>` markers. Single/multi-line fences, info strings, blank `>` lines, nested 3-in-4 backtick/tilde fences, unclosed fences bounded by `</blockquote>`, and deeply nested blockquotes (`> > ``` `) all render cleanly as `<blockquote><pre><code>...</code></pre></blockquote>`.
+- **Remaining edge cases**: Because `blockquotes` recursively splits on `/\n\s*\n/` and nested `>` lines before priority `28` runs, multiple consecutive blank `>` lines inside a quoted fence collapse to a single blank line, and a literal `>` line nested *inside* a quoted fenced code block (e.g. ```` > ```\n> > literal\n> ``` ````) is still parsed as a nested blockquote.
 
 ---
 
