@@ -1,6 +1,6 @@
 # 53 — Hardcore Pre-v1.0 Red Team Security, Fuzzing & Edge-Case Audit
 
-- **Status**: ready-for-review
+- **Status**: resolved
 - **Type**: security / audit
 - **Priority**: high (pre-v1.0 gate, run once feature set is mostly stable)
 - **Review**: gate
