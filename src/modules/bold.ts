@@ -2,32 +2,38 @@ import type { Plugin } from '../types';
 
 /**
  * Matches triple or double asterisks/underscores for bold and bold-italic.
- * Uses word-boundary checks (\b) on underscore delimiters to avoid false bolding
- * in code identifiers (e.g. `foo__bar__baz`).
- * Strict negated character classes prevent catastrophic backtracking (ReDoS safe).
+ * Enforces CommonMark space-flanking rules: opening delimiters cannot be followed
+ * by whitespace `(?!\s)` and closing delimiters cannot be preceded by whitespace `(?<!\s)`.
+ * Uses Unicode-aware alphanumeric boundary checks `(?<![\p{L}\p{N}_])` / `(?![\p{L}\p{N}_])`
+ * on underscore delimiters to avoid false bolding in code or Unicode identifiers
+ * (e.g. `foo__bar__baz`, `пристаням__стремятся__`) while permitting outer-flanked runs
+ * with inner single underscores (e.g. `__foo_bar__`).
+ * Strict disjoint branches prevent catastrophic backtracking (ReDoS safe).
  *
  * Subpattern breakdown:
  * - TRIPLE_ASTERISK_REGEX:
- *   - \*\*\*: Matches 3 opening asterisks.
+ *   - \*\*\*(?!\s): Opening `***` not followed by whitespace.
  *   - ([^*]+?): Non-greedy capture of inner content without asterisks.
- *   - \*\*\*: Matches 3 closing asterisks.
+ *   - (?<!\s)\*\*\*: Closing `***` not preceded by whitespace.
  * - TRIPLE_UNDERSCORE_REGEX:
- *   - \b___: Matches 3 opening underscores preceded by word boundary.
- *   - ([^_]+?): Non-greedy capture of inner content without underscores.
- *   - ___\b: Matches 3 closing underscores followed by word boundary.
+ *   - (?<![\p{L}\p{N}_])___(?!\s): Opening `___` at non-word boundary, not followed by whitespace.
+ *   - ((?:[^_]|(?<=[\p{L}\p{N}])_(?=[\p{L}\p{N}]))+?): Inner text allowing intraword `_`.
+ *   - (?<!\s)___(?![\p{L}\p{N}_]): Closing `___` not preceded by whitespace, at non-word boundary.
  * - DOUBLE_ASTERISK_REGEX:
- *   - \*\*: Matches 2 opening asterisks.
- *   - ([^*]+?): Non-greedy capture of inner content without asterisks.
- *   - \*\*: Matches 2 closing asterisks.
+ *   - \*\*(?!\s): Opening `**` not followed by whitespace.
+ *   - ((?:[^*]|\*(?!\*))+?): Inner text allowing single `*` (e.g. nested italics) without `**`.
+ *   - (?<!\s)\*\*: Closing `**` not preceded by whitespace.
  * - DOUBLE_UNDERSCORE_REGEX:
- *   - \b__: Matches 2 opening underscores preceded by word boundary.
- *   - ([^_]+?): Non-greedy capture of inner content without underscores.
- *   - __\b: Matches 2 closing underscores followed by word boundary.
+ *   - (?<![\p{L}\p{N}_])__(?!\s): Opening `__` at non-word boundary, not followed by whitespace.
+ *   - ((?:[^_]|_(?!_))+?): Inner text allowing single `_` (e.g. nested italics or snake_case) without `__`.
+ *   - (?<!\s)__(?![\p{L}\p{N}_]): Closing `__` not preceded by whitespace, at non-word boundary.
  */
-const TRIPLE_ASTERISK_REGEX = /\*\*\*([^*]+?)\*\*\*/g;
-const TRIPLE_UNDERSCORE_REGEX = /\b___([^_]+?)___\b/g;
-const DOUBLE_ASTERISK_REGEX = /\*\*((?:[^*]|\*(?!\*))+?)\*\*/g;
-const DOUBLE_UNDERSCORE_REGEX = /\b__((?:[^_]|_(?!_))+?)__\b/g;
+const TRIPLE_ASTERISK_REGEX = /\*\*\*(?!\s)([^*]+?)(?<!\s)\*\*\*/g;
+const TRIPLE_UNDERSCORE_REGEX =
+  /(?<![\p{L}\p{N}_])___(?!\s)((?:[^_]|(?<=[\p{L}\p{N}])_(?=[\p{L}\p{N}]))+?)(?<!\s)___(?![\p{L}\p{N}_])/gu;
+const DOUBLE_ASTERISK_REGEX = /\*\*(?!\s)((?:[^*]|\*(?!\*))+?)(?<!\s)\*\*/g;
+const DOUBLE_UNDERSCORE_REGEX =
+  /(?<![\p{L}\p{N}_])__(?!\s)((?:[^_]|_(?!_))+?)(?<!\s)__(?![\p{L}\p{N}_])/gu;
 
 /**
  * Bold text plugin module.

@@ -2,15 +2,19 @@ import type { Plugin } from '../types';
 import { escapeHtml } from '../utils';
 
 /**
- * Matches inline code spans surrounded by one or more backticks.
+ * Matches inline code spans surrounded by exact-length opening and closing backtick runs.
+ * Boundary lookarounds prevent opening runs from backtracking into shorter lengths and
+ * prevent shorter closing delimiters from matching partway through a longer backtick run
+ * (CommonMark §6.1).
  *
  * Subpattern breakdown:
- * - (`+): Captures opening delimiter of one or more backticks.
- * - ([\s\S]*?): Non-greedy match of inner code content.
- * - \1: Matches the exact same number of closing backticks (delimiter matching).
- * - (?!`): Negative lookahead ensuring delimiter is not followed by more backticks.
+ * - (?<!`): Negative lookbehind ensuring the opening run starts at the beginning of a backtick sequence.
+ * - (`+): Captures the full opening delimiter of one or more backticks.
+ * - (?!`): Negative lookahead ensuring the opening run is not truncated by backtracking.
+ * - ([\s\S]+?): Non-greedy match of non-empty inner code content.
+ * - (?<!`)\1(?!`): Matches a closing backtick run of the exact same length, bounded on both sides.
  */
-const INLINE_CODE_REGEX = /(`+)([\s\S]*?)\1(?!`)/g;
+const INLINE_CODE_REGEX = /(?<!`)(`+)(?!`)([\s\S]+?)(?<!`)\1(?!`)/g;
 
 /**
  * Inline code plugin module.

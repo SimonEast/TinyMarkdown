@@ -63,18 +63,41 @@ describe('links plugin', () => {
     // Titles
     ['[Google](https://google.com "Search")', '<p><a href="https://google.com" title="Search">Google</a></p>'],
     ["[Google](https://google.com 'Search Engine')", '<p><a href="https://google.com" title="Search Engine">Google</a></p>'],
-    // URL with balanced parentheses (e.g. Wikipedia)
+    // URL with balanced parentheses (single and multi-level, e.g. Wikipedia)
     [
       '[Rust](https://en.wikipedia.org/wiki/Rust_(programming_language))',
       '<p><a href="https://en.wikipedia.org/wiki/Rust_(programming_language)">Rust</a></p>',
     ],
+    ['[link](foo(and(bar)))', '<p><a href="foo(and(bar))">link</a></p>'],
+    ['[link](foo(and(bar))', '<p>[link](foo(and(bar))</p>'],
+    // Escaped parens and punctuation in URLs
+    ['[link](\\(foo\\))', '<p><a href="(foo)">link</a></p>'],
+    ['[link](foo\\(and\\(bar\\))', '<p><a href="foo(and(bar)">link</a></p>'],
+    ['[link](/foo\\)\\:)', '<p><a href="/foo):">link</a></p>'],
+    // Angle-bracket destinations
+    ['[link](</my uri>)', '<p><a href="/my%20uri">link</a></p>'],
+    ['[link](<>)', '<p><a href="">link</a></p>'],
+    ['[a](<b)c>)', '<p><a href="b)c">a</a></p>'],
+    ['[link](<foo(and(bar)>)', '<p><a href="foo(and(bar)">link</a></p>'],
+    ['[link](<https://example.com> "Title")', '<p><a href="https://example.com" title="Title">link</a></p>'],
+    ['[link](<foo\nbar>)', '<p>[link](&lt;foo\nbar&gt;)</p>'],
+    ['[a](<b>c)', '<p>[a](&lt;b&gt;c)</p>'],
+    // Empty destinations and empty link text
+    ['[](https://google.com)', '<p><a href="https://google.com"></a></p>'],
+    ['[]()', '<p><a href=""></a></p>'],
+    ['[link]()', '<p><a href="">link</a></p>'],
+    // Single-level nested brackets in link text
+    ['[link [foo]](/uri)', '<p><a href="/uri">link [foo]</a></p>'],
     // Query string with & (Phase 4 escaped)
     ['[Search](https://google.com?q=hi&hl=en)', '<p><a href="https://google.com?q=hi&amp;hl=en">Search</a></p>'],
     // Escaped brackets in link text
     ['[link with \\] bracket](https://example.com)', '<p><a href="https://example.com">link with ] bracket</a></p>'],
     ['[both \\[ and \\] brackets](https://example.com)', '<p><a href="https://example.com">both [ and ] brackets</a></p>'],
-    // Empty link text
-    ['[](https://google.com)', '<p><a href="https://google.com"></a></p>'],
+    // Escaped double quotes in URL cannot break out of href attribute
+    [
+      '[click](https://example.com\\"onmouseover=\\"alert(1))',
+      '<p><a href="https://example.com&quot;onmouseover=&quot;alert(1)">click</a></p>',
+    ],
   ])('renders valid link: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -84,6 +107,9 @@ describe('links plugin', () => {
     ['[Click](javascript:alert(1))', '<p>Click</p>'],
     ['[Click](JAVASCRIPT:alert(1))', '<p>Click</p>'],
     ['[Click](  javascript:alert(1))', '<p>Click</p>'],
+    ['[Click](<javascript:alert(1)>)', '<p>Click</p>'],
+    ['[Click](javascript\\:alert(1))', '<p>Click</p>'],
+    ['[Click](<javascript\\:alert(1)>)', '<p>Click</p>'],
     ['[Click](vbscript:msgbox(1))', '<p>Click</p>'],
     ['[Click](data:text/html,<script>alert(1)</script>)', '<p>Click</p>'],
     ['[Click](file:///etc/passwd)', '<p>Click</p>'],
@@ -96,6 +122,18 @@ describe('links plugin', () => {
       '<p>![My Image](https://example.com/test.png)</p>'
     );
   });
+
+  test.each([
+    ['2000 opening brackets', '['.repeat(2000)],
+    ['500 unclosed link prefixes', '[a]('.repeat(500)],
+    ['2000 nested opening parens', '[a](' + '('.repeat(2000)],
+    ['2000-char unclosed angle destination', '[a](<' + 'a'.repeat(2000)],
+    ['650 nested bracket pairs without close', '[' + '[a]'.repeat(650)],
+  ])('ReDoS safety (< 50ms): %s', (_, payload) => {
+    const start = performance.now();
+    md(payload).html();
+    expect(performance.now() - start).toBeLessThan(50);
+  });
 });
 
 describe('images plugin', () => {
@@ -104,6 +142,11 @@ describe('images plugin', () => {
   test.each([
     ['![Alt text](https://example.com/cat.png)', '<p><img src="https://example.com/cat.png" alt="Alt text" /></p>'],
     ['![](https://example.com/cat.png)', '<p><img src="https://example.com/cat.png" alt="" /></p>'],
+    ['![]()', '<p><img src="" alt="" /></p>'],
+    ['![Alt]()', '<p><img src="" alt="Alt" /></p>'],
+    ['![Alt](</my img.png>)', '<p><img src="/my%20img.png" alt="Alt" /></p>'],
+    ['![img](https://example.com/a(b(c)).png)', '<p><img src="https://example.com/a(b(c)).png" alt="img" /></p>'],
+    ['![alt [foo]](/img.png)', '<p><img src="/img.png" alt="alt [foo]" /></p>'],
     [
       '![Cat](https://example.com/cat.png "Cute Cat")',
       '<p><img src="https://example.com/cat.png" alt="Cat" title="Cute Cat" /></p>',
@@ -120,6 +163,8 @@ describe('images plugin', () => {
 
   test.each([
     ['![XSS](javascript:alert(1))', '<p>XSS</p>'],
+    ['![XSS](<javascript:alert(1)>)', '<p>XSS</p>'],
+    ['![XSS](javascript\\:alert(1))', '<p>XSS</p>'],
     ['![](javascript:alert(1))', '<p></p>'],
     ['![SVG](data:image/svg+xml;base64,PHN2ZyBvbmxvYWQ9YWxlcnQoMSk+)', '<p>SVG</p>'],
   ])('neutralizes dangerous image protocol: %s', (input, expected) => {
@@ -133,6 +178,15 @@ describe('images plugin', () => {
     expect(md('![Cat "quoted"](cat.png \'Title "quoted"\')').html()).toBe(
       '<p><img src="cat.png" alt="Cat &quot;quoted&quot;" title="Title &quot;quoted&quot;" /></p>'
     );
+  });
+
+  test.each([
+    ['650 nested bracket pairs in image', '![' + '[a]'.repeat(650)],
+    ['2000 nested parens in image', '![a](' + '('.repeat(2000)],
+  ])('ReDoS safety (< 50ms): %s', (_, payload) => {
+    const start = performance.now();
+    md(payload).html();
+    expect(performance.now() - start).toBeLessThan(50);
   });
 });
 

@@ -63,6 +63,16 @@ export interface ParseContext {
   stash(html: string): string;
 
   /**
+   * Restores any `\u001A${index}\u001A` stash sentinels in a string back to their
+   * stashed values. Used by Phase-5 plugins (such as `links` and `images`) to
+   * validate resolved URLs against `isSafeUrl()` before rendering.
+   *
+   * @param text - String potentially containing sentinel tokens
+   * @returns String with sentinels replaced by their stashed content
+   */
+  unstash?(text: string): string;
+
+  /**
    * Request-scoped shared data map for passing state between phases and hooks.
    */
   readonly data: Map<string | symbol, unknown>;
