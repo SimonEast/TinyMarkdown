@@ -12,6 +12,31 @@ import type {
 import { escapeAttr, escapeHtml } from './utils';
 
 /**
+ * Matches CommonMark §2.4 backslash-escaped ASCII punctuation characters.
+ * Excludes `\n` so trailing backslashes remain intact for `brs` hard line breaks.
+ *
+ * Subpattern breakdown:
+ * - \\: Literal backslash escape prefix.
+ * - ([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]): Captures any of the 32 ASCII punctuation characters.
+ */
+const ESCAPED_PUNCT_REGEX = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g;
+
+/**
+ * Built-in Phase-3 hook (priority 20 — after `inlineCode` at 10 and
+ * `htmlWhitelist`/`htmlUnrestricted` at 15, before Phase-4 `escapeHtml`).
+ * Stashes escaped ASCII punctuation with HTML escaping (`&`, `<`, `>`, and `"` -> `&quot;`
+ * to prevent attribute breakout inside links/images) so subsequent inline hooks ignore it.
+ */
+const BACKSLASH_ESCAPE_HOOK: InlineHook = {
+  phase: 'inline',
+  priority: 20,
+  transform: (text, context) =>
+    text.replace(ESCAPED_PUNCT_REGEX, (_, ch: string) =>
+      context.stash(ch === '"' ? '&quot;' : escapeHtml(ch))
+    ),
+};
+
+/**
  * Serializes Intermediate Representation (IR) tuples into an HTML string.
  * Completely tag-agnostic:
  * - Tags starting with '/' render as closing tags: `</tag>`
@@ -60,7 +85,10 @@ export function tinyMarkdown(
 
   const byPriority = (a: Hook, b: Hook) => a.priority - b.priority;
   const blockHooks = flattened.filter((h): h is BlockHook => h.phase === 'block').sort(byPriority);
-  const preInlineHooks = flattened.filter((h): h is InlineHook => h.phase === 'inline' && h.priority < 50).sort(byPriority);
+  const preInlineHooks = [
+    ...flattened.filter((h): h is InlineHook => h.phase === 'inline' && h.priority < 50),
+    BACKSLASH_ESCAPE_HOOK,
+  ].sort(byPriority);
   const postInlineHooks = flattened.filter((h): h is InlineHook => h.phase === 'inline' && h.priority >= 50).sort(byPriority);
   const renderHooks = flattened.filter((h): h is RenderHook => h.phase === 'render').sort(byPriority);
 
@@ -79,12 +107,17 @@ export function tinyMarkdown(
 
     // Per-render request context and stash for protected sentinels
     const stashList: string[] = [];
+    const unstash = (str: string): string =>
+      stashList.length > 0
+        ? str.replace(/\u001A(\d+)\u001A/g, (_, idx) => stashList[Number(idx)] ?? '')
+        : str;
     const context: ParseContext = {
       stash(html: string): string {
         const idx = stashList.length;
         stashList.push(html);
         return `\u001A${idx}\u001A`;
       },
+      unstash,
       data: new Map<string | symbol, unknown>(),
       raw: normalized,
     };
@@ -106,7 +139,7 @@ export function tinyMarkdown(
       }
 
       let text = content;
-      // Phase 3: Sentinel Stashing (early hooks e.g. inlineCode, htmlWhitelist)
+      // Phase 3: Sentinel Stashing (early hooks e.g. inlineCode, htmlWhitelist, backslash escapes)
       for (const hook of preInlineHooks) {
         text = hook.transform(text, context);
       }
@@ -121,12 +154,7 @@ export function tinyMarkdown(
     });
 
     // Phase 6: HTML Serialization
-    let html = serializeIR(blocks);
-
-    // Restore stashed sentinels (\u001A<index>\u001A)
-    if (stashList.length > 0) {
-      html = html.replace(/\u001A(\d+)\u001A/g, (_, idx) => stashList[Number(idx)] ?? '');
-    }
+    let html = unstash(serializeIR(blocks));
 
     // Phase 6b: Render Phase Hooks
     for (const hook of renderHooks) {

@@ -43,6 +43,72 @@ describe('Security regression suite (XSS & ReDoS)', () => {
     });
   });
 
+  describe('Phase-3 sentinel attribute-breakout XSS (SEC-10)', () => {
+    const md = tinyMarkdown(inlineCode, htmlWhitelist(), images, links);
+
+    test.each([
+      [
+        'inlineCode sentinel in image alt',
+        '![`"onerror="alert(1)`](https://x.com/a.png)',
+        '<p><img src="https://x.com/a.png" alt="&lt;code&gt;&quot;onerror=&quot;alert(1)&lt;/code&gt;" /></p>',
+      ],
+      [
+        'inlineCode sentinel in image src',
+        '![pic](https://x.com/`"onerror="alert(1)`)',
+        '<p><img src="https://x.com/&lt;code&gt;&quot;onerror=&quot;alert(1)&lt;/code&gt;" alt="pic" /></p>',
+      ],
+      [
+        'inlineCode sentinel in image title',
+        '![pic](https://x.com/a.png \'`"onerror="alert(1)`\')',
+        '<p><img src="https://x.com/a.png" alt="pic" title="&lt;code&gt;&quot;onerror=&quot;alert(1)&lt;/code&gt;" /></p>',
+      ],
+      [
+        'inlineCode sentinel in bare link href',
+        '[click](https://x.com/`"onclick="alert(1)`)',
+        '<p><a href="https://x.com/&lt;code&gt;&quot;onclick=&quot;alert(1)&lt;/code&gt;">click</a></p>',
+      ],
+      [
+        'inlineCode sentinel in angle-bracket link href',
+        '[click](<https://x.com/`"onclick="alert(1)`>)',
+        '<p><a href="https://x.com/&lt;code&gt;&quot;onclick=&quot;alert(1)&lt;/code&gt;">click</a></p>',
+      ],
+      [
+        'inlineCode sentinel in link title',
+        '[click](https://x.com \'`"onclick="alert(1)`\')',
+        '<p><a href="https://x.com" title="&lt;code&gt;&quot;onclick=&quot;alert(1)&lt;/code&gt;">click</a></p>',
+      ],
+      [
+        'htmlWhitelist sentinel in link href',
+        '[click](https://x.com/<a title="foo">)',
+        '<p><a href="https://x.com/&lt;a title=&quot;foo&quot;&gt;">click</a></p>',
+      ],
+      [
+        'htmlWhitelist sentinel in image alt',
+        '![<b title="x">hi</b>](https://x.com/a.png)',
+        '<p><img src="https://x.com/a.png" alt="&lt;b title=&quot;x&quot;&gt;hi&lt;/b&gt;" /></p>',
+      ],
+      [
+        'htmlWhitelist sentinels in image src and title',
+        '![pic](https://x.com/<a title="foo"> \'<b title="bar">t</b>\')',
+        '<p><img src="https://x.com/&lt;a title=&quot;foo&quot;&gt;" alt="pic" title="&lt;b title=&quot;bar&quot;&gt;t&lt;/b&gt;" /></p>',
+      ],
+    ])('resolves and escapes %s without attribute breakout', (_label, input, expected) => {
+      const html = md(input).html();
+      expect(html).toBe(expected);
+      expect(html).not.toMatch(/\son(?:error|click|load|mouseover)=/i);
+      expect(html).not.toContain('\u001A');
+    });
+
+    test('preserves inner HTML sentinels inside link label while escaping attributes', () => {
+      expect(md('[`code`](https://x.com)').html()).toBe(
+        '<p><a href="https://x.com"><code>code</code></a></p>'
+      );
+      expect(md('[<b>bold</b>](https://x.com)').html()).toBe(
+        '<p><a href="https://x.com"><b>bold</b></a></p>'
+      );
+    });
+  });
+
   describe('Footnote definition XSS', () => {
     const md = tinyMarkdown(footnotes, bold);
 
@@ -121,17 +187,18 @@ describe('Security regression suite (XSS & ReDoS)', () => {
     const mdImages = tinyMarkdown(images);
 
     test.each([
-      ['links 40 backslashes', mdLinks, '[' + '\\'.repeat(40)],
-      ['links 1000 backslashes', mdLinks, '[' + '\\'.repeat(1000)],
-      ['images 40 backslashes', mdImages, '![' + '\\'.repeat(40)],
-      ['images 1000 backslashes', mdImages, '![' + '\\'.repeat(1000)],
-    ])('%s completes in linear time (< 50ms)', (_label, md, payload) => {
+      ['links 40 backslashes', mdLinks, '[' + '\\'.repeat(40), '[' + '\\'.repeat(20)],
+      ['links 1000 backslashes', mdLinks, '[' + '\\'.repeat(1000), '[' + '\\'.repeat(500)],
+      ['images 40 backslashes', mdImages, '![' + '\\'.repeat(40), '![' + '\\'.repeat(20)],
+      ['images 1000 backslashes', mdImages, '![' + '\\'.repeat(1000), '![' + '\\'.repeat(500)],
+      ['links 2000 non-punct backslashes', mdLinks, '[' + '\\a'.repeat(1000), '[' + '\\a'.repeat(1000)],
+    ])('%s completes in linear time (< 50ms)', (_label, md, payload, expectedText) => {
       const start = performance.now();
       const html = md(payload).html();
       const elapsed = performance.now() - start;
 
       expect(elapsed).toBeLessThan(50);
-      expect(html).toBe(`<p>${payload}</p>`);
+      expect(html).toBe(`<p>${expectedText}</p>`);
     });
 
     test('escaped brackets in link text and image alt still parse correctly', () => {
@@ -173,14 +240,20 @@ describe('Security regression suite (XSS & ReDoS)', () => {
     test.each([
       ['mixed-case javascript link', '[click](JaVaScRiPt:alert(1))', '<p>click</p>'],
       ['whitespace-padded javascript link', '[click](  javascript:alert(1))', '<p>click</p>'],
+      ['angle-bracket javascript link', '[click](<javascript:alert(1)>)', '<p>click</p>'],
+      ['escaped-colon javascript link', '[click](javascript\\:alert(1))', '<p>click</p>'],
+      ['angle-bracket escaped-colon javascript link', '[click](<javascript\\:alert(1)>)', '<p>click</p>'],
       ['vbscript link', '[click](vbscript:msgbox(1))', '<p>click</p>'],
       ['data:text/html link', '[click](data:text/html,<script>alert(1)</script>)', '<p>click</p>'],
       ['file: link', '[click](file:///etc/passwd)', '<p>click</p>'],
       ['mixed-case javascript image', '![pic](JaVaScRiPt:alert(1))', '<p>pic</p>'],
+      ['angle-bracket javascript image', '![pic](<javascript:alert(1)>)', '<p>pic</p>'],
+      ['escaped-colon javascript image', '![pic](javascript\\:alert(1))', '<p>pic</p>'],
       ['vbscript image', '![pic](vbscript:msgbox(1))', '<p>pic</p>'],
       ['data:image/svg+xml image', '![pic](data:image/svg+xml,<svg/onload=alert(1)>)', '<p>pic</p>'],
       ['file: image', '![pic](file:///etc/passwd)', '<p>pic</p>'],
       ['raw script tag', '<script>alert(1)</script>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
+      ['backslash-escaped script tag', '\\<script>alert(1)</script>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
       ['img onerror handler', '<img src="https://example.com/a.png" onerror="alert(1)">', '<p><img src="https://example.com/a.png"></p>'],
       ['svg onload tag', '<svg onload="alert(1)">', '<p>&lt;svg onload="alert(1)"&gt;</p>'],
     ])('neutralizes %s', (_label, input, expected) => {

@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../engine';
+import { brs } from '../modules/brs';
+import { inlineCode } from '../modules/inlineCode';
+import { italics } from '../modules/italics';
+import { links } from '../modules/links';
 import type { BlockHook, InlineHook, RenderHook } from '../types';
 
 describe('tinyMarkdown core engine', () => {
@@ -30,6 +34,26 @@ describe('tinyMarkdown core engine', () => {
       ['Iframe injection', '<iframe src="evil.com"></iframe>', '<p>&lt;iframe src="evil.com"&gt;&lt;/iframe&gt;</p>'],
       ['Less-than and greater-than math', '1 < 2 && 4 > 3', '<p>1 &lt; 2 &amp;&amp; 4 &gt; 3</p>'],
     ])('%s: %s is safely escaped', (_, input, expected) => {
+      expect(md(input).html()).toBe(expected);
+    });
+  });
+
+  describe('Backslash escapes for ASCII punctuation', () => {
+    const md = tinyMarkdown(inlineCode, links, italics, brs);
+
+    test.each([
+      ['Escaped asterisk suppresses italics', '\\*not italic*', '<p>*not italic*</p>'],
+      ['Escaped hash renders literal #', '\\#tag', '<p>#tag</p>'],
+      ['Escaped bracket suppresses link', '\\[not a link](/foo)', '<p>[not a link](/foo)</p>'],
+      ['Escaped backslash before emphasis', '\\\\*emphasis*', '<p>\\<em>emphasis</em></p>'],
+      ['Escaped < still HTML-escapes script tag (XSS safety)', '\\<script>alert(1)</script>', '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
+      ['Escaped ampersand HTML-escapes cleanly', '\\&ouml;', '<p>&amp;ouml;</p>'],
+      ['Escaped double quote HTML-escapes cleanly', '\\"quoted\\"', '<p>&quot;quoted&quot;</p>'],
+      ['All 32 ASCII punctuation escapes', '\\!\\"\\#\\$\\%\\&\\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~', '<p>!&quot;#$%&amp;\'()*+,-./:;&lt;=&gt;?@[\\]^_`{|}~</p>'],
+      ['Backslash before non-punctuation stays literal', '\\a \\1 \\ ', '<p>\\a \\1 \\ </p>'],
+      ['Backslash before newline preserved for brs', 'Line 1\\\nLine 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['Backslashes inside inlineCode stay literal', '`\\*code*`', '<p><code>\\*code*</code></p>'],
+    ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
   });

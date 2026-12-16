@@ -17,6 +17,13 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Unmatched double asterisks', '**not bold', '<p>**not bold</p>'],
       ['Intraword double underscores suppressed', 'foo__bar__baz', '<p>foo__bar__baz</p>'],
       ['Double underscore bold with punctuation', '(__bold__)', '<p>(<strong>bold</strong>)</p>'],
+      ['Outer-flanked double underscores with inner underscore', '__foo_bar__', '<p><strong>foo_bar</strong></p>'],
+      ['Space-padded double asterisks rejected', '** foo **', '<p>** foo **</p>'],
+      ['Leading space inside double asterisks rejected', '** foo**', '<p>** foo**</p>'],
+      ['Trailing space inside double asterisks rejected', '**foo **', '<p>**foo **</p>'],
+      ['Space-padded double underscores rejected', '__ foo __', '<p>__ foo __</p>'],
+      ['Space-padded triple asterisks rejected', '*** foo ***', '<p>*** foo ***</p>'],
+      ['Spaced exponentiation operators rejected', '2 ** 3 ** 4', '<p>2 ** 3 ** 4</p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
@@ -32,9 +39,21 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Multiple italics in same line', '*one* and *two*', '<p><em>one</em> and <em>two</em></p>'],
       ['Unmatched single asterisk', '*not italic', '<p>*not italic</p>'],
       ['Intraword underscores suppressed', 'foo_bar_baz', '<p>foo_bar_baz</p>'],
+      ['Unicode intraword underscores suppressed (leading)', 'пристаням_стремятся_', '<p>пристаням_стремятся_</p>'],
+      ['Unicode intraword underscores suppressed (trailing)', '_пристаням_стремятся', '<p>_пристаням_стремятся</p>'],
+      ['Outer-flanked underscore run with inner underscore', '_foo_bar_', '<p><em>foo_bar</em></p>'],
+      ['Outer-flanked underscore run with multiple inner underscores', '_foo_bar_baz_', '<p><em>foo_bar_baz</em></p>'],
       ['Underscore with punctuation', '(_parenthesized_)', '<p>(<em>parenthesized</em>)</p>'],
       ['Underscore followed by punctuation', '_hello_!', '<p><em>hello</em>!</p>'],
       ['Asterisks allow intraword emphasis', 'foo*bar*baz', '<p>foo<em>bar</em>baz</p>'],
+      ['Space-padded asterisks rejected', '* foo *', '<p>* foo *</p>'],
+      ['Leading space inside asterisks rejected', 'a * foo bar*', '<p>a * foo bar*</p>'],
+      ['Trailing space inside asterisks rejected', '*foo bar *', '<p>*foo bar *</p>'],
+      ['Trailing newline before closing asterisk rejected', '*foo bar\n*', '<p>*foo bar\n*</p>'],
+      ['Space-padded underscores rejected', '_ foo _', '<p>_ foo _</p>'],
+      ['Trailing space inside underscores rejected', '_foo bar _', '<p>_foo bar _</p>'],
+      ['Math multiplication expression rejected', '2 * 3 * 4', '<p>2 * 3 * 4</p>'],
+      ['Inner space-padded asterisk preserved inside italics', '*foo * bar*', '<p><em>foo * bar</em></p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
@@ -53,6 +72,19 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Italics with nested bold inside asterisks', '*italic **bold** italic*', '<p><em>italic <strong>bold</strong> italic</em></p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
+    });
+
+    test.each([
+      ['2000 raw asterisks', '*'.repeat(2000)],
+      ['2000 raw underscores', '_'.repeat(2000)],
+      ['Unclosed asterisk with spaced asterisks', '*a' + ' * '.repeat(660)],
+      ['Unclosed underscore with intraword underscores', '_a' + '_a'.repeat(1000)],
+      ['Unclosed double asterisk with single asterisks', '**' + 'a*'.repeat(1000)],
+      ['Unclosed double underscore with single underscores', '__' + 'a_'.repeat(1000)],
+    ])('ReDoS safety (< 50ms): %s', (_, payload) => {
+      const start = performance.now();
+      md(payload).html();
+      expect(performance.now() - start).toBeLessThan(50);
     });
   });
 
