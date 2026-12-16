@@ -12,6 +12,7 @@ import {
   links,
   images,
   brs,
+  typography,
   tables,
   headerlessTables,
   footnotes,
@@ -33,6 +34,7 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'lists', plugin: lists },
     { name: 'hr', plugin: hr },
     { name: 'brs', plugin: brs },
+    { name: 'typography', plugin: typography },
     { name: 'indentedCodeBlocks', plugin: indentedCodeBlocks },
     { name: 'tables', plugin: tables },
     { name: 'headerlessTables', plugin: headerlessTables },
@@ -41,8 +43,8 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
   ];
 
-  test('covers all 17 exported modules', () => {
-    expect(allModules).toHaveLength(17);
+  test('covers all 18 exported modules', () => {
+    expect(allModules).toHaveLength(18);
   });
 
   test('inspector works on empty string', () => {

@@ -21,6 +21,7 @@ export { italics } from './modules/italics';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
 export { images } from './modules/images';
+export { typography } from './modules/typography';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   basicPreset,
