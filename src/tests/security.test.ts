@@ -231,8 +231,8 @@ describe('Security regression suite (XSS & ReDoS)', () => {
 
     test('still permits raw HTML outside code spans when both plugins are enabled', () => {
       const md = tinyMarkdown(htmlUnrestricted, inlineCode);
-      expect(md('<div>hi</div> `<script>x</script>`').html()).toBe(
-        '<p><div>hi</div> <code>&lt;script&gt;x&lt;/script&gt;</code></p>'
+      expect(md('<span>hi</span> `<script>x</script>`').html()).toBe(
+        '<p><span>hi</span> <code>&lt;script&gt;x&lt;/script&gt;</code></p>'
       );
     });
   });
