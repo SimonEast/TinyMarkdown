@@ -10,6 +10,7 @@ import {
   lists,
   hr,
   links,
+  autolink,
   images,
   brs,
   tables,
@@ -27,6 +28,7 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'italics', plugin: italics },
     { name: 'inlineCode', plugin: inlineCode },
     { name: 'links', plugin: links },
+    { name: 'autolink', plugin: autolink() },
     { name: 'images', plugin: images },
     { name: 'codeBlocks', plugin: codeBlocks },
     { name: 'blockquotes', plugin: blockquotes },
@@ -41,8 +43,8 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
   ];
 
-  test('covers all 17 exported modules', () => {
-    expect(allModules).toHaveLength(17);
+  test('covers all 18 exported modules', () => {
+    expect(allModules).toHaveLength(18);
   });
 
   test('inspector works on empty string', () => {

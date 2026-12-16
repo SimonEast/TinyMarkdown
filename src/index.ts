@@ -20,6 +20,7 @@ export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
+export { autolink, type AutolinkOptions } from './modules/autolink';
 export { images } from './modules/images';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
