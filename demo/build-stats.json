@@ -1,95 +1,103 @@
 {
-  "updatedAt": "2026-12-16T04:54:06.716Z",
+  "updatedAt": "2026-12-16T06:34:15.282Z",
   "bundles": {
     "core": {
-      "rawBytes": 1445,
-      "gzipBytes": 730
+      "rawBytes": 1643,
+      "gzipBytes": 847
     },
     "full": {
-      "rawBytes": 16815,
-      "gzipBytes": 6262
+      "rawBytes": 21076,
+      "gzipBytes": 7879
     },
     "presets": {
-      "rawBytes": 8269,
-      "gzipBytes": 3124
+      "rawBytes": 11403,
+      "gzipBytes": 4287
     }
   },
   "modules": {
     "autolink": {
-      "rawBytes": 1355,
-      "gzipBytes": 843
+      "rawBytes": 1940,
+      "gzipBytes": 1065
     },
     "blockquotes": {
-      "rawBytes": 618,
-      "gzipBytes": 375
+      "rawBytes": 760,
+      "gzipBytes": 439
     },
     "bold": {
-      "rawBytes": 338,
-      "gzipBytes": 205
+      "rawBytes": 493,
+      "gzipBytes": 241
     },
     "brs": {
-      "rawBytes": 109,
-      "gzipBytes": 122
+      "rawBytes": 482,
+      "gzipBytes": 304
     },
     "codeBlocks": {
-      "rawBytes": 1167,
-      "gzipBytes": 703
+      "rawBytes": 1306,
+      "gzipBytes": 780
     },
     "footnotes": {
       "rawBytes": 1978,
       "gzipBytes": 962
     },
     "headerlessTables": {
-      "rawBytes": 1118,
-      "gzipBytes": 645
+      "rawBytes": 1283,
+      "gzipBytes": 712
     },
     "headings": {
-      "rawBytes": 658,
-      "gzipBytes": 404
+      "rawBytes": 1134,
+      "gzipBytes": 597
     },
     "hr": {
-      "rawBytes": 486,
-      "gzipBytes": 310
+      "rawBytes": 474,
+      "gzipBytes": 315
     },
     "htmlUnrestricted": {
-      "rawBytes": 177,
-      "gzipBytes": 172
+      "rawBytes": 265,
+      "gzipBytes": 233
     },
     "htmlWhitelist": {
-      "rawBytes": 2192,
-      "gzipBytes": 1198
+      "rawBytes": 2288,
+      "gzipBytes": 1254
     },
     "images": {
-      "rawBytes": 622,
-      "gzipBytes": 410
+      "rawBytes": 1804,
+      "gzipBytes": 883
     },
     "indentedCodeBlocks": {
       "rawBytes": 735,
       "gzipBytes": 448
     },
     "inlineCode": {
-      "rawBytes": 350,
-      "gzipBytes": 260
+      "rawBytes": 785,
+      "gzipBytes": 457
     },
     "italics": {
-      "rawBytes": 161,
-      "gzipBytes": 150
+      "rawBytes": 286,
+      "gzipBytes": 199
     },
     "links": {
-      "rawBytes": 618,
-      "gzipBytes": 410
+      "rawBytes": 1791,
+      "gzipBytes": 879
     },
     "lists": {
-      "rawBytes": 2257,
-      "gzipBytes": 1032
+      "rawBytes": 2434,
+      "gzipBytes": 1097
+    },
+    "strikethrough": {
+      "rawBytes": 185,
+      "gzipBytes": 174
     },
     "tables": {
-      "rawBytes": 1210,
-      "gzipBytes": 691
+      "rawBytes": 1375,
+      "gzipBytes": 768
+    },
+    "taskLists": {
+      "rawBytes": 287,
+      "gzipBytes": 247
     },
     "typography": {
-      "rawBytes": 512,
-      "gzipBytes": 332
+      "rawBytes": 634,
+      "gzipBytes": 410
     }
   }
 }
