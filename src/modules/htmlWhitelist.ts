@@ -92,17 +92,20 @@ const DEFAULT_TAG_ATTRIBUTES: Record<string, string[]> = {
 
 /**
  * Matches an opening, closing, or self-closing HTML tag.
- * Correctly accounts for quoted attribute values that may contain angle brackets (`>`).
+ * Correctly accounts for quoted attribute values that may contain angle brackets (`>`),
+ * while rejecting `\u001A` stash sentinels (from earlier Phase-3 plugins such as
+ * `inlineCode`) so tags wrapping backtick spans cannot nest sentinels and leak `\u001A`.
  *
  * Subpattern breakdown:
  * - <(\/)?: Matches opening `<` and captures optional `/` for closing tags.
  * - ([a-zA-Z0-9-]+): Captures HTML tag name.
- * - ((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*):
- *   Captures zero or more attributes, handling double-quoted, single-quoted, and unquoted values.
+ * - ((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"\u001A]*"|'[^'\u001A]*'|[^\s"'=<>`\u001A]+))?)*):
+ *   Captures zero or more attributes (double-quoted, single-quoted, or unquoted),
+ *   excluding `\u001A` sentinels to prevent nested-stash leaks (SEC-08).
  * - \s*(\/)?>: Captures optional self-closing `/` and closing `>`.
  */
 const HTML_TAG_REGEX =
-  /<(\/)?([a-zA-Z0-9-]+)((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/)?>/g;
+  /<(\/)?([a-zA-Z0-9-]+)((?:\s+[a-zA-Z0-9_-]+(?:\s*=\s*(?:"[^"\u001A]*"|'[^'\u001A]*'|[^\s"'=<>`\u001A]+))?)*)\s*(\/)?>/g;
 
 /**
  * Matches individual key="value" or boolean attributes within an HTML tag.
@@ -222,7 +225,11 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
                 ) {
                   continue;
                 }
-                safeAttrs.push(`${attrName}="${escapeAttr(attrValue)}"`);
+                // Escape quotes plus angle brackets since Phase 3 runs before Phase 4 escapeHtml (SEC-09)
+                const safeVal = escapeAttr(attrValue)
+                  .replace(/</g, '&lt;')
+                  .replace(/>/g, '&gt;');
+                safeAttrs.push(`${attrName}="${safeVal}"`);
               } else {
                 safeAttrs.push(attrName);
               }
