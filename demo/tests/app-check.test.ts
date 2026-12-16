@@ -45,8 +45,8 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
   ];
 
-  test('covers all 18 exported modules', () => {
-    expect(allModules).toHaveLength(18);
+  test('covers all 19 exported modules', () => {
+    expect(allModules).toHaveLength(19);
   });
 
   test('inspector works on empty string', () => {

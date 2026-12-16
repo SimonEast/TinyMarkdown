@@ -1,79 +1,83 @@
 {
-  "updatedAt": "2026-10-30T09:36:15.501Z",
+  "updatedAt": "2026-12-16T04:41:30.743Z",
   "bundles": {
     "core": {
-      "rawBytes": 1434,
-      "gzipBytes": 728
+      "rawBytes": 1445,
+      "gzipBytes": 730
     },
     "full": {
-      "rawBytes": 14560,
-      "gzipBytes": 5204
+      "rawBytes": 16650,
+      "gzipBytes": 6221
     },
     "presets": {
-      "rawBytes": 7943,
-      "gzipBytes": 2983
+      "rawBytes": 8177,
+      "gzipBytes": 3096
     }
   },
   "modules": {
+    "autolink": {
+      "rawBytes": 1355,
+      "gzipBytes": 843
+    },
     "blockquotes": {
       "rawBytes": 618,
-      "gzipBytes": 372
+      "gzipBytes": 375
     },
     "bold": {
       "rawBytes": 338,
-      "gzipBytes": 202
+      "gzipBytes": 205
     },
     "brs": {
       "rawBytes": 109,
       "gzipBytes": 122
     },
     "codeBlocks": {
-      "rawBytes": 856,
-      "gzipBytes": 533
+      "rawBytes": 1075,
+      "gzipBytes": 667
     },
     "footnotes": {
-      "rawBytes": 1889,
-      "gzipBytes": 923
+      "rawBytes": 1978,
+      "gzipBytes": 962
     },
     "headerlessTables": {
       "rawBytes": 1118,
-      "gzipBytes": 636
+      "gzipBytes": 645
     },
     "headings": {
       "rawBytes": 658,
-      "gzipBytes": 402
+      "gzipBytes": 404
     },
     "hr": {
       "rawBytes": 486,
-      "gzipBytes": 313
+      "gzipBytes": 310
     },
     "htmlUnrestricted": {
       "rawBytes": 177,
-      "gzipBytes": 173
+      "gzipBytes": 172
     },
     "htmlWhitelist": {
-      "rawBytes": 1948,
-      "gzipBytes": 1057
+      "rawBytes": 2122,
+      "gzipBytes": 1168
     },
     "images": {
-      "rawBytes": 620,
-      "gzipBytes": 406
+      "rawBytes": 622,
+      "gzipBytes": 410
     },
     "indentedCodeBlocks": {
       "rawBytes": 735,
-      "gzipBytes": 450
+      "gzipBytes": 448
     },
     "inlineCode": {
       "rawBytes": 350,
-      "gzipBytes": 259
+      "gzipBytes": 260
     },
     "italics": {
       "rawBytes": 161,
-      "gzipBytes": 149
+      "gzipBytes": 150
     },
     "links": {
-      "rawBytes": 616,
-      "gzipBytes": 407
+      "rawBytes": 618,
+      "gzipBytes": 410
     },
     "lists": {
       "rawBytes": 2257,
@@ -81,7 +85,11 @@
     },
     "tables": {
       "rawBytes": 1210,
-      "gzipBytes": 689
+      "gzipBytes": 691
+    },
+    "typography": {
+      "rawBytes": 512,
+      "gzipBytes": 332
     }
   }
 }
