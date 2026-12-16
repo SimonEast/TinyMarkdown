@@ -86,4 +86,43 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       expect(md(input).html()).toBe(expected);
     });
   });
+
+  describe('XSS / HTML escaping in bold, italics, and brs', () => {
+    const md = tinyMarkdown(bold, italics, brs);
+
+    test.each([
+      [
+        'Bold asterisks escape script tag',
+        '**<script>alert(1)</script>**',
+        '<p><strong>&lt;script&gt;alert(1)&lt;/script&gt;</strong></p>',
+      ],
+      [
+        'Bold underscores escape img onerror payload',
+        '__<img src=x onerror="alert(1)">__',
+        '<p><strong>&lt;img src=x onerror="alert(1)"&gt;</strong></p>',
+      ],
+      [
+        'Italics asterisks escape svg onload payload',
+        '*<svg onload=alert(1)>*',
+        '<p><em>&lt;svg onload=alert(1)&gt;</em></p>',
+      ],
+      [
+        'Italics underscores escape closing tag breakout',
+        '_</em><script>alert(1)</script>_',
+        '<p><em>&lt;/em&gt;&lt;script&gt;alert(1)&lt;/script&gt;</em></p>',
+      ],
+      [
+        'Nested bold+italics escape HTML',
+        '***<b onmouseover=alert(1)>x</b>***',
+        '<p><strong><em>&lt;b onmouseover=alert(1)&gt;x&lt;/b&gt;</em></strong></p>',
+      ],
+      [
+        'Line breaks (brs) escape surrounding HTML payloads',
+        '<script>alert(1)</script>  \n<img src=x onerror=alert(1)>',
+        '<p>&lt;script&gt;alert(1)&lt;/script&gt;<br>\n&lt;img src=x onerror=alert(1)&gt;</p>',
+      ],
+    ])('%s', (_, input, expected) => {
+      expect(md(input).html()).toBe(expected);
+    });
+  });
 });

@@ -175,3 +175,42 @@ describe('headings and hr integration', () => {
     ]);
   });
 });
+
+describe('headings and hr XSS / HTML escaping', () => {
+  const md = tinyMarkdown(headings, hr);
+
+  test.each([
+    [
+      'ATX heading escapes script tag',
+      '# <script>alert(1)</script>',
+      '<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>',
+    ],
+    [
+      'ATX heading escapes img onerror payload',
+      '## Title <img src=x onerror="alert(1)">',
+      '<h2>Title &lt;img src=x onerror="alert(1)"&gt;</h2>',
+    ],
+    [
+      'ATX heading escapes closing tag breakout attempt',
+      '### </h3><svg onload=alert(1)>',
+      '<h3>&lt;/h3&gt;&lt;svg onload=alert(1)&gt;</h3>',
+    ],
+    [
+      'Setext H1 escapes script tag',
+      '<script>alert(1)</script>\n===',
+      '<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>',
+    ],
+    [
+      'Setext H2 escapes event handler payload',
+      '<img src=x onerror=alert(1)>\n---',
+      '<h2>&lt;img src=x onerror=alert(1)&gt;</h2>',
+    ],
+    [
+      'Invalid HR with trailing HTML payload is escaped as paragraph',
+      '--- <script>alert(1)</script>',
+      '<p>--- &lt;script&gt;alert(1)&lt;/script&gt;</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});

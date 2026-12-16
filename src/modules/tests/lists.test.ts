@@ -231,3 +231,42 @@ describe('lists integration with inline formatting', () => {
     );
   });
 });
+
+describe('lists XSS / HTML escaping', () => {
+  const md = tinyMarkdown(lists);
+
+  test.each([
+    [
+      'Unordered list item escapes script tag',
+      '- <script>alert(1)</script>',
+      '<ul>\n<li>&lt;script&gt;alert(1)&lt;/script&gt;</li>\n</ul>',
+    ],
+    [
+      'Ordered list item escapes img onerror payload',
+      '1. <img src=x onerror="alert(1)">',
+      '<ol>\n<li>&lt;img src=x onerror="alert(1)"&gt;</li>\n</ol>',
+    ],
+    [
+      'Nested list item escapes svg onload payload',
+      '- Parent\n  - <svg onload=alert(1)>',
+      '<ul>\n<li>Parent\n<ul>\n<li>&lt;svg onload=alert(1)&gt;</li>\n</ul>\n</li>\n</ul>',
+    ],
+    [
+      'List item escapes closing tag breakout attempt',
+      '- </li></ul><script>alert(1)</script>',
+      '<ul>\n<li>&lt;/li&gt;&lt;/ul&gt;&lt;script&gt;alert(1)&lt;/script&gt;</li>\n</ul>',
+    ],
+    [
+      'Loose multi-paragraph list continuation escapes HTML',
+      '- First\n\n  <iframe src="javascript:alert(1)"></iframe>',
+      '<ul>\n<li><p>First</p>\n<p>&lt;iframe src="javascript:alert(1)"&gt;&lt;/iframe&gt;</p></li>\n</ul>',
+    ],
+    [
+      'Ordered list start attribute cannot be injected with quotes or handlers',
+      '2" onclick="alert(1). Malicious item',
+      '<p>2" onclick="alert(1). Malicious item</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});
