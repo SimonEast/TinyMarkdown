@@ -10,13 +10,19 @@
   - `#39` (Dynamic module counts in `demo/tests/`) — Fresh `/verify-simon` verifier running.
   - `#40` (CommonMark high-priority inline formatting & escapes) — Implementer running in isolated worktree.
   - `#41` (CommonMark high-priority block-level polish) — Implementer running in isolated worktree.
-- **Next Up**: Merge & verify `#39`–`#41` → **v1.0 Release Track** (README with honest comparison table, GitHub Pages one-pager + demo, npm package prep, release workflow).
+- **Wave 6 (Queued / Starting)**:
+  - `#42` (Opt-in `strikethrough` module `~~text~~`) — Ready to launch in isolated worktree.
+  - `#43` (Opt-in `taskLists` module `- [ ]` / `- [x]`) — Queued right after `#41` merges so it builds cleanly on updated `lists.ts`.
+- **Next Up**: **v1.0 Release Track** (README with honest comparison table, GitHub Pages one-pager + demo, npm package prep, release workflow).
 
 ## Active Queue (Multi-Request Checklist)
 - `#1`–`#16` `[x]` Waves 1–4 (`#31`–`#38`), `docs/SECURITY.md`, Git retro, `regexExceptWhen` audit + Drive upload, GFM parity breakdown
 - `#17 [Task]` `[/]` Ticket `#39`: Replace hardcoded module counts in `demo/tests/` (verifying)
 - `#18 [Task]` `[x]` Triage highest-priority CommonMark real-world user gaps → created `#40` & `#41`
-- `#19 [Task]` `[/]` Implement `#40` (inline) & `#41` (blocks), then head toward v1.0 release track
+- `#19 [Task]` `[/]` Implement `#40` (inline) & `#41` (blocks)
+- `#20 [Task]` `[/]` Ticket `#42`: Opt-in `strikethrough` module (`~~text~~`)
+- `#21 [Task]` `[ ]` Ticket `#43`: Opt-in `taskLists` module (`- [ ]` / `- [x]`, after `#41` merges)
+- `#22 [Task]` `[ ]` v1.0 Release Track (README + GitHub Pages + npm prep + release workflow)
 
 ## Pending CEO Decisions / `ready-for-review`
 - `#22`–`#38` are all `ready-for-review` on `main`.
@@ -32,4 +38,4 @@
 - `git worktree remove /home/spark/work/TinyMarkdown-t38-044652 && git branch -d agent/t38-quoted-codeblocks`
 
 ## Rolling Handoff Note
-- Dispatched Wave 5 in parallel: fresh `/verify-simon` for `#39` + isolated worktree Implementers for `#40` (inline) and `#41` (blocks).
+- Created `#42` (`strikethrough`) and `#43` (`taskLists`) per CEO direction while Wave 5 (`#39` verify, `#40` inline, `#41` blocks) is in flight.
