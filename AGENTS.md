@@ -36,12 +36,14 @@ Every module under `src/modules/*.ts` that implements Markdown syntax MUST inclu
 All `/verify-simon` verification passes MUST check that any new or modified syntax module follows this rule.
 
 ### README & Website Freshness Rule (Mandatory After Feature Changes)
-Whenever a ticket adds, removes, or changes a Markdown module, preset, default option, or materially shifts bundle sizes or CommonMark parity, update both `README.md` and the GitHub Pages showcase site before closing the milestone:
-- Module list and presets membership
-- Minified + gzipped bundle and per-module sizes
-- Default options (e.g., `autolink()`, `htmlWhitelist()`) and runnable code examples
-- CommonMark 0.31.2 parity numbers and high-coverage highlights
-- Run `npm run docs:stats` (once available) to dump verified Markdown tables straight from `demo/build-stats.json` and `tests/conformance/baseline.json`.
+Whenever a ticket adds, removes, or changes a Markdown module, preset, default option, or materially shifts bundle sizes, test coverage, or CommonMark parity:
+1. **Update `README.md` promptly** alongside or immediately after the code change.
+2. **Schedule/queue a Website (`index.html`) stats update** in `.agents/overseer/state.md` (the public website can lag slightly behind code/`README.md` and doesn't need to block every single ticket, but must always stay queued so it never drifts).
+3. **Human-readable size formatting (Website, README, and docs)**:
+   - Write **`bytes`** instead of **`B`** (e.g., `Core: 847 bytes gzipped`, not `Core: 847 B min+gzip`).
+   - Format sizes in **`KB`** once they exceed **`1.5 KB`** (`> 1,536 bytes`, e.g., `1.88 KB`, `2.50 KB`); keep smaller sizes in `bytes` (e.g., `847 bytes`, `1,254 bytes`).
+   - Do not include internal implementation notes (like `demo/build-stats.json` or `tests/conformance/baseline.json` sync mechanics) in public-facing website copy.
+4. Keep module lists, 7-preset memberships, default options, CommonMark 0.31.2 parity numbers, and test coverage stats in sync via `npm run docs:stats`.
 
 ## Core philosophy: Extreme minimalism & Security First
 - **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases. Always consult and update [docs/SECURITY.md](docs/SECURITY.md) during security audits and fixes so past vectors are mutated to hunt for novel bypasses.
