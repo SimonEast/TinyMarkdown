@@ -96,13 +96,13 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     }
 
     // 7-preset membership spot-checks
-    expect(output).toContain('| `bold` | 241 bytes | `basic`, `standard`, `qa` |');
+    expect(output).toContain(`| \`bold\` | ${formatSize(buildStats.modules.bold.gzipBytes)} | \`basic\`, \`standard\`, \`qa\` |`);
     expect(output).toContain(
-      '| `lists` | 1.51 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` |',
+      `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`commonmarkWithFullEntities\` |`,
     );
-    expect(output).toContain('| `strikethrough` | 174 bytes | `qa`, `gfmSafe`, `gfm` |');
-    expect(output).toContain('| `htmlEntities` | 10.87 KB | `commonmarkWithFullEntities` |');
-    expect(output).toContain('| `footnotes` | 962 bytes | — |');
+    expect(output).toContain(`| \`strikethrough\` | ${formatSize(buildStats.modules.strikethrough.gzipBytes)} | \`qa\`, \`gfmSafe\`, \`gfm\` |`);
+    expect(output).toContain(`| \`htmlEntities\` | ${formatSize(buildStats.modules.htmlEntities.gzipBytes)} | \`commonmarkWithFullEntities\` |`);
+    expect(output).toContain(`| \`footnotes\` | ${formatSize(buildStats.modules.footnotes.gzipBytes)} | — |`);
 
     // CommonMark 0.31.2 coverage table
     expect(output).toContain(`## CommonMark ${baseline.version} test coverage`);

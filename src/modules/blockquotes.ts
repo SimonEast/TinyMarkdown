@@ -155,12 +155,29 @@ function canInterruptParagraph(line: string): boolean {
   );
 }
 
+type WorkItem =
+  | { kind: 'emit'; tuple: IRTuple }
+  | { kind: 'parse'; block: IRTuple };
+
 /**
- * Recursively parses blockquote containers into `out`, supporting CommonMark §5.1 lazy
- * continuation lines while avoiding O(D^2) array spread copies on deeply nested quotes.
+ * Iteratively parses blockquote containers into `out` using an explicit LIFO work stack,
+ * supporting CommonMark §5.1 lazy continuation lines and arbitrarily deep nesting (5,000+ levels)
+ * without risking JS call-stack overflow (RT-05).
  */
 function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: ParseContext): void {
-  for (const block of blocks) {
+  const workStack: WorkItem[] = [];
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    workStack.push({ kind: 'parse', block: blocks[i] });
+  }
+
+  while (workStack.length > 0) {
+    const item = workStack.pop()!;
+    if (item.kind === 'emit') {
+      out.push(item.tuple);
+      continue;
+    }
+
+    const block = item.block;
     const [tag, content] = block;
     if (tag !== 'p' || typeof content !== 'string' || !content.includes('>')) {
       out.push(block);
@@ -172,6 +189,7 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
       | undefined;
     const inheritedLazy = lazyMap?.get(block);
     const lines = content.split('\n');
+    const pending: WorkItem[] = [];
     let currentP: string[] = [];
     let currentPStart = 0;
     let quoteLines: string[] = [];
@@ -196,7 +214,7 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
             lazyMap.set(pTuple, shifted);
           }
         }
-        out.push(pTuple);
+        pending.push({ kind: 'emit', tuple: pTuple });
         currentP = [];
       }
     };
@@ -219,7 +237,7 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
 
         // CommonMark §5.1: empty `>` blockquotes render as `<blockquote></blockquote>` with no inner `<p>`
         if (activeLines.length === 0) {
-          out.push(['blockquote', '', undefined]);
+          pending.push({ kind: 'emit', tuple: ['blockquote', '', undefined] });
           return;
         }
 
@@ -266,10 +284,12 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
         }
         pushChunk();
 
-        // Step 3: Recursively parse any nested blockquotes directly into `out`
-        out.push(['blockquote', undefined, undefined]);
-        parseBlockquotesInto(innerBlocks, out, context);
-        out.push(['/blockquote', undefined, undefined]);
+        // Step 3: Enqueue opening tag, inner blocks to parse, and closing tag onto the work stack
+        pending.push({ kind: 'emit', tuple: ['blockquote', undefined, undefined] });
+        for (const innerBlock of innerBlocks) {
+          pending.push({ kind: 'parse', block: innerBlock });
+        }
+        pending.push({ kind: 'emit', tuple: ['/blockquote', undefined, undefined] });
       }
     };
 
@@ -282,42 +302,44 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
         quoteLines.push(inner);
         lazyFlags.push(false);
 
-        // Update paragraph-continuation state based on the innermost leaf content
-        const leaf = stripNestedQuotes(inner);
-        if (openFenceChar) {
-          const closeMatch = leaf.match(FENCE_CLOSE_REGEX);
-          if (
-            closeMatch &&
-            closeMatch[1][0] === openFenceChar &&
-            closeMatch[1].length >= openFenceLen
-          ) {
-            openFenceChar = '';
-            openFenceLen = 0;
-          }
-          inOpenParagraph = false;
-        } else if (!leaf.trim()) {
-          inOpenParagraph = false;
-        } else {
-          const fenceOpen = leaf.match(FENCE_OPEN_REGEX);
-          if (fenceOpen) {
-            const marker = fenceOpen[1] ?? fenceOpen[2];
-            openFenceChar = marker[0];
-            openFenceLen = marker.length;
+        // Only inspect leaf line for lazy-continuation state when a following line exists
+        if (lineIdx + 1 < lines.length) {
+          const leaf = stripNestedQuotes(inner);
+          if (openFenceChar) {
+            const closeMatch = leaf.match(FENCE_CLOSE_REGEX);
+            if (
+              closeMatch &&
+              closeMatch[1][0] === openFenceChar &&
+              closeMatch[1].length >= openFenceLen
+            ) {
+              openFenceChar = '';
+              openFenceLen = 0;
+            }
             inOpenParagraph = false;
-          } else if (
-            ATX_HEADING_REGEX.test(leaf) ||
-            THEMATIC_BREAK_REGEX.test(leaf) ||
-            HTML_BLOCK_INTERRUPT_REGEX.test(leaf) ||
-            (inOpenParagraph && SETEXT_UNDERLINE_REGEX.test(leaf)) ||
-            (!inOpenParagraph && INDENTED_CODE_REGEX.test(leaf))
-          ) {
+          } else if (!leaf.trim()) {
             inOpenParagraph = false;
           } else {
-            const listMatch = leaf.match(LIST_ITEM_REGEX);
-            if (listMatch) {
-              inOpenParagraph = Boolean(listMatch[1]?.trim());
+            const fenceOpen = leaf.match(FENCE_OPEN_REGEX);
+            if (fenceOpen) {
+              const marker = fenceOpen[1] ?? fenceOpen[2];
+              openFenceChar = marker[0];
+              openFenceLen = marker.length;
+              inOpenParagraph = false;
+            } else if (
+              ATX_HEADING_REGEX.test(leaf) ||
+              THEMATIC_BREAK_REGEX.test(leaf) ||
+              HTML_BLOCK_INTERRUPT_REGEX.test(leaf) ||
+              (inOpenParagraph && SETEXT_UNDERLINE_REGEX.test(leaf)) ||
+              (!inOpenParagraph && INDENTED_CODE_REGEX.test(leaf))
+            ) {
+              inOpenParagraph = false;
             } else {
-              inOpenParagraph = true;
+              const listMatch = leaf.match(LIST_ITEM_REGEX);
+              if (listMatch) {
+                inOpenParagraph = Boolean(listMatch[1]?.trim());
+              } else {
+                inOpenParagraph = true;
+              }
             }
           }
         }
@@ -334,11 +356,16 @@ function parseBlockquotesInto(blocks: IRTuple[], out: IRTuple[], context?: Parse
 
     if (currentP.length === lines.length) {
       out.push(block);
-      currentP = [];
-    } else {
-      flushP();
+      continue;
     }
+
+    flushP();
     flushQuote();
+
+    // Push pending items in reverse order so they pop in document order
+    for (let i = pending.length - 1; i >= 0; i--) {
+      workStack.push(pending[i]);
+    }
   }
 }
 
@@ -355,13 +382,13 @@ function parseBlockquotes(blocks: IRTuple[], context?: ParseContext): IRTuple[] 
 /**
  * Blockquotes plugin module.
  * Converts lines prefixed with `>` into `<blockquote>...</blockquote>` containers.
- * Strips quote markers, supports CommonMark §5.1 lazy continuation lines, and recursively
- * parses inner blocks (supporting multi-level nested quotes, headings, and subsequent inline formatting).
+ * Strips quote markers, supports CommonMark §5.1 lazy continuation lines, and iteratively
+ * parses inner blocks (supporting arbitrary multi-level nested quotes, headings, and subsequent inline formatting).
  *
  * **Supported syntax:**
  * - Single and multi-line blockquotes: `> Quoted text` (0–3 leading ASCII spaces, optional space/tab after `>`)
  * - Multi-paragraph blockquotes separated by blank `>` lines: `> First\n>\n> Second`
- * - Multi-level nested blockquotes: `> Outer\n> > Inner`
+ * - Multi-level nested blockquotes: `> Outer\n> > Inner` (iterative stack supports 5,000+ nesting levels)
  * - CommonMark lazy continuation lines: `> bar\nbaz` (including across nested blockquotes like `> > > foo\nbar` and `>>> foo\n> bar\n>>baz`) until a blank line or block-interrupting construct (ATX heading, thematic break, fenced code block, list item, or HTML block)
  * - Empty blockquotes: `>` → `<blockquote></blockquote>`
  * - Inner block and inline elements (headings, lists, tables, fenced code blocks, and inline formatting)

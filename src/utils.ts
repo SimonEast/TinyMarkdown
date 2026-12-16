@@ -64,7 +64,8 @@ const SAFE_PROTOCOLS = /^(https?:|mailto:|tel:)/i;
 
 /**
  * Validates whether a URL uses a safe protocol or relative destination.
- * Rejects dangerous schemes such as `javascript:`, `vbscript:`, `data:`, `file:`, etc.
+ * Rejects dangerous schemes (`javascript:`, `vbscript:`, `data:`, `file:`, etc.) as well as
+ * protocol-relative (`//`, `///`) and backslash-authority (`\\`, `/\`, `\/`) destinations.
  *
  * Examples:
  * ```javascript
@@ -72,14 +73,17 @@ const SAFE_PROTOCOLS = /^(https?:|mailto:|tel:)/i;
  * isSafeUrl('/path/to/page') // true
  * isSafeUrl('#section') // true
  * isSafeUrl('javascript:alert(1)') // false
+ * isSafeUrl('//evil.example/phish') // false
  * ```
  *
  * @param url - Candidate URL or relative destination string
- * @returns `true` if the URL uses an allowed scheme or is relative
+ * @returns `true` if the URL uses an allowed scheme or is a safe relative destination
  */
 export function isSafeUrl(url: string): boolean {
   // Strip control characters and whitespace that attackers might use to bypass scheme checks
   const sanitized = url.trim().replace(/[\s\u0000-\u001f]+/g, '');
+  // Reject protocol-relative (`//`, `///`) and backslash-authority (`\\`, `/\`, `\/`) URLs (RT-13)
+  if (/^[/\\]{2}/.test(sanitized)) return false;
   const colonIdx = sanitized.indexOf(':');
   if (colonIdx !== -1) {
     const firstSlash = sanitized.search(/[/?#]/);

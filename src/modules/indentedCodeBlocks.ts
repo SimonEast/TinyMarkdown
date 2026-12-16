@@ -38,6 +38,7 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
   const result: IRTuple[] = [];
   const raw = context?.raw;
   let rawPos = 0;
+  let bqDepth = 0;
   let inCode = false;
   let codeLines: string[] = [];
   let currentP: string[] = [];
@@ -72,26 +73,14 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
 
   for (const block of blocks) {
     const [tag, content] = block;
+    if (tag === 'blockquote' && content === undefined) bqDepth++;
+    else if (tag === '/blockquote' && bqDepth > 0) bqDepth--;
+
     if (tag !== 'p' || typeof content !== 'string') {
       if (inCode) flushCode();
       flushP();
       result.push(block);
       continue;
-    }
-
-    // Step 1: Recover exact blank/whitespace-only gap lines between consecutive blocks from normalized input
-    let gapLines: string[] = [''];
-    if (raw !== undefined) {
-      const idx = raw.indexOf(content, rawPos);
-      if (idx !== -1) {
-        if (inCode && idx > rawPos) {
-          const gap = raw.slice(rawPos, idx);
-          if (BLANK_GAP_REGEX.test(gap)) {
-            gapLines = gap.slice(1, -1).split('\n');
-          }
-        }
-        rawPos = idx + content.length;
-      }
     }
 
     const lines = content.split('\n');
@@ -110,6 +99,23 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
         result.push(block);
       }
       continue;
+    }
+
+    // Step 1: Recover exact blank/whitespace-only gap lines between consecutive blocks from normalized input.
+    // Only executed when `inCode || startsIndented` and outside blockquotes so stripped `>` blocks
+    // cannot trigger an O(N^2) `raw.indexOf` miss storm (RT-06).
+    let gapLines: string[] = [''];
+    if (raw !== undefined && bqDepth === 0) {
+      const idx = raw.indexOf(content, rawPos);
+      if (idx !== -1) {
+        if (inCode && idx > rawPos) {
+          const gap = raw.slice(rawPos, idx);
+          if (BLANK_GAP_REGEX.test(gap)) {
+            gapLines = gap.slice(1, -1).split('\n');
+          }
+        }
+        rawPos = idx + content.length;
+      }
     }
 
     if (inCode && startsIndented) {

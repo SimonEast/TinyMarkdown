@@ -184,7 +184,7 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
     hooks.push({
       phase: 'inline',
       priority: 72,
-      transform: (text) => {
+      transform: (text, context) => {
         // Step 1: Split around existing HTML tags and stashed sentinels
         let anchorDepth = 0;
 
@@ -193,8 +193,19 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
           .split(TAG_OR_SENTINEL_SPLIT)
           .map((part, idx) => {
             if (idx & 1) {
-              if (/^<a[\s>]/i.test(part) && !part.endsWith('/>')) anchorDepth++;
-              else if (/^<\/a[\s>]/i.test(part) && anchorDepth) anchorDepth--;
+              // Unstash Phase-3 sentinels (e.g. htmlWhitelist `<a>` / `</a>`) when tracking
+              // anchorDepth so bare URLs inside whitelisted anchors are never double-wrapped (RT-14).
+              // Self-contained `<a ...>...</a>` sentinels from Phase-3 autolink do not alter depth.
+              const resolved = part.startsWith('\u001A') ? (context.unstash?.(part) ?? part) : part;
+              if (
+                /^<a[\s>]/i.test(resolved) &&
+                !resolved.endsWith('/>') &&
+                !/<\/a[\s>]/i.test(resolved)
+              ) {
+                anchorDepth++;
+              } else if (/^<\/a[\s>]/i.test(resolved) && anchorDepth) {
+                anchorDepth--;
+              }
               return part;
             }
             if (anchorDepth || !part) return part;
@@ -206,8 +217,10 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
                 : emails && /^[^/?#]+@/.test(raw)
                   ? `mailto:${raw}`
                   : `https://${raw}`;
+              // Stash the rendered anchor so downstream Phase-5 hooks (italics, footnotes,
+              // typography) cannot corrupt `href` or break out of attributes (RT-01).
               return isSafeUrl(href)
-                ? `<a href="${escapeAttr(href)}">${raw}</a>${tail}`
+                ? `${context.stash(`<a href="${escapeAttr(href)}">${raw}</a>`)}${tail}`
                 : full;
             });
           })

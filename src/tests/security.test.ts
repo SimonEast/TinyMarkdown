@@ -16,22 +16,22 @@ describe('Security regression suite (XSS & ReDoS)', () => {
   describe('Sentinel stash spoofing (\\u001A)', () => {
     test('strips literal \\u001A so links cannot forge stashed HTML inside attributes', () => {
       const md = tinyMarkdown(links, htmlWhitelist());
-      const input = '<b class="x" title="y">z</b> [click](https://example.com "a\u001A0\u001A")';
+      const input = '<b dir="ltr" title="y">z</b> [click](https://example.com "a\u001A0\u001A")';
       const html = md(input).html();
 
       expect(html).toBe(
-        '<p><b class="x" title="y">z</b> <a href="https://example.com" title="a0">click</a></p>'
+        '<p><b dir="ltr" title="y">z</b> <a href="https://example.com" title="a0">click</a></p>'
       );
       expect(html).not.toContain('\u001A');
     });
 
     test('strips literal \\u001A so images cannot forge stashed HTML inside alt or title', () => {
       const md = tinyMarkdown(images, htmlWhitelist());
-      const input = '<b class="x">z</b> ![alt\u001A0\u001A](https://example.com/a.png "t\u001A0\u001A")';
+      const input = '<b title="x">z</b> ![alt\u001A0\u001A](https://example.com/a.png "t\u001A0\u001A")';
       const html = md(input).html();
 
       expect(html).toBe(
-        '<p><b class="x">z</b> <img src="https://example.com/a.png" alt="alt0" title="t0" /></p>'
+        '<p><b title="x">z</b> <img src="https://example.com/a.png" alt="alt0" title="t0" /></p>'
       );
       expect(html).not.toContain('\u001A');
     });

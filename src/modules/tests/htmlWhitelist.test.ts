@@ -9,16 +9,16 @@ describe('htmlWhitelist plugin - defaults', () => {
   test.each([
     ['<kbd>Ctrl</kbd>', '<p><kbd>Ctrl</kbd></p>'],
     ['<b>Bold</b> and <i>Italic</i>', '<p><b>Bold</b> and <i>Italic</i></p>'],
-    ['<mark class="highlight">Marked</mark>', '<p><mark class="highlight">Marked</mark></p>'],
+    ['<mark title="highlight">Marked</mark>', '<p><mark title="highlight">Marked</mark></p>'],
     ['<sub>sub</sub> and <sup>sup</sup>', '<p><sub>sub</sub> and <sup>sup</sup></p>'],
     ['<del>deleted</del> and <ins>inserted</ins>', '<p><del>deleted</del> and <ins>inserted</ins></p>'],
     [
       '<details open><summary>Summary</summary>Details text</details>',
       '<p><details open><summary>Summary</summary>Details text</details></p>',
     ],
-    ['<a href="https://example.com" target="_blank" title="Site">Link</a>', '<p><a href="https://example.com" target="_blank" title="Site">Link</a></p>'],
+    ['<a href="https://example.com" target="_blank" title="Site">Link</a>', '<p><a href="https://example.com" target="_blank" title="Site" rel="noopener noreferrer">Link</a></p>'],
     ['<img src="https://example.com/img.png" alt="Photo" width="100" height="50" />', '<p><img src="https://example.com/img.png" alt="Photo" width="100" height="50" /></p>'],
-    ['<div class="card" id="main" dir="ltr" lang="en"><span>Text</span></div>', '<p><div class="card" id="main" dir="ltr" lang="en"><span>Text</span></div></p>'],
+    ['<div dir="ltr" lang="en" title="Main"><span>Text</span></div>', '<p><div dir="ltr" lang="en" title="Main"><span>Text</span></div></p>'],
     ['<h1>Title</h1><p>Body</p><hr>', '<p><h1>Title</h1><p>Body</p><hr></p>'],
     ['<video src="https://example.com/video.mp4" controls><source src="https://example.com/video.mp4" type="video/mp4" /></video>', '<p><video src="https://example.com/video.mp4" controls><source src="https://example.com/video.mp4" type="video/mp4" /></video></p>'],
   ])('permits whitelisted semantic tags: %s', (input, expected) => {
@@ -38,7 +38,7 @@ describe('htmlWhitelist plugin - defaults', () => {
   test.each([
     ['<kbd onclick="alert(1)">Key</kbd>', '<p><kbd>Key</kbd></p>'],
     ['<b style="color:red">Bold</b>', '<p><b>Bold</b></p>'],
-    ['<mark onmouseover="alert(1)" class="badge">Text</mark>', '<p><mark class="badge">Text</mark></p>'],
+    ['<mark onmouseover="alert(1)" class="badge" id="m1" title="ok">Text</mark>', '<p><mark title="ok">Text</mark></p>'],
     ['<div href="https://example.com">No href on div</div>', '<p><div>No href on div</div></p>'],
     ['<span open>No open on span</span>', '<p><span>No open on span</span></p>'],
     ['<p src="https://example.com/img.png">No src on p</p>', '<p><p>No src on p</p></p>'],

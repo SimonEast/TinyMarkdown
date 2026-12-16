@@ -14,18 +14,21 @@ interface ListContainer {
 }
 
 /**
- * Matches a list item bullet or numeric marker, including empty list items (e.g. `-`, `1.`, `1)`).
- *
- * Strictly anchored at `^` with disjoint token classes to guarantee O(L) linear-time matching
- * per line (ReDoS safe per docs/SECURITY.md Invariant #5):
+ * Sticky matcher for a list item bullet or numeric marker, advancing `lastIndex` in-place
+ * without slicing the remainder of the line on same-line nested markers (RT-10 O(N) guarantee).
  *
  * Subpattern breakdown:
- * - ^([ \t]*): Group 1 — leading spaces/tabs used to compute column indentation.
+ * - ([ \t]*): Group 1 — leading spaces/tabs used to compute column indentation.
  * - ([-*+]|\d{1,9}[.)]): Group 2 — bullet marker (`-`, `*`, `+`) or 1–9 digit ordered marker (`1.`, `1)`).
- * - (?:([ \t]+)(.*)|)$: Either Group 3 (post-marker spaces/tabs) + Group 4 (item text), or
- *   end-of-line for an empty list item.
+ * - (?:([ \t]+)|$): Group 3 — greedy post-marker spaces/tabs, or end-of-line for an empty item.
+ * - y: Sticky flag — anchors at `lastIndex` in O(1) without allocating substrings.
  */
-const LIST_ITEM_REGEX = /^([ \t]*)([-*+]|\d{1,9}[.)])(?:([ \t]+)(.*)|)$/;
+const LIST_MARKER_STICKY = /([ \t]*)([-*+]|\d{1,9}[.)])(?:([ \t]+)|$)/y;
+
+/**
+ * Anchored line test for quickly detecting whether a line begins with a list marker.
+ */
+const LIST_ITEM_TEST_REGEX = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
 
 /**
  * Measures the column width of leading spaces and tabs starting from `startCol`,
@@ -49,7 +52,8 @@ function measureIndent(str: string, startCol = 0): number {
 /**
  * Lists plugin module.
  * Converts unordered (`-`, `*`, `+`) and ordered (`1.`, `1)`) markdown lists into
- * `['ul']`/`['ol']`, `['li', text]`, and `['/ul']`/`['/ol']` IR tuples.
+ * `['ul']`/`['ol']`, `['li', text]` (or `['li']` / `['p', ...]` / `['/li']` for loose lists),
+ * and `['/ul']`/`['/ol']` IR tuples.
  * Supports CommonMark §5.2–5.3 `contentIndent` nesting, custom `start="N"` attributes,
  * marker-change list splitting, tight vs. loose `<p>` wrapping, multi-paragraph list items,
  * same-line nested lists, empty items, and paragraph-interruption rules.
@@ -76,9 +80,10 @@ export const lists: Plugin = [
   {
     phase: 'block',
     priority: 50,
-    transform: (blocks, context) => {
+    transform: (blocks) => {
       const result: IRTuple[] = [];
       const stack: ListContainer[] = [];
+      const looseItems = new Set<IRTuple>();
       let currentP: string[] = [];
 
       // Step 1: Precompute the last block index containing a list marker in O(N) so
@@ -86,7 +91,11 @@ export const lists: Plugin = [
       let lastListBlockIndex = -1;
       for (let b = blocks.length - 1; b >= 0; b--) {
         const [tag, content] = blocks[b];
-        if (tag === 'p' && typeof content === 'string' && content.split('\n').some((l) => LIST_ITEM_REGEX.test(l))) {
+        if (
+          tag === 'p' &&
+          typeof content === 'string' &&
+          content.split('\n').some((l) => LIST_ITEM_TEST_REGEX.test(l))
+        ) {
           lastListBlockIndex = b;
           break;
         }
@@ -102,14 +111,9 @@ export const lists: Plugin = [
       const popContainer = () => {
         const closed = stack.pop()!;
         if (closed.isLoose) {
-          const openP = context.stash('<p>');
-          const closeP = context.stash('</p>');
           for (const item of closed.items) {
-            if (typeof item[1] === 'string' && item[1].length > 0 && !item[1].startsWith(openP)) {
-              item[1] = item[1]
-                .split(/\n\s*\n/)
-                .map((p) => `${openP}${p}${closeP}`)
-                .join('\n');
+            if (typeof item[1] === 'string' && item[1].length > 0) {
+              looseItems.add(item);
             }
           }
         }
@@ -164,7 +168,7 @@ export const lists: Plugin = [
       };
 
       /**
-       * Checks whether a `LIST_ITEM_REGEX` match at `indent` is a valid list marker
+       * Checks whether a list marker match at `indent` is a valid list marker
        * (0–3 columns beyond its container base) rather than a 4+ space indented line.
        */
       const isValidListMarkerIndent = (indent: number): boolean => {
@@ -193,7 +197,7 @@ export const lists: Plugin = [
         }
 
         const lines = content.split('\n');
-        const hasListLine = lines.some((l) => LIST_ITEM_REGEX.test(l));
+        const hasListLine = lines.some((l) => LIST_ITEM_TEST_REGEX.test(l));
 
         if (!hasListLine) {
           if (stack.length > 0 && tryAttachContinuation(lines, b)) {
@@ -207,27 +211,29 @@ export const lists: Plugin = [
 
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
-          const match = line.match(LIST_ITEM_REGEX);
+          LIST_MARKER_STICKY.lastIndex = 0;
+          const match = LIST_MARKER_STICKY.exec(line);
           const leadingIndent = match ? measureIndent(match[1]) : 0;
 
           if (match && isValidListMarkerIndent(leadingIndent)) {
             const marker = match[2];
-            const rest = match[4] ?? '';
+            const firstRestStart = LIST_MARKER_STICKY.lastIndex;
             const isOl = /^\d/.test(marker);
             const startNum = isOl ? parseInt(marker, 10) : 1;
 
             // CommonMark §5.3: only ordered lists starting at 1 (`1.` / `1)`) and non-empty
             // items may interrupt an ongoing paragraph.
-            if (currentP.length > 0 && ((isOl && startNum !== 1) || !rest.trim())) {
+            if (currentP.length > 0 && ((isOl && startNum !== 1) || firstRestStart >= line.length)) {
               currentP.push(line);
               continue;
             }
 
             flushP();
 
-            // Iteratively unwrap same-line nested markers (e.g. `- - foo`, `1. - 2. foo`).
-            // Each iteration consumes >= 2 characters, guaranteeing O(L) linear time.
-            let curMatch: RegExpMatchArray = match;
+            // Iteratively unwrap same-line nested markers (e.g. `- - foo`, `1. - 2. foo`)
+            // using sticky `lastIndex` in-place so `'- '.repeat(N)` stays strictly O(N) (RT-10).
+            let curMatch: RegExpExecArray = match;
+            let restStart = firstRestStart;
             let baseCol = 0;
             let isFirstInBlock = i === 0;
 
@@ -235,7 +241,6 @@ export const lists: Plugin = [
               const indent = baseCol + measureIndent(curMatch[1], baseCol);
               const curMarker = curMatch[2];
               const curSpaces = curMatch[3] ?? '';
-              const curRest = curMatch[4] ?? '';
               const curIsOl = /^\d/.test(curMarker);
               const curStartNum = curIsOl ? parseInt(curMarker, 10) : 1;
               const listTag: 'ol' | 'ul' = curIsOl ? 'ol' : 'ul';
@@ -243,10 +248,9 @@ export const lists: Plugin = [
 
               // CommonMark §5.2: compute item content column from marker width + post-marker spaces
               const afterMarkerCol = indent + curMarker.length;
-              const hasContent = curRest.trim().length > 0;
+              const hasContent = restStart < line.length;
               const spaceWidth = hasContent ? measureIndent(curSpaces, afterMarkerCol) : 1;
               const contentIndent = afterMarkerCol + (spaceWidth >= 5 ? 1 : spaceWidth);
-              const itemText = hasContent ? curRest : '';
 
               // Close deeper nested lists whose minIndent exceeds this item's indent
               while (stack.length > 0 && indent < stack[stack.length - 1].minIndent) {
@@ -301,17 +305,22 @@ export const lists: Plugin = [
               }
 
               // Check for an immediate nested list marker on the same line (CommonMark #298–#299)
-              const innerMatch = itemText ? itemText.match(LIST_ITEM_REGEX) : null;
-              if (innerMatch && measureIndent(innerMatch[1], contentIndent) < 4) {
-                const liTuple: IRTuple = ['li', '', undefined];
-                stack[stack.length - 1].items.push(liTuple);
-                result.push(liTuple);
-                curMatch = innerMatch;
-                baseCol = contentIndent;
-                isFirstInBlock = false;
-                continue;
+              if (hasContent) {
+                LIST_MARKER_STICKY.lastIndex = restStart;
+                const innerMatch = LIST_MARKER_STICKY.exec(line);
+                if (innerMatch && measureIndent(innerMatch[1], contentIndent) < 4) {
+                  const liTuple: IRTuple = ['li', '', undefined];
+                  stack[stack.length - 1].items.push(liTuple);
+                  result.push(liTuple);
+                  curMatch = innerMatch;
+                  restStart = LIST_MARKER_STICKY.lastIndex;
+                  baseCol = contentIndent;
+                  isFirstInBlock = false;
+                  continue;
+                }
               }
 
+              const itemText = hasContent ? line.slice(restStart) : '';
               const liTuple: IRTuple = ['li', itemText, undefined];
               stack[stack.length - 1].items.push(liTuple);
               result.push(liTuple);
@@ -340,7 +349,23 @@ export const lists: Plugin = [
       }
 
       closeAllContainers();
-      return result;
+
+      // Step 3: Expand loose list items into separate `['li']`, `['p', ...]`, `['/li']` IR tuples
+      // in a single O(N) pass instead of stashing `<p>`/`</p>` inside inline text (RT-04).
+      if (looseItems.size === 0) return result;
+      const expanded: IRTuple[] = [];
+      for (const tuple of result) {
+        if (looseItems.has(tuple) && typeof tuple[1] === 'string') {
+          expanded.push(['li', undefined, undefined]);
+          for (const para of tuple[1].split(/\n\s*\n/)) {
+            expanded.push(['p', para, undefined]);
+          }
+          expanded.push(['/li', undefined, undefined]);
+        } else {
+          expanded.push(tuple);
+        }
+      }
+      return expanded;
     },
   },
   {
@@ -352,8 +377,9 @@ export const lists: Plugin = [
 
 /**
  * Post-processes serialized HTML to ensure strict HTML5 list nesting
- * (`<li>Parent<ul><li>Child</li></ul></li>`) and keeps parent `<li>` open across
- * trailing continuation paragraphs emitted after a nested sublist.
+ * (`<li>Parent<ul><li>Child</li></ul></li>`), keeps compact `<li><p>...</p></li>` formatting
+ * for loose list items, and keeps parent `<li>` open across trailing continuation paragraphs
+ * emitted after a nested sublist.
  *
  * Subpattern breakdown:
  * - /^<[uo]l[ >]/: Matches opening `<ul>` or `<ol>` tag with boundary.
@@ -363,7 +389,11 @@ export const lists: Plugin = [
 function fixListNesting(html: string): string {
   if (!html.includes('<ul') && !html.includes('<ol')) return html;
 
-  const lines = html.split('\n');
+  const normalized = html
+    .replace(/<li>\n<p>/g, '<li><p>')
+    .replace(/<\/p>\n<\/li>/g, '</p></li>');
+
+  const lines = normalized.split('\n');
   const result: string[] = [];
   // Tracks whether each active list container currently has an unclosed parent `<li>`
   const openLi: boolean[] = [];
