@@ -4,6 +4,7 @@ import {
   headings,
   bold,
   italics,
+  strikethrough,
   inlineCode,
   codeBlocks,
   blockquotes,
@@ -27,6 +28,7 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'headings', plugin: headings },
     { name: 'bold', plugin: bold },
     { name: 'italics', plugin: italics },
+    { name: 'strikethrough', plugin: strikethrough },
     { name: 'inlineCode', plugin: inlineCode },
     { name: 'links', plugin: links },
     { name: 'autolink', plugin: autolink() },
@@ -45,8 +47,8 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
   ];
 
-  test('covers all 19 exported modules', () => {
-    expect(allModules).toHaveLength(19);
+  test('covers all 20 exported modules', () => {
+    expect(allModules).toHaveLength(20);
   });
 
   test('inspector works on empty string', () => {

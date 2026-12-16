@@ -5,6 +5,7 @@ const EXPECTED_MODULE_IDS = [
   'headings',
   'bold',
   'italics',
+  'strikethrough',
   'inlineCode',
   'codeBlocks',
   'blockquotes',
@@ -24,7 +25,7 @@ const EXPECTED_MODULE_IDS = [
 ];
 
 describe('Demo Module Registry', () => {
-  test('dynamically discovers all 18 exported modules from src/index', () => {
+  test('dynamically discovers all exported modules from src/index', () => {
     const modules = getDiscoveredModules();
     const ids = modules.map((m) => m.id);
 

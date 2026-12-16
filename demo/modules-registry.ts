@@ -30,6 +30,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
   bold: 'Bold',
   italics: 'Italics',
+  strikethrough: 'Strikethrough',
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
