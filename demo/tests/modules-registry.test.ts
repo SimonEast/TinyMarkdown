@@ -1,35 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { getDiscoveredModules } from '../modules-registry';
-
-const EXPECTED_MODULE_IDS = [
-  'headings',
-  'bold',
-  'italics',
-  'inlineCode',
-  'codeBlocks',
-  'blockquotes',
-  'lists',
-  'hr',
-  'links',
-  'autolink',
-  'images',
-  'brs',
-  'typography',
-  'indentedCodeBlocks',
-  'tables',
-  'headerlessTables',
-  'footnotes',
-  'htmlWhitelist',
-  'htmlUnrestricted',
-];
+import { getExpectedModuleIds } from './helpers';
 
 describe('Demo Module Registry', () => {
-  test('dynamically discovers all 18 exported modules from src/index', () => {
+  test('dynamically discovers every module file in src/modules via src/index', () => {
+    const expectedModuleIds = getExpectedModuleIds();
     const modules = getDiscoveredModules();
-    const ids = modules.map((m) => m.id);
+    const ids = modules.map((m) => m.id).sort();
 
-    expect(ids).toHaveLength(EXPECTED_MODULE_IDS.length);
-    expect(ids).toEqual(expect.arrayContaining(EXPECTED_MODULE_IDS));
+    expect(expectedModuleIds.length).toBeGreaterThan(0);
+    expect(ids).toEqual(expectedModuleIds);
 
     // Each module has valid plugin array and metadata
     for (const mod of modules) {

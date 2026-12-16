@@ -1,52 +1,20 @@
 import { describe, expect, test } from 'vitest';
 import { createInspectorParser } from '../inspector';
-import {
-  headings,
-  bold,
-  italics,
-  inlineCode,
-  codeBlocks,
-  blockquotes,
-  lists,
-  hr,
-  links,
-  autolink,
-  images,
-  brs,
-  typography,
-  tables,
-  headerlessTables,
-  footnotes,
-  htmlWhitelist,
-  htmlUnrestricted,
-  indentedCodeBlocks,
-} from '../../src/index';
+import { getDiscoveredModules } from '../modules-registry';
+import { getExpectedModuleIds } from './helpers';
 
 describe('Check all samples and modules with inspector', () => {
-  const allModules = [
-    { name: 'headings', plugin: headings },
-    { name: 'bold', plugin: bold },
-    { name: 'italics', plugin: italics },
-    { name: 'inlineCode', plugin: inlineCode },
-    { name: 'links', plugin: links },
-    { name: 'autolink', plugin: autolink() },
-    { name: 'images', plugin: images },
-    { name: 'codeBlocks', plugin: codeBlocks },
-    { name: 'blockquotes', plugin: blockquotes },
-    { name: 'lists', plugin: lists },
-    { name: 'hr', plugin: hr },
-    { name: 'brs', plugin: brs },
-    { name: 'typography', plugin: typography },
-    { name: 'indentedCodeBlocks', plugin: indentedCodeBlocks },
-    { name: 'tables', plugin: tables },
-    { name: 'headerlessTables', plugin: headerlessTables },
-    { name: 'footnotes', plugin: footnotes },
-    { name: 'htmlWhitelist', plugin: htmlWhitelist() },
-    { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
-  ];
+  const allModules = getDiscoveredModules().map((mod) => ({
+    name: mod.id,
+    plugin: mod.plugin,
+  }));
 
-  test('covers all 19 exported modules', () => {
-    expect(allModules).toHaveLength(19);
+  test('covers every module file in src/modules', () => {
+    const expectedModuleIds = getExpectedModuleIds();
+    const discoveredIds = allModules.map((mod) => mod.name).sort();
+
+    expect(expectedModuleIds.length).toBeGreaterThan(0);
+    expect(discoveredIds).toEqual(expectedModuleIds);
   });
 
   test('inspector works on empty string', () => {
