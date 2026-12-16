@@ -56,6 +56,7 @@ Whenever a ticket adds, removes, or changes a Markdown module, preset, default o
   - `Review: batch` → merge to `main`, transition to `Status: ready-for-review`, and push.
   - `Review: gate` → push to `agent/<slug>` and pause dependent tickets until the CEO replies `"Approved"`, then transition to `Status: resolved`, merge to `main`, and push.
 - **Never force-push `main`** without explicit, direct user authorization.
+- **Never squash tickets onto `main`**: Keep each ticket committed separately on `main` (use standard `git merge` or per-ticket cherry-picks — never `git merge --squash` or `git reset --soft` to bundle multiple tickets into one commit), so git history preserves a clear per-ticket audit trail.
 - **Always push before reporting done**: Cloud VM changes are invisible to the user until pushed.
 
 ## Writing tests
