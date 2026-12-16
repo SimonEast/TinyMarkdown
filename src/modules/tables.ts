@@ -8,6 +8,15 @@ import { isEscaped } from '../utils';
 export const TABLES_ACTIVE = Symbol.for('tinymarkdown.tables.active');
 
 /**
+ * Matches a line indented by at least 4 columns (4 spaces or 0–3 spaces + tab),
+ * which begins an indented code block rather than a GFM pipe table (CommonMark §4.4).
+ *
+ * Subpattern breakdown:
+ * - ^(?: {4}| {0,3}\t): 4 leading ASCII spaces or 0–3 spaces followed by a tab.
+ */
+const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
+
+/**
  * Splits a table row string into individual trimmed cell strings,
  * respecting escaped pipes (`\|`) and escaped backslashes (`\\|`).
  *
@@ -47,6 +56,11 @@ export function splitCells(row: string): string[] {
 
 /**
  * Matches a valid delimiter cell consisting of one or more hyphens with optional alignment colons.
+ *
+ * Subpattern breakdown:
+ * - ^\s*: Optional leading whitespace inside the cell.
+ * - :?-+:?: One or more hyphens with optional leading/trailing alignment colons.
+ * - \s*$: Optional trailing whitespace inside the cell.
  */
 export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
 
@@ -61,6 +75,7 @@ export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
  *
  * **Not supported:**
  * - Headerless tables (delimiter on first line or empty header row) → use `headerlessTables` (alongside `tables`)
+ * - Pipe-less single-column tables (`Foo\n---`, which are Setext headings or literal paragraphs) or 4-space indented code blocks → use `headings` / `indentedCodeBlocks`
  * - MultiMarkdown table captions (`[Caption]`), colspan/rowspan merging, or multi-line cells
  * - Tables with mismatched header/delimiter column counts or without a blank line after a preceding paragraph
  *
@@ -81,8 +96,20 @@ export const tables: Plugin = [
           return [[tag, content, attrs]];
         }
 
-        const lines = content.trim().split('\n').map((l) => l.trim()).filter(Boolean);
+        // Reject 4-space/tab-indented code blocks (#85) before trimming line indentation
+        const rawLines = content.split('\n');
+        if (INDENTED_CODE_LINE_REGEX.test(rawLines[0])) {
+          return [[tag, content, attrs]];
+        }
+
+        const lines = rawLines.map((l) => l.trim()).filter(Boolean);
         if (lines.length < 2) {
+          return [[tag, content, attrs]];
+        }
+
+        // GFM pipe tables require at least one `|` in the header or delimiter row so
+        // pipe-less blocks like `Foo\n    ---` (#87) are not hijacked as 1-column tables
+        if (!lines[0].includes('|') && !lines[1].includes('|')) {
           return [[tag, content, attrs]];
         }
 
@@ -121,16 +148,14 @@ export const tables: Plugin = [
           ['/thead'],
         ];
 
-        // Process body rows (if any)
         const bodyLines = lines.slice(2);
         if (bodyLines.length > 0) {
           tuples.push(['tbody']);
           for (const line of bodyLines) {
             const cells = splitCells(line);
             tuples.push(['tr']);
-            headerCells.forEach((_, idx) => {
+            alignments.forEach((align, idx) => {
               const cellText = cells[idx] ?? '';
-              const align = alignments[idx];
               tuples.push(['td', cellText, align ? { align } : undefined]);
             });
             tuples.push(['/tr']);
@@ -142,7 +167,8 @@ export const tables: Plugin = [
         return tuples;
       });
 
-      context?.data?.set(TABLES_ACTIVE, true);
+      // Mark context (and returned array for direct hook testing) so dependent plugins know tables is active
+      context?.data.set(TABLES_ACTIVE, true);
       (result as unknown as Record<symbol, boolean>)[TABLES_ACTIVE] = true;
       return result;
     },

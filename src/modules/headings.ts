@@ -1,4 +1,11 @@
-import type { IRTuple, Plugin } from '../types';
+import type { IRTuple, ParseContext, Plugin } from '../types';
+
+/**
+ * Shared Symbol under `context.data` populated by `blockquotes` to mark 0-based line indices
+ * inside a specific paragraph `IRTuple` that were absorbed via lazy continuation
+ * (CommonMark §4.3 / #93: a Setext heading underline cannot be a lazy continuation line).
+ */
+const BQ_LAZY_LINES_KEY = Symbol.for('tinymarkdown.bq.lazyLines');
 
 /**
  * Matches an ATX heading line with 0 to 3 leading spaces and 1 to 6 opening `#` characters.
@@ -33,16 +40,26 @@ const ATX_CLOSING_HASHES_REGEX = /(?:^|[ \t])#+$/;
 const SETEXT_UNDERLINE_REGEX = /^ {0,3}(=+|-+)[ \t]*$/;
 
 /**
- * Matches an unordered list item (`-`, `*`, `+`) or a thematic break line (3+ `-`, `*`, or `_`),
- * used to prevent Setext underlines from hijacking preceding list items or horizontal rules.
+ * Matches a thematic break line (3 or more `-`, `*`, or `_` with optional spaces/tabs),
+ * used to split preceding horizontal rules off before a Setext heading (#96) and prevent
+ * Setext underlines from hijacking a thematic break.
  *
  * Subpattern breakdown:
  * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
- * - [-*+](?:[ \t]|$): Matches unordered list marker followed by space/tab or end-of-line.
- * - (?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$: Matches a thematic break line.
+ * - (?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$: 3+ matching divider markers with optional spaces/tabs.
  */
-const SETEXT_BLOCKER_BULLET_OR_HR_REGEX =
-  /^ {0,3}(?:[-*+](?:[ \t]|$)|(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$)/;
+const THEMATIC_BREAK_REGEX = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+
+/**
+ * Matches an unordered list item (`-`, `*`, `+`) at the start of a line,
+ * used to prevent Setext underlines from hijacking preceding list items.
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
+ * - [-*+]: Unordered list marker character.
+ * - (?:[ \t]|$): Followed by space/tab or end-of-line.
+ */
+const SETEXT_BLOCKER_BULLET_REGEX = /^ {0,3}[-*+](?:[ \t]|$)/;
 
 /**
  * Matches any ordered list marker (`1.`, `14)`, etc.) at the start of a block.
@@ -74,6 +91,17 @@ const SETEXT_BLOCKER_INTERRUPT_OL_REGEX = /^ {0,3}1[.)][ \t]/;
 const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
 
 /**
+ * Strips leading ASCII spaces and tabs in strict O(n) time (avoids regex backtracking
+ * on long whitespace runs and preserves NBSP per CommonMark §4.2 / §4.3).
+ */
+function trimLeadingSpacesAndTabs(str: string): string {
+  let start = 0;
+  const end = str.length;
+  while (start < end && (str[start] === ' ' || str[start] === '\t')) start++;
+  return start > 0 ? str.slice(start) : str;
+}
+
+/**
  * Strips leading and trailing ASCII spaces and tabs in strict O(n) time
  * (avoids regex backtracking on long whitespace runs and preserves NBSP per CommonMark §4.2).
  */
@@ -86,19 +114,25 @@ function trimSpacesAndTabs(str: string): string {
 }
 
 /**
- * Checks whether accumulated preceding lines can legally form a Setext heading
+ * Checks in O(1) whether `lines[start..]` can legally form a Setext heading
  * (returns false if empty or if the preceding block is a list item or thematic break).
  */
-function canFormSetext(lines: string[]): boolean {
-  if (lines.length === 0) return false;
-  const first = lines[0];
-  if (SETEXT_BLOCKER_BULLET_OR_HR_REGEX.test(first) || SETEXT_BLOCKER_ANY_OL_REGEX.test(first)) {
+function canFormSetext(lines: string[], start: number): boolean {
+  const count = lines.length - start;
+  if (count <= 0) return false;
+  const first = lines[start];
+  if (
+    SETEXT_BLOCKER_BULLET_REGEX.test(first) ||
+    THEMATIC_BREAK_REGEX.test(first) ||
+    SETEXT_BLOCKER_ANY_OL_REGEX.test(first)
+  ) {
     return false;
   }
-  if (lines.length > 1) {
+  if (count > 1) {
     const last = lines[lines.length - 1];
     if (
-      SETEXT_BLOCKER_BULLET_OR_HR_REGEX.test(last) ||
+      SETEXT_BLOCKER_BULLET_REGEX.test(last) ||
+      THEMATIC_BREAK_REGEX.test(last) ||
       SETEXT_BLOCKER_INTERRUPT_OL_REGEX.test(last)
     ) {
       return false;
@@ -109,30 +143,39 @@ function canFormSetext(lines: string[]): boolean {
 
 /**
  * Transforms paragraph block tuples into heading IR tuples (`h1`-`h6`).
- * Supports both ATX (`#`) and Setext (`===` / `---`) heading syntax.
+ * Supports both ATX (`#`) and Setext (`===` / `---`) heading syntax in strict O(N) time.
  */
-function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
+function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
+  const [tag, content] = block;
   if (tag !== 'p' || typeof content !== 'string') {
-    return [[tag, content, attrs]];
+    return [block];
   }
 
   // Fast path: if no `#`, `=`, or `-` present, leave block untouched
   if (!content.includes('#') && !content.includes('=') && !content.includes('-')) {
-    return [[tag, content, attrs]];
+    return [block];
   }
 
+  const lazyLines = (
+    context?.data.get(BQ_LAZY_LINES_KEY) as WeakMap<IRTuple, Set<number>> | undefined
+  )?.get(block);
   const lines = content.split('\n');
   const result: IRTuple[] = [];
   let currentP: string[] = [];
+  // Track the first non-indented line after the latest thematic break in O(1) to avoid
+  // O(N^2) backward rescans on repeated failed Setext underlines (e.g. `- item\n=\n=...`).
+  let firstNonIndentedIdx = -1;
 
   const flushP = () => {
     if (currentP.length > 0) {
       result.push(['p', currentP.join('\n'), undefined]);
       currentP = [];
+      firstNonIndentedIdx = -1;
     }
   };
 
-  for (const line of lines) {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const atxMatch = line.match(ATX_HEADING_REGEX);
     if (atxMatch) {
       flushP();
@@ -144,32 +187,35 @@ function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
       continue;
     }
 
-    const setextMatch = line.match(SETEXT_UNDERLINE_REGEX);
-    if (setextMatch && currentP.length > 0) {
-      // CommonMark §4.3 / §4.4 (#115): leading 4-space/tab-indented lines belong to an
-      // indented code block, not a Setext heading. Split them off if paragraph lines follow,
-      // or reject the Setext underline when all preceding lines are indented code.
-      let firstNonIndented = 0;
-      while (
-        firstNonIndented < currentP.length &&
-        INDENTED_CODE_LINE_REGEX.test(currentP[firstNonIndented])
-      ) {
-        firstNonIndented++;
-      }
-      const candidate = firstNonIndented > 0 ? currentP.slice(firstNonIndented) : currentP;
-      if (canFormSetext(candidate)) {
-        if (firstNonIndented > 0) {
-          result.push(['p', currentP.slice(0, firstNonIndented).join('\n'), undefined]);
+    // CommonMark §4.3 (#93): a Setext underline cannot be a blockquote lazy continuation line
+    const setextMatch = !lazyLines?.has(i) ? line.match(SETEXT_UNDERLINE_REGEX) : null;
+    if (setextMatch && firstNonIndentedIdx !== -1) {
+      // Step 1: O(1) prefix boundary past any preceding thematic break (#96) and leading
+      // 4-space/tab-indented code lines (#115); validate without copying currentP first.
+      const prefixEnd = firstNonIndentedIdx;
+      if (canFormSetext(currentP, prefixEnd)) {
+        if (prefixEnd > 0) {
+          result.push(['p', currentP.slice(0, prefixEnd).join('\n'), undefined]);
         }
-        const headingText = candidate.join('\n');
+        const candidate = prefixEnd > 0 ? currentP.slice(prefixEnd) : currentP;
+        const headingText = trimSpacesAndTabs(
+          candidate.map(trimLeadingSpacesAndTabs).join('\n')
+        );
         currentP = [];
+        firstNonIndentedIdx = -1;
         const level = setextMatch[1][0] === '=' ? 1 : 2;
         result.push([`h${level}`, headingText, undefined]);
         continue;
       }
     }
 
+    const idx = currentP.length;
     currentP.push(line);
+    if (THEMATIC_BREAK_REGEX.test(line)) {
+      firstNonIndentedIdx = -1;
+    } else if (firstNonIndentedIdx === -1 && !INDENTED_CODE_LINE_REGEX.test(line)) {
+      firstNonIndentedIdx = idx;
+    }
   }
   flushP();
 
@@ -184,10 +230,12 @@ function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
  * **Supported syntax:**
  * - ATX headings (levels 1–6): `# H1` through `###### H6` (0–3 leading ASCII spaces, space/tab after `#`)
  * - Optional closing `#` sequence preceded by space/tab (`## Heading ##`) and empty ATX headings (`##`)
- * - Setext headings: `Title\n===` → `<h1>`, `Subtitle\n---` → `<h2>` (including multi-line heading text, 0–3 leading ASCII spaces)
+ * - Setext headings: `Title\n===` → `<h1>`, `Subtitle\n---` → `<h2>` (0–3 leading ASCII spaces on text and underline, multi-line heading text with per-line leading and outer trailing spaces/tabs trimmed)
+ * - Consecutive Setext headings following a thematic break (`---\nFoo\n---\nBar\n---`)
  *
  * **Not supported:**
- * - Heading levels beyond 6 (`#######`), missing whitespace after `#` (`#Heading`), or 4+ leading spaces / tab-indented headings
+ * - Heading levels beyond 6 (`#######`), missing whitespace after `#` (`#Heading`), or 4+ leading spaces / tab-indented headings or Setext underlines
+ * - Setext underlines on blockquote lazy continuation lines (rendered as literal paragraph text per CommonMark §4.3)
  * - Custom heading ID attributes (`# Title {#custom-id}`) or auto-generated slug `id` attributes
  * - Standalone horizontal rules (`---`, `***`, `___`) → use `hr`
  *
@@ -203,6 +251,6 @@ export const headings: Plugin = [
   {
     phase: 'block',
     priority: 30,
-    transform: (blocks) => blocks.flatMap(parseHeadingBlock),
+    transform: (blocks, context) => blocks.flatMap((block) => parseHeadingBlock(block, context)),
   },
 ];

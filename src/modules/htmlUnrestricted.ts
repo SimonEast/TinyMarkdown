@@ -260,6 +260,17 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
       }
     }
 
+    if (
+      !inHtmlBlock &&
+      !inFence &&
+      !content.includes('<') &&
+      !content.includes('```') &&
+      !content.includes('~~~')
+    ) {
+      result.push(block);
+      continue;
+    }
+
     if (inHtmlBlock && endRegex !== null) {
       htmlLines.push(...gapLines);
     }
@@ -307,7 +318,12 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
     if (inHtmlBlock && endRegex === null) {
       flushHtml();
     }
-    flushP();
+    if (!inHtmlBlock && !inFence && currentP.length === lines.length) {
+      result.push(block);
+      currentP = [];
+    } else {
+      flushP();
+    }
   }
 
   if (inHtmlBlock) {
