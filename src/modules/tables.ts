@@ -1,4 +1,5 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
+import { isEscaped } from '../utils';
 
 /**
  * Shared Symbol identifying that the tables plugin is registered and active.
@@ -8,19 +9,30 @@ export const TABLES_ACTIVE = Symbol.for('tinymarkdown.tables.active');
 
 /**
  * Splits a table row string into individual trimmed cell strings,
- * respecting escaped pipes (`\|`).
+ * respecting escaped pipes (`\|`) and escaped backslashes (`\\|`).
  *
- * Example:
- * `| Col 1 | Col 2 \| with pipe |` -> `['Col 1', 'Col 2 | with pipe']`
+ * Examples:
+ * - `| Col 1 | Col 2 \| with pipe |` -> `['Col 1', 'Col 2 | with pipe']`
+ * - `| x \\| y |` -> `['x \\\\', 'y']` (Phase 3 turns `\\` into `\`)
+ * - `x | y \|` -> `['x', 'y |']`
  */
 export function splitCells(row: string): string[] {
-  const trimmed = row.trim().replace(/^\|/, '').replace(/\|$/, '');
+  // Step 1: Strip outer boundary pipes only when unescaped
+  let trimmed = row.trim();
+  if (trimmed.startsWith('|')) {
+    trimmed = trimmed.slice(1);
+  }
+  if (trimmed.endsWith('|') && !isEscaped(trimmed, trimmed.length - 1)) {
+    trimmed = trimmed.slice(0, -1);
+  }
+
+  // Step 2: Split on unescaped pipes while keeping `\\` intact for Phase-3 escaping
   const cells: string[] = [];
   let current = '';
 
   for (let i = 0; i < trimmed.length; i++) {
-    if (trimmed[i] === '\\' && trimmed[i + 1] === '|') {
-      current += '|';
+    if (trimmed[i] === '\\' && (trimmed[i + 1] === '|' || trimmed[i + 1] === '\\')) {
+      current += trimmed[i + 1] === '|' ? '|' : '\\\\';
       i++;
     } else if (trimmed[i] === '|') {
       cells.push(current.trim());

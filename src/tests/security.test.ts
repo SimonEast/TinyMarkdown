@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../engine';
+import { autolink } from '../modules/autolink';
 import { bold } from '../modules/bold';
 import { codeBlocks } from '../modules/codeBlocks';
 import { footnotes } from '../modules/footnotes';
@@ -260,6 +261,83 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       const html = md(input).html();
       expect(html).toBe(expected);
       expect(html).not.toMatch(/<(?:script|svg|iframe|object|embed)\b|href=["'](?:javascript|vbscript|data|file):/i);
+    });
+  });
+
+  describe('Phase-3 escaped HTML tag bypass (SEC-11) & autolink Phase-3 hardening', () => {
+    const mdWhitelist = tinyMarkdown(htmlWhitelist());
+    const mdUnrestricted = tinyMarkdown(htmlUnrestricted);
+    const mdAutolink = tinyMarkdown(inlineCode, autolink({ emails: true }));
+
+    test.each([
+      [
+        'escaped script tag (htmlWhitelist)',
+        mdWhitelist,
+        '\\<script>alert(1)\\</script>',
+        '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>',
+      ],
+      [
+        'escaped img onerror tag (htmlWhitelist)',
+        mdWhitelist,
+        '\\<img src=x onerror=alert(1)>',
+        '<p>&lt;img src=x onerror=alert(1)&gt;</p>',
+      ],
+      [
+        'escaped javascript anchor tag (htmlWhitelist)',
+        mdWhitelist,
+        '\\<a href="javascript:alert(1)">x\\</a>',
+        '<p>&lt;a href="javascript:alert(1)"&gt;x&lt;/a&gt;</p>',
+      ],
+      [
+        'escaped script tag (htmlUnrestricted)',
+        mdUnrestricted,
+        '\\<script>alert(1)\\</script>',
+        '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>',
+      ],
+      [
+        'escaped img onerror tag (htmlUnrestricted)',
+        mdUnrestricted,
+        '\\<img src=x onerror=alert(1)>',
+        '<p>&lt;img src=x onerror=alert(1)&gt;</p>',
+      ],
+      [
+        'escaped javascript anchor tag (htmlUnrestricted)',
+        mdUnrestricted,
+        '\\<a href="javascript:alert(1)">x\\</a>',
+        '<p>&lt;a href="javascript:alert(1)"&gt;x&lt;/a&gt;</p>',
+      ],
+    ])('neutralizes %s', (_label, md, input, expected) => {
+      const html = md(input).html();
+      expect(html).toBe(expected);
+      expect(html).not.toMatch(/<(?:script|img|a)\b/i);
+    });
+
+    test.each([
+      [
+        'javascript: angle-bracket autolink rejected',
+        '<javascript:alert(1)>',
+        '<p>&lt;javascript:alert(1)&gt;</p>',
+      ],
+      [
+        'quote attribute-breakout inside angle-bracket autolink rejected',
+        '<https://a.com?x="onclick=alert(1)>',
+        '<p>&lt;<a href="https://a.com?x=">https://a.com?x=</a>"onclick=alert(1)&gt;</p>',
+      ],
+      [
+        'backslash inside angle-bracket autolink percent-encoded safely (CommonMark #20)',
+        '<https://example.com?find=\\*>',
+        '<p><a href="https://example.com?find=%5C*">https://example.com?find=\\*</a></p>',
+      ],
+      [
+        'inlineCode sentinel inside angle-bracket autolink never nests or leaks \u001A',
+        '<https://example.com/`"onclick="alert(1)`>',
+        '<p>&lt;<a href="https://example.com/">https://example.com/</a><code>"onclick="alert(1)</code>&gt;</p>',
+      ],
+    ])('autolink Phase-3: %s', (_label, input, expected) => {
+      const html = mdAutolink(input).html();
+      expect(html).toBe(expected);
+      expect(html).not.toContain('\u001A');
+      expect(html).not.toMatch(/<a[^>]+onclick=/i);
     });
   });
 });

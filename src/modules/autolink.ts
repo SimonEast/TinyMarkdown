@@ -1,5 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeAttr, isSafeUrl } from '../utils';
+import { escapeAttr, escapeHtml, isEscaped, isSafeUrl } from '../utils';
 
 /**
  * Options configuration for the autolink plugin.
@@ -65,16 +65,19 @@ function trimTrailing(raw: string): [string, string] {
 
 /**
  * Autolink plugin module.
- * Automatically converts bare `http://` and `https://` URLs and `<https://...>` angle-bracket
- * autolinks into clickable `<a>` elements, while skipping existing HTML tags, anchor contents,
- * and stashed sentinels (such as inline code).
+ * Automatically converts `<https://...>` angle-bracket autolinks (in Phase 3 at priority 18,
+ * preserving backslashes inside URLs per CommonMark §6.5) and bare `http://` / `https://` URLs
+ * (in Phase 5 at priority 72) into clickable `<a>` elements, while skipping existing HTML tags,
+ * anchor contents, and stashed sentinels (such as inline code).
  *
  * Subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
- * - urlChar: `(?:[^\s<>"'&]|&amp;)` — valid URL body char, allowing Phase-4-escaped `&amp;`
- *   while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
- * - email: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
- * - Group 1 (`&lt;(...)&gt;`): Angle-bracket autolinks (escaped in Phase 4) for `http(s)://`
- *   and (when `emails` is true) `mailto:` or bare email addresses.
+ * - Phase-3 `rawUrlChar`: `[^\s\x00-\x1F<>"\x7F]` — excludes whitespace, ASCII control chars
+ *   (including `\u001A` stash sentinels per SEC-08/Invariant #2), `<`, `>`, `"`, and DEL.
+ * - Phase-3 `angleMatcher`: `<(https?://[a-z0-9\[]<rawUrlChar>*|(?:mailto:)?<email>)>` — matches
+ *   angle-bracket autolinks before `BACKSLASH_ESCAPE_HOOK` (priority 20) so `\*` stays intact.
+ * - Phase-5 `urlChar`: `(?:[^\s<>"'&]|&amp;)` — valid bare URL body char, allowing Phase-4-escaped
+ *   `&amp;` while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
+ * - `email`: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
  * - Bare `http(s)://`: `(?<![a-z0-9])https?:\/\/[a-z0-9\[]<urlChar>*` — requires a host char.
  * - Opt-in emails: `(?<![a-z0-9._%+-])(?:mailto:)?<email>` — negative lookbehind prevents O(N^2) retries.
  * - Opt-in bare domains: `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\.)+(?:<COMMON_TLDS>)(?![a-z0-9-]|\.[a-z0-9])(?::\d+)?(?:[/?#]<urlChar>*)?`
@@ -89,23 +92,57 @@ function trimTrailing(raw: string): [string, string] {
  */
 export function autolink(options: AutolinkOptions = {}): Plugin {
   const { emails = false, bareDomains = false } = options;
-  const urlChar = '(?:[^\\s<>"\'&]|&amp;)';
   const email = '[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}';
-  const schemeUrl = `https?:\\/\\/[a-z0-9\\[]${urlChar}*`;
 
-  const branches = [
-    `&lt;(${emails ? `${schemeUrl}|(?:mailto:)?${email}` : schemeUrl})&gt;`,
-    `(?<![a-z0-9])${schemeUrl}`,
-  ];
+  // Phase-3 matcher for angle-bracket autolinks (`<https://...>`, `<mailto:...>`, `<user@domain>`)
+  const rawUrlChar = '[^\\s\\x00-\\x1F<>"\\x7F]';
+  const rawSchemeUrl = `https?:\\/\\/[a-z0-9\\[]${rawUrlChar}*`;
+  const angleMatcher = new RegExp(
+    `<(${emails ? `${rawSchemeUrl}|(?:mailto:)?${email}` : rawSchemeUrl})>`,
+    'gi'
+  );
+
+  // Phase-5 matcher for bare URLs, optional emails, and optional bare domains
+  const urlChar = '(?:[^\\s<>"\'&]|&amp;)';
+  const schemeUrl = `https?:\\/\\/[a-z0-9\\[]${urlChar}*`;
+  const branches = [`(?<![a-z0-9])${schemeUrl}`];
   if (emails) branches.push(`(?<![a-z0-9._%+-])(?:mailto:)?${email}`);
   if (bareDomains) {
     branches.push(
       `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\\.)+(?:${COMMON_TLDS})(?![a-z0-9-]|\\.[a-z0-9])(?::\\d+)?(?:[/?#]${urlChar}*)?`
     );
   }
-  const matcher = new RegExp(branches.join('|'), 'gi');
+  const bareMatcher = new RegExp(branches.join('|'), 'gi');
 
   return [
+    {
+      phase: 'inline',
+      priority: 18, // Phase 3: after inlineCode (10) & HTML plugins (15), before BACKSLASH_ESCAPE_HOOK (20)
+      transform: (text, context) =>
+        text.replace(angleMatcher, (full, raw: string, offset: number) => {
+          // Step 1: If `<` is backslash-escaped (`\<https://...>`), stash the inner URL as
+          // escaped text so priority-20 turns `\<` into `&lt;`, Phase 4 turns `>` into `&gt;`,
+          // and Phase-5 bare autolinking does not re-link it.
+          if (isEscaped(text, offset)) {
+            return `<${context.stash(escapeHtml(raw))}>`;
+          }
+
+          // Step 2: Skip `<url>` when it is a Markdown link/image destination (`[...](<url>)`)
+          let prev = offset - 1;
+          while (prev >= 0 && (text[prev] === ' ' || text[prev] === '\t')) prev--;
+          if (prev >= 1 && text[prev] === '(' && text[prev - 1] === ']') {
+            return full;
+          }
+
+          // Step 3: Validate protocol allowlist, percent-encode `\` per CommonMark §6.5,
+          // HTML-escape href & visible text, and stash the rendered anchor.
+          const rawHref = /^(?:https?:|mailto:)/i.test(raw) ? raw : `mailto:${raw}`;
+          if (!isSafeUrl(rawHref)) return full;
+
+          const safeHref = escapeAttr(escapeHtml(rawHref.replace(/\\/g, '%5C')));
+          return context.stash(`<a href="${safeHref}">${escapeHtml(raw)}</a>`);
+        }),
+    },
     {
       phase: 'inline',
       priority: 72,
@@ -124,8 +161,8 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
             }
             if (anchorDepth || !part) return part;
 
-            return part.replace(matcher, (full, angle?: string) => {
-              const [raw, tail] = angle ? [angle, ''] : trimTrailing(full);
+            return part.replace(bareMatcher, (full) => {
+              const [raw, tail] = trimTrailing(full);
               const href = /^(?:https?:|mailto:)/i.test(raw)
                 ? raw
                 : emails && /^[^/?#]+@/.test(raw)

@@ -23,6 +23,26 @@ export function escapeAttr(str: string): string {
 }
 
 /**
+ * Returns true if the character at `index` is preceded by an odd number of
+ * contiguous backslashes (i.e. backslash-escaped). Runs in O(k) time with
+ * zero regex backtracking.
+ *
+ * Examples:
+ * ```javascript
+ * isEscaped('\\`code`', 1)     // true
+ * isEscaped('\\\\`code`', 2)   // false
+ * isEscaped('\\\\\\`code`', 3) // true
+ * ```
+ */
+export function isEscaped(text: string, index: number): boolean {
+  let count = 0;
+  for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) {
+    count++;
+  }
+  return (count & 1) === 1;
+}
+
+/**
  * Protocol scheme allowlist for safe navigation and media loading.
  *
  * Subpattern breakdown:
@@ -75,4 +95,3 @@ export function formatTitleAttr(rawTitle: string | undefined): string {
     ? ` title="${escapeAttr(rawTitle.replace(/\\(["'])/g, '$1'))}"`
     : '';
 }
-
