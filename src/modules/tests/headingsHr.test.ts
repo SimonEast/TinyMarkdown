@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../../engine';
 import { headings } from '../headings';
 import { hr } from '../hr';
+import { lists } from '../lists';
 import { bold } from '../bold';
 import { italics } from '../italics';
 import { links } from '../links';
@@ -17,14 +18,26 @@ describe('headings plugin', () => {
     ['#### Heading 4', '<h4>Heading 4</h4>'],
     ['##### Heading 5', '<h5>Heading 5</h5>'],
     ['###### Heading 6', '<h6>Heading 6</h6>'],
-    // Closing hashes
+    // 0-3 leading spaces allowed (CommonMark §4.2)
+    [' # Indented 1', '<h1>Indented 1</h1>'],
+    ['  ## Indented 2', '<h2>Indented 2</h2>'],
+    ['   ### Indented 3', '<h3>Indented 3</h3>'],
+    // Closing hashes (with and without trailing whitespace)
     ['# Heading 1 #', '<h1>Heading 1</h1>'],
     ['## Heading 2 ##', '<h2>Heading 2</h2>'],
     ['### Heading 3 ##########', '<h3>Heading 3</h3>'],
-    // Heading with internal hash
+    ['### foo ###  ', '<h3>foo</h3>'],
+    ['## bar ##\t ', '<h2>bar</h2>'],
+    // Heading with internal or non-closing hash
     ['### Heading with # inside ###', '<h3>Heading with # inside</h3>'],
-    // Empty heading
+    ['### foo#', '<h3>foo#</h3>'],
+    ['### foo ### b', '<h3>foo ### b</h3>'],
+    // Empty ATX headings
+    ['#', '<h1></h1>'],
     ['# ', '<h1></h1>'],
+    ['### ###', '<h3></h3>'],
+    ['### ###   ', '<h3></h3>'],
+    ['  ##  ', '<h2></h2>'],
   ])('parses valid heading: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -33,6 +46,8 @@ describe('headings plugin', () => {
   test.each([
     ['#NoSpace', '<p>#NoSpace</p>'],
     ['####### SevenHashes', '<p>####### SevenHashes</p>'],
+    ['    # FourSpaces', '<p>    # FourSpaces</p>'],
+    ['\t# TabIndented', '<p>\t# TabIndented</p>'],
     ['Just a paragraph', '<p>Just a paragraph</p>'],
   ])('ignores non-headings: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
@@ -73,6 +88,7 @@ describe('headings plugin', () => {
       ['Setext heading before outro text', 'Heading\n===\nOutro text', '<h1>Heading</h1>\n<p>Outro text</p>'],
       ['Standalone === without preceding text', '===', '<p>===</p>'],
       ['Standalone --- without preceding text (headings only)', '---', '<p>---</p>'],
+      ['Tab-indented underline is not a Setext heading', 'Heading\n\t===', '<p>Heading\n\t===</p>'],
     ])('parses setext heading: %s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
@@ -89,6 +105,9 @@ describe('hr plugin', () => {
     ['- - -', '<hr>'],
     ['* * *', '<hr>'],
     ['_ _ _', '<hr>'],
+    [' ---', '<hr>'],
+    ['  ***', '<hr>'],
+    ['   ___', '<hr>'],
     ['  -  -  -  ', '<hr>'],
     ['-------------------', '<hr>'],
     ['*******************', '<hr>'],
@@ -103,6 +122,10 @@ describe('hr plugin', () => {
     ['__', '<p>__</p>'],
     ['-*-', '<p>-*-</p>'],
     ['---text', '<p>---text</p>'],
+    ['    ---', '<p>    ---</p>'],
+    ['    ***', '<p>    ***</p>'],
+    ['    ___', '<p>    ___</p>'],
+    ['\t---', '<p>\t---</p>'],
   ])('ignores invalid horizontal rules: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -116,7 +139,7 @@ describe('hr plugin', () => {
 });
 
 describe('headings and hr integration', () => {
-  const md = tinyMarkdown(headings, hr, bold, italics, links);
+  const md = tinyMarkdown(headings, hr, lists, bold, italics, links);
 
   test('supports inline formatting in headings', () => {
     const input = '# **Bold** and *Italic* [Link](https://example.com)';
@@ -130,6 +153,20 @@ describe('headings and hr integration', () => {
     expect(md(input).html()).toBe(
       '<h1><strong>Bold</strong> and <em>Italic</em> <a href="https://example.com">Link</a></h1>'
     );
+  });
+
+  test.each([
+    ['Unordered hyphen list followed by ---', '- Foo\n---', '<ul>\n<li>Foo</li>\n</ul>\n<hr>'],
+    ['Unordered asterisk list followed by ---', '* Foo\n---', '<ul>\n<li>Foo</li>\n</ul>\n<hr>'],
+    ['Unordered plus list followed by ---', '+ Foo\n---', '<ul>\n<li>Foo</li>\n</ul>\n<hr>'],
+    ['Ordered dot list followed by ---', '1. Foo\n---', '<ol>\n<li>Foo</li>\n</ol>\n<hr>'],
+    ['Ordered paren list followed by ---', '1) Foo\n---', '<ol>\n<li>Foo</li>\n</ol>\n<hr>'],
+    ['Unordered list followed by ===', '- Foo\n===', '<ul>\n<li>Foo</li>\n</ul>\n<p>===</p>'],
+    ['Thematic break *** followed by ---', '***\n---', '<hr>\n<hr>'],
+    ['Thematic break ___ followed by ---', '___\n---', '<hr>\n<hr>'],
+    ['Thematic break --- followed by ---', '---\n---', '<hr>\n<hr>'],
+  ])('Setext underline does not hijack preceding block: %s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
   });
 
   test('differentiates between Setext H2 and standalone horizontal rules', () => {

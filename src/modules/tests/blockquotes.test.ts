@@ -22,6 +22,13 @@ describe('blockquotes plugin', () => {
     ['>NoSpace', '<blockquote>\n<p>NoSpace</p>\n</blockquote>'],
     // Indented prefix (0-3 spaces)
     ['   > Indented quote', '<blockquote>\n<p>Indented quote</p>\n</blockquote>'],
+    // Empty blockquotes (CommonMark §5.1)
+    ['>', '<blockquote></blockquote>'],
+    ['> ', '<blockquote></blockquote>'],
+    ['>\n>', '<blockquote></blockquote>'],
+    ['> >', '<blockquote>\n<blockquote></blockquote>\n</blockquote>'],
+    // Leading/trailing empty quote lines trimmed around content
+    ['>\n> foo\n>', '<blockquote>\n<p>foo</p>\n</blockquote>'],
   ])('parses blockquote: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -58,6 +65,14 @@ describe('blockquotes plugin', () => {
     expect(md(input).html()).toBe(
       '<p>Before quote</p>\n<blockquote>\n<p>Quoted text</p>\n</blockquote>\n<p>After quote</p>'
     );
+  });
+
+  test('ReDoS safety: repeated blank quote lines parse in linear time (< 50ms)', () => {
+    const input = '> a\n' + '>\n'.repeat(100) + '> b';
+    const start = performance.now();
+    const html = md(input).html();
+    expect(performance.now() - start).toBeLessThan(50);
+    expect(html).toBe('<blockquote>\n<p>a</p>\n<p>b</p>\n</blockquote>');
   });
 });
 

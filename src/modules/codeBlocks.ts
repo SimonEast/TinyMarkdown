@@ -5,13 +5,14 @@ import { escapeHtml } from '../utils';
  * Matches a candidate opening fence of a code block (3 or more backticks or tildes).
  *
  * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading spaces only (tabs count as 4 spaces, not a fence).
+ * - ^( {0,3}): Captures 0 to 3 leading spaces so body lines can be dedented up to that width
+ *   (tabs count as 4 spaces and do not open a fenced code block).
  * - (`{3,}|~{3,}): Captures 3 or more backticks or tildes.
  * - [ \t]*: Optional horizontal whitespace between fence characters and info string.
  * - (\S*): Captures the first non-whitespace token (language identifier) without truncating at `~`.
  * - (.*)$: Captures the remainder of the info string so backtick fences can reject any backtick anywhere in it.
  */
-const OPEN_FENCE_REGEX = /^ {0,3}(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
+const OPEN_FENCE_REGEX = /^( {0,3})(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
 
 /**
  * Matches a closing fence line for an active open code block.
@@ -44,6 +45,15 @@ function isClosingFence(line: string, fenceChar: string, fenceLength: number): b
 }
 
 /**
+ * Strips up to `indent` leading ASCII spaces from a code body line (CommonMark §4.5).
+ */
+function dedentLine(line: string, indent: number): string {
+  let i = 0;
+  while (i < indent && line[i] === ' ') i++;
+  return i > 0 ? line.slice(i) : line;
+}
+
+/**
  * Scans `p` tuples for fenced code blocks (` ``` ` or `~~~`), flushing any open fence
  * cleanly at non-`p` container boundaries (such as `['/blockquote']`) or EOF.
  */
@@ -52,6 +62,7 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
   const raw = context?.raw;
   let rawPos = 0;
   let inCodeBlock = false;
+  let fenceIndent = 0;
   let fenceChar = '';
   let fenceLength = 0;
   let codeLang = '';
@@ -68,9 +79,15 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
   const flushCode = () => {
     const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.-]/g, '');
     const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
-    const escaped = escapeHtml(codeLines.join('\n'));
+    // CommonMark §4.5: strip up to opening fence indent and emit trailing `\n` for non-empty blocks
+    const body =
+      codeLines.length > 0
+        ? (fenceIndent > 0 ? codeLines.map((l) => dedentLine(l, fenceIndent)) : codeLines).join('\n') + '\n'
+        : '';
+    const escaped = escapeHtml(body);
     result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined, true]);
     inCodeBlock = false;
+    fenceIndent = 0;
     codeLines = [];
     codeLang = '';
   };
@@ -117,12 +134,13 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
         const match = line.match(OPEN_FENCE_REGEX);
         // CommonMark §4.5: backtick opening fences cannot contain backticks in their info string
         // (prevents inline code spans like ```inline``` or ``` aa ``` from hijacking the document)
-        if (match && !(match[1][0] === '`' && (match[2] + match[3]).includes('`'))) {
+        if (match && !(match[2][0] === '`' && (match[3] + match[4]).includes('`'))) {
           flushP();
           inCodeBlock = true;
-          fenceChar = match[1][0];
-          fenceLength = match[1].length;
-          codeLang = match[2];
+          fenceIndent = match[1].length;
+          fenceChar = match[2][0];
+          fenceLength = match[2].length;
+          codeLang = match[3];
           codeLines = [];
         } else {
           currentP.push(line);
@@ -152,7 +170,7 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
  * import { tinyMarkdown, codeBlocks } from 'tinymarkdown';
  * const md = tinyMarkdown(codeBlocks);
  * md('```js\nconst x = 1;\n```').html();
- * // '<pre><code class="language-js">const x = 1;</code></pre>'
+ * // '<pre><code class="language-js">const x = 1;\n</code></pre>'
  * ```
  */
 export const codeBlocks: Plugin = [

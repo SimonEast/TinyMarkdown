@@ -39,8 +39,19 @@ function parseBlockquotes(blocks: IRTuple[]): IRTuple[] {
 
     const flushQuote = () => {
       if (quoteLines.length > 0) {
-        const innerText = quoteLines.join('\n');
+        // Trim outer blank `>` lines in O(n) time (avoids regex backtracking on repeated blank `>` lines)
+        let start = 0;
+        let end = quoteLines.length;
+        while (start < end && !quoteLines[start].trim()) start++;
+        while (end > start && !quoteLines[end - 1].trim()) end--;
+        const innerText = quoteLines.slice(start, end).join('\n');
         quoteLines = [];
+
+        // CommonMark §5.1: empty `>` blockquotes render as `<blockquote></blockquote>` with no inner `<p>`
+        if (start === end) {
+          result.push(['blockquote', '', undefined]);
+          return;
+        }
 
         // Partition inner text by blank lines into initial paragraph blocks
         const innerBlocks: IRTuple[] = innerText

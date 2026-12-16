@@ -1,16 +1,17 @@
 import type { IRTuple, Plugin } from '../types';
 
 /**
- * Matches thematic breaks (horizontal rules) formed by 3 or more hyphens, asterisks, or underscores.
- * Allows optional horizontal whitespace between characters.
+ * Matches thematic breaks (horizontal rules) formed by 3 or more hyphens, asterisks, or underscores,
+ * with 0 to 3 leading ASCII spaces and optional horizontal whitespace between/after markers.
  *
  * Subpattern breakdown:
- * - ^(?:[ \t]*-[ \t]*){3,}\$: 3 or more hyphens with optional horizontal spaces.
- * - ^(?:[ \t]*\*[ \t]*){3,}\$: 3 or more asterisks with optional horizontal spaces.
- * - ^(?:[ \t]*_[ \t]*){3,}\$: 3 or more underscores with optional horizontal spaces.
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces only (4+ spaces or tabs are not thematic breaks).
+ * - (?:-[ \t]*){3,}: 3 or more hyphens with optional trailing spaces/tabs per marker.
+ * - (?:\*[ \t]*){3,}: 3 or more asterisks with optional trailing spaces/tabs per marker.
+ * - (?:_[ \t]*){3,}: 3 or more underscores with optional trailing spaces/tabs per marker.
+ * - $: Asserts end of line.
  */
-const HR_REGEX =
-  /^(?:[ \t]*-[ \t]*){3,}$|^(?:[ \t]*\*[ \t]*){3,}$|^(?:[ \t]*_[ \t]*){3,}$/;
+const HR_REGEX = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
 
 /**
  * Transforms paragraph block tuples into horizontal rule IR tuples (`['hr']`).

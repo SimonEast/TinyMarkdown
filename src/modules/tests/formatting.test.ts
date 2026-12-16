@@ -65,8 +65,20 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       ['Three trailing spaces', 'Line 1   \nLine 2', '<p>Line 1<br>\nLine 2</p>'],
       ['Single trailing space (no break)', 'Line 1 \nLine 2', '<p>Line 1 \nLine 2</p>'],
       ['No trailing spaces (no break)', 'Line 1\nLine 2', '<p>Line 1\nLine 2</p>'],
+      ['Strips leading spaces after two-space <br>', 'Line 1  \n     Line 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['Strips leading spaces after backslash <br>', 'Line 1\\\n     Line 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['Strips trailing spaces at block end (single line)', 'Line 1   ', '<p>Line 1</p>'],
+      ['Strips trailing spaces at block end (multi-line)', 'Line 1  \nLine 2   ', '<p>Line 1<br>\nLine 2</p>'],
+      ['Preserves trailing backslash at block end', 'Line 1\\', '<p>Line 1\\</p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
+    });
+
+    test('ReDoS safety: processes long space runs in linear time (< 50ms)', () => {
+      const adversarial = ' '.repeat(50000) + 'a\nb';
+      const start = performance.now();
+      md(adversarial).html();
+      expect(performance.now() - start).toBeLessThan(50);
     });
   });
 

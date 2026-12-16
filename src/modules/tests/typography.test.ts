@@ -146,7 +146,7 @@ describe('typography module', () => {
       [
         'Fenced code block untouched',
         '```js\nconst s = "don\'t -- test --- ...";\n```',
-        '<pre><code class="language-js">const s = "don\'t -- test --- ...";</code></pre>',
+        '<pre><code class="language-js">const s = "don\'t -- test --- ...";\n</code></pre>',
       ],
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
