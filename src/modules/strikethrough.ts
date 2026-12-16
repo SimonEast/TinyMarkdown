@@ -27,6 +27,15 @@ const STRIKETHROUGH_REGEX =
  * Converts `~~text~~` into `<del>text</del>` while rejecting space-padded (`~~ text ~~`)
  * and 3+ tilde (`~~~`) runs.
  *
+ * **Supported syntax:**
+ * - Double-tilde strikethrough: `~~deleted~~` → `<del>deleted</del>` (allows inner single `~`, e.g. `~~a ~ b~~`)
+ * - Skips existing HTML tags/attributes (`<a href=".../~~foo~~">`) and stashed code/HTML sentinels
+ *
+ * **Not supported:**
+ * - Single-tilde (`~text~`), 3+ tilde (`~~~text~~~`), space-padded (`~~ text ~~`), empty (`~~~~`), or nested (`~~a ~~b~~ c~~`) runs
+ * - Bold/italic emphasis (`*text*`, `**text**`) → use `emphasis` (or `bold` / `italics`)
+ * - Raw `<del>` / `<s>` HTML tags → use `htmlWhitelist` or `htmlUnrestricted`
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, strikethrough } from 'tinymarkdown';

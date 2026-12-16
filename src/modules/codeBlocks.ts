@@ -165,6 +165,20 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
  * are present so fenced code blocks nested inside blockquotes are also parsed and shielded
  * from all subsequent block and inline phase hooks.
  *
+ * **Supported syntax:**
+ * - Backtick and tilde fences (3+ characters): `` ``` `` ... `` ``` `` and `~~~` ... `~~~` (0–3 leading ASCII spaces)
+ * - Optional language info string (first token): `` ```ts `` → `<pre><code class="language-ts">...</code></pre>`
+ * - Longer closing fences matching the opening fence character (e.g. 4-backtick block containing 3-backtick lines)
+ * - Dedenting body lines up to the opening fence's indent, blank/whitespace-only lines inside fences,
+ *   unclosed fences auto-closed at EOF/container end, and fences nested inside `blockquotes`
+ *
+ * **Not supported:**
+ * - 4-space or tab-indented code blocks → use `indentedCodeBlocks`
+ * - Inline backtick code spans (`` `code` ``) → use `inlineCode`
+ * - Extra info-string metadata beyond the first language token (e.g. `` ```js title="a.js" `` ignores `title="a.js"`)
+ *   or tab-indented opening/closing fences
+ * - Built-in syntax highlighting markup (emits `class="language-..."` for external highlighters)
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, codeBlocks } from 'tinymarkdown';

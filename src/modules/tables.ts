@@ -54,6 +54,16 @@ export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
  * Tables plugin module for TinyMarkdown.
  * Transforms GitHub-Flavored Markdown (GFM) pipe tables into flat IR tuples.
  *
+ * **Supported syntax:**
+ * - Pipe tables with header + delimiter + optional body rows: `| A | B |\n| --- | --- |\n| 1 | 2 |` (outer pipes optional: `A | B\n--- | ---`)
+ * - Column alignment via delimiter colons: `:---` (`left`), `:---:` (`center`), `---:` (`right`)
+ * - Escaped pipes (`\|`) and escaped backslashes (`\\|`) inside cells; missing trailing cells padded as empty `<td>`
+ *
+ * **Not supported:**
+ * - Headerless tables (delimiter on first line or empty header row) → use `headerlessTables` (alongside `tables`)
+ * - MultiMarkdown table captions (`[Caption]`), colspan/rowspan merging, or multi-line cells
+ * - Tables with mismatched header/delimiter column counts or without a blank line after a preceding paragraph
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, tables } from 'tinymarkdown';

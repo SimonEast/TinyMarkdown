@@ -147,9 +147,20 @@ const decodeUrlEntities = (str: string): string =>
  * allowing Phase 4 (Base Escaping) to automatically neutralize all disallowed tags (`<script>`, `<iframe>`)
  * into escaped text.
  *
- * Differentiates between globally allowed attributes (`class`, `title`, `id`) and tag-specific
+ * Differentiates between globally allowed attributes (`class`, `title`, `id`, `dir`, `lang`) and tag-specific
  * attributes (e.g. `href` on `<a>`, `src` on `<img>`), while enforcing strict safe URL protocol
  * validation (`https:`, `http:`, `mailto:`, `tel:`) on link and media destinations.
+ *
+ * **Supported syntax:**
+ * - Opening, closing, and self-closing whitelisted tags: `<kbd>Ctrl</kbd>`, `<details open><summary>More</summary></details>`, `<br />`
+ * - Double-quoted, single-quoted, unquoted, and boolean attributes permitted via `globalAttributes` / `tagAttributes`
+ * - Safe URL validation (with entity decoding) on `href`, `src`, and `poster` attributes
+ * - Custom allowlists via `htmlWhitelist({ tags, globalAttributes, tagAttributes })`
+ *
+ * **Not supported:**
+ * - Unsafe tags by default (`<script>`, `<iframe>`, `<svg>`, `<style>`, `<object>`, `<embed>`, `<link>`, `<meta>`) — escaped as literal text
+ * - Event-handler attributes (`on*` such as `onclick`, `onerror`) and `style` attributes — always stripped
+ * - HTML comments (`<!-- ... -->`) and raw unsanitized HTML pass-through → use `htmlUnrestricted` (trusted input only)
  *
  * Example:
  * ```javascript

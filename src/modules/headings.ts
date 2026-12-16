@@ -156,6 +156,16 @@ function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
  * Parses ATX-style headings (`#` through `######`) and Setext-style headings (`===` / `---`)
  * into `h1` through `h6` block elements.
  *
+ * **Supported syntax:**
+ * - ATX headings (levels 1–6): `# H1` through `###### H6` (0–3 leading ASCII spaces, space/tab after `#`)
+ * - Optional closing `#` sequence preceded by space/tab (`## Heading ##`) and empty ATX headings (`##`)
+ * - Setext headings: `Title\n===` → `<h1>`, `Subtitle\n---` → `<h2>` (including multi-line heading text, 0–3 leading ASCII spaces)
+ *
+ * **Not supported:**
+ * - Heading levels beyond 6 (`#######`), missing whitespace after `#` (`#Heading`), or 4+ leading spaces / tab-indented headings
+ * - Custom heading ID attributes (`# Title {#custom-id}`) or auto-generated slug `id` attributes
+ * - Standalone horizontal rules (`---`, `***`, `___`) → use `hr`
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, headings } from 'tinymarkdown';

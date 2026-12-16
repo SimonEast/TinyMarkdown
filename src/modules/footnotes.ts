@@ -67,6 +67,18 @@ function getFootnoteState(context?: ParseContext): FootnoteState {
  * appearance in the text, not definition order. Unreferenced definitions are omitted,
  * and unmatched markers remain literal text.
  *
+ * **Supported syntax:**
+ * - Inline footnote references: `Here is a note[^1].`, `Named note[^note-id].`
+ * - Footnote definitions: `[^1]: Note content` (with inline formatting inside definitions)
+ * - Indented multi-line and blank-line-separated continuation lines (2–4 spaces or tab)
+ * - Sequential numbering by first appearance, automatic `<section class="footnotes">` with `↩` backlinks
+ *
+ * **Not supported:**
+ * - Inline footnote syntax (`^[inline note]`)
+ * - Nested block elements (lists, blockquotes, fenced code blocks) inside footnote definitions
+ * - Separate numbered backlinks (`↩`, `↩²`) when the same footnote is referenced multiple times
+ * - Standard reference-style links (`[id]: https://example.com`) → use `referenceLinks`
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, footnotes } from 'tinymarkdown';

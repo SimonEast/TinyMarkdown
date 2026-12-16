@@ -4,23 +4,17 @@ import { DELIMITER_CELL_REGEX, splitCells, TABLES_ACTIVE } from './tables';
 /**
  * Headerless Tables plugin module for TinyMarkdown.
  * Implements MultiMarkdown (MultiMD) syntax for tables without a header row.
+ * Requires the `tables` plugin to be enabled in the parser instance (safely no-ops if `tables` is absent).
  *
- * Supported syntax patterns:
- * 1. Delimiter as first line:
- *    ```markdown
- *    | :--- | ---: |
- *    | Status | Active |
- *    ```
- * 2. Empty header cells row followed by delimiter:
- *    ```markdown
- *    | | |
- *    | --- | --- |
- *    | Key | Value |
- *    ```
+ * **Supported syntax:**
+ * - Delimiter row as first line: `| :--- | ---: |\n| Status | Active |` (omits `<thead>`, renders `<tbody>`)
+ * - Empty header row followed by delimiter: `| | |\n| --- | --- |\n| Key | Value |`
+ * - Column alignment (`:---`, `:---:`, `---:`), optional outer pipes, and escaped pipes (`\|`)
  *
- * Requirements:
- * - Requires the `tables` plugin to be enabled in the parser instance.
- * - Safely no-ops if `tables` is not present.
+ * **Not supported:**
+ * - Standard GFM tables with a non-empty header row (`<thead>`) → use `tables` (also required alongside `headerlessTables`)
+ * - Standalone usage without `tables` registered
+ * - MultiMarkdown table captions (`[Caption]`), colspan/rowspan merging, or multi-line cells
  *
  * Example:
  * ```javascript

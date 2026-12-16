@@ -59,6 +59,16 @@ const OPEN_SINGLE_QUOTE_REGEX = /([\s(\[{“—–])'/g;
  * Strictly skips HTML tags/attributes, stashed code/HTML sentinels, escaped dash runs (`\---`),
  * and bare URLs.
  *
+ * **Supported syntax:**
+ * - Smart quotes & apostrophes: `"hello"` → `“hello”`, `'hi'` → `‘hi’`, `don't` → `don’t`, `'90s` → `’90s`
+ * - Dashes & ellipses: `---` → `—` (em-dash), `--` → `–` (en-dash), `...` → `…` (ellipsis)
+ * - Preserves HTML tags/attributes, stashed inline code/HTML sentinels, escaped dash runs (`\---`), and bare `http(s)://` URLs
+ *
+ * **Not supported:**
+ * - Typographic symbols/ligatures (`(c)`, `(r)`, `(tm)`, `+-`, `1/2`) or guillemets (`<<`, `>>`)
+ * - Non-English locale quote styles (`„...”`, `«...»`) or foot/inch prime marks (`5'10"` becomes curly quotes)
+ * - Standalone `---` horizontal rules when `hr` is enabled (converted to `<hr>` in block phase before `typography` runs)
+ *
  * Example:
  * ```javascript
  * import { tinyMarkdown, typography } from 'tinymarkdown';
