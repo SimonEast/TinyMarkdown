@@ -9,6 +9,8 @@ import { htmlWhitelist } from '../modules/htmlWhitelist';
 import { images } from '../modules/images';
 import { inlineCode } from '../modules/inlineCode';
 import { links } from '../modules/links';
+import { typography } from '../modules/typography';
+import { standardPreset } from '../presets';
 
 describe('Security regression suite (XSS & ReDoS)', () => {
   describe('Sentinel stash spoofing (\\u001A)', () => {
@@ -51,7 +53,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'inlineCode sentinel in image alt',
         '![`"onerror="alert(1)`](https://x.com/a.png)',
-        '<p><img src="https://x.com/a.png" alt="&lt;code&gt;&quot;onerror=&quot;alert(1)&lt;/code&gt;" /></p>',
+        '<p><img src="https://x.com/a.png" alt="&quot;onerror=&quot;alert(1)" /></p>',
       ],
       [
         'inlineCode sentinel in image src',
@@ -86,7 +88,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'htmlWhitelist sentinel in image alt',
         '![<b title="x">hi</b>](https://x.com/a.png)',
-        '<p><img src="https://x.com/a.png" alt="&lt;b title=&quot;x&quot;&gt;hi&lt;/b&gt;" /></p>',
+        '<p><img src="https://x.com/a.png" alt="hi" /></p>',
       ],
       [
         'htmlWhitelist sentinels in image src and title',
@@ -338,6 +340,46 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       expect(html).toBe(expected);
       expect(html).not.toContain('\u001A');
       expect(html).not.toMatch(/<a[^>]+onclick=/i);
+    });
+  });
+
+  describe('Multi-line attribute brs + typography breakout XSS (SEC-12)', () => {
+    const mdStdTypo = tinyMarkdown(...standardPreset, typography);
+
+    test.each([
+      [
+        'reference image multi-line alt with brs + typography',
+        '![a  \nb][x] [c](onerror=alert(1)//)\n\n[x]: https://example.com/a.png',
+        '<p><img src="https://example.com/a.png" alt="a  \nb" /> <a href="onerror=alert(1)//">c</a></p>',
+      ],
+      [
+        'inline image multi-line alt with brs + typography',
+        '![a  \nb](https://example.com/a.png) [c](onerror=alert(1)//)',
+        '<p><img src="https://example.com/a.png" alt="a  \nb" /> <a href="onerror=alert(1)//">c</a></p>',
+      ],
+      [
+        'inline image multi-line alt with backslash break',
+        '![a\\\nb](https://example.com/a.png) [c](onerror=alert(1)//)',
+        '<p><img src="https://example.com/a.png" alt="a\\\nb" /> <a href="onerror=alert(1)//">c</a></p>',
+      ],
+      [
+        'reference link multi-line title with brs + typography',
+        '[x] [c](onmouseover=alert(1)//)\n\n[x]: https://example.com "line1  \nline2"',
+        '<p><a href="https://example.com" title="line1  \nline2">x</a> <a href="onmouseover=alert(1)//">c</a></p>',
+      ],
+      [
+        'inline link multi-line title with brs + typography',
+        '[x](https://example.com "line1  \nline2") [c](onmouseover=alert(1)//)',
+        '<p><a href="https://example.com" title="line1  \nline2">x</a> <a href="onmouseover=alert(1)//">c</a></p>',
+      ],
+    ])('prevents %s', (_label, input, expected) => {
+      const html = mdStdTypo(input).html();
+      expect(html).toBe(expected);
+      expect(html).not.toContain('<br>');
+      expect(html).not.toContain('\u201d');
+      expect(html).not.toMatch(/<img[^>]*\sonerror=/i);
+      expect(html).not.toMatch(/<a[^>]*\sonmouseover=/i);
+      expect(html).not.toContain('\u001A');
     });
   });
 });

@@ -40,6 +40,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   taskLists: 'Task Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
+  referenceLinks: 'Reference Links',
   autolink: 'Autolink',
   images: 'Images',
   brs: 'Line Breaks',

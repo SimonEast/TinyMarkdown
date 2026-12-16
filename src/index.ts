@@ -23,6 +23,7 @@ export { emphasis } from './modules/emphasis';
 export { strikethrough } from './modules/strikethrough';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
+export { referenceLinks } from './modules/referenceLinks';
 export { autolink, type AutolinkOptions } from './modules/autolink';
 export { images } from './modules/images';
 export { typography } from './modules/typography';
