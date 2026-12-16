@@ -5,13 +5,26 @@ import { escapeAttr, isEscaped, isSafeUrl } from '../utils';
  * Options configuration for the htmlWhitelist plugin.
  */
 export interface HtmlWhitelistOptions {
-  /** List of permitted HTML tag names (e.g. ['kbd', 'b', 'details']) */
+  /**
+   * List of permitted HTML tag names (e.g. `['kbd', 'b', 'details']`).
+   * Defaults to 43 safe semantic formatting, layout, heading, list, table, and media tags
+   * (excluding `<script>`, `<iframe>`, `<svg>`, `<style>`, `<object>`, `<embed>`, `<link>`, `<meta>`).
+   */
   tags?: string[];
-  /** Globally permitted attributes allowed on any allowed tag (e.g. ['class', 'title', 'id', 'dir', 'lang']) */
+  /**
+   * Globally permitted attributes allowed on any allowed tag
+   * (default: `['class', 'title', 'id', 'dir', 'lang']`).
+   */
   globalAttributes?: string[];
-  /** Backwards-compatible alias for globalAttributes */
+  /**
+   * Backwards-compatible alias for `globalAttributes`.
+   * @deprecated Use `globalAttributes` instead.
+   */
   attributes?: string[];
-  /** Tag-specific permitted attributes map (e.g. { a: ['href', 'target'], img: ['src', 'alt'] }) */
+  /**
+   * Tag-specific permitted attributes map (e.g. `{ a: ['href', 'target'], img: ['src', 'alt'] }`).
+   * Defaults to safe attribute allowlists for `a`, `img`, `details`, `ol`, `li`, `th`, `td`, `video`, `source`, `col`, and `colgroup`.
+   */
   tagAttributes?: Record<string, string[]>;
 }
 
@@ -169,6 +182,9 @@ const decodeUrlEntities = (str: string): string =>
  * md('<kbd class="btn">Ctrl</kbd> <script>alert(1)</script>').html();
  * // '<p><kbd class="btn">Ctrl</kbd> &lt;script&gt;alert(1)&lt;/script&gt;</p>'
  * ```
+ *
+ * @param options - Optional tag and attribute allowlist overrides
+ * @returns Configured TinyMarkdown plugin
  */
 export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
   const allowedTags = new Set(

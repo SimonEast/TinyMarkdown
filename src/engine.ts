@@ -6,7 +6,7 @@ import type {
   ParseContext,
   ParserInstance,
   ParserResult,
-  Plugin,
+  PluginInput,
   RenderHook,
 } from './types';
 import { escapeAttr, escapeHtml } from './utils';
@@ -72,14 +72,12 @@ function serializeIR(blocks: IRTuple[]): string {
  * mdWithPlugins.render('`code`'); // '<p><code>code</code></p>'
  * ```
  *
- * @param plugins - Array or rest arguments of plugin modules or individual hooks
+ * @param plugins - Plugin modules, individual hooks, or nested/readonly preset arrays
  * @returns Callable parser function with attached `.render()` method
  */
-export function tinyMarkdown(
-  ...plugins: (Plugin | Hook | (Plugin | Hook)[])[]
-): ParserInstance {
+export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
   // Step 1: Flatten plugin inputs and sort by priority
-  const flattened = (plugins.flat(Infinity) as Hook[]).filter(
+  const flattened = ((plugins as unknown[]).flat(Infinity) as Hook[]).filter(
     (h): h is Hook => Boolean(h) && typeof h === 'object' && 'phase' in h
   );
 

@@ -446,12 +446,12 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
 // ============================================================================
 
 /**
- * HTML Unrestricted plugin module (opt-in only — NOT included in `standardPreset` or `fullSafe`).
+ * HTML Unrestricted plugin module (opt-in only — NOT included in `standardPreset`, `qaPreset`, or `gfmSafePreset`).
  *
- * **Security warning:** This module permits arbitrary raw HTML blocks and inline HTML
+ * @security **TRUSTED INPUT ONLY.** This module permits arbitrary raw HTML blocks and inline HTML
  * (including `<script>`, `<iframe>`, `<style>`, and event handlers) verbatim without
  * sanitization. Only use it for trusted Markdown input; for untrusted user content,
- * use `htmlWhitelist` instead.
+ * use `htmlWhitelist` (or `gfmSafePreset` / `qaPreset`) instead.
  *
  * **Supported syntax:**
  * - CommonMark §4.6 HTML blocks (Types 1–7) emitted directly without `<p>` wrapping:

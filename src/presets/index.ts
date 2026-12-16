@@ -33,7 +33,7 @@ import { htmlEntities } from '../modules/htmlEntities';
  *
  * Raw HTML is escaped by default and unsafe URL schemes are blocked.
  */
-export const basicPreset: Plugin[] = [
+export const basicPreset: readonly Plugin[] = [
   headings,
   bold,
   italics,
@@ -48,7 +48,7 @@ export const basicPreset: Plugin[] = [
  *
  * Raw HTML is escaped by default and unsafe URL schemes are blocked.
  */
-export const standardPreset: Plugin[] = [
+export const standardPreset: readonly Plugin[] = [
   ...basicPreset,
   lists,
   codeBlocks,
@@ -67,7 +67,7 @@ export const standardPreset: Plugin[] = [
  * Safe for untrusted user input: unlisted HTML tags (e.g. `<script>`, `<iframe>`)
  * are escaped, event handlers are stripped, and unsafe URL schemes are blocked.
  */
-export const qaPreset: Plugin[] = [
+export const qaPreset: readonly Plugin[] = [
   ...standardPreset,
   tables,
   strikethrough,
@@ -81,7 +81,7 @@ export const qaPreset: Plugin[] = [
  * Internal base for presets that swap simple `bold` + `italics` for full
  * CommonMark `emphasis` (nested emphasis, Rule of 3, punctuation flanking).
  */
-const standardWithEmphasis: Plugin[] = [
+const standardWithEmphasis: readonly Plugin[] = [
   headings,
   emphasis,
   links,
@@ -107,7 +107,7 @@ const standardWithEmphasis: Plugin[] = [
  * `<summary>`, `<sub>`, `<sup>`, etc.) while escaping dangerous tags (`<script>`,
  * `<iframe>`, `<svg>`) and blocking `on*` handlers and unsafe URL schemes.
  */
-export const gfmSafePreset: Plugin[] = [
+export const gfmSafePreset: readonly Plugin[] = [
   ...standardWithEmphasis,
   tables,
   strikethrough,
@@ -133,7 +133,7 @@ export const gfmSafePreset: Plugin[] = [
  * For untrusted user input (such as GitHub Issues & Pull Requests, comments, or forums),
  * use `gfmSafePreset` or `qaPreset` instead.
  */
-export const gfmPreset: Plugin[] = [
+export const gfmPreset: readonly Plugin[] = [
   ...standardWithEmphasis,
   tables,
   strikethrough,
@@ -153,7 +153,7 @@ export const gfmPreset: Plugin[] = [
  * passes arbitrary raw HTML through verbatim. For untrusted user input, use
  * `gfmSafePreset`, `qaPreset`, or `standardPreset` instead.
  */
-export const commonmarkPreset: Plugin[] = [
+export const commonmarkPreset: readonly Plugin[] = [
   ...standardWithEmphasis,
   indentedCodeBlocks,
   /*#__PURE__*/ autolink(),
@@ -171,7 +171,7 @@ export const commonmarkPreset: Plugin[] = [
  * passes arbitrary raw HTML through verbatim. For untrusted user input, use
  * `gfmSafePreset` or `qaPreset` instead.
  */
-export const commonmarkWithFullEntitiesPreset: Plugin[] = [
+export const commonmarkWithFullEntitiesPreset: readonly Plugin[] = [
   ...commonmarkPreset,
   htmlEntities,
 ];

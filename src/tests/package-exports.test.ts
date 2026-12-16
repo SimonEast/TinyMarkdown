@@ -1,13 +1,34 @@
 import { beforeAll, describe, expect, test } from 'vitest';
-import { execSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync, execSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
-import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../..');
 const PACKAGE_JSON_PATH = resolve(REPO_ROOT, 'package.json');
 const LICENSE_PATH = resolve(REPO_ROOT, 'LICENSE');
+const TSC_BIN = resolve(REPO_ROOT, 'node_modules/typescript/bin/tsc');
+
+interface ConditionalExportTarget {
+  types: string;
+  default: string;
+}
+
+interface PackageExportEntry {
+  import: ConditionalExportTarget;
+  require: ConditionalExportTarget;
+}
 
 interface PackageJson {
   name: string;
@@ -27,7 +48,7 @@ interface PackageJson {
   bugs: { url: string };
   engines: { node: string };
   scripts: Record<string, string>;
-  exports: Record<string, { types: string; import: string; require: string }>;
+  exports: Record<string, PackageExportEntry>;
 }
 
 const pkg: PackageJson = JSON.parse(readFileSync(PACKAGE_JSON_PATH, 'utf8'));
@@ -38,10 +59,27 @@ const REQUIRED_DIST_FILES = [
   'dist/index.js',
   'dist/index.cjs',
   'dist/index.d.ts',
+  'dist/index.d.cts',
   'dist/presets.js',
   'dist/presets.cjs',
-  'dist/presets/index.d.ts',
+  'dist/presets.d.ts',
+  'dist/presets.d.cts',
 ];
+
+/** Recursively list relative file paths under a directory. */
+function listFilesRecursive(dir: string, prefix = ''): string[] {
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files: string[] = [];
+  for (const entry of entries) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...listFilesRecursive(join(dir, entry.name), rel));
+    } else {
+      files.push(rel);
+    }
+  }
+  return files;
+}
 
 /** Load a built package entry via ESM file URL, ESM self-reference, CJS path, or CJS self-reference. */
 async function loadEntry(mode: 'esm-file' | 'esm-pkg' | 'cjs-file' | 'cjs-pkg', specifier: string) {
@@ -55,6 +93,59 @@ async function loadEntry(mode: 'esm-file' | 'esm-pkg' | 'cjs-file' | 'cjs-pkg', 
     return cjsRequire(resolve(REPO_ROOT, specifier));
   }
   return cjsRequire(specifier);
+}
+
+/**
+ * Runs `tsc --noEmit` in an isolated temporary consumer directory with
+ * `node_modules/tinymarkdown` symlinked to this built package.
+ */
+function runConsumerTypecheck(opts: {
+  packageType: 'module' | 'commonjs';
+  compilerOptions: Record<string, unknown>;
+  filename: string;
+  source: string;
+}): void {
+  const dir = mkdtempSync(join(tmpdir(), 'tinymarkdown-tsc-'));
+  try {
+    mkdirSync(join(dir, 'node_modules'), { recursive: true });
+    symlinkSync(REPO_ROOT, join(dir, 'node_modules', 'tinymarkdown'), 'dir');
+
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({ name: 'consumer-fixture', private: true, type: opts.packageType }, null, 2)
+    );
+    writeFileSync(
+      join(dir, 'tsconfig.json'),
+      JSON.stringify(
+        {
+          compilerOptions: {
+            target: 'ES2022',
+            strict: true,
+            noEmit: true,
+            skipLibCheck: false,
+            ...opts.compilerOptions,
+          },
+          include: [opts.filename],
+        },
+        null,
+        2
+      )
+    );
+    writeFileSync(join(dir, opts.filename), opts.source);
+
+    execFileSync(process.execPath, [TSC_BIN, '-p', join(dir, 'tsconfig.json')], {
+      cwd: dir,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    });
+  } catch (err) {
+    const e = err as { stdout?: string; stderr?: string; message?: string };
+    throw new Error(
+      `Consumer tsc --noEmit failed (${opts.filename}):\n${e.stdout ?? ''}\n${e.stderr ?? ''}\n${e.message ?? ''}`
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 describe('npm package metadata, exports, and declarations', () => {
@@ -99,29 +190,41 @@ describe('npm package metadata, exports, and declarations', () => {
     );
   });
 
-  test('package.json exports map and legacy entry fields point to existing dist artifacts', () => {
+  test('package.json exports map uses nested import/require types conditions pointing to existing dist artifacts', () => {
     expect(pkg.main).toBe('./dist/index.cjs');
     expect(pkg.module).toBe('./dist/index.js');
     expect(pkg.types).toBe('./dist/index.d.ts');
 
     expect(pkg.exports).toEqual({
       '.': {
-        types: './dist/index.d.ts',
-        import: './dist/index.js',
-        require: './dist/index.cjs',
+        import: {
+          types: './dist/index.d.ts',
+          default: './dist/index.js',
+        },
+        require: {
+          types: './dist/index.d.cts',
+          default: './dist/index.cjs',
+        },
       },
       './presets': {
-        types: './dist/presets/index.d.ts',
-        import: './dist/presets.js',
-        require: './dist/presets.cjs',
+        import: {
+          types: './dist/presets.d.ts',
+          default: './dist/presets.js',
+        },
+        require: {
+          types: './dist/presets.d.cts',
+          default: './dist/presets.cjs',
+        },
       },
     });
 
-    // TypeScript requires "types" to appear first in each conditional export entry
+    // TypeScript requires "types" to appear first in each conditional export object
     for (const entry of Object.values(pkg.exports)) {
-      expect(Object.keys(entry)[0]).toBe('types');
-      for (const target of Object.values(entry)) {
-        expect(existsSync(resolve(REPO_ROOT, target))).toBe(true);
+      for (const condition of [entry.import, entry.require]) {
+        expect(Object.keys(condition)[0]).toBe('types');
+        for (const target of Object.values(condition)) {
+          expect(existsSync(resolve(REPO_ROOT, target))).toBe(true);
+        }
       }
     }
   });
@@ -134,7 +237,7 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(licenseText).toContain('Permission is hereby granted, free of charge');
   });
 
-  // -------- TypeScript declaration files --------
+  // -------- Rolled-up TypeScript declaration files --------
 
   const ALL_PRESET_SYMBOLS = [
     'basicPreset',
@@ -156,19 +259,167 @@ describe('npm package metadata, exports, and declarations', () => {
   test.each([
     [
       'dist/index.d.ts',
-      ['tinyMarkdown', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
+      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
     ],
     [
-      'dist/presets/index.d.ts',
-      ALL_PRESET_SYMBOLS,
+      'dist/index.d.cts',
+      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
     ],
-  ])('%s exists and declares expected public exports', (relPath, expectedSymbols) => {
+    ['dist/presets.d.ts', ALL_PRESET_SYMBOLS],
+    ['dist/presets.d.cts', ALL_PRESET_SYMBOLS],
+  ])('%s is self-contained, rolled up, and declares expected public exports', (relPath, expectedSymbols) => {
     const absPath = resolve(REPO_ROOT, relPath);
     expect(existsSync(absPath)).toBe(true);
     const content = readFileSync(absPath, 'utf8');
+
     for (const symbol of expectedSymbols) {
       expect(content).toContain(symbol);
     }
+
+    // Zero relative imports/re-exports and zero dangling declaration sourcemaps
+    expect(content).not.toMatch(/^\s*(?:import|export)\b[^\n]*\bfrom\s+['"]\./m);
+    expect(content).not.toContain('sourceMappingURL=');
+
+    // Zero leaked internal symbols
+    for (const internalSymbol of [
+      'TABLES_ACTIVE',
+      'splitCells',
+      'DELIMITER_CELL_REGEX',
+      'isEscaped',
+      'formatTitleAttr',
+    ]) {
+      expect(content).not.toContain(internalSymbol);
+    }
+  });
+
+  test('dist/ contains no dead .d.ts.map files or leaked internal declaration directories', () => {
+    const distFiles = listFilesRecursive(resolve(REPO_ROOT, 'dist'));
+    expect(distFiles.filter((f) => f.endsWith('.d.ts.map') || f.endsWith('.d.cts.map'))).toEqual([]);
+    expect(existsSync(resolve(REPO_ROOT, 'dist/internal'))).toBe(false);
+    expect(existsSync(resolve(REPO_ROOT, 'dist/modules'))).toBe(false);
+    expect(existsSync(resolve(REPO_ROOT, 'dist/presets'))).toBe(false);
+  });
+
+  test('dist/index.d.ts preserves polished JSDoc hover documentation', () => {
+    const dts = readFileSync(resolve(REPO_ROOT, 'dist/index.d.ts'), 'utf8');
+    expect(dts).not.toContain('fullSafe');
+    expect(dts).not.toContain('Subpattern breakdown');
+    expect(dts).toContain('@security **TRUSTED INPUT ONLY.**');
+    expect(dts).toContain('@deprecated Use `globalAttributes` instead.');
+    expect(dts).toContain('@param options');
+    expect(dts).toContain('@param url');
+    expect(dts).toContain('@returns');
+  });
+
+  // -------- Consumer TypeScript resolution tests (bundler, node16 ESM, node16 CJS) --------
+
+  test('consumer tsc --noEmit passes under moduleResolution: "bundler" with strict preset types', () => {
+    runConsumerTypecheck({
+      packageType: 'module',
+      compilerOptions: {
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+      },
+      filename: 'consumer.ts',
+      source: `
+        import {
+          tinyMarkdown,
+          basicPreset,
+          tables,
+          autolink,
+          htmlWhitelist,
+          tinyMarkdownGfmSafe,
+          type ParserInstance,
+          type Plugin,
+          type PluginInput,
+        } from 'tinymarkdown';
+        import {
+          tinyMarkdownBasic,
+          gfmSafePreset,
+        } from 'tinymarkdown/presets';
+
+        const p1: ParserInstance = tinyMarkdown([basicPreset, tables]);
+        const p2: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
+        const p3: ParserInstance = tinyMarkdown(autolink({ emails: true }), htmlWhitelist());
+        const readonlyPresets: readonly Plugin[] = basicPreset;
+        const nestedInput: PluginInput = [readonlyPresets, [tables]] as const;
+        const html: string = p1.render('hi') + p2('hi').html() + p3.render('hi') + tinyMarkdownGfmSafe('hi').html() + tinyMarkdownBasic('hi').html();
+        void nestedInput;
+        void html;
+
+        // @ts-expect-error presets from root must be strictly typed ParserInstance, not any
+        tinyMarkdownGfmSafe(12345);
+        // @ts-expect-error presets from subpath must be strictly typed ParserInstance, not any
+        tinyMarkdownBasic(12345);
+        // @ts-expect-error preset arrays must be readonly Plugin[]
+        basicPreset.push(tables);
+        // @ts-expect-error subpath preset arrays must be readonly Plugin[]
+        gfmSafePreset.push(tables);
+      `,
+    });
+  });
+
+  test('consumer tsc --noEmit passes under moduleResolution: "node16" (ESM)', () => {
+    runConsumerTypecheck({
+      packageType: 'module',
+      compilerOptions: {
+        module: 'Node16',
+        moduleResolution: 'Node16',
+      },
+      filename: 'consumer.ts',
+      source: `
+        import {
+          tinyMarkdown,
+          basicPreset,
+          tables,
+          tinyMarkdownGfmSafe,
+          type ParserInstance,
+        } from 'tinymarkdown';
+        import {
+          tinyMarkdownBasic,
+          gfmSafePreset,
+        } from 'tinymarkdown/presets';
+
+        const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
+        const out: string = md.render('hello') + tinyMarkdownGfmSafe('x').html() + tinyMarkdownBasic('y').html();
+        void out;
+
+        // @ts-expect-error strictly typed root preset
+        tinyMarkdownGfmSafe(12345);
+        // @ts-expect-error strictly typed subpath preset
+        tinyMarkdownBasic(12345);
+        // @ts-expect-error readonly preset array
+        gfmSafePreset.push(tables);
+      `,
+    });
+  });
+
+  test('consumer tsc --noEmit passes under moduleResolution: "node16" (CJS require)', () => {
+    runConsumerTypecheck({
+      packageType: 'commonjs',
+      compilerOptions: {
+        module: 'Node16',
+        moduleResolution: 'Node16',
+      },
+      filename: 'consumer.ts',
+      source: `
+        import tmd = require('tinymarkdown');
+        import presets = require('tinymarkdown/presets');
+
+        const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
+        const out: string = md.render('hello') + tmd.tinyMarkdownGfmSafe('x').html() + presets.tinyMarkdownBasic('y').html();
+        void out;
+
+        // @ts-expect-error strictly typed CJS root preset
+        tmd.tinyMarkdownGfmSafe(12345);
+        // @ts-expect-error strictly typed CJS subpath preset
+        presets.tinyMarkdownBasic(12345);
+        // @ts-expect-error readonly CJS root preset array
+        tmd.basicPreset.push(tmd.tables);
+        // @ts-expect-error readonly CJS subpath preset array
+        presets.gfmSafePreset.push(tmd.tables);
+      `,
+    });
   });
 
   // -------- Dual ESM / CJS consumer smoke tests --------
@@ -187,6 +438,7 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(typeof mod.links).toBe('object');
     expect(typeof mod.escapeHtml).toBe('function');
     expect(typeof mod.isSafeUrl).toBe('function');
+    expect(mod.TABLES_ACTIVE).toBeUndefined();
 
     const md = mod.tinyMarkdown(mod.bold, mod.italics, mod.links);
     expect(md('Hello **world** and *friend* [site](https://example.com)').html()).toBe(

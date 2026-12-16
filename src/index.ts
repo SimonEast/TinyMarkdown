@@ -7,7 +7,7 @@ export { tinyMarkdown } from './engine';
 export { codeBlocks } from './modules/codeBlocks';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
-export { tables, TABLES_ACTIVE } from './modules/tables';
+export { tables } from './modules/tables';
 export { headerlessTables } from './modules/headerlessTables';
 export { footnotes } from './modules/footnotes';
 export { headings } from './modules/headings';
@@ -56,6 +56,7 @@ export type {
   InlineHook,
   RenderHook,
   Plugin,
+  PluginInput,
   ParserResult,
   ParserInstance,
   ParseContext,

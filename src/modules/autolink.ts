@@ -95,28 +95,31 @@ function trimTrailing(raw: string): [string, string] {
  * - Reference-style links `[text][id]` → use `referenceLinks`
  * - Uncommon TLDs or filenames (`README.md`, `index.ts`) in `bareDomains` mode — intentionally ignored to prevent false positives
  *
- * Subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
- * - Phase-3 `rawUrlChar`: `[^\s\x00-\x1F<>"\x7F]` — excludes whitespace, ASCII control chars
- *   (including `\u001A` stash sentinels per SEC-08/Invariant #2), `<`, `>`, `"`, and DEL.
- * - Phase-3 `angleMatcher`: `<(https?://<rawUrlChar>+|(?:mailto:)?<email>)>` — matches
- *   angle-bracket autolinks before `BACKSLASH_ESCAPE_HOOK` (priority 20) so `\*` stays intact.
- * - Phase-5 `urlChar`: `(?:[^\s<>"'&]|&amp;)` — valid bare URL body char, allowing Phase-4-escaped
- *   `&amp;` while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
- * - `email`: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
- * - Bare `http(s)://`: `(?<![a-z0-9])https?:\/\/[a-z0-9\[]<urlChar>*` — requires a host char.
- * - Opt-in emails: `(?<![a-z0-9._%+-])(?:mailto:)?<email>` — negative lookbehind prevents O(N^2) retries.
- * - Opt-in bare domains: `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\.)+(?:<COMMON_TLDS>)(?![a-z0-9-]|\.[a-z0-9])(?::\d+)?(?:[/?#]<urlChar>*)?`
- *   — restricts to common TLDs, avoids email domains and unknown multi-label suffixes, and supports optional port/path.
- *
  * Example:
  * ```javascript
  * import { tinyMarkdown, autolink } from 'tinymarkdown';
  * const md = tinyMarkdown(autolink({ emails: true, bareDomains: true }));
  * md('Visit https://example.com or email hi@example.com').html();
  * ```
+ *
+ * @param options - Optional autolink configuration (`emails`, `bareDomains`, `bareUrls`)
+ * @returns Configured TinyMarkdown plugin
  */
 export function autolink(options: AutolinkOptions = {}): Plugin {
   const { emails = false, bareDomains = false, bareUrls = true } = options;
+
+  // Regex subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
+  // - Phase-3 `rawUrlChar`: `[^\s\x00-\x1F<>"\x7F]` — excludes whitespace, ASCII control chars
+  //   (including `\u001A` stash sentinels per SEC-08/Invariant #2), `<`, `>`, `"`, and DEL.
+  // - Phase-3 `angleMatcher`: `<(https?://<rawUrlChar>+|(?:mailto:)?<email>)>` — matches
+  //   angle-bracket autolinks before `BACKSLASH_ESCAPE_HOOK` (priority 20) so `\*` stays intact.
+  // - Phase-5 `urlChar`: `(?:[^\s<>"'&]|&amp;)` — valid bare URL body char, allowing Phase-4-escaped
+  //   `&amp;` while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
+  // - `email`: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
+  // - Bare `http(s)://`: `(?<![a-z0-9])https?:\/\/[a-z0-9\[]<urlChar>*` — requires a host char.
+  // - Opt-in emails: `(?<![a-z0-9._%+-])(?:mailto:)?<email>` — negative lookbehind prevents O(N^2) retries.
+  // - Opt-in bare domains: `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\.)+(?:<COMMON_TLDS>)(?![a-z0-9-]|\.[a-z0-9])(?::\d+)?(?:[/?#]<urlChar>*)?`
+  //   — restricts to common TLDs, avoids email domains and unknown multi-label suffixes, and supports optional port/path.
   const email = '[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}';
 
   // Phase-3 matcher for angle-bracket autolinks (`<https://...>`, `<mailto:...>`, `<user@domain>`)
