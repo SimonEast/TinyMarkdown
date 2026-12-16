@@ -5,33 +5,32 @@
 - **Last updated**: 2026-12-16
 
 ## Current Strategic Focus
-- **Wave 4 IN FLIGHT (`#59`, `#61`, `#62` in parallel; `#63` queued right behind)**:
-  - **`#59`**: CommonMark 0.31.2 Setext Headings & Blockquote Lazy Continuation (`+9–15` examples → targeting `~92–93%`).
-  - **`#61`**: Website polish (`index.html` — remove internal `build-stats.json` note, `"847 bytes gzipped"`, `KB` above `1.5 KB`, sync latest stats) + `scripts/dump-docs-stats.mjs` 7-preset update.
-  - **`#62`**: TypeScript & IDE integration audit (`dist/*.d.ts`, exported types, JSDoc hover docs, `bundler`/`node16` moduleResolution).
-  - **`#63`**: Release Workflow guide (`docs/RELEASE.md` + starter `CHANGELOG.md`).
+- **Wave 4 COMPLETE & MERGED (`#61`, `#63`, `#62` → `#64`, `#59`)**:
+  - **`#61`**: Website polish (`index.html`), `bytes`/`KB (> 1.5 KB)` sizing, and 7-preset `scripts/dump-docs-stats.mjs` (`PASS`, `ready-for-review`).
+  - **`#63`**: Release Workflow runbook (`docs/RELEASE.md` + starter `CHANGELOG.md`) (`PASS`, `ready-for-review`).
+  - **`#62` → `#64`**: TypeScript & IDE DX audit + zero-dependency rolled-up `.d.ts`/`.d.cts` bundler (`scripts/bundle-dts.ts`), dual ESM/CJS `package.json` `exports`, `PluginInput` / `readonly Plugin[]` types, and JSDoc polish (`PASS`, `ready-for-review`).
+  - **`#59`**: CommonMark 0.31.2 Setext Headings (`27/27`, 100%) & Blockquote Lazy Continuation (`25/25`, 100%) — lifting `fullCommonMark` from `90.5%` to **`92.5%` (`603/652`)** (`PASS`, `ready-for-review`).
+  - **README & Website**: Added `https://simoneast.github.io/TinyMarkdown/` + live interactive demo link to `README.md`, updated `ui.test.ts` to compute formatted bundle sizes dynamically, and refreshed `demo/build-stats.json`, `tests/conformance/baseline.json`, `README.md`, and `index.html`.
+- **Shelved / Future Ideas**:
+  - `htmlBasic` (~800 B pragmatic 80/20 trusted-HTML option splitting out Type 1–7 CommonMark edge cases) — shelved for later pre-v1.0 bundle optimization consideration.
 - **Website Freshness Queue**:
-  - Standing rule recorded in `AGENTS.md`: code change → `README.md` update → schedule website (`index.html`) stats update (can lag slightly, always queued here).
-  - Currently queued: `#61` (in flight) + post-`#59` CommonMark parity refresh on `index.html`.
-- **Queued After Wave 4**:
-  - Any TypeScript/IDE DX fixes surfaced by `#62`.
-  - **`#53` Hardcore Pre-v1.0 Red Team Audit** (`Status: open`, `Review: gate` — once feature set stabilizes).
+  - Up to date (`index.html` refreshed post-`#59` with `92.5%` / `603 / 652` / `1,873` tests). Standing rule in `AGENTS.md`: code change → `README.md` update → queue website (`index.html`) stats update here.
+- **Next Recommended Move**:
+  - **`#53` Hardcore Pre-v1.0 Red Team Audit** (`Status: open`, `Review: gate` — XSS, ReDoS, sentinel isolation, and edge-case fuzzing before v1.0 launch).
 
 ## Active Queue (Multi-Request Checklist)
-- `#1`–`#43` `[x]` Waves 1–7 + Wave 3 (`#57`, `#58`, `#60`) verified `PASS`, merged separately, pushed (`bb6e1d2`)
-- `#44 [Q]` `[x]` Explained why `htmlUnrestricted` is `1.88 KB` gzip (7 CommonMark HTML block types + ~60 block tag names + inline raw HTML + sentinel stashing & fence isolation)
-- `#45 [Task]` `[x]` Cleaned up 7 merged worktrees via non-destructive archive + `git worktree prune`
-- `#46 [Task]` `[x]` Recorded Website Freshness Queue & `bytes`/`KB (> 1.5 KB)` rules in `AGENTS.md`
-- `#47 [Task]` `[/]` `#61` Website polish (`index.html`) + `bytes`/`KB (> 1.5 KB)` formatting + `scripts/dump-docs-stats.mjs` 7-preset update
-- `#48 [Task]` `[/]` `#62` TypeScript & IDE integration audit (read-only audit subagent)
-- `#49 [Task]` `[/]` `#59` CommonMark 0.31.2 Setext Headings & Blockquote Lazy Continuation
-- `#50 [Task]` `[ ]` `#63` Release Workflow guide (`docs/RELEASE.md` + starter `CHANGELOG.md`) — launching right after `#62` finishes
+- `#1`–`#46` `[x]` Waves 1–7, Wave 3, `htmlUnrestricted` explanation, worktree cleanup, and `AGENTS.md` freshness/sizing rules
+- `#47` `[x]` `#61` Website polish (`index.html`) + `bytes`/`KB (> 1.5 KB)` formatting + `scripts/dump-docs-stats.mjs` 7-preset update
+- `#48` `[x]` `#62` TypeScript & IDE integration audit + `#64` fix ticket (`.d.ts`/`.d.cts` rollup, dual ESM/CJS `exports`, `PluginInput`, JSDoc)
+- `#49` `[x]` `#59` CommonMark 0.31.2 Setext Headings & Blockquote Lazy Continuation (`92.5%` parity)
+- `#50` `[x]` `#63` Release Workflow guide (`docs/RELEASE.md` + starter `CHANGELOG.md`)
+- `#51` `[x]` Added `https://simoneast.github.io/TinyMarkdown/` + live interactive demo link to `README.md`
 
 ## Pending CEO Decisions / `ready-for-review`
-- `#49`, `#54`, `#55`, `#56`, `#57`, `#58`, `#60` are `ready-for-review` on `main`.
+- `#49`, `#54`, `#55`, `#56`, `#57`, `#58`, `#59`, `#60`, `#61`, `#63`, `#64` are `ready-for-review` on `main`.
 
 ## Deferred Cleanup Queue
-- Empty (all 7 previous merged worktrees archived and pruned!). Note: archived folders live in `$HOME/work/.old-wt-merged/` (local VM only).
+- Empty (all Wave 4 merged worktrees archived to `$HOME/work/.old-wt-merged/` and pruned).
 
 ## Rolling Handoff Note
-- Cleaned up 7 merged worktrees, updated `AGENTS.md` with website freshness queue + `bytes`/`KB (> 1.5 KB)` rules, created `#61`, `#62`, `#63`, and launched `#59`, `#61`, and `#62` in parallel.
+- Wave 4 (`#61`, `#63`, `#64`, `#59`) verified `PASS`, merged separately onto `main`, stats/README/website refreshed (`1,873/1,873` tests, `99.43%` line / `95.38%` branch / `100%` func coverage, Core Engine `847 B` gzip, CommonMark `603/652 = 92.5%`), and pushed. Ready for `#53` Red Team Audit next.

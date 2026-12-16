@@ -4,9 +4,9 @@
   "totalExamples": 652,
   "profiles": {
     "standard": {
-      "passed": 430,
-      "failed": 222,
-      "passRate": "66.0%",
+      "passed": 439,
+      "failed": 213,
+      "passRate": "67.3%",
       "sections": {
         "Tabs": {
           "passed": 4,
@@ -39,9 +39,9 @@
           "passRate": "94.4%"
         },
         "Setext headings": {
-          "passed": 22,
+          "passed": 25,
           "total": 27,
-          "passRate": "81.5%"
+          "passRate": "92.6%"
         },
         "Indented code blocks": {
           "passed": 3,
@@ -74,9 +74,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 16,
+          "passed": 22,
           "total": 25,
-          "passRate": "64.0%"
+          "passRate": "88.0%"
         },
         "List items": {
           "passed": 29,
@@ -166,10 +166,7 @@
         48,
         61,
         69,
-        82,
         85,
-        93,
-        96,
         100,
         107,
         110,
@@ -231,13 +228,7 @@
         211,
         225,
         231,
-        232,
-        233,
         236,
-        238,
-        247,
-        250,
-        251,
         252,
         253,
         254,
@@ -365,9 +356,9 @@
       ]
     },
     "fullSafe": {
-      "passed": 473,
-      "failed": 179,
-      "passRate": "72.5%",
+      "passed": 486,
+      "failed": 166,
+      "passRate": "74.5%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -400,9 +391,9 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 22,
+          "passed": 27,
           "total": 27,
-          "passRate": "81.5%"
+          "passRate": "100.0%"
         },
         "Indented code blocks": {
           "passed": 12,
@@ -435,14 +426,14 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 19,
+          "passed": 25,
           "total": 25,
-          "passRate": "76.0%"
+          "passRate": "100.0%"
         },
         "List items": {
-          "passed": 29,
+          "passed": 31,
           "total": 48,
-          "passRate": "60.4%"
+          "passRate": "64.6%"
         },
         "Lists": {
           "passed": 20,
@@ -519,11 +510,6 @@
         41,
         46,
         61,
-        82,
-        85,
-        87,
-        93,
-        96,
         148,
         149,
         150,
@@ -568,12 +554,6 @@
         201,
         202,
         206,
-        232,
-        233,
-        238,
-        247,
-        250,
-        251,
         254,
         263,
         264,
@@ -584,8 +564,6 @@
         278,
         279,
         280,
-        281,
-        282,
         286,
         287,
         288,
@@ -683,9 +661,9 @@
       ]
     },
     "fullCommonMark": {
-      "passed": 590,
-      "failed": 62,
-      "passRate": "90.5%",
+      "passed": 603,
+      "failed": 49,
+      "passRate": "92.5%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -718,9 +696,9 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 22,
+          "passed": 27,
           "total": 27,
-          "passRate": "81.5%"
+          "passRate": "100.0%"
         },
         "Indented code blocks": {
           "passed": 12,
@@ -753,14 +731,14 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 19,
+          "passed": 25,
           "total": 25,
-          "passRate": "76.0%"
+          "passRate": "100.0%"
         },
         "List items": {
-          "passed": 31,
+          "passed": 33,
           "total": 48,
-          "passRate": "64.6%"
+          "passRate": "68.8%"
         },
         "Lists": {
           "passed": 22,
@@ -826,19 +804,8 @@
         33,
         34,
         61,
-        82,
-        85,
-        87,
-        93,
-        96,
         202,
         206,
-        232,
-        233,
-        238,
-        247,
-        250,
-        251,
         254,
         263,
         264,
@@ -847,8 +814,6 @@
         273,
         274,
         278,
-        281,
-        282,
         286,
         287,
         288,
@@ -884,9 +849,9 @@
       ]
     },
     "commonmark": {
-      "passed": 579,
-      "failed": 73,
-      "passRate": "88.8%",
+      "passed": 588,
+      "failed": 64,
+      "passRate": "90.2%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -919,9 +884,9 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 24,
+          "passed": 27,
           "total": 27,
-          "passRate": "88.9%"
+          "passRate": "100.0%"
         },
         "Indented code blocks": {
           "passed": 12,
@@ -954,9 +919,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 19,
+          "passed": 25,
           "total": 25,
-          "passRate": "76.0%"
+          "passRate": "100.0%"
         },
         "List items": {
           "passed": 33,
@@ -1035,17 +1000,8 @@
         40,
         41,
         61,
-        82,
-        93,
-        96,
         202,
         206,
-        232,
-        233,
-        238,
-        247,
-        250,
-        251,
         254,
         263,
         264,
@@ -1096,9 +1052,9 @@
       ]
     },
     "commonmarkWithFullEntities": {
-      "passed": 588,
-      "failed": 64,
-      "passRate": "90.2%",
+      "passed": 597,
+      "failed": 55,
+      "passRate": "91.6%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -1131,9 +1087,9 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 24,
+          "passed": 27,
           "total": 27,
-          "passRate": "88.9%"
+          "passRate": "100.0%"
         },
         "Indented code blocks": {
           "passed": 12,
@@ -1166,9 +1122,9 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 19,
+          "passed": 25,
           "total": 25,
-          "passRate": "76.0%"
+          "passRate": "100.0%"
         },
         "List items": {
           "passed": 33,
@@ -1239,17 +1195,8 @@
         33,
         34,
         61,
-        82,
-        93,
-        96,
         202,
         206,
-        232,
-        233,
-        238,
-        247,
-        250,
-        251,
         254,
         263,
         264,

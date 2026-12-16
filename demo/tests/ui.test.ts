@@ -341,7 +341,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const bundleSummaryText = await page.$eval('#bundle-summary-body', (el) => el.textContent ?? '');
     expect(bundleSummaryText).toContain('847 bytes');
     expect(bundleSummaryText).toContain('all 7 presets combined, pre-tree-shaking');
-    expect(bundleSummaryText).toContain('23.69 KB');
+    expect(bundleSummaryText).toContain(`${(buildStats.bundles.full.gzipBytes / 1024).toFixed(2)} KB`);
     expect(bundleSummaryText).not.toMatch(/\d\s+B\b/);
 
     const moduleRowCount = await page.$$eval('#module-sizes-body tr', (rows) => rows.length);
@@ -350,7 +350,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const moduleSizesText = await page.$eval('#module-sizes-body', (el) => el.textContent ?? '');
     expect(moduleSizesText).toContain('1,254 bytes');
     expect(moduleSizesText).toContain('1.51 KB');
-    expect(moduleSizesText).toContain('1.88 KB');
+    expect(moduleSizesText).toContain(`${(buildStats.modules.htmlUnrestricted.gzipBytes / 1024).toFixed(2)} KB`);
     expect(moduleSizesText).toContain('10.87 KB');
     expect(moduleSizesText).not.toMatch(/\d\s+B\b/);
 
