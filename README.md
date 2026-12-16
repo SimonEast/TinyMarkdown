@@ -283,6 +283,8 @@ npm run conformance    # Run CommonMark 0.31.2 spec tests
 npm run docs:stats     # Dump Markdown/JSON bundle & parity tables
 ```
 
+See [`docs/RELEASE.md`](docs/RELEASE.md) for the release, versioning, and npm/GitHub Pages publishing workflow.
+
 ## License
 
 MIT
