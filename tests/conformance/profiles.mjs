@@ -24,6 +24,7 @@ const {
   bold,
   italics,
   emphasis,
+  autolink,
   tables,
   indentedCodeBlocks,
   footnotes,
@@ -36,10 +37,11 @@ const {
  * Conformance profiles keyed by CLI name.
  *
  * - `standard`: Default `tinyMarkdownStandard` preset (safe, minimal CommonMark core using lightweight `bold` + `italics`).
- * - `fullSafe`: `standardPreset` + safe opt-in modules (`tables`, `indentedCodeBlocks`,
- *   `footnotes`, `headerlessTables`, `htmlWhitelist()`).
+ * - `fullSafe`: `standardPreset` + safe opt-in modules (`autolink({ emails: true, bareUrls: false })`,
+ *   `tables`, `indentedCodeBlocks`, `footnotes`, `headerlessTables`, `htmlWhitelist()`).
  * - `fullCommonMark`: `standardPreset` (with `emphasis` replacing `bold` + `italics`) + CommonMark-aligned
- *   opt-ins (`tables`, `indentedCodeBlocks`, `htmlUnrestricted`) for upper-bound spec parity measurement.
+ *   opt-ins (`autolink({ emails: true, bareUrls: false })`, `tables`, `indentedCodeBlocks`, `htmlUnrestricted`)
+ *   for upper-bound spec parity measurement.
  */
 export const PROFILES = {
   standard: {
@@ -50,10 +52,11 @@ export const PROFILES = {
   fullSafe: {
     name: 'fullSafe',
     description:
-      'standardPreset + tables, indentedCodeBlocks, footnotes, headerlessTables, htmlWhitelist()',
+      'standardPreset + autolink(angle), tables, indentedCodeBlocks, footnotes, headerlessTables, htmlWhitelist()',
     parse: (() => {
       const parser = tinyMarkdown(
         ...standardPreset,
+        autolink({ emails: true, bareUrls: false }),
         tables,
         indentedCodeBlocks,
         footnotes,
@@ -66,7 +69,7 @@ export const PROFILES = {
   fullCommonMark: {
     name: 'fullCommonMark',
     description:
-      'standardPreset (with emphasis) + tables, indentedCodeBlocks, htmlUnrestricted',
+      'standardPreset (with emphasis) + autolink(angle), tables, indentedCodeBlocks, htmlUnrestricted',
     parse: (() => {
       const baseWithoutRegexEmphasis = standardPreset.filter(
         (plugin) => plugin !== bold && plugin !== italics
@@ -74,6 +77,7 @@ export const PROFILES = {
       const parser = tinyMarkdown(
         ...baseWithoutRegexEmphasis,
         emphasis,
+        autolink({ emails: true, bareUrls: false }),
         tables,
         indentedCodeBlocks,
         htmlUnrestricted

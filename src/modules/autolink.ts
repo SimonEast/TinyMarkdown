@@ -5,10 +5,12 @@ import { escapeAttr, escapeHtml, isEscaped, isSafeUrl } from '../utils';
  * Options configuration for the autolink plugin.
  */
 export type AutolinkOptions = {
-  /** Link explicit `mailto:` URLs and raw email addresses (default: false) */
+  /** Link explicit `mailto:` URLs and email addresses (default: false) */
   emails?: boolean;
   /** Link bare domains with common TLDs without an explicit scheme (default: false) */
   bareDomains?: boolean;
+  /** Link bare `http://` / `https://` URLs (and bare emails when `emails: true`) without angle brackets (default: true) */
+  bareUrls?: boolean;
 };
 
 /**
@@ -19,6 +21,15 @@ export type AutolinkOptions = {
  * - |\u001A\d+\u001A: Matches a TinyMarkdown stashed sentinel token (inline code or whitelisted HTML).
  */
 const TAG_OR_SENTINEL_SPLIT = /(<[^>]+>|\u001A\d+\u001A)/;
+
+/**
+ * Characters percent-encoded in CommonMark §6.5 angle-bracket URI `href` attributes
+ * while remaining literal (HTML-escaped) in visible link text.
+ *
+ * Subpattern breakdown:
+ * - [\\[\]^`{|}]: Matches backslash, square brackets, caret, backtick, curly braces, and pipe.
+ */
+const URI_ENCODE_CHARS = /[\\[\]^`{|}]/g;
 
 /**
  * Common TLDs permitted when `bareDomains: true` is enabled.
@@ -65,15 +76,29 @@ function trimTrailing(raw: string): [string, string] {
 
 /**
  * Autolink plugin module.
- * Automatically converts `<https://...>` angle-bracket autolinks (in Phase 3 at priority 18,
- * preserving backslashes inside URLs per CommonMark §6.5) and bare `http://` / `https://` URLs
- * (in Phase 5 at priority 72) into clickable `<a>` elements, while skipping existing HTML tags,
- * anchor contents, and stashed sentinels (such as inline code).
+ * Automatically converts CommonMark §6.5 angle-bracket autolinks (in Phase 3 at priority 18,
+ * preserving backslashes inside URLs and enforcing `isSafeUrl()`) and optional bare `http://` /
+ * `https://` URLs, emails, and common-TLD domains (in Phase 5 at priority 72) into clickable `<a>`
+ * elements, while skipping existing HTML tags, anchor contents, and stashed sentinels (inline code).
+ *
+ * **Supported syntax:**
+ * - Angle-bracket URI autolinks (CommonMark §6.5): `<https://example.com>`, `<http://foo.bar/a?x=1&y=2>`, `<https://../>`
+ * - Angle-bracket email autolinks (when `emails: true`): `<user@example.com>`, `<mailto:user@example.com>`, `<MAILTO:FOO@BAR.BAZ>`
+ * - Bare `http://` / `https://` URLs (default `bareUrls: true`): `https://example.com`, with smart trailing punctuation & balanced parenthesis trimming
+ * - Bare email addresses & `mailto:` links (when `emails: true` and `bareUrls: true`): `user@example.com`, `mailto:user@example.com`
+ * - Bare domains with common TLDs (when `bareDomains: true`): `www.example.com`, `example.org/docs`
+ * - Backslash-escaped delimiters (`\<https://example.com>`) remain literal text (SEC-11)
+ *
+ * **Not supported:**
+ * - Arbitrary non-allowlisted URI schemes (`<irc://...>`, `<a+b+c:d>`, `<made-up-scheme://...>`, `<localhost:5001/foo>`, `<javascript:...>`, `<data:...>`, `<vbscript:...>`, `<file:...>`) — intentionally rejected by `isSafeUrl()` for XSS security
+ * - Inline Markdown links `[text](url)` → use `links`
+ * - Reference-style links `[text][id]` → use `referenceLinks`
+ * - Uncommon TLDs or filenames (`README.md`, `index.ts`) in `bareDomains` mode — intentionally ignored to prevent false positives
  *
  * Subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
  * - Phase-3 `rawUrlChar`: `[^\s\x00-\x1F<>"\x7F]` — excludes whitespace, ASCII control chars
  *   (including `\u001A` stash sentinels per SEC-08/Invariant #2), `<`, `>`, `"`, and DEL.
- * - Phase-3 `angleMatcher`: `<(https?://[a-z0-9\[]<rawUrlChar>*|(?:mailto:)?<email>)>` — matches
+ * - Phase-3 `angleMatcher`: `<(https?://<rawUrlChar>+|(?:mailto:)?<email>)>` — matches
  *   angle-bracket autolinks before `BACKSLASH_ESCAPE_HOOK` (priority 20) so `\*` stays intact.
  * - Phase-5 `urlChar`: `(?:[^\s<>"'&]|&amp;)` — valid bare URL body char, allowing Phase-4-escaped
  *   `&amp;` while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
@@ -91,30 +116,33 @@ function trimTrailing(raw: string): [string, string] {
  * ```
  */
 export function autolink(options: AutolinkOptions = {}): Plugin {
-  const { emails = false, bareDomains = false } = options;
+  const { emails = false, bareDomains = false, bareUrls = true } = options;
   const email = '[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}';
 
   // Phase-3 matcher for angle-bracket autolinks (`<https://...>`, `<mailto:...>`, `<user@domain>`)
   const rawUrlChar = '[^\\s\\x00-\\x1F<>"\\x7F]';
-  const rawSchemeUrl = `https?:\\/\\/[a-z0-9\\[]${rawUrlChar}*`;
+  const rawSchemeUrl = `https?:\\/\\/${rawUrlChar}+`;
   const angleMatcher = new RegExp(
     `<(${emails ? `${rawSchemeUrl}|(?:mailto:)?${email}` : rawSchemeUrl})>`,
     'gi'
   );
 
-  // Phase-5 matcher for bare URLs, optional emails, and optional bare domains
+  // Phase-5 matcher for bare URLs, optional bare emails, and optional bare domains
   const urlChar = '(?:[^\\s<>"\'&]|&amp;)';
   const schemeUrl = `https?:\\/\\/[a-z0-9\\[]${urlChar}*`;
-  const branches = [`(?<![a-z0-9])${schemeUrl}`];
-  if (emails) branches.push(`(?<![a-z0-9._%+-])(?:mailto:)?${email}`);
+  const branches: string[] = [];
+  if (bareUrls) {
+    branches.push(`(?<![a-z0-9])${schemeUrl}`);
+    if (emails) branches.push(`(?<![a-z0-9._%+-])(?:mailto:)?${email}`);
+  }
   if (bareDomains) {
     branches.push(
       `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\\.)+(?:${COMMON_TLDS})(?![a-z0-9-]|\\.[a-z0-9])(?::\\d+)?(?:[/?#]${urlChar}*)?`
     );
   }
-  const bareMatcher = new RegExp(branches.join('|'), 'gi');
+  const bareMatcher = branches.length > 0 ? new RegExp(branches.join('|'), 'gi') : null;
 
-  return [
+  const hooks: Plugin = [
     {
       phase: 'inline',
       priority: 18, // Phase 3: after inlineCode (10) & HTML plugins (15), before BACKSLASH_ESCAPE_HOOK (20)
@@ -134,16 +162,23 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
             return full;
           }
 
-          // Step 3: Validate protocol allowlist, percent-encode `\` per CommonMark §6.5,
+          // Step 3: Validate protocol allowlist, percent-encode RFC 3986 unsafe chars per CommonMark §6.5,
           // HTML-escape href & visible text, and stash the rendered anchor.
           const rawHref = /^(?:https?:|mailto:)/i.test(raw) ? raw : `mailto:${raw}`;
           if (!isSafeUrl(rawHref)) return full;
 
-          const safeHref = escapeAttr(escapeHtml(rawHref.replace(/\\/g, '%5C')));
+          const encodedHref = rawHref.replace(
+            URI_ENCODE_CHARS,
+            (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+          );
+          const safeHref = escapeAttr(escapeHtml(encodedHref));
           return context.stash(`<a href="${safeHref}">${escapeHtml(raw)}</a>`);
         }),
     },
-    {
+  ];
+
+  if (bareMatcher) {
+    hooks.push({
       phase: 'inline',
       priority: 72,
       transform: (text) => {
@@ -175,6 +210,8 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
           })
           .join('');
       },
-    },
-  ];
+    });
+  }
+
+  return hooks;
 }

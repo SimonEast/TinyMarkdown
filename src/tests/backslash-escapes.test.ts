@@ -157,7 +157,7 @@ describe('Backslash escapes — Block-phase modules', () => {
     ['taskLists: escaped checkbox bracket', tinyMarkdown(lists, taskLists), '- \\[x] Not a task', '<ul>\n<li>[x] Not a task</li>\n</ul>'],
     ['codeBlocks: escaped fence', tinyMarkdown(codeBlocks), '\\```\nnot code\n\\```', '<p>```\nnot code\n```</p>'],
     ['codeBlocks: backslashes inside fence stay literal', tinyMarkdown(codeBlocks), '```\n\\*literal\\*\n```', '<pre><code>\\*literal\\*\n</code></pre>'],
-    ['indentedCodeBlocks: backslashes inside indented code stay literal', tinyMarkdown(indentedCodeBlocks), '    \\*literal\\*', '<pre><code>\\*literal\\*</code></pre>'],
+    ['indentedCodeBlocks: backslashes inside indented code stay literal', tinyMarkdown(indentedCodeBlocks), '    \\*literal\\*', '<pre><code>\\*literal\\*\n</code></pre>'],
     ['footnotes: escaped footnote ref', tinyMarkdown(footnotes), 'Text\\[^1]\n\n[^1]: Note', '<p>Text[^1]</p>'],
   ])('%s', (_label, md, input, expected) => {
     expect(md(input).html()).toBe(expected);

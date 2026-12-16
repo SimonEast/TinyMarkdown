@@ -277,7 +277,7 @@ describe('referenceLinks plugin', () => {
     test('ignores 4-space indented definitions so indentedCodeBlocks handles them', () => {
       const mdIndented = tinyMarkdown(referenceLinks, indentedCodeBlocks);
       expect(mdIndented('    [foo]: /url "title"\n\n[foo]').html()).toBe(
-        '<pre><code>[foo]: /url "title"</code></pre>\n<p>[foo]</p>'
+        '<pre><code>[foo]: /url "title"\n</code></pre>\n<p>[foo]</p>'
       );
     });
 

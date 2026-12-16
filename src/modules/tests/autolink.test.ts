@@ -7,6 +7,7 @@ import { inlineCode } from '../inlineCode';
 import { codeBlocks } from '../codeBlocks';
 import { bold } from '../bold';
 import { htmlWhitelist } from '../htmlWhitelist';
+import { htmlUnrestricted } from '../htmlUnrestricted';
 
 describe('autolink plugin - default options', () => {
   const md = tinyMarkdown(autolink());
@@ -26,6 +27,16 @@ describe('autolink plugin - default options', () => {
       '<http://example.com/foo?x=1&y=2>',
       '<p><a href="http://example.com/foo?x=1&amp;y=2">http://example.com/foo?x=1&amp;y=2</a></p>',
     ],
+    // CommonMark §6.5: relative/dot host and RFC 3986 percent-encoding of `\`, `[`, `]`, `^`, `` ` ``, `{`, `|`, `}`
+    ['<https://../>', '<p><a href="https://../">https://../</a></p>'],
+    [
+      '<https://example.com/\\[\\>',
+      '<p><a href="https://example.com/%5C%5B%5C">https://example.com/\\[\\</a></p>',
+    ],
+    [
+      '<https://example.com/a^b{c}|d>',
+      '<p><a href="https://example.com/a%5Eb%7Bc%7D%7Cd">https://example.com/a^b{c}|d</a></p>',
+    ],
     ['HTTPS://EXAMPLE.COM', '<p><a href="HTTPS://EXAMPLE.COM">HTTPS://EXAMPLE.COM</a></p>'],
     [
       'http://localhost:3000/api',
@@ -37,6 +48,9 @@ describe('autolink plugin - default options', () => {
     ],
     ['Use https:// for TLS', '<p>Use https:// for TLS</p>'],
     ['Empty http://. here', '<p>Empty http://. here</p>'],
+    // Angle-bracket rejections (CommonMark §6.5)
+    ['<>', '<p>&lt;&gt;</p>'],
+    ['<foo.bar.baz>', '<p>&lt;foo.bar.baz&gt;</p>'],
   ])('auto-links explicit http/https URLs: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -103,8 +117,20 @@ describe('autolink plugin - emails option', () => {
       '<p><a href="mailto:user@example.com">mailto:user@example.com</a></p>',
     ],
     [
+      '<MAILTO:FOO@BAR.BAZ>',
+      '<p><a href="MAILTO:FOO@BAR.BAZ">MAILTO:FOO@BAR.BAZ</a></p>',
+    ],
+    [
       '<user@example.com>',
       '<p><a href="mailto:user@example.com">user@example.com</a></p>',
+    ],
+    [
+      '<foo+special@Bar.baz-bar0.com>',
+      '<p><a href="mailto:foo+special@Bar.baz-bar0.com">foo+special@Bar.baz-bar0.com</a></p>',
+    ],
+    [
+      '<foo\\+@bar.example.com>',
+      '<p>&lt;foo+@bar.example.com&gt;</p>',
     ],
     [
       '(user@example.com).',
@@ -112,6 +138,46 @@ describe('autolink plugin - emails option', () => {
     ],
     ['Not @example.com or user@ or user@localhost', '<p>Not @example.com or user@ or user@localhost</p>'],
   ])('handles emails when enabled: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});
+
+describe('autolink plugin - CommonMark angle-bracket only mode (bareUrls: false)', () => {
+  const md = tinyMarkdown(autolink({ emails: true, bareUrls: false }));
+
+  test.each([
+    ['<http://foo.bar.baz>', '<p><a href="http://foo.bar.baz">http://foo.bar.baz</a></p>'],
+    [
+      '<https://foo.bar.baz/test?q=hello&id=22&boolean>',
+      '<p><a href="https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean">https://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean</a></p>',
+    ],
+    ['<MAILTO:FOO@BAR.BAZ>', '<p><a href="MAILTO:FOO@BAR.BAZ">MAILTO:FOO@BAR.BAZ</a></p>'],
+    ['<https://../>', '<p><a href="https://../">https://../</a></p>'],
+    [
+      '<https://example.com/\\[\\>',
+      '<p><a href="https://example.com/%5C%5B%5C">https://example.com/\\[\\</a></p>',
+    ],
+    [
+      '<foo@bar.example.com>',
+      '<p><a href="mailto:foo@bar.example.com">foo@bar.example.com</a></p>',
+    ],
+    [
+      '<foo+special@Bar.baz-bar0.com>',
+      '<p><a href="mailto:foo+special@Bar.baz-bar0.com">foo+special@Bar.baz-bar0.com</a></p>',
+    ],
+    // Bare URLs, bare emails, and spaced angle brackets remain plain text
+    ['https://example.com', '<p>https://example.com</p>'],
+    ['foo@bar.example.com', '<p>foo@bar.example.com</p>'],
+    ['< https://foo.bar >', '<p>&lt; https://foo.bar &gt;</p>'],
+    ['<https://foo.bar/baz bim>', '<p>&lt;https://foo.bar/baz bim&gt;</p>'],
+    // Non-allowlisted schemes rejected for security
+    ['<irc://foo.bar:2233/baz>', '<p>&lt;irc://foo.bar:2233/baz&gt;</p>'],
+    ['<a+b+c:d>', '<p>&lt;a+b+c:d&gt;</p>'],
+    ['<javascript:alert(1)>', '<p>&lt;javascript:alert(1)&gt;</p>'],
+    // Backslash escape preserved (SEC-11)
+    ['\\<https://example.com>', '<p>&lt;https://example.com&gt;</p>'],
+    ['\\\\<https://example.com>', '<p>\\<a href="https://example.com">https://example.com</a></p>'],
+  ])('CommonMark §6.5 angle-bracket autolink: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
 });
@@ -201,20 +267,48 @@ describe('autolink plugin - combined options & non-interference', () => {
   ])('never double-links or mangles existing elements: %s', (input, expected) => {
     expect(fullMd(input).html()).toBe(expected);
   });
+
+  test('coexists cleanly with htmlUnrestricted without swallowing angle-bracket autolinks', () => {
+    const md = tinyMarkdown(inlineCode, htmlUnrestricted, autolink({ emails: true, bareUrls: false }));
+    expect(md('<https://example.com> and <foo@bar.example.com> and <span>ok</span>').html()).toBe(
+      '<p><a href="https://example.com">https://example.com</a> and <a href="mailto:foo@bar.example.com">foo@bar.example.com</a> and <span>ok</span></p>'
+    );
+  });
 });
 
 describe('autolink plugin - security (XSS & dangerous schemes)', () => {
   const md = tinyMarkdown(autolink({ emails: true, bareDomains: true }));
+  const mdStrict = tinyMarkdown(inlineCode, htmlWhitelist(), autolink({ emails: true, bareUrls: false }));
 
   test.each([
     ['javascript:alert(1)', '<p>javascript:alert(1)</p>'],
     ['<javascript:alert(1)>', '<p>&lt;javascript:alert(1)&gt;</p>'],
+    ['<JAVASCRIPT:alert(1)>', '<p>&lt;JAVASCRIPT:alert(1)&gt;</p>'],
     ['JAVASCRIPT:alert(1)', '<p>JAVASCRIPT:alert(1)</p>'],
     ['data:text/html,<script>alert(1)</script>', '<p>data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;</p>'],
+    ['<data:text/html,<script>alert(1)</script>>', '<p>&lt;data:text/html,&lt;script&gt;alert(1)&lt;/script&gt;&gt;</p>'],
     ['vbscript:msgbox(1)', '<p>vbscript:msgbox(1)</p>'],
+    ['<vbscript:msgbox(1)>', '<p>&lt;vbscript:msgbox(1)&gt;</p>'],
     ['file:///etc/passwd', '<p>file:///etc/passwd</p>'],
+    ['<file:///etc/passwd>', '<p>&lt;file:///etc/passwd&gt;</p>'],
   ])('never auto-links dangerous schemes: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
+  });
+
+  test.each([
+    ['embedded space', '<https://example.com/a b>', '<p>&lt;https://example.com/a b&gt;</p>'],
+    ['embedded tab', '<https://example.com/a\tb>', '<p>&lt;https://example.com/a\tb&gt;</p>'],
+    ['embedded NUL control char', '<https://example.com/a\x00b>', '<p>&lt;https://example.com/a\x00b&gt;</p>'],
+    ['embedded DEL control char', '<https://example.com/a\x7Fb>', '<p>&lt;https://example.com/a\x7Fb&gt;</p>'],
+    ['nested angle bracket', '<https://example.com/<script>>', '<p>&lt;https://example.com/&lt;script&gt;&gt;</p>'],
+    ['double quote attribute breakout', '<https://example.com/"onclick="alert(1)>', '<p>&lt;https://example.com/"onclick="alert(1)&gt;</p>'],
+    ['inline code sentinel inside angle autolink (SEC-08)', '<https://example.com/`code`>', '<p>&lt;https://example.com/<code>code</code>&gt;</p>'],
+    ['escaped angle autolink (SEC-11)', '\\<https://example.com>', '<p>&lt;https://example.com&gt;</p>'],
+    ['escaped email autolink (SEC-11)', '\\<user@example.com>', '<p>&lt;user@example.com&gt;</p>'],
+  ])('rejects unsafe angle-bracket payloads (%s)', (_label, input, expected) => {
+    const out = mdStrict(input).html();
+    expect(out).toBe(expected);
+    expect(out).not.toContain('\u001A');
   });
 
   test('prevents attribute breakout and HTML injection in URLs', () => {
@@ -241,6 +335,8 @@ describe('autolink plugin - ReDoS resistance', () => {
     ['repeated dot-separated labels', 'a.'.repeat(20000) + 'invalid'],
     ['many trailing parens after URL', 'https://example.com/' + ')'.repeat(20000)],
     ['many unclosed anchor tags', '<a>'.repeat(5000) + 'https://example.com'],
+    ['long unclosed angle-bracket URI', '<https://' + 'a'.repeat(50000)],
+    ['long unclosed angle-bracket email', '<' + 'a.'.repeat(10000) + '@' + 'b.'.repeat(10000)],
   ])('completes in linear time on %s', (_, payload) => {
     const start = performance.now();
     const out = md(payload).html();
