@@ -5,32 +5,24 @@
 - **Last updated**: 2026-12-16
 
 ## Current Strategic Focus
-- **Wave 4 COMPLETE & MERGED (`#61`, `#63`, `#62` → `#64`, `#59`)**:
-  - **`#61`**: Website polish (`index.html`), `bytes`/`KB (> 1.5 KB)` sizing, and 7-preset `scripts/dump-docs-stats.mjs` (`PASS`, `ready-for-review`).
-  - **`#63`**: Release Workflow runbook (`docs/RELEASE.md` + starter `CHANGELOG.md`) (`PASS`, `ready-for-review`).
-  - **`#62` → `#64`**: TypeScript & IDE DX audit + zero-dependency rolled-up `.d.ts`/`.d.cts` bundler (`scripts/bundle-dts.ts`), dual ESM/CJS `package.json` `exports`, `PluginInput` / `readonly Plugin[]` types, and JSDoc polish (`PASS`, `ready-for-review`).
-  - **`#59`**: CommonMark 0.31.2 Setext Headings (`27/27`, 100%) & Blockquote Lazy Continuation (`25/25`, 100%) — lifting `fullCommonMark` from `90.5%` to **`92.5%` (`603/652`)** (`PASS`, `ready-for-review`).
-  - **README & Website**: Added `https://simoneast.github.io/TinyMarkdown/` + live interactive demo link to `README.md`, updated `ui.test.ts` to compute formatted bundle sizes dynamically, and refreshed `demo/build-stats.json`, `tests/conformance/baseline.json`, `README.md`, and `index.html`.
+- **Ticket `#53` — Hardcore Pre-v1.0 Red Team Security, Fuzzing & Edge-Case Audit (`Status: ready-for-review`, `Review: gate`, branch `agent/t53-red-team-fixes`)**:
+  - Completed 4-agent parallel Red Team campaign (Cross-Library Breakouts + Chromium mXSS, Pipeline Chaining & Sentinels, URL/Whitelist Vitest Audit, ReDoS/Stack Overflow/10k Fuzzer).
+  - Synthesized 14 findings (2 Critical, 4 High, 4 Medium, 4 Low) into `.scratch/tinymarkdown/research/red-team-audit.md`, fixed all 14, added +395 permanent regression tests (`2,268/2,268` passing), updated `docs/SECURITY.md` (`SEC-13`–`SEC-22`) & `README.md`, and passed fresh `/verify-simon` on first pass.
+  - Awaiting CEO `"Approved"` to merge `agent/t53-red-team-fixes` into `main` and mark `#53` `Status: resolved`.
 - **Shelved / Future Ideas**:
-  - `htmlBasic` (~800 B pragmatic 80/20 trusted-HTML option splitting out Type 1–7 CommonMark edge cases) — shelved for later pre-v1.0 bundle optimization consideration.
+  - `htmlBasic` (~800 bytes pragmatic 80/20 trusted-HTML option) — shelved for later pre-v1.0 bundle optimization consideration.
 - **Website Freshness Queue**:
-  - Up to date (`index.html` refreshed post-`#59` with `92.5%` / `603 / 652` / `1,873` tests). Standing rule in `AGENTS.md`: code change → `README.md` update → queue website (`index.html`) stats update here.
-- **Next Recommended Move**:
-  - **`#53` Hardcore Pre-v1.0 Red Team Audit** (`Status: open`, `Review: gate` — XSS, ReDoS, sentinel isolation, and edge-case fuzzing before v1.0 launch).
+  - **[QUEUED]** Refresh `index.html` stats after `#53` merges into `main` (Core Engine `926 bytes` gzipped, `2,268` tests across `35` files, `fullSafe` `487 / 652` [74.7%]).
 
 ## Active Queue (Multi-Request Checklist)
-- `#1`–`#46` `[x]` Waves 1–7, Wave 3, `htmlUnrestricted` explanation, worktree cleanup, and `AGENTS.md` freshness/sizing rules
-- `#47` `[x]` `#61` Website polish (`index.html`) + `bytes`/`KB (> 1.5 KB)` formatting + `scripts/dump-docs-stats.mjs` 7-preset update
-- `#48` `[x]` `#62` TypeScript & IDE integration audit + `#64` fix ticket (`.d.ts`/`.d.cts` rollup, dual ESM/CJS `exports`, `PluginInput`, JSDoc)
-- `#49` `[x]` `#59` CommonMark 0.31.2 Setext Headings & Blockquote Lazy Continuation (`92.5%` parity)
-- `#50` `[x]` `#63` Release Workflow guide (`docs/RELEASE.md` + starter `CHANGELOG.md`)
-- `#51` `[x]` Added `https://simoneast.github.io/TinyMarkdown/` + live interactive demo link to `README.md`
+- `#1`–`#51` `[x]` Waves 1–4 complete, pushed (`b021ddd`), and all 12 tickets (`#49`, `#54`–`#64`) marked `Status: resolved` (`7014a59`)
+- `#52 [Task]` `[x]` `#53` Parallel 4-agent Red Team audit + cross-library security breakout corpus + all 14 fixes + fresh `/verify-simon` `PASS` → pushed to `agent/t53-red-team-fixes` (`ready-for-review`)
 
 ## Pending CEO Decisions / `ready-for-review`
-- `#49`, `#54`, `#55`, `#56`, `#57`, `#58`, `#59`, `#60`, `#61`, `#63`, `#64` are `ready-for-review` on `main`.
+- **Ticket `#53`** (`Review: gate`, branch `agent/t53-red-team-fixes`) — awaiting `"Approved"` to merge into `main` (includes two deliberate security-default hardenings: `htmlWhitelist` removes `id`/`class` from default global attributes [opt-in via `globalAttributes`], and `isSafeUrl()` rejects protocol-relative `//` & backslash-authority URLs).
 
 ## Deferred Cleanup Queue
-- Empty (all Wave 4 merged worktrees archived to `$HOME/work/.old-wt-merged/` and pruned).
+- After `#53` merges: archive `/home/spark/work/TinyMarkdown-t53-111946` + `git worktree prune`, and delete merged remote branch `agent/t53-red-team-fixes`.
 
 ## Rolling Handoff Note
-- Wave 4 (`#61`, `#63`, `#64`, `#59`) verified `PASS`, merged separately onto `main`, stats/README/website refreshed (`1,873/1,873` tests, `99.43%` line / `95.38%` branch / `100%` func coverage, Core Engine `847 B` gzip, CommonMark `603/652 = 92.5%`), and pushed. Ready for `#53` Red Team Audit next.
+- Ticket `#53` passed fresh `/verify-simon` (`2,268/2,268` tests, Core Engine `926 bytes` gzipped, 0 conformance regressions) and is pushed to `agent/t53-red-team-fixes` awaiting CEO `"Approved"`. Upon approval: mark `#53` `Status: resolved`, merge `agent/t53-red-team-fixes` into `main`, refresh `index.html` stats, and push `main`.
