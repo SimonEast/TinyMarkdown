@@ -5,26 +5,33 @@
 - **Last updated**: 2026-12-16
 
 ## Current Strategic Focus
-1. **Immediate Focus (a)**: Review and close out the 9 `ready-for-review` tickets (`#22`–`#30`) with CEO approval.
-2. **Immediate Focus (c)**: Audit bundle size, demo UI, and test coverage (including XSS/security posture) before adding new modules.
-3. **Nested Code Blocks Audit**: Audit nested fenced code blocks (e.g., 3-backtick inside 4-backtick, backticks inside tildes) and schedule/fix any bugs or quirks.
-4. **Conformance Suite Research**: Research importing external test suites (CommonMark, GFM, `markdown-it`, `marked`) to measure and triage parity gaps.
-5. **Deferred (`b`)**: Building the next batch of extra modules (classes, fences, attributes, tabs, code block titles/styles, plus potential autolink/typography/dash modules) comes *after* `(a)` and `(c)`.
+1. **Urgent Security Hardening (`#31`)**: Fix 3 confirmed live XSS bugs (`#24` footnotes fallback, `#26` htmlWhitelist entity-encoded protocol bypass & `<video poster>`, `#28` engine `\u001A` sentinel spoofing) + 1 ReDoS (`links.ts`/`images.ts`) + `#27` priority collision before closing `#24`, `#26`, `#27`, `#28`.
+2. **Immediate Focus (a)**: Close out clean `ready-for-review` tickets (`#22`, `#23`, `#25`, `#29`, `#30`) once CEO replies `"Approved"`; hold `#24`, `#26`, `#27`, `#28` until `#31` passes `/verify-simon`.
+3. **Nested Code Blocks Fixes (`#32`)**: Fix inline triple-backtick hijack, tab-indented fence bug, and blank-line preservation.
+4. **Immediate Focus (c) Cleanup (`#33`)**: Fix Linux Chrome path in `ui.test.ts`, update demo registry tests to all 17 modules, add `--check` + size budgets to `verify-size.mjs`, and close module XSS test gaps.
+5. **New CEO-Requested Modules (`#35`, `#36`)**: Implement `autolink` (safe protocols only) and `typography` (smart quotes, en/em-dashes, ellipsis).
+6. **Conformance Test Harness (`#34`)**: Ready to promote to `ready` once CEO confirms priority.
+7. **Deferred (`b`)**: Remaining extra modules (classes, fences, attributes, tabs, code block titles/styles) + v1 README/GitHub Pages/release workflow.
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[/]` Bootstrap `.agents/overseer/` (`goals.md`, `state.md`, `friction.md`) and document Git push policy in `AGENTS.md`
-- `#2 [Q]` `[ ]` Answer: Do we have features for auto-hyperlinking URLs, smart quotes / typography improvements, or en-dash/em-dash conversion?
-- `#3 [Task]` `[ ]` Immediate Focus (a): Review `ready-for-review` tickets `#22`–`#30` (security/XSS check, verification status, summary for CEO approval)
-- `#4 [Task]` `[ ]` Immediate Focus (c): Audit bundle size, demo UI, and test coverage
-- `#5 [Task]` `[ ]` Audit nested fenced code blocks (3-in-4 backticks, backticks-in-tildes, etc.) and create ticket(s) for any bugs/quirks
-- `#6 [Task]` `[ ]` Research importing external unit test suites (CommonMark, GFM, `markdown-it`, `marked`) for gap triage
-- `#7 [Task]` `[ ]` Adaptive retro (harvest friction & suggest any skill updates)
+- `#1 [Task]` `[x]` Bootstrap `.agents/overseer/` (`goals.md`, `state.md`, `friction.md`) and document Git push policy in `AGENTS.md` (`8fbcf3b`)
+- `#2 [Q]` `[x]` Answer: Do we have features for auto-hyperlinking URLs, smart quotes / typography, or en/em-dashes? (Answered: none yet; confirmed absent from `src/modules/`, `#29`, `spec.md`)
+- `#3 [Task]` `[x]` Immediate Focus (a): Review `ready-for-review` tickets `#22`–`#30` (completed — 3 XSS + 1 ReDoS + priority collision logged in `#31`)
+- `#4 [Task]` `[x]` Immediate Focus (c): Audit bundle size, demo UI, and test coverage (completed — logged in `#33`)
+- `#5 [Task]` `[x]` Audit nested fenced code blocks (completed — logged in `#32`)
+- `#6 [Task]` `[x]` Research importing external unit test suites (CommonMark, GFM, `markdown-it`, `marked`, MultiMD, XSS) (completed — logged in `#34`)
+- `#7 [Task]` `[ ]` Execute `#31` (Urgent XSS/ReDoS security hardening) + fresh `/verify-simon`
+- `#8 [Task]` `[ ]` Execute `#32` (Nested code blocks fixes) & `#33` (Focus c demo/UI/size fixes)
+- `#9 [Task]` `[ ]` Execute `#35` (`autolink` module) & `#36` (`typography` module)
+- `#10 [Task]` `[x]` Adaptive retro (friction harvested to `friction.md`)
 
 ## Pending CEO Decisions / `ready-for-review`
-- Tickets `#22`–`#30` in `.scratch/tinymarkdown/issues/` are currently `ready-for-review` (summary pending Subagent #1 audit).
+- **Ready for `"Approved"` now (security-clean):** `#22`, `#23`, `#25`, `#29`, `#30` (note: pre-Overseer tickets lack a recorded `/verify-simon` brake).
+- **Hold until `#31` lands:** `#24`, `#26`, `#27`, `#28`.
+- **Ready to dispatch immediately on CEO go-ahead:** `#31` (Security), `#32` (Nested Code Blocks), `#33` (Focus c / Linux UI tests), `#35` (`autolink`), `#36` (`typography`), plus optional `#34` (Conformance runner).
 
 ## Deferred Cleanup Queue
 - *(empty)*
 
 ## Rolling Handoff Note
-- Bootstrapping Overseer files and dispatching initial parallel audit/research subagents for `#3`, `#4`, `#5`, and `#6`.
+- All bootstrap and audit/research work is complete and ticketed (`#31`–`#36`). Awaiting CEO approval on `#22`/`#23`/`#25`/`#29`/`#30` and go-ahead to dispatch implementation subagents starting with `#31` (Security), `#32` (Code Blocks), `#35` (`autolink`), and `#36` (`typography`).
