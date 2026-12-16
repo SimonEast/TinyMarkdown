@@ -4,6 +4,7 @@ import { headings } from '../modules/headings';
 import { bold } from '../modules/bold';
 import { italics } from '../modules/italics';
 import { links } from '../modules/links';
+import { referenceLinks } from '../modules/referenceLinks';
 import { inlineCode } from '../modules/inlineCode';
 import { lists } from '../modules/lists';
 import { codeBlocks } from '../modules/codeBlocks';
@@ -26,7 +27,8 @@ export const basicPreset: Plugin[] = [
 
 /**
  * Standard Markdown preset for articles, READMEs, and documentation.
- * Includes all basicPreset modules plus: lists, codeBlocks, blockquotes, images, hr, brs.
+ * Includes all basicPreset modules plus: lists, codeBlocks, blockquotes, images,
+ * referenceLinks, hr, brs.
  */
 export const standardPreset: Plugin[] = [
   ...basicPreset,
@@ -34,6 +36,7 @@ export const standardPreset: Plugin[] = [
   codeBlocks,
   blockquotes,
   images,
+  referenceLinks,
   hr,
   brs,
 ];

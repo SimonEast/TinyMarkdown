@@ -3,7 +3,9 @@ import { tinyMarkdown } from '../../engine';
 import { links } from '../links';
 import { images } from '../images';
 import { bold } from '../bold';
+import { italics } from '../italics';
 import { inlineCode } from '../inlineCode';
+import { htmlWhitelist } from '../htmlWhitelist';
 import { isSafeUrl, escapeAttr } from '../../utils';
 
 describe('isSafeUrl()', () => {
@@ -178,6 +180,24 @@ describe('images plugin', () => {
     expect(md('![Cat "quoted"](cat.png \'Title "quoted"\')').html()).toBe(
       '<p><img src="cat.png" alt="Cat &quot;quoted&quot;" title="Title &quot;quoted&quot;" /></p>'
     );
+  });
+
+  describe('plain-text alt extraction (CommonMark §6.4)', () => {
+    const mdFull = tinyMarkdown(images, links, bold, italics, inlineCode, htmlWhitelist());
+
+    test.each([
+      ['strips italics', '![foo *bar*](/url)', '<p><img src="/url" alt="foo bar" /></p>'],
+      ['strips bold and inline code', '![foo **bar** `baz`](/url)', '<p><img src="/url" alt="foo bar baz" /></p>'],
+      ['strips underscore italics', '![foo _bar_](/url)', '<p><img src="/url" alt="foo bar" /></p>'],
+      ['preserves snake_case underscores', '![my_file_name](/url)', '<p><img src="/url" alt="my_file_name" /></p>'],
+      ['preserves backslash-escaped asterisks', '![foo \\*bar\\*](/url)', '<p><img src="/url" alt="foo *bar*" /></p>'],
+      ['strips nested inline link', '![foo [bar](/url1)](/url2)', '<p><img src="/url2" alt="foo bar" /></p>'],
+      ['strips nested inline image', '![foo ![bar](/url1)](/url2)', '<p><img src="/url2" alt="foo bar" /></p>'],
+      ['strips whitelisted HTML tags', '![foo <b>bar</b>](/url)', '<p><img src="/url" alt="foo bar" /></p>'],
+      ['preserves HTML-escaped literal tags safely', '![`<script>x</script>`](/url)', '<p><img src="/url" alt="&lt;script&gt;x&lt;/script&gt;" /></p>'],
+    ])('%s', (_desc, input, expected) => {
+      expect(mdFull(input).html()).toBe(expected);
+    });
   });
 
   test.each([
