@@ -1,6 +1,76 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { createServer, type ViteDevServer } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Resolves an installed Chrome/Chromium executable across Linux, macOS, and Windows.
+ * Resolution order:
+ *   1. `process.env.CHROME_PATH` (explicit override)
+ *   2. Executables found on `process.env.PATH`
+ *   3. Standard platform install locations
+ */
+function findChromeExecutable(): string {
+  const envPath = process.env.CHROME_PATH?.trim();
+  if (envPath) {
+    if (fs.existsSync(envPath)) {
+      return envPath;
+    }
+    throw new Error(`CHROME_PATH is set to "${envPath}", but that file does not exist.`);
+  }
+
+  const isWin = process.platform === 'win32';
+  const binaryNames = isWin
+    ? ['chrome.exe', 'chromium.exe']
+    : ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
+
+  // Search PATH directories for a Chrome/Chromium binary
+  const pathDirs = (process.env.PATH ?? '').split(path.delimiter).filter(Boolean);
+  for (const dir of pathDirs) {
+    for (const bin of binaryNames) {
+      const candidate = path.join(dir, bin);
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
+    }
+  }
+
+  // Fallback to standard OS installation paths
+  const platformCandidates: string[] =
+    process.platform === 'darwin'
+      ? [
+          '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+          '/Applications/Chromium.app/Contents/MacOS/Chromium',
+          '/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary',
+        ]
+      : isWin
+        ? [
+            'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+            'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+            ...(process.env.LOCALAPPDATA
+              ? [path.join(process.env.LOCALAPPDATA, 'Google\\Chrome\\Application\\chrome.exe')]
+              : []),
+          ]
+        : [
+            '/usr/bin/google-chrome',
+            '/usr/bin/google-chrome-stable',
+            '/usr/bin/chromium',
+            '/usr/bin/chromium-browser',
+            '/snap/bin/chromium',
+          ];
+
+  for (const candidate of platformCandidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+  }
+
+  throw new Error(
+    `Could not find a Chrome or Chromium executable on ${process.platform}. ` +
+      'Install Chrome/Chromium or set the CHROME_PATH environment variable.'
+  );
+}
 
 describe('Demo Playground UI (Headless Browser)', () => {
   let server: ViteDevServer;
@@ -10,9 +80,9 @@ describe('Demo Playground UI (Headless Browser)', () => {
   let baseUrl: string;
 
   beforeAll(async () => {
-    // 1. Start Vite server on a dynamic open port to prevent port collisions
+    // 1. Start Vite server on a dynamic open port (dual-stack so both localhost and [::1] work)
     server = await createServer({
-      server: { port: 0 },
+      server: { port: 0, host: '::' },
     });
     await server.listen();
 
@@ -20,9 +90,9 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const port = typeof address === 'object' && address ? address.port : 5195;
     baseUrl = `http://localhost:${port}`;
 
-    // 2. Launch headless browser using system Google Chrome
+    // 2. Launch headless browser using auto-discovered Chrome/Chromium
     browser = await puppeteer.launch({
-      executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      executablePath: findChromeExecutable(),
       headless: true,
       args: ['--no-sandbox', '--disable-setuid-sandbox'],
     });
@@ -34,8 +104,17 @@ describe('Demo Playground UI (Headless Browser)', () => {
       pageErrors.push(err);
     });
 
-    // 3. Navigate to the demo app
-    await page.goto(baseUrl, { waitUntil: 'networkidle0' });
+    // 3. Navigate to the demo app (fall back to IPv6 loopback if managed browser policy blocks localhost)
+    try {
+      await page.goto(baseUrl, { waitUntil: 'networkidle0' });
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('ERR_BLOCKED_BY_ADMINISTRATOR')) {
+        baseUrl = `http://[::1]:${port}`;
+        await page.goto(baseUrl, { waitUntil: 'networkidle0' });
+      } else {
+        throw err;
+      }
+    }
   }, 25000);
 
   afterAll(async () => {

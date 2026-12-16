@@ -27,6 +27,7 @@
     "test": "vitest run --no-color",
     "test:ui": "vitest run demo/tests/ui.test.ts --no-color",
     "size": "node scripts/verify-size.mjs",
+    "size:check": "node scripts/verify-size.mjs --check",
     "list-issues": "list-issues"
   },
   "keywords": [

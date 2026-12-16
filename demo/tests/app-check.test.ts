@@ -12,7 +12,11 @@ import {
   links,
   images,
   brs,
+  tables,
+  headerlessTables,
+  footnotes,
   htmlWhitelist,
+  htmlUnrestricted,
   indentedCodeBlocks,
 } from '../../src/index';
 
@@ -30,8 +34,16 @@ describe('Check all samples and modules with inspector', () => {
     { name: 'hr', plugin: hr },
     { name: 'brs', plugin: brs },
     { name: 'indentedCodeBlocks', plugin: indentedCodeBlocks },
+    { name: 'tables', plugin: tables },
+    { name: 'headerlessTables', plugin: headerlessTables },
+    { name: 'footnotes', plugin: footnotes },
     { name: 'htmlWhitelist', plugin: htmlWhitelist() },
+    { name: 'htmlUnrestricted', plugin: htmlUnrestricted },
   ];
+
+  test('covers all 17 exported modules', () => {
+    expect(allModules).toHaveLength(17);
+  });
 
   test('inspector works on empty string', () => {
     const inspector = createInspectorParser(allModules);
@@ -46,6 +58,27 @@ describe('Check all samples and modules with inspector', () => {
     const sample = `# Heading\n\n- List 1\n  - List 2\n\n\`\`\`js\nconst x = 1;\n\`\`\`\n\n> Quote`;
     const res = inspector.parse(sample);
     expect(res.html).toContain('<h1>');
+    expect(res.snapshots.length).toBeGreaterThan(0);
+  });
+
+  test('inspector works with tables, headerless tables, and footnotes', () => {
+    const inspector = createInspectorParser(allModules);
+    const sample = [
+      '| Name | Value |',
+      '| --- | --- |',
+      '| Core | Tiny[^1] |',
+      '',
+      '| :--- | ---: |',
+      '| Status | Active |',
+      '',
+      '[^1]: Sub-kilobyte engine',
+    ].join('\n');
+
+    const res = inspector.parse(sample);
+    expect(res.html).toContain('<thead>');
+    expect(res.html).toContain('<td align="left">Status</td>');
+    expect(res.html).toContain('class="footnotes"');
+    expect(res.html).toContain('Sub-kilobyte engine');
     expect(res.snapshots.length).toBeGreaterThan(0);
   });
 });

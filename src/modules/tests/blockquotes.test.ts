@@ -93,3 +93,32 @@ describe('blockquotes integration with other plugins', () => {
     ]);
   });
 });
+
+describe('blockquotes XSS / HTML escaping', () => {
+  const md = tinyMarkdown(blockquotes);
+
+  test.each([
+    [
+      'Single-line blockquote escapes script tag',
+      '> <script>alert(1)</script>',
+      '<blockquote>\n<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>\n</blockquote>',
+    ],
+    [
+      'Blockquote escapes closing tag breakout attempt',
+      '> </blockquote><img src=x onerror="alert(1)">',
+      '<blockquote>\n<p>&lt;/blockquote&gt;&lt;img src=x onerror="alert(1)"&gt;</p>\n</blockquote>',
+    ],
+    [
+      'Nested blockquotes escape HTML payloads at each level',
+      '> <svg onload=alert(1)>\n>> <script>alert(2)</script>',
+      '<blockquote>\n<p>&lt;svg onload=alert(1)&gt;</p>\n<blockquote>\n<p>&lt;script&gt;alert(2)&lt;/script&gt;</p>\n</blockquote>\n</blockquote>',
+    ],
+    [
+      'Multi-paragraph blockquote escapes raw HTML across paragraphs',
+      '> <b>one</b>\n>\n> <iframe src="https://evil.example"></iframe>',
+      '<blockquote>\n<p>&lt;b&gt;one&lt;/b&gt;</p>\n<p>&lt;iframe src="https://evil.example"&gt;&lt;/iframe&gt;</p>\n</blockquote>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});

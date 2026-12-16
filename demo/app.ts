@@ -3,6 +3,14 @@ import { createInspectorParser, type IRSnapshot } from './inspector';
 import type { IRTuple } from '../src/types';
 import buildStatsRaw from './build-stats.json';
 
+type BuildStats = {
+  bundles?: { core?: { gzipBytes: number } };
+  modules?: Record<string, { gzipBytes: number }>;
+};
+
+const buildStats = buildStatsRaw as unknown as BuildStats;
+const CORE_GZIP_BYTES = buildStats?.bundles?.core?.gzipBytes ?? 728;
+
 const SAMPLES: Record<string, string> = {
   standard: `# TinyMarkdown Interactive Demo
 
@@ -26,7 +34,7 @@ console.log(md('[Docs](https://example.com)').html());
 
 Here is an unordered list with nesting:
 - Module Architecture
-  - Core Pipeline Engine (679 B min+gzip)
+  - Core Pipeline Engine (${CORE_GZIP_BYTES} B min+gzip)
   - Modular Block & Inline Hooks
 - Strict HTML5 compliance
   1. Correct parent li closure
@@ -295,15 +303,10 @@ function updateActiveStats() {
   }
 
   // Calculate estimated gzipped size
-  const stats = (buildStatsRaw as unknown as {
-    bundles?: { core?: { gzipBytes: number } };
-    modules?: Record<string, { gzipBytes: number }>;
-  });
-  const coreGzip = stats?.bundles?.core?.gzipBytes ?? 679;
-  let totalGzip = coreGzip;
+  let totalGzip = CORE_GZIP_BYTES;
 
   for (const modId of activeModules) {
-    const modGzip = stats?.modules?.[modId]?.gzipBytes ?? 200;
+    const modGzip = buildStats?.modules?.[modId]?.gzipBytes ?? 200;
     totalGzip += Math.round(modGzip * 0.65); // account for gzip deduplication across shared code
   }
 
@@ -644,6 +647,10 @@ function setupTheme() {
 }
 
 // Initial setup
+const coreSizeBadgeEl = document.getElementById('core-size-badge');
+if (coreSizeBadgeEl) {
+  coreSizeBadgeEl.textContent = `Core: ${CORE_GZIP_BYTES} B min+gzip`;
+}
 initModulesUI();
 setupPresets();
 setupDropdowns();

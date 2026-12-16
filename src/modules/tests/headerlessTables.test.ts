@@ -153,3 +153,32 @@ describe('headerlessTables integration with inline formatting', () => {
     );
   });
 });
+
+describe('headerlessTables XSS / HTML escaping', () => {
+  const md = tinyMarkdown(tables, headerlessTables, links);
+
+  test.each([
+    [
+      'Pattern 1 delimiter-first cells escape script and event handler payloads',
+      '| :--- | ---: |\n| <script>alert(1)</script> | <img src=x onerror="alert(1)"> |',
+      '<table>\n<tbody>\n<tr>\n<td align="left">&lt;script&gt;alert(1)&lt;/script&gt;</td>\n<td align="right">&lt;img src=x onerror="alert(1)"&gt;</td>\n</tr>\n</tbody>\n</table>',
+    ],
+    [
+      'Pattern 2 empty-header cells escape closing td/table breakout attempt',
+      '| | |\n| --- | --- |\n| </td></table><script>alert(1)</script> | Safe |',
+      '<table>\n<tbody>\n<tr>\n<td>&lt;/td&gt;&lt;/table&gt;&lt;script&gt;alert(1)&lt;/script&gt;</td>\n<td>Safe</td>\n</tr>\n</tbody>\n</table>',
+    ],
+    [
+      'Compact headerless table without outer pipes escapes raw HTML',
+      '--- | ---\n<svg onload=alert(1)> | <b>raw</b>',
+      '<table>\n<tbody>\n<tr>\n<td>&lt;svg onload=alert(1)&gt;</td>\n<td>&lt;b&gt;raw&lt;/b&gt;</td>\n</tr>\n</tbody>\n</table>',
+    ],
+    [
+      'Headerless table neutralizes javascript: links inside cells',
+      '| --- | --- |\n| Click | [XSS](javascript:alert(1)) |',
+      '<table>\n<tbody>\n<tr>\n<td>Click</td>\n<td>XSS</td>\n</tr>\n</tbody>\n</table>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+});
