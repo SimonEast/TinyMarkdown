@@ -13,13 +13,13 @@ Because the package sets `"sideEffects": false` and marks preset initializers as
 
 | Preset array | Ready-to-use parser | Best for | HTML policy | Min + Gzip *(tree-shaken)* |
 | :--- | :--- | :--- | :--- | :--- |
-| `basicPreset` | `tinyMarkdownBasic` | Chat, comments, notifications | Escaped (safe) | **2.50 KB** (2,558 B) |
-| `standardPreset` | `tinyMarkdownStandard` | Articles, docs, blogs | Escaped (safe) | **6.07 KB** (6,216 B) |
-| `qaPreset` | `tinyMarkdownQa` | Stack Overflow / Q&A / forums | `htmlWhitelist()` (safe) | **8.62 KB** (8,828 B) |
-| `gfmSafePreset` | `tinyMarkdownGfmSafe` | **GitHub Issues & Pull Requests**, untrusted user docs | `htmlWhitelist()` (safe) | **9.23 KB** (9,452 B) |
-| `gfmPreset` | `tinyMarkdownGfm` | Trusted GitHub READMEs & static sites | `htmlUnrestricted` *(trusted only)* | **9.67 KB** (9,901 B) |
-| `commonmarkPreset` | `tinyMarkdownCommonmark` | Spec-aligned CommonMark (without 11 KB entity table) | `htmlUnrestricted` *(trusted only)* | **9.06 KB** (9,282 B) |
-| `commonmarkWithFullEntitiesPreset` | `tinyMarkdownCommonmarkWithFullEntities` | Full CommonMark parity incl. §2.5 HTML5 entities | `htmlUnrestricted` *(trusted only)* | **20.30 KB** (20,783 B) |
+| `basicPreset` | `tinyMarkdownBasic` | Chat, comments, notifications | Escaped (safe) | **2.50 KB** |
+| `standardPreset` | `tinyMarkdownStandard` | Articles, docs, blogs | Escaped (safe) | **6.07 KB** |
+| `qaPreset` | `tinyMarkdownQa` | Stack Overflow / Q&A / forums | `htmlWhitelist()` (safe) | **8.62 KB** |
+| `gfmSafePreset` | `tinyMarkdownGfmSafe` | **GitHub Issues & Pull Requests**, untrusted user docs | `htmlWhitelist()` (safe) | **9.23 KB** |
+| `gfmPreset` | `tinyMarkdownGfm` | Trusted GitHub READMEs & static sites | `htmlUnrestricted` *(trusted only)* | **9.67 KB** |
+| `commonmarkPreset` | `tinyMarkdownCommonmark` | Spec-aligned CommonMark (without 11 KB entity table) | `htmlUnrestricted` *(trusted only)* | **9.06 KB** |
+| `commonmarkWithFullEntitiesPreset` | `tinyMarkdownCommonmarkWithFullEntities` | Full CommonMark parity incl. §2.5 HTML5 entities | `htmlUnrestricted` *(trusted only)* | **20.30 KB** |
 
 *Measured by bundling each single preset export with Vite + `terser` (3 passes) + gzip. Only `commonmarkWithFullEntitiesPreset` includes the ~11 KB `htmlEntities` table.*
 
@@ -118,7 +118,7 @@ const html = tinyMarkdownCommonmark('***Nested emphasis*** and <https://example.
 
 ### `commonmarkWithFullEntitiesPreset` / `tinyMarkdownCommonmarkWithFullEntities`
 
-Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML5 named entity decoding (`htmlEntities`, 2,125 named entities, ~11 KB gzip). Ideal for spec conformance comparisons and benchmarks; for production apps that don't need full HTML5 named entity decoding, prefer `commonmarkPreset`.
+Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML5 named entity decoding (`htmlEntities`, 2,125 named entities, ~11 KB gzipped). Ideal for spec conformance comparisons and benchmarks; for production apps that don't need full HTML5 named entity decoding, prefer `commonmarkPreset`.
 
 - **Modules:** `...commonmarkPreset`, `htmlEntities`
 - **HTML policy:** `htmlUnrestricted` *(trusted input only)*.

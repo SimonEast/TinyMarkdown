@@ -21,10 +21,25 @@ import { pathToFileURL } from 'node:url';
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 const NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
 const HIGH_COVERAGE_THRESHOLD = 80;
+const KB_THRESHOLD_BYTES = 1536; // 1.5 KB
 
 // ============================================================================
 // 1. Constants & Module Descriptions
 // ============================================================================
+
+/**
+ * Canonical ordering of all 7 tree-shakable presets exported from
+ * `src/presets/index.ts`, mapping short display keys to exported constant names.
+ */
+const PRESET_DEFINITIONS = [
+  { key: 'basic', constName: 'basicPreset' },
+  { key: 'standard', constName: 'standardPreset' },
+  { key: 'qa', constName: 'qaPreset' },
+  { key: 'gfmSafe', constName: 'gfmSafePreset' },
+  { key: 'gfm', constName: 'gfmPreset' },
+  { key: 'commonmark', constName: 'commonmarkPreset' },
+  { key: 'commonmarkWithFullEntities', constName: 'commonmarkWithFullEntitiesPreset' },
+];
 
 /**
  * Concise "What it adds" descriptions matching `README.md`'s Individual module
@@ -56,6 +71,8 @@ const MODULE_SUMMARIES = {
   lists: 'Ordered, unordered, nested, tight, and loose lists',
   htmlUnrestricted: 'Raw HTML blocks and inline tags (trusted input only)',
   referenceLinks: 'Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`)',
+  htmlEntities:
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities',
 };
 
 /**
@@ -66,7 +83,7 @@ const CONFORMANCE_PROFILE_ROWS = [
   {
     key: 'fullCommonMark',
     label:
-      '`standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`',
+      '`standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`, `htmlEntities`',
   },
   {
     key: 'fullSafe',
@@ -152,27 +169,37 @@ function readRequiredJson(relativePath, hint, repoRoot = REPO_ROOT) {
 }
 
 /**
- * Parses `basicPreset` and `standardPreset` module memberships directly from
- * `src/presets/index.ts`, expanding `...basicPreset` spreads automatically.
+ * Parses all 7 preset module memberships directly from `src/presets/index.ts`,
+ * recursively expanding array spreads (including internal helper arrays like
+ * `standardWithEmphasis`) and normalizing factory calls like `autolink()`.
  *
  * @param {string} source - Contents of `src/presets/index.ts`
- * @returns {{ basic: Set<string>, standard: Set<string> }}
+ * @returns {{
+ *   basic: Set<string>,
+ *   standard: Set<string>,
+ *   qa: Set<string>,
+ *   gfmSafe: Set<string>,
+ *   gfm: Set<string>,
+ *   commonmark: Set<string>,
+ *   commonmarkWithFullEntities: Set<string>,
+ * }}
  */
 export function parsePresetMemberships(source) {
-  /**
-   * Matches an exported preset array declaration:
-   * - export\s+const\s+<name>: Exported constant declaration for the target preset.
-   * - (?:\s*:\s*[^=]+)?: Optional TypeScript type annotation (e.g. `: Plugin[]`).
-   * - \s*=\s*\[([\s\S]*?)\]: Captures the array body between `[` and `]`.
-   */
-  const extractItems = (presetName) => {
+  // Step 1: Extract raw token lists for any named `const` or `export const` array.
+  const extractRawTokens = (arrayName) => {
+    /**
+     * Matches an exported or internal preset array declaration:
+     * - (?:export\s+)?const\s+<name>: Exported or module-local constant declaration.
+     * - (?:\s*:\s*[^=]+)?: Optional TypeScript type annotation (e.g. `: Plugin[]`).
+     * - \s*=\s*\[([\s\S]*?)\]: Captures the array body between `[` and `]`.
+     */
     const arrayRegex = new RegExp(
-      `export\\s+const\\s+${presetName}(?:\\s*:\\s*[^=]+)?\\s*=\\s*\\[([\\s\\S]*?)\\]`,
+      `(?:export\\s+)?const\\s+${arrayName}(?:\\s*:\\s*[^=]+)?\\s*=\\s*\\[([\\s\\S]*?)\\]`,
     );
     const match = source.match(arrayRegex);
     if (!match) return [];
 
-    // Strip line/block comments before splitting identifiers.
+    // Strip line/block comments (including `/*#__PURE__*/`) before splitting tokens.
     // Subpatterns:
     // - \/\/[^\n]*: Single-line `//` comment.
     // - \/\*[\s\S]*?\*\/: Multi-line `/* ... */` comment.
@@ -183,17 +210,39 @@ export function parsePresetMemberships(source) {
       .filter(Boolean);
   };
 
-  const basic = new Set(extractItems('basicPreset').filter((t) => !t.startsWith('...')));
-  const standard = new Set();
-  for (const token of extractItems('standardPreset')) {
-    if (token === '...basicPreset') {
-      for (const item of basic) standard.add(item);
-    } else if (!token.startsWith('...')) {
-      standard.add(token);
-    }
-  }
+  // Step 2: Recursively resolve spreads (with cycle guard) and strip `(...)` factory calls.
+  const cache = new Map();
+  const resolveArray = (arrayName, visiting = new Set()) => {
+    if (cache.has(arrayName)) return cache.get(arrayName);
+    if (visiting.has(arrayName)) return new Set();
 
-  return { basic, standard };
+    visiting.add(arrayName);
+    const resolved = new Set();
+
+    for (const token of extractRawTokens(arrayName)) {
+      if (token.startsWith('...')) {
+        const spreadTarget = token.slice(3).trim();
+        for (const item of resolveArray(spreadTarget, visiting)) {
+          resolved.add(item);
+        }
+      } else {
+        // Normalize plugin factory invocations (e.g. `autolink()` → `autolink`).
+        const normalized = token.replace(/\([\s\S]*\)$/, '').trim();
+        if (normalized) resolved.add(normalized);
+      }
+    }
+
+    visiting.delete(arrayName);
+    cache.set(arrayName, resolved);
+    return resolved;
+  };
+
+  // Step 3: Build the 7-preset membership map.
+  const memberships = {};
+  for (const { key, constName } of PRESET_DEFINITIONS) {
+    memberships[key] = resolveArray(constName);
+  }
+  return memberships;
 }
 
 /**
@@ -330,7 +379,7 @@ function refreshStats(options = {}) {
 }
 
 // ============================================================================
-// 4. Stats Aggregation
+// 4. Stats Aggregation & Size Formatting
 // ============================================================================
 
 /**
@@ -345,6 +394,21 @@ function formatInt(value) {
  */
 function formatKb(bytes) {
   return (bytes / 1024).toFixed(2);
+}
+
+/**
+ * Formats a byte count into a human-readable string:
+ * - `<= 1,536 bytes` (<= 1.5 KB): `X,XXX bytes` (never `B`)
+ * - `> 1,536 bytes` (> 1.5 KB): `X.XX KB` (2 decimal places)
+ *
+ * @param {number} bytes - Byte count
+ * @returns {string}
+ */
+export function formatSize(bytes) {
+  if (bytes > KB_THRESHOLD_BYTES) {
+    return `${formatKb(bytes)} KB`;
+  }
+  return `${formatInt(bytes)} bytes`;
 }
 
 /**
@@ -379,9 +443,9 @@ export function collectDocsStats(repoRoot = REPO_ROOT) {
   // Step 3: Build module rows sorted ascending by gzipped bytes (tie-break by id)
   const modules = Object.entries(buildStats.modules)
     .map(([id, stat]) => {
-      const presets = [];
-      if (presetSets.basic.has(id)) presets.push('basic');
-      if (presetSets.standard.has(id)) presets.push('standard');
+      const presets = PRESET_DEFINITIONS.filter(({ key }) => presetSets[key].has(id)).map(
+        ({ key }) => key,
+      );
 
       const summary =
         MODULE_SUMMARIES[id] ??
@@ -396,6 +460,7 @@ export function collectDocsStats(repoRoot = REPO_ROOT) {
         rawBytes: stat.rawBytes,
         gzipBytes: stat.gzipBytes,
         gzipKb: formatKb(stat.gzipBytes),
+        gzipFormatted: formatSize(stat.gzipBytes),
         presets,
         summary,
       };
@@ -456,6 +521,7 @@ export function collectDocsStats(repoRoot = REPO_ROOT) {
     updatedAt: buildStats.updatedAt,
     headline: {
       moduleCount: modules.length,
+      presetCount: PRESET_DEFINITIONS.length,
       coreGzipBytes: bundles.core.gzipBytes,
       coreGzipKb: bundles.core.gzipKb,
       presetsGzipBytes: bundles.presets.gzipBytes,
@@ -497,9 +563,10 @@ export function formatDocsStatsMarkdown(stats) {
     '## Headline metrics',
     '',
     `- **Modules:** ${headline.moduleCount} modules`,
-    `- **Core Engine:** **${formatInt(bundles.core.gzipBytes)} bytes** (${bundles.core.gzipKb} KB) minified + gzipped`,
-    `- **Presets Bundle:** **${formatInt(bundles.presets.gzipBytes)} bytes** (${bundles.presets.gzipKb} KB) minified + gzipped`,
-    `- **Full Library:** **${formatInt(bundles.full.gzipBytes)} bytes** (${bundles.full.gzipKb} KB) minified + gzipped`,
+    `- **Presets:** ${headline.presetCount} tree-shakable presets`,
+    `- **Core Engine:** **${formatSize(bundles.core.gzipBytes)}** minified + gzipped`,
+    `- **Presets Bundle:** **${formatSize(bundles.presets.gzipBytes)}** minified + gzipped (all ${headline.presetCount} presets combined, pre-tree-shaking)`,
+    `- **Full Library:** **${formatSize(bundles.full.gzipBytes)}** minified + gzipped`,
     `- **CommonMark ${conformance.version}:** **${conformance.profiles.fullCommonMark.passed} / ${conformance.totalExamples}** (${conformance.profiles.fullCommonMark.passRate}) with CommonMark modules enabled`,
     `- **Test suites:** ${headline.testFileCount} automated test files + ${conformance.totalExamples} CommonMark ${conformance.version} spec examples`,
     `- **Build stats updated:** \`${stats.updatedAt}\``,
@@ -510,9 +577,9 @@ export function formatDocsStatsMarkdown(stats) {
     '',
     '| Bundle | Minified | Min + Gzip |',
     '| :--- | :--- | :--- |',
-    `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatInt(bundles.core.rawBytes)} bytes | **${formatInt(bundles.core.gzipBytes)} bytes** (${bundles.core.gzipKb} KB) |`,
-    `| **Presets Bundle** (\`basicPreset\` + \`standardPreset\`) | ${formatInt(bundles.presets.rawBytes)} bytes | **${formatInt(bundles.presets.gzipBytes)} bytes** (${bundles.presets.gzipKb} KB) |`,
-    `| **Full Library** (all ${headline.moduleCount} modules) | ${formatInt(bundles.full.rawBytes)} bytes | **${formatInt(bundles.full.gzipBytes)} bytes** (${bundles.full.gzipKb} KB) |`,
+    `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatSize(bundles.core.rawBytes)} | **${formatSize(bundles.core.gzipBytes)}** |`,
+    `| **Presets Bundle** (all ${headline.presetCount} presets combined, pre-tree-shaking) | ${formatSize(bundles.presets.rawBytes)} | **${formatSize(bundles.presets.gzipBytes)}** |`,
+    `| **Full Library** (all ${headline.moduleCount} modules, incl. opt-in \`htmlEntities\`) | ${formatSize(bundles.full.rawBytes)} | **${formatSize(bundles.full.gzipBytes)}** |`,
     '',
     '<details>',
     '<summary>Individual module sizes (minified + gzipped)</summary>',
@@ -525,7 +592,7 @@ export function formatDocsStatsMarkdown(stats) {
     const presetsCell =
       mod.presets.length > 0 ? mod.presets.map((p) => `\`${p}\``).join(', ') : '—';
     lines.push(
-      `| \`${mod.id}\` | ${formatInt(mod.gzipBytes)} bytes | ${presetsCell} | ${mod.summary} |`,
+      `| \`${mod.id}\` | ${formatSize(mod.gzipBytes)} | ${presetsCell} | ${mod.summary} |`,
     );
   }
 

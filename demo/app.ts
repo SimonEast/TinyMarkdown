@@ -1,6 +1,6 @@
 import { getDiscoveredModules, type DiscoveredModule } from './modules-registry';
 import { createInspectorParser, type IRSnapshot } from './inspector';
-import { initShowcase } from './showcase';
+import { formatSize, initShowcase } from './showcase';
 import type { IRTuple } from '../src/types';
 import buildStatsRaw from './build-stats.json';
 
@@ -35,7 +35,7 @@ console.log(md('[Docs](https://example.com)').html());
 
 Here is an unordered list with nesting:
 - Module Architecture
-  - Core Pipeline Engine (${CORE_GZIP_BYTES} B min+gzip)
+  - Core Pipeline Engine (${formatSize(CORE_GZIP_BYTES)} gzipped)
   - Modular Block & Inline Hooks
 - Strict HTML5 compliance
   1. Correct parent li closure
@@ -146,14 +146,14 @@ Command | Description | Default
 --- | --- | ---
 build | Compiles production bundle | dist/
 test | Runs automated test suite | all
-size | Enforces strict size limits | 1 KB core
+size | Enforces strict size limits | 1,024 bytes core
 
 ### Headerless Tables (MultiMD Syntax)
 
 | :--- | ---: |
 | Engine | \`TinyMarkdown\` |
 | Status | **Active** |
-| Core Footprint | ${CORE_GZIP_BYTES} B gzip |`,
+| Core Footprint | ${formatSize(CORE_GZIP_BYTES)} gzipped |`,
 
   footnotes: `# Footnotes Demonstration
 
@@ -340,7 +340,7 @@ function initModulesUI() {
     if (mod.gzipBytes) {
       const sizeSpan = document.createElement('span');
       sizeSpan.className = 'badge-size';
-      sizeSpan.textContent = `${mod.gzipBytes} B`;
+      sizeSpan.textContent = formatSize(mod.gzipBytes);
       right.appendChild(sizeSpan);
     }
 
@@ -369,7 +369,7 @@ function updateActiveStats() {
   }
 
   if (activeSizeLabelEl) {
-    activeSizeLabelEl.textContent = `~${(totalGzip / 1024).toFixed(2)} KB gzip`;
+    activeSizeLabelEl.textContent = `~${formatSize(totalGzip)} gzipped`;
   }
 
   // Update preset button active state
@@ -516,7 +516,7 @@ function updateHeaderStats() {
   if (!headerStatsEl) return;
   if (currentTab === 'rendered' || currentTab === 'html') {
     const bytes = new Blob([lastHtml]).size;
-    headerStatsEl.textContent = `${bytes} bytes`;
+    headerStatsEl.textContent = formatSize(bytes);
   } else if (currentTab === 'ir') {
     headerStatsEl.textContent = `${lastTupleCount} tuples`;
   } else if (currentTab === 'pipeline') {
@@ -690,7 +690,7 @@ function setupTheme() {
 // Initial setup
 const coreSizeBadgeEl = document.getElementById('core-size-badge');
 if (coreSizeBadgeEl) {
-  coreSizeBadgeEl.textContent = `Core: ${CORE_GZIP_BYTES} B min+gzip`;
+  coreSizeBadgeEl.textContent = `Core: ${formatSize(CORE_GZIP_BYTES)} gzipped`;
 }
 initShowcase();
 initModulesUI();

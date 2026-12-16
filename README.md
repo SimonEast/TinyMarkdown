@@ -13,7 +13,7 @@ It's built to handle untrusted user input safely out of the box: raw HTML is esc
 - **847 bytes gzipped core** — Zero dependencies, works in JavaScript and TypeScript (ESM, CommonJS, and built-in types), and tree-shakes cleanly (`sideEffects: false`).
 - **Only ship what you use** — 24 small plugins for headings, lists, tables, footnotes, safe HTML, and more. You pay zero bytes for features you don't import.
 - **Safe by default** — Escapes raw HTML, blocks unsafe URLs, and avoids slow regex backtracking (see [`docs/SECURITY.md`](docs/SECURITY.md)).
-- **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`440 bytes` combined) for simple UIs, or swap in `emphasis` (`1.19 KB`) when you need nested formatting and stricter CommonMark rules.
+- **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`440 bytes` combined) for simple UIs, or swap in `emphasis` (`1,220 bytes`) when you need nested formatting and stricter CommonMark rules.
 - **MultiMarkdown extras** — Features outside standard Markdown (like headerless tables and footnotes) follow [MultiMarkdown](https://fletcherpenney.net/multimarkdown/) syntax.
 - **Thoroughly tested** — 1,819 automated tests (99.38% line, 95.57% branch, and 100% function coverage across `src/`) covering every module, adversarial XSS/obfuscation vectors, ReDoS guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
 
@@ -34,7 +34,7 @@ npm install tinymarkdown
 ```js
 import { tinyMarkdownBasic, tinyMarkdownGfmSafe } from 'tinymarkdown/presets';
 
-// Minimal chat/comment preset (2.50 KB gzip)
+// Minimal chat/comment preset (2.50 KB gzipped)
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
 
 // GitHub Issues & Pull Requests preset — tables, task lists, autolinks, and safe HTML allowlist
@@ -190,12 +190,12 @@ const md = tinyMarkdown(
 
 | Feature | TinyMarkdown | `marked` | `markdown-it` |
 | :--- | :--- | :--- | :--- |
-| **Size (minified + gzipped)** | **0.83 KB** core · **6.06 KB** presets · **23.31 KB** full *(11.80 KB without opt-in `htmlEntities`)* | ~12–14 KB | ~28–33 KB |
+| **Size (minified + gzipped)** | **847 bytes** core · **22.49 KB** all 7 presets · **23.69 KB** full *(incl. opt-in `htmlEntities`)* | ~12–14 KB | ~28–33 KB |
 | **Only bundle what you use** | **Yes** (24 individual plugins) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
 | **Dependencies** | **0** | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
 | **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | No (passes raw HTML through; needs DOMPurify) | Yes (`html: false` by default) |
 | **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:` in links, images, autolinks, and `htmlWhitelist`) | No (allows `javascript:` links; needs DOMPurify) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
-| **CommonMark 0.31.2 tests** | **85.0%** (with CommonMark modules enabled) | ~95%+ | ~100% |
+| **CommonMark 0.31.2 tests** | **90.5%** (with CommonMark modules enabled) | ~95%+ | ~100% |
 | **Best for** | Small client bundles, tight formatting control, untrusted user input | Fast full GFM rendering (pair with DOMPurify) | Full CommonMark support and a large plugin ecosystem |
 
 *TinyMarkdown sizes come directly from `npm run size` (`terser` + gzip). `marked` and `markdown-it` sizes are typical published minified + gzipped ranges.*
@@ -208,39 +208,39 @@ Measured with `npm run size` (`terser` minified + gzipped):
 
 | Bundle | Minified | Min + Gzip |
 | :--- | :--- | :--- |
-| **Core Engine** (`tinyMarkdown` + utils) | 1,643 bytes | **847 bytes** (0.83 KB) |
-| **Presets Bundle** (`basicPreset` + `standardPreset`) | 16,964 bytes | **6,206 bytes** (6.06 KB) |
-| **Full Library** (all 24 modules, incl. opt-in `htmlEntities`) | 56,012 bytes | **23,865 bytes** (23.31 KB) |
+| **Core Engine** (`tinyMarkdown` + utils) | 1.60 KB | **847 bytes** |
+| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | 52.90 KB | **22.49 KB** |
+| **Full Library** (all 24 modules, incl. opt-in `htmlEntities`) | 56.00 KB | **23.69 KB** |
 
 <details>
 <summary>Individual module sizes (minified + gzipped)</summary>
 
 | Module | Min + Gzip | Presets | What it adds |
 | :--- | :--- | :--- | :--- |
-| `strikethrough` | 174 bytes | — | `~~deleted~~` text |
-| `italics` | 199 bytes | `basic`, `standard` | Simple `*italic*` / `_italic_` |
-| `bold` | 241 bytes | `basic`, `standard` | Simple `**bold**` / `__bold__` |
-| `taskLists` | 247 bytes | — | `- [ ]` / `- [x]` checkboxes |
-| `brs` | 304 bytes | `standard` | Hard line breaks (two trailing spaces or `\`) |
-| `hr` | 315 bytes | `standard` | `---` / `***` / `___` horizontal rules |
-| `typography` | 410 bytes | — | Smart quotes, `--` en-dash, `---` em-dash, `...` |
-| `blockquotes` | 439 bytes | `standard` | Nested `>` blockquotes |
-| `inlineCode` | 457 bytes | `basic`, `standard` | `` `code` `` and `` ``code`` `` spans |
-| `headings` | 597 bytes | `basic`, `standard` | `# Headings` and underlined (`===` / `---`) headings |
-| `indentedCodeBlocks` | 646 bytes | — | 4-space indented code blocks |
+| `strikethrough` | 174 bytes | `qa`, `gfmSafe`, `gfm` | `~~deleted~~` text |
+| `italics` | 199 bytes | `basic`, `standard`, `qa` | Simple `*italic*` / `_italic_` |
+| `bold` | 241 bytes | `basic`, `standard`, `qa` | Simple `**bold**` / `__bold__` |
+| `taskLists` | 247 bytes | `gfmSafe`, `gfm` | `- [ ]` / `- [x]` checkboxes |
+| `brs` | 289 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Hard line breaks (two trailing spaces or `\`) |
+| `hr` | 315 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | `---` / `***` / `___` horizontal rules |
+| `typography` | 410 bytes | `qa` | Smart quotes, `--` en-dash, `---` em-dash, `...` |
+| `blockquotes` | 439 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Nested `>` blockquotes |
+| `inlineCode` | 457 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | `` `code` `` and `` ``code`` `` spans |
+| `indentedCodeBlocks` | 646 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | 4-space indented code blocks |
+| `headings` | 658 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | `# Headings` and underlined (`===` / `---`) headings |
 | `headerlessTables` | 712 bytes | — | MultiMarkdown tables without a header row |
-| `tables` | 768 bytes | — | GFM pipe tables with column alignment |
-| `codeBlocks` | 780 bytes | `standard` | Fenced ```` ``` ```` and `~~~` code blocks |
-| `links` | 886 bytes | `basic`, `standard` | Inline `[text](url "title")` links |
+| `tables` | 768 bytes | `qa`, `gfmSafe`, `gfm` | GFM pipe tables with column alignment |
+| `codeBlocks` | 780 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Fenced ```` ``` ```` and `~~~` code blocks |
+| `links` | 886 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `[text](url "title")` links |
 | `footnotes` | 962 bytes | — | MultiMarkdown `[^id]` footnotes |
-| `images` | 1,037 bytes | `standard` | Inline `![alt](src "title")` images |
-| `autolink` | 1,146 bytes | — | `<https://...>`, `<email>`, and bare URLs/domains |
-| `emphasis` | 1,220 bytes | — | Full CommonMark bold & italic nesting |
-| `htmlWhitelist` | 1,254 bytes | — | Allowlist for safe HTML tags and attributes |
-| `lists` | 1,544 bytes | `standard` | Ordered, unordered, nested, tight, and loose lists |
-| `htmlUnrestricted` | 1,717 bytes | — | Raw HTML blocks and inline tags (trusted input only) |
-| `referenceLinks` | 2,501 bytes | `standard` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
-| `htmlEntities` | 11,126 bytes | — | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
+| `images` | 1,037 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `![alt](src "title")` images |
+| `autolink` | 1,146 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | `<https://...>`, `<email>`, and bare URLs/domains |
+| `emphasis` | 1,220 bytes | `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Full CommonMark bold & italic nesting |
+| `htmlWhitelist` | 1,254 bytes | `qa`, `gfmSafe` | Allowlist for safe HTML tags and attributes |
+| `lists` | 1.51 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Ordered, unordered, nested, tight, and loose lists |
+| `htmlUnrestricted` | 1.88 KB | `gfm`, `commonmark`, `commonmarkWithFullEntities` | Raw HTML blocks and inline tags (trusted input only) |
+| `referenceLinks` | 2.44 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
+| `htmlEntities` | 10.87 KB | `commonmarkWithFullEntities` | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
 
 </details>
 
@@ -254,13 +254,13 @@ Tested against all **652** examples in `commonmark-spec@0.31.2` (`npm run confor
 
 | Modules enabled | Passing | Rate |
 | :--- | :--- | :--- |
-| `standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`, `htmlEntities` | **554 / 652** | **85.0%** |
-| `standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` *(XSS-safe)* | **443 / 652** | **67.9%** |
-| `tinyMarkdownStandard` *(minimal default preset)* | **397 / 652** | **60.9%** |
+| `standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`, `htmlEntities` | **590 / 652** | **90.5%** |
+| `standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` *(XSS-safe)* | **473 / 652** | **72.5%** |
+| `tinyMarkdownStandard` *(minimal default preset)* | **430 / 652** | **66.0%** |
 
 Smaller setups score lower by design — `tinyMarkdownStandard` intentionally leaves out raw HTML, indented code blocks, autolinks, and complex nested emphasis to stay tiny and safe.
 
-With the full CommonMark modules enabled, high-coverage areas include **ATX headings (100%)**, **Hard line breaks (100%)**, **HTML blocks (97.7%)**, **Fenced code blocks (96.6%)**, **Emphasis & strong emphasis (95.5%)**, **Backslash escapes (92.3%)**, **Indented code blocks (91.7%)**, **Images (86.4% / 90.9% in `tinyMarkdownStandard`)**, and **Lists (84.6%)**.
+With the full CommonMark modules enabled, **15 spec sections pass at 100%** (including **Emphasis and strong emphasis**, **HTML blocks**, **Fenced code blocks**, **Images**, **Raw HTML**, **ATX headings**, **Hard line breaks**, **Backslash escapes**, **Indented code blocks**, and **Paragraphs**), alongside **Thematic breaks (94.7%)**, **Link reference definitions (92.6%)**, **Code spans (90.9%)**, **Lists (84.6%)**, **Links (83.3%)**, **Entity and numeric character references (82.4%)**, and **Setext headings (81.5%)**.
 
 ---
 
