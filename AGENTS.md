@@ -18,15 +18,30 @@ It's OK to disagree. If you think I'm taking a suboptimal path that I might regr
 Additional agent skills are located in the parent folder at `../.agents/skills` - refer to these when relevant.
 
 ## Repo structure
-[todo: a brief outline of the repo's structure, including where to find the code, tests, and documentation]
+- `src/` — Core parser engine (`engine.ts`, `types.ts`, `utils.ts`, `index.ts`), modular plugins (`src/modules/*.ts` + `src/modules/tests/*.test.ts`), and presets (`src/presets/`).
+- `demo/` — Interactive web demo, module registry, IR inspector, and headless UI tests (`demo/tests/ui.test.ts`).
+- `scripts/` — Build/verification helpers (e.g. `verify-size.mjs`).
+- `docs/agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
+- `.scratch/tinymarkdown/` — Local issue tracker (`issues/`), specs (`spec.md`), wayfinder maps, prototypes, and research docs.
+- `.agents/overseer/` — Persistent Overseer state (`goals.md`, `state.md`, `friction.md`).
 
 ## Coding style
 Read [coding style.md](../.agents/coding style.md) before writing any code.
 
-## Core philosophy: Extreme minimalism
+## Core philosophy: Extreme minimalism & Security First
+- **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases.
 - **Keep it light**: Do NOT overengineer. Avoid speculative abstractions, unnecessary defensive gymnastics, and verbose procedural loops.
 - **Prefer clean functional primitives**: Use native array methods (`filter`, `map`, `flat`) over multi-line procedural code whenever it makes code shorter and clearer.
 - **Cut fat ruthlessly**: If the IR or data structure can represent the output directly, don't invent complex runtime state machines to transform it.
+
+## Git & Push Policy
+- **Merging to `main`**: Agents are permitted to merge verified changes into `main` and push **only after** a fresh `/verify-simon` subagent returns `PASS`.
+- **Review tiers**:
+  - `Review: auto` → transition to `Status: resolved`, merge to `main`, and push.
+  - `Review: batch` → merge to `main`, transition to `Status: ready-for-review`, and push.
+  - `Review: gate` → push to `agent/<slug>` and pause dependent tickets until the CEO replies `"Approved"`, then transition to `Status: resolved`, merge to `main`, and push.
+- **Never force-push `main`** without explicit, direct user authorization.
+- **Always push before reporting done**: Cloud VM changes are invisible to the user until pushed.
 
 ## Writing tests
 You MUST review [testing.md](../.agents/testing.md) when writing new tests.
@@ -48,4 +63,3 @@ Canonical triage roles and ticket states. See `docs/agents/triage-labels.md`.
 ### Domain docs
 
 Single-context layout. See `docs/agents/domain.md`.
-
