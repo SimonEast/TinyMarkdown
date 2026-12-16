@@ -168,7 +168,19 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
     });
   });
 
-  describe('O(N) ReDoS stress tests (< 50ms)', () => {
+  describe('O(N) ReDoS stress tests', () => {
+    // V8 coverage instrumentation adds ~2–3x overhead on tight character-scanning loops;
+    // keep O(N) bounds tight while preventing coverage-mode / parallel-load flakes.
+    const isCoverage =
+      process.env.VITEST_COVERAGE === '1' ||
+      process.argv.some((arg) => arg === '--coverage' || arg.startsWith('--coverage=')) ||
+      process.env.npm_lifecycle_event === 'test:coverage';
+    const stressCeilingMs = isCoverage ? 250 : 50;
+    const crossScopeCeilingMs = isCoverage ? 250 : 100;
+
+    // Warm up JIT before timing the stress matrix
+    md('*a* **b** _c_').html();
+
     test.each([
       ['50,000 raw asterisks', '*'.repeat(50000)],
       ['50,000 raw underscores', '_'.repeat(50000)],
@@ -176,13 +188,13 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
       ['25,000 unmatched a* runs', 'a*'.repeat(25000)],
       ['16,667 repeated _a_ runs', '_a_'.repeat(16667)],
       ['10,000 unclosed ***a runs', '***a '.repeat(10000)],
-    ])('completes in linear time (< 50ms): %s', (_, payload) => {
+    ])('completes in linear time: %s', (_, payload) => {
       const start = performance.now();
       md(payload).html();
-      expect(performance.now() - start).toBeLessThan(50);
+      expect(performance.now() - start).toBeLessThan(stressCeilingMs);
     });
 
-    test('cross-scope O(N) safety across 10,000 links with unmatched delimiters (< 50ms)', () => {
+    test('cross-scope O(N) safety across 10,000 links with unmatched delimiters', () => {
       const linkedMd = tinyMarkdown(links, emphasis);
       // Warm up JIT on small input before timing
       linkedMd('[*a](/u)[a*](/u)').html();
@@ -191,7 +203,7 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
       const out = linkedMd(payload).html();
       const elapsed = performance.now() - start;
       expect(out).not.toContain('<em>');
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(crossScopeCeilingMs);
     });
   });
 

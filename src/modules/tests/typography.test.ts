@@ -171,4 +171,12 @@ describe('typography module', () => {
       expect(md(input).html()).toBe(expected);
     });
   });
+
+  test.each([
+    ['escaped single hyphen followed by space', '\\- hello', '<p>- hello</p>'],
+    ['escaped single hyphen inside word', 'foo\\-bar', '<p>foo-bar</p>'],
+  ])('keeps %s literal without disturbing typography', (_, input, expected) => {
+    const md = tinyMarkdown(typography);
+    expect(md(input).html()).toBe(expected);
+  });
 });

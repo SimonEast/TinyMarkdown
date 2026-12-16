@@ -262,4 +262,43 @@ describe('footnotes integration with inline formatting and block plugins', () =>
 
     expect(resA2).toBe(resA);
   });
+
+  test.each([
+    [
+      'blank-line-separated space-indented continuation paragraph in definition',
+      'See note[^1].\n\n[^1]: First paragraph\n\n    Second indented paragraph',
+      '<p>See note<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+        '<section class="footnotes">\n<hr>\n<ol>\n' +
+        '<li id="fn-1">First paragraph\nSecond indented paragraph <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '</ol>\n</section>',
+    ],
+    [
+      'blank-line-separated tab-indented continuation paragraph in definition',
+      'See note[^t].\n\n[^t]: First line\n\n\tTab continuation',
+      '<p>See note<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+        '<section class="footnotes">\n<hr>\n<ol>\n' +
+        '<li id="fn-1">First line\nTab continuation <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '</ol>\n</section>',
+    ],
+    [
+      'paragraph line immediately before and after footnote definition in same block',
+      'Lead text[^1].\n[^1]: Inline block def\nTrailing paragraph line',
+      '<p>Lead text<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+        '<p>Trailing paragraph line</p>\n' +
+        '<section class="footnotes">\n<hr>\n<ol>\n' +
+        '<li id="fn-1">Inline block def <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '</ol>\n</section>',
+    ],
+    [
+      'footnote definition followed immediately by a heading block',
+      'Text[^1].\n\n[^1]: Note before heading\n\n# Next Section',
+      '<p>Text<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+        '<h1>Next Section</h1>\n' +
+        '<section class="footnotes">\n<hr>\n<ol>\n' +
+        '<li id="fn-1">Note before heading <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '</ol>\n</section>',
+    ],
+  ])('handles %s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
 });

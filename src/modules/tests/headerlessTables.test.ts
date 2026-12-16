@@ -181,4 +181,24 @@ describe('headerlessTables XSS / HTML escaping', () => {
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
+
+  test.each([
+    [
+      'leaves Pattern 2 with mismatched column count as paragraph',
+      '| | |\n| --- |\n| A |',
+      '<p>| | |\n| --- |\n| A |</p>',
+    ],
+    [
+      'leaves Pattern 2 with non-delimiter second row as paragraph',
+      '| | |\n| not | delim |',
+      '<p>| | |\n| not | delim |</p>',
+    ],
+    [
+      'pads ragged body rows with empty cells',
+      '| --- | --- |\n| OnlyOne |',
+      '<table>\n<tbody>\n<tr>\n<td>OnlyOne</td>\n<td></td>\n</tr>\n</tbody>\n</table>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
 });

@@ -184,5 +184,19 @@ describe('tinyMarkdown core engine', () => {
       const md = tinyMarkdown([blockHook, inlineHook, renderHook]);
       expect(md('Test message').html()).toBe('<p>Test message [from-block:block-data]</p><!-- rendered with block-data -->');
     });
+
+    test('Preserves explicit isRaw: false flag while still running inline processing', () => {
+      const explicitNonRawHook: BlockHook = {
+        phase: 'block',
+        priority: 10,
+        transform: (blocks) =>
+          blocks.map(([tag, text, attrs]) => [tag, text, attrs, false]),
+      };
+
+      const md = tinyMarkdown([explicitNonRawHook]);
+      const result = md('Hello <b>world</b>');
+      expect(result.html()).toBe('<p>Hello &lt;b&gt;world&lt;/b&gt;</p>');
+      expect(result.ir).toEqual([['p', 'Hello &lt;b&gt;world&lt;/b&gt;', undefined, false]]);
+    });
   });
 });

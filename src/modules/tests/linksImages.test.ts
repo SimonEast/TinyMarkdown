@@ -247,4 +247,34 @@ describe('combined links and images integration', () => {
       '<p><img src="cat.png" alt="&quot; onmouseover=&quot;alert(1)" /></p>'
     );
   });
+
+  test.each([
+    [
+      'rejects bare destination exceeding 32 nested parentheses',
+      '[deep](https://example.com/' + '('.repeat(33) + 'x' + ')'.repeat(33) + ')',
+      '<p>[deep](https://example.com/' + '('.repeat(33) + 'x' + ')'.repeat(33) + ')</p>',
+    ],
+    [
+      'rejects > 1 level of nested brackets in link label',
+      '[a [b [c]]](https://example.com)',
+      '<p>[a [b [c]]](https://example.com)</p>',
+    ],
+    [
+      'rejects unclosed or invalid angle-bracket destination',
+      '[a](<https://example.com/<bad>) [b](<https://example.com/no-close)',
+      '<p>[a](&lt;https://example.com/&lt;bad&gt;) [b](&lt;https://example.com/no-close)</p>',
+    ],
+    [
+      'rejects unbalanced opening paren in bare destination',
+      '[a](https://example.com/(unbalanced)',
+      '<p>[a](https://example.com/(unbalanced)</p>',
+    ],
+    [
+      'rejects unclosed title quote or trailing text after title',
+      '[a](https://example.com "unclosed) [b](https://example.com "ok" extra)',
+      '<p>[a](https://example.com "unclosed) [b](https://example.com "ok" extra)</p>',
+    ],
+  ])('inlineLinkParser edge case: %s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
 });
