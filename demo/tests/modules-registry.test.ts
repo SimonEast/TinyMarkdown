@@ -11,6 +11,7 @@ const EXPECTED_MODULE_IDS = [
   'lists',
   'hr',
   'links',
+  'autolink',
   'images',
   'brs',
   'indentedCodeBlocks',
@@ -22,7 +23,7 @@ const EXPECTED_MODULE_IDS = [
 ];
 
 describe('Demo Module Registry', () => {
-  test('dynamically discovers all 17 exported modules from src/index', () => {
+  test('dynamically discovers all 18 exported modules from src/index', () => {
     const modules = getDiscoveredModules();
     const ids = modules.map((m) => m.id);
 

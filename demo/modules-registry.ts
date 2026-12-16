@@ -24,6 +24,8 @@ const EXCLUDED_KEYS = new Set([
   'TABLES_ACTIVE',
 ]);
 
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
   bold: 'Bold',
@@ -34,6 +36,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   lists: 'Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
+  autolink: 'Autolink',
   images: 'Images',
   brs: 'Line Breaks',
   indentedCodeBlocks: 'Indented Code',
@@ -54,7 +57,7 @@ export function getDiscoveredModules(): DiscoveredModule[] {
     let plugin: Plugin | undefined;
     if (Array.isArray(value)) {
       plugin = value as Plugin;
-    } else if (typeof value === 'function' && key === 'htmlWhitelist') {
+    } else if (typeof value === 'function' && FACTORY_MODULES.has(key)) {
       plugin = (value as () => Plugin)();
     }
 

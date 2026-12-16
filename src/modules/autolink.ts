@@ -1,0 +1,143 @@
+import type { Plugin } from '../types';
+import { escapeAttr, isSafeUrl } from '../utils';
+
+/**
+ * Options configuration for the autolink plugin.
+ */
+export type AutolinkOptions = {
+  /** Link explicit `mailto:` URLs and raw email addresses (default: false) */
+  emails?: boolean;
+  /** Link bare domains with common TLDs without an explicit scheme (default: false) */
+  bareDomains?: boolean;
+};
+
+/**
+ * Splits text into alternating plain-text segments and protected HTML tags or sentinels.
+ *
+ * Subpattern breakdown:
+ * - (<[^>]+>): Matches any existing HTML tag (e.g. `<a ...>`, `</a>`, `<img ... />`, `<strong>`).
+ * - |\u001A\d+\u001A: Matches a TinyMarkdown stashed sentinel token (inline code or whitelisted HTML).
+ */
+const TAG_OR_SENTINEL_SPLIT = /(<[^>]+>|\u001A\d+\u001A)/;
+
+/**
+ * Common TLDs permitted when `bareDomains: true` is enabled.
+ * Strictly restricted so source/media filenames (`README.md`, `index.ts`, `archive.zip`, `clip.mov`)
+ * are never falsely hyperlinked.
+ */
+const COMMON_TLDS =
+  'com|org|net|edu|gov|io|co|dev|app|ai|me|uk|au|ca|de|fr|jp|nz|info|biz';
+
+/**
+ * Trims trailing sentence punctuation (`.`, `,`, `;`, `:`, `!`, `?`) and unmatched closing
+ * parentheses `)` from a matched URL while preserving balanced Wikipedia-style parentheses
+ * (e.g. `https://en.wikipedia.org/wiki/Foo_(bar)`) and trailing `&amp;` HTML entities.
+ * Runs in strict O(N) linear time.
+ */
+function trimTrailing(raw: string): [string, string] {
+  let end = raw.length;
+  let parens = 0;
+
+  // Step 1: Count net parenthesis balance once for O(N) trimming
+  for (let i = 0; i < end; i++) {
+    if (raw[i] === '(') parens++;
+    else if (raw[i] === ')') parens--;
+  }
+
+  // Step 2: Strip trailing sentence punctuation and unmatched ')'
+  while (end > 0) {
+    const ch = raw[end - 1];
+    if (ch === ')' && parens < 0) {
+      parens++;
+      end--;
+    } else if (
+      '.,:!?'.includes(ch) ||
+      (ch === ';' && !raw.endsWith('&amp;', end))
+    ) {
+      end--;
+    } else {
+      break;
+    }
+  }
+
+  return [raw.slice(0, end), raw.slice(end)];
+}
+
+/**
+ * Autolink plugin module.
+ * Automatically converts bare `http://` and `https://` URLs and `<https://...>` angle-bracket
+ * autolinks into clickable `<a>` elements, while skipping existing HTML tags, anchor contents,
+ * and stashed sentinels (such as inline code).
+ *
+ * Subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
+ * - urlChar: `(?:[^\s<>"'&]|&amp;)` — valid URL body char, allowing Phase-4-escaped `&amp;`
+ *   while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
+ * - email: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
+ * - Group 1 (`&lt;(...)&gt;`): Angle-bracket autolinks (escaped in Phase 4) for `http(s)://`
+ *   and (when `emails` is true) `mailto:` or bare email addresses.
+ * - Bare `http(s)://`: `(?<![a-z0-9])https?:\/\/[a-z0-9\[]<urlChar>*` — requires a host char.
+ * - Opt-in emails: `(?<![a-z0-9._%+-])(?:mailto:)?<email>` — negative lookbehind prevents O(N^2) retries.
+ * - Opt-in bare domains: `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\.)+(?:<COMMON_TLDS>)(?![a-z0-9-]|\.[a-z0-9])(?::\d+)?(?:[/?#]<urlChar>*)?`
+ *   — restricts to common TLDs, avoids email domains and unknown multi-label suffixes, and supports optional port/path.
+ *
+ * Example:
+ * ```javascript
+ * import { tinyMarkdown, autolink } from 'tinymarkdown';
+ * const md = tinyMarkdown(autolink({ emails: true, bareDomains: true }));
+ * md('Visit https://example.com or email hi@example.com').html();
+ * ```
+ */
+export function autolink(options: AutolinkOptions = {}): Plugin {
+  const { emails = false, bareDomains = false } = options;
+  const urlChar = '(?:[^\\s<>"\'&]|&amp;)';
+  const email = '[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}';
+  const schemeUrl = `https?:\\/\\/[a-z0-9\\[]${urlChar}*`;
+
+  const branches = [
+    `&lt;(${emails ? `${schemeUrl}|(?:mailto:)?${email}` : schemeUrl})&gt;`,
+    `(?<![a-z0-9])${schemeUrl}`,
+  ];
+  if (emails) branches.push(`(?<![a-z0-9._%+-])(?:mailto:)?${email}`);
+  if (bareDomains) {
+    branches.push(
+      `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\\.)+(?:${COMMON_TLDS})(?![a-z0-9-]|\\.[a-z0-9])(?::\\d+)?(?:[/?#]${urlChar}*)?`
+    );
+  }
+  const matcher = new RegExp(branches.join('|'), 'gi');
+
+  return [
+    {
+      phase: 'inline',
+      priority: 72,
+      transform: (text) => {
+        // Step 1: Split around existing HTML tags and stashed sentinels
+        let anchorDepth = 0;
+
+        // Step 2: Transform only plain-text segments outside <a>...</a> and tags
+        return text
+          .split(TAG_OR_SENTINEL_SPLIT)
+          .map((part, idx) => {
+            if (idx & 1) {
+              if (/^<a[\s>]/i.test(part) && !part.endsWith('/>')) anchorDepth++;
+              else if (/^<\/a[\s>]/i.test(part) && anchorDepth) anchorDepth--;
+              return part;
+            }
+            if (anchorDepth || !part) return part;
+
+            return part.replace(matcher, (full, angle?: string) => {
+              const [raw, tail] = angle ? [angle, ''] : trimTrailing(full);
+              const href = /^(?:https?:|mailto:)/i.test(raw)
+                ? raw
+                : emails && /^[^/?#]+@/.test(raw)
+                  ? `mailto:${raw}`
+                  : `https://${raw}`;
+              return isSafeUrl(href)
+                ? `<a href="${escapeAttr(href)}">${raw}</a>${tail}`
+                : full;
+            });
+          })
+          .join('');
+      },
+    },
+  ];
+}
