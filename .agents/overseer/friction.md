@@ -17,7 +17,7 @@ Track recurring subagent hurdles, `/verify-simon` failure patterns, missing docs
 ## Codebase Refactors
 - **[Fixed in `#32`]** `engine.ts` Phase 1 blank-line split collapsed blank lines inside fenced code blocks (now preserved via `context.raw`).
 - **[Fixed in `#33`]** Demo test drift (`modules-registry.test.ts` and `app-check.test.ts`).
-- **Repeated skip-over-protected-blocks regex patterns across modules** (e.g. `autolink`, `typography`, `htmlWhitelist`, inline formatting): Under investigation via `regexExceptWhen.js` audit (`#13`).
+- **Audited `regexExceptWhen.js` (skipped)**: Only `autolink.ts` and `typography.ts` currently skip protected spans via precompiled `.split()`. However, the audit noted that `bold.ts`, `italics.ts`, and `footnotes.ts` do not yet skip Phase-5 `<a>`/`<img>` tags (so `*`/`_`/`[^id]` inside an `href`/`alt` attribute can be matched). If we harden those modules, extract a tiny 4-line `TAG_OR_SENTINEL_SPLIT` / `mapOutside` helper in `src/utils.ts` (Rule of Three, ~0 B Core / -10 to +15 B Full).
 
 ## Proactive Initiative Calibration (`plenty` mode)
 - *(log CEO keep/discard feedback on proactive bonus work here)*

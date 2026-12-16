@@ -10,7 +10,7 @@
   - Wave 2: `#32` (Nested Code Blocks fixes), `#35` (`autolink` module with opt-in `emails` & common-TLD `bareDomains`), `#36` (`typography` module).
   - Wave 3: `#37` (341-test persistent HTML obfuscation suite + fixed `SEC-08` & `SEC-09`).
   - Wave 4: `#38` (Fenced code blocks inside blockquotes via minimal post-blockquote pass, +27 B Full gzip / +0 B Core).
-- **Current Investigation**: Auditing `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (and tests) for minimal reuse across TinyMarkdown modules that skip/exclude protected blocks during regex transforms.
+- **Completed Audit (`#13`)**: Audited `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (+ tests). Verdict: **Skip** incorporating `regexExceptWhen.js`; keep TinyMarkdown's sentinel stashing + precompiled `.split()`, and defer a tiny shared `mapOutside` / `TAG_OR_SENTINEL_SPLIT` helper until a 3rd Phase-5 module needs it (e.g., if hardening `bold`/`italics`/`footnotes` against matching inside `<a>`/`<img>` attributes).
 
 ## Active Queue (Multi-Request Checklist)
 - `#1 [Task]` `[x]` Bootstrap `.agents/overseer/` and `AGENTS.md` push policy (`8fbcf3b`)
@@ -25,8 +25,8 @@
 - `#10 [Task]` `[x]` Wave 3: `#37` (Unusual/obfuscated HTML tags persistent suite + `SEC-08`/`SEC-09` fixes) merged to `main` (`01092b3`)
 - `#11 [Task]` `[x]` Wave 4: `#38` (Fenced code blocks inside blockquotes, `#29` Point E) merged to `main` (`1f0e9d5`)
 - `#12 [Q]` `[x]` Multi-subagent Git workflow retro & friction analysis
-- `#13 [Task]` `[/]` Audit `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (+ tests) for minimal reuse in TinyMarkdown
-- `#14 [Task]` `[ ]` Adaptive retro & final sign-off
+- `#13 [Task]` `[x]` Audit `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (+ tests) for minimal reuse in TinyMarkdown
+- `#14 [Task]` `[x]` Adaptive retro & final sign-off
 
 ## Pending CEO Decisions / `ready-for-review`
 - `#22`–`#38` are all `ready-for-review` on `main` (all security issues from `#24`, `#26`, `#27`, `#28` fixed by `#31` & `#37`; `#31`–`#38` all verified with fresh `/verify-simon` `PASS`, 896/896 tests passing).
@@ -42,4 +42,4 @@
 - `git worktree remove /home/spark/work/TinyMarkdown-t38-044652 && git branch -d agent/t38-quoted-codeblocks`
 
 ## Rolling Handoff Note
-- Waves 1–4 (`#31`–`#38`) are all merged to `main`, verified (23/23 test files, 896/896 tests passing; Core 730 B gzip, Full 6,262 B gzip; CommonMark baseline refreshed), and pushed. Next: audit `regexExceptWhen.js` from Google Drive (`GDrive/Dev2/MY LIBS/baseline/`) via a read-only subagent and report findings alongside the Waves 1–4 + Git workflow retro update.
+- All 14 queued items are complete and pushed to `main`. Awaiting CEO `"Approved"` on `#22`–`#38` and direction on next wave (v1.0 README + GitHub Pages + release workflow, or hardening `bold`/`italics`/`footnotes` against matching inside `<a>`/`<img>` attributes using a tiny shared `mapOutside` helper).
