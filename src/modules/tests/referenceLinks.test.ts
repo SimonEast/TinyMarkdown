@@ -370,8 +370,8 @@ describe('referenceLinks plugin', () => {
       ],
       [
         'sentinel smuggling \\u001A in definition title',
-        '<b class="x">z</b> [Click][x]\n\n[x]: https://example.com "a\u001A0\u001A"',
-        '<p><b class="x">z</b> <a href="https://example.com" title="a0">Click</a></p>',
+        '<b title="x">z</b> [Click][x]\n\n[x]: https://example.com "a\u001A0\u001A"',
+        '<p><b title="x">z</b> <a href="https://example.com" title="a0">Click</a></p>',
       ],
     ])('prevents attribute breakout / injection (%s)', (_desc, input, expected) => {
       const html = mdSec(input).html();

@@ -203,10 +203,10 @@ describe('Adversarial unusual & obfuscated HTML tag security suite', () => {
 
     test('sentinel \\u001A inside obfuscated tags cannot forge stashed HTML', () => {
       const input =
-        '<b class="ok">hi</b> <a href="https://example.com" title="\u001A0\u001A">x</a> <a href="java\u001Ascript:alert(1)">y</a>';
+        '<b title="ok">hi</b> <a href="https://example.com" title="\u001A0\u001A">x</a> <a href="java\u001Ascript:alert(1)">y</a>';
       const html = combinedParser(input).html();
       assertNoXssInHtml(html);
-      expect(html).toContain('<b class="ok">hi</b>');
+      expect(html).toContain('<b title="ok">hi</b>');
       expect(html).toContain('<a>y</a>');
     });
   });

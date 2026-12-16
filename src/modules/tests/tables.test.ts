@@ -164,10 +164,10 @@ Another line with a pipe | character.`;
     const mdWithHtml = tinyMarkdown(tables, htmlWhitelist());
     const input = `| Column | Whitelisted Content |
 | --- | --- |
-| Info | <mark class="highlight">Alert Text</mark> |`;
+| Info | <mark title="highlight">Alert Text</mark> |`;
 
     const result = mdWithHtml(input).html();
-    expect(result).toContain('<td><mark class="highlight">Alert Text</mark></td>');
+    expect(result).toContain('<td><mark title="highlight">Alert Text</mark></td>');
   });
 
   test('works with configured HTML tags and attributes inside table cells', async () => {

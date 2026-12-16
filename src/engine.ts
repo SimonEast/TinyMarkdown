@@ -97,11 +97,19 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
     }
     const raw = String(input);
 
-    // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines)
-    const normalized = raw
+    // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines in linear O(N) time)
+    let normalized = raw
       .replace(/\u001A/g, '')
       .replace(/\r\n?/g, '\n')
-      .replace(/^(\s*\n)+|(\n\s*)+$/g, '');
+      .replace(/^(?:[^\S\n]*\n)+/, '');
+    let end = normalized.length;
+    while (end > 0) {
+      let i = end;
+      while (i > 0 && normalized[i - 1] !== '\n' && /\s/.test(normalized[i - 1])) i--;
+      if (i > 0 && normalized[i - 1] === '\n') end = i - 1;
+      else break;
+    }
+    if (end < normalized.length) normalized = normalized.slice(0, end);
 
     // Per-render request context and stash for protected sentinels
     const stashList: string[] = [];

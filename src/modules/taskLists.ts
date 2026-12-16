@@ -2,22 +2,20 @@ import type { IRTuple, Plugin } from '../types';
 
 /**
  * Matches a GFM task list item marker (`[ ]`, `[x]`, or `[X]`) at the start of a list item
- * (`<li>`), optionally preceded by a stashed `<p>` sentinel emitted by `lists` for loose lists.
+ * (`<li>`) or the first `<p>` inside a loose `['li', undefined]` container.
  *
  * Strictly anchored at `^` with disjoint tokens to guarantee O(1) per-item / O(N) total execution
  * (ReDoS safe per docs/SECURITY.md Invariant #5):
  *
  * Subpattern breakdown:
- * - ^: Anchors to the very beginning of the `<li>` content (ignores mid-sentence `[ ]` and
+ * - ^: Anchors to the very beginning of the list item content (ignores mid-sentence `[ ]` and
  *   secondary paragraphs in multi-paragraph loose items).
- * - (\u001A\d+\u001A)?: Group 1 — optional leading sentinel token (e.g. stashed `<p>` from `lists`
- *   in loose lists). Literal `\u001A` in user input is already stripped in Phase 1.
- * - \[([ xX])\]: Group 2 — checkbox state character: single space `' '` (unchecked) or `'x'`/`'X'`
+ * - \[([ xX])\]: Group 1 — checkbox state character: single space `' '` (unchecked) or `'x'`/`'X'`
  *   (checked).
  * - (?=\s): Lookahead requiring at least one whitespace character after `]` (GFM §5.3), leaving
  *   the whitespace itself in the remaining text and rejecting bare `[ ]` or `[ ]foo`.
  */
-const TASK_ITEM_REGEX = /^(\u001A\d+\u001A)?\[([ xX])\](?=\s)/;
+const TASK_ITEM_REGEX = /^\[([ xX])\](?=\s)/;
 
 /**
  * Opt-in GFM task lists plugin module.
@@ -48,19 +46,20 @@ export const taskLists: Plugin = [
     phase: 'block',
     priority: 52, // Runs right after `lists` (50) and before `indentedCodeBlocks` (55)
     transform: (blocks, context) =>
-      blocks.map((block): IRTuple => {
+      blocks.map((block, idx): IRTuple => {
         const [tag, content, attrs, isRaw] = block;
+        const prev = idx > 0 ? blocks[idx - 1] : undefined;
+        const isFirstLooseListPara =
+          tag === 'p' && prev !== undefined && prev[0] === 'li' && prev[1] === undefined;
+
         // Stash constant checkbox HTML so Phase 4 escapes only the user-authored task text
-        return tag === 'li' && !isRaw && typeof content === 'string'
+        return (tag === 'li' || isFirstLooseListPara) && !isRaw && typeof content === 'string'
           ? [
               tag,
-              content.replace(
-                TASK_ITEM_REGEX,
-                (_, open = '', state: string) =>
-                  open +
-                  context.stash(
-                    `<input type="checkbox"${state === ' ' ? '' : ' checked'} disabled>`
-                  )
+              content.replace(TASK_ITEM_REGEX, (_, state: string) =>
+                context.stash(
+                  `<input type="checkbox"${state === ' ' ? '' : ' checked'} disabled>`
+                )
               ),
               attrs,
             ]

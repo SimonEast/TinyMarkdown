@@ -84,8 +84,16 @@ export const inlineCode: Plugin = [
           continue;
         }
 
+        // Guard against matching/re-stashing across an existing sentinel token (RT-04 / Invariant #2)
+        const rawSpan = text.slice(tickEnd, closeStart);
+        if (rawSpan.includes('\u001A')) {
+          out += text.slice(start, tickEnd);
+          i = tickEnd;
+          continue;
+        }
+
         // Step 5: Normalize internal line breaks to spaces per CommonMark §6.1
-        let content = text.slice(tickEnd, closeStart).replace(/\r?\n/g, ' ');
+        let content = rawSpan.replace(/\r?\n/g, ' ');
 
         // Step 6: Strip one leading and trailing space if padded and not whitespace-only
         if (

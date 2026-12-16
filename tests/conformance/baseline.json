@@ -356,9 +356,9 @@
       ]
     },
     "fullSafe": {
-      "passed": 486,
-      "failed": 166,
-      "passRate": "74.5%",
+      "passed": 487,
+      "failed": 165,
+      "passRate": "74.7%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -471,9 +471,9 @@
           "passRate": "78.9%"
         },
         "Raw HTML": {
-          "passed": 8,
+          "passed": 9,
           "total": 20,
-          "passRate": "40.0%"
+          "passRate": "45.0%"
         },
         "Hard line breaks": {
           "passed": 15,
@@ -652,7 +652,6 @@
         616,
         617,
         623,
-        624,
         625,
         626,
         627,

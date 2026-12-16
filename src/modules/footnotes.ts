@@ -14,15 +14,17 @@ import { escapeHtml } from '../utils';
 const FOOTNOTE_DEF_REGEX = /^\[\^([^\]]+)\]:[ \t]*(.*)$/;
 
 /**
- * Matches an inline footnote reference marker `[^id]`.
+ * Matches an inline footnote reference marker `[^id]` while skipping existing HTML tags
+ * and stashed sentinels (RT-01), and excluding `[` and `\n` from the ID so unclosed
+ * `'[^'.repeat(N)` inputs match in strict O(N) linear time (RT-09).
  *
  * Subpattern breakdown:
- * - \[\^: Matches opening `[^`.
- * - ([^\]]+): Captures footnote identifier.
- * - \]: Matches closing bracket.
+ * - <[^<>]+>: Skips existing HTML tags intact.
+ * - |\u001A\d+\u001A: Skips stashed sentinel tokens intact.
+ * - |\[\^([^\]\[\n]+)\]: Matches `[^id]` and captures footnote identifier without `[`, `]`, or `\n`.
  * - g: Global flag to match all occurrences in string.
  */
-const FOOTNOTE_REF_REGEX = /\[\^([^\]]+)\]/g;
+const FOOTNOTE_REF_REGEX = /<[^<>]+>|\u001A\d+\u001A|\[\^([^\]\[\n]+)\]/g;
 
 /**
  * Matches serialized `<footnote-def data-fn-id="...">...</footnote-def>` tags.
@@ -40,18 +42,21 @@ const RENDERED_DEF_REGEX = /<footnote-def data-fn-id="([^"]+)">([\s\S]*?)<\/foot
 interface FootnoteState {
   /** Maps HTML-escaped footnote ID to its numeric data-fn-id key */
   definitions: Map<string, string>;
+  /** Ordered list of referenced footnote IDs */
   referencedOrder: string[];
+  /** O(1) lookup from footnote ID to 1-based reference number (RT-09) */
+  referencedIndex: Map<string, number>;
 }
 
 const FOOTNOTE_STATE_KEY = Symbol.for('tinymarkdown.footnotes.state');
 
 function getFootnoteState(context?: ParseContext): FootnoteState {
   if (!context?.data) {
-    return { definitions: new Map(), referencedOrder: [] };
+    return { definitions: new Map(), referencedOrder: [], referencedIndex: new Map() };
   }
   let state = context.data.get(FOOTNOTE_STATE_KEY) as FootnoteState | undefined;
   if (!state) {
-    state = { definitions: new Map(), referencedOrder: [] };
+    state = { definitions: new Map(), referencedOrder: [], referencedIndex: new Map() };
     context.data.set(FOOTNOTE_STATE_KEY, state);
   }
   return state;
@@ -164,17 +169,18 @@ export const footnotes: Plugin = [
     priority: 85,
     transform: (text, context) => {
       const state = getFootnoteState(context);
-      return text.replace(FOOTNOTE_REF_REGEX, (match, id) => {
-        if (!state.definitions.has(id)) {
+      if (state.definitions.size === 0) return text;
+      return text.replace(FOOTNOTE_REF_REGEX, (match, id?: string) => {
+        if (!id || !state.definitions.has(id)) {
           return match;
         }
 
-        let idx = state.referencedOrder.indexOf(id);
-        if (idx === -1) {
+        let num = state.referencedIndex.get(id);
+        if (num === undefined) {
           state.referencedOrder.push(id);
-          idx = state.referencedOrder.length - 1;
+          num = state.referencedOrder.length;
+          state.referencedIndex.set(id, num);
         }
-        const num = idx + 1;
         return `<sup id="fnref-${num}"><a href="#fn-${num}" class="footnote-ref">${num}</a></sup>`;
       });
     },

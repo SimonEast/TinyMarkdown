@@ -23,7 +23,7 @@ describe('isSafeUrl()', () => {
     ['page.html?x=1&y=2', true],
     ['page.html?url=https://example.com', true],
     ['page.html#section:1', true],
-    ['//cdn.example.com/lib.js', true],
+    ['//cdn.example.com/lib.js', false],
     ['', true],
     // Dangerous URLs
     ['javascript:alert(1)', false],
