@@ -66,6 +66,12 @@ export interface ParseContext {
    * Request-scoped shared data map for passing state between phases and hooks.
    */
   readonly data: Map<string | symbol, unknown>;
+
+  /**
+   * Normalized input string (CRLF -> LF, sentinels and outer blank lines stripped),
+   * allowing block plugins to inspect exact blank-line separators when needed.
+   */
+  readonly raw?: string;
 }
 
 /**
