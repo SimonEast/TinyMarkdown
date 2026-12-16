@@ -3,8 +3,9 @@
  *
  * Normalizes cosmetic HTML serialization differences between TinyMarkdown and
  * CommonMark reference output (such as `<br />` vs `<br>`, `<hr />` vs `<hr>`,
- * trailing newlines, and inter-block-tag whitespace) while preserving
- * significant whitespace inside `<pre>...</pre>` blocks and inline elements.
+ * `&quot;` vs `"` in HTML text nodes, trailing newlines, and inter-block-tag
+ * whitespace) while preserving significant whitespace inside `<pre>...</pre>`
+ * blocks, inline elements, and `&quot;` inside HTML tag attributes.
  */
 
 /**
@@ -45,12 +46,23 @@ const AFTER_BLOCK_TAG_REGEX = new RegExp(
 );
 
 /**
+ * Matches HTML tags intact alongside `&quot;` in text nodes so double-quote entity
+ * normalization only applies to text content outside `<...>` tags.
+ *
+ * Subpattern breakdown:
+ * - (<[^>]*>): Captures an HTML tag verbatim so attribute values (`&quot;`) are never altered.
+ * - |&quot;: Matches `&quot;` in HTML text nodes outside tags.
+ */
+const TEXT_QUOT_REGEX = /(<[^>]*>)|&quot;/g;
+
+/**
  * Normalizes an HTML string for fair conformance comparison.
  *
  * Examples:
  * normalizeHtml('<p>Hi<br />\nthere</p>\n') → '<p>Hi<br>\nthere</p>'
  * normalizeHtml('<hr />\n') → '<hr>'
  * normalizeHtml('<ul>\n<li>a</li>\n</ul>\n') → '<ul><li>a</li></ul>'
+ * normalizeHtml('<p>&quot;hi&quot;</p>') → '<p>"hi"</p>'
  *
  * @param {string} html - Raw HTML output from a Markdown parser or spec fixture
  * @returns {string} Canonicalized HTML string
@@ -77,5 +89,8 @@ export function normalizeHtml(html) {
     .trim();
 
   // Step 5: Restore `<pre>...</pre>` blocks verbatim
-  return result.replace(/\u001APRE(\d+)\u001A/g, (_, idx) => preBlocks[Number(idx)]);
+  result = result.replace(/\u001APRE(\d+)\u001A/g, (_, idx) => preBlocks[Number(idx)]);
+
+  // Step 6: Normalize `&quot;` to `"` strictly in HTML text nodes (preserving `&quot;` in attributes)
+  return result.replace(TEXT_QUOT_REGEX, (_, tag) => tag ?? '"');
 }

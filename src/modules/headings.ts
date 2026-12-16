@@ -65,6 +65,15 @@ const SETEXT_BLOCKER_ANY_OL_REGEX = /^ {0,3}\d{1,9}[.)](?:[ \t]|$)/;
 const SETEXT_BLOCKER_INTERRUPT_OL_REGEX = /^ {0,3}1[.)][ \t]/;
 
 /**
+ * Matches a line indented by at least 4 columns (4 spaces, or 0–3 spaces followed by a tab),
+ * which begins an indented code block rather than a paragraph (CommonMark §4.4).
+ *
+ * Subpattern breakdown:
+ * - ^(?: {4}| {0,3}\t): Matches 4 leading ASCII spaces or 0–3 spaces followed by 1 tab.
+ */
+const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
+
+/**
  * Strips leading and trailing ASCII spaces and tabs in strict O(n) time
  * (avoids regex backtracking on long whitespace runs and preserves NBSP per CommonMark §4.2).
  */
@@ -136,12 +145,28 @@ function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
     }
 
     const setextMatch = line.match(SETEXT_UNDERLINE_REGEX);
-    if (setextMatch && canFormSetext(currentP)) {
-      const headingText = currentP.join('\n');
-      currentP = [];
-      const level = setextMatch[1][0] === '=' ? 1 : 2;
-      result.push([`h${level}`, headingText, undefined]);
-      continue;
+    if (setextMatch && currentP.length > 0) {
+      // CommonMark §4.3 / §4.4 (#115): leading 4-space/tab-indented lines belong to an
+      // indented code block, not a Setext heading. Split them off if paragraph lines follow,
+      // or reject the Setext underline when all preceding lines are indented code.
+      let firstNonIndented = 0;
+      while (
+        firstNonIndented < currentP.length &&
+        INDENTED_CODE_LINE_REGEX.test(currentP[firstNonIndented])
+      ) {
+        firstNonIndented++;
+      }
+      const candidate = firstNonIndented > 0 ? currentP.slice(firstNonIndented) : currentP;
+      if (canFormSetext(candidate)) {
+        if (firstNonIndented > 0) {
+          result.push(['p', currentP.slice(0, firstNonIndented).join('\n'), undefined]);
+        }
+        const headingText = candidate.join('\n');
+        currentP = [];
+        const level = setextMatch[1][0] === '=' ? 1 : 2;
+        result.push([`h${level}`, headingText, undefined]);
+        continue;
+      }
     }
 
     currentP.push(line);
