@@ -50,7 +50,7 @@ describe('tinyMarkdown core engine', () => {
       ['Escaped ampersand HTML-escapes cleanly', '\\&ouml;', '<p>&amp;ouml;</p>'],
       ['Escaped double quote HTML-escapes cleanly', '\\"quoted\\"', '<p>&quot;quoted&quot;</p>'],
       ['All 32 ASCII punctuation escapes', '\\!\\"\\#\\$\\%\\&\\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~', '<p>!&quot;#$%&amp;\'()*+,-./:;&lt;=&gt;?@[\\]^_`{|}~</p>'],
-      ['Backslash before non-punctuation stays literal', '\\a \\1 \\ ', '<p>\\a \\1 \\ </p>'],
+      ['Backslash before non-punctuation stays literal', '\\a \\1 \\ b', '<p>\\a \\1 \\ b</p>'],
       ['Backslash before newline preserved for brs', 'Line 1\\\nLine 2', '<p>Line 1<br>\nLine 2</p>'],
       ['Backslashes inside inlineCode stay literal', '`\\*code*`', '<p><code>\\*code*</code></p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
