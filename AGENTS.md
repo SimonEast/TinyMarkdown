@@ -29,7 +29,7 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 Read [coding-style.md](../.agents/coding-style.md) before writing any code.
 
 ## Core philosophy: Extreme minimalism & Security First
-- **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases.
+- **Security is top priority**: Preventing XSS injections from untrusted Markdown into HTML is mandatory. Every code review, audit, and new module must verify URL protocol allowlists, HTML/attribute escaping, sentinel stash isolation, and injection edge cases. Always consult and update [docs/SECURITY.md](docs/SECURITY.md) during security audits and fixes so past vectors are mutated to hunt for novel bypasses.
 - **Keep it light**: Do NOT overengineer. Avoid speculative abstractions, unnecessary defensive gymnastics, and verbose procedural loops.
 - **Prefer clean functional primitives**: Use native array methods (`filter`, `map`, `flat`) over multi-line procedural code whenever it makes code shorter and clearer.
 - **Cut fat ruthlessly**: If the IR or data structure can represent the output directly, don't invent complex runtime state machines to transform it.
