@@ -7,20 +7,19 @@
 ## Current Strategic Focus
 - **Waves 1–4 (`#31`–`#38`)**: Complete, fresh `/verify-simon` `PASS`, merged to `main`, pushed (`d4b1ea6`).
 - **Wave 5 (In Flight)**:
-  - `#39` (Replace hardcoded module counts in `demo/tests/` with dynamic assertions) — Implementer running in isolated worktree.
-  - CommonMark High-Priority Gap Triage — Read-only analyst ranking real-world user formatting bugs vs. niche spec edge cases.
-- **Next Up**: High-priority CommonMark fixes → **v1.0 Release Track** (README with honest comparison table, GitHub Pages one-pager + demo, npm package prep, release workflow).
+  - `#39` (Dynamic module counts in `demo/tests/`) — Fresh `/verify-simon` verifier running.
+  - `#40` (CommonMark high-priority inline formatting & escapes) — Implementer running in isolated worktree.
+  - `#41` (CommonMark high-priority block-level polish) — Implementer running in isolated worktree.
+- **Next Up**: Merge & verify `#39`–`#41` → **v1.0 Release Track** (README with honest comparison table, GitHub Pages one-pager + demo, npm package prep, release workflow).
 
 ## Active Queue (Multi-Request Checklist)
-- `#1`–`#14` `[x]` Waves 1–4 (`#31`–`#38`), `docs/SECURITY.md`, Git workflow retro, `regexExceptWhen` audit (`d4b1ea6`)
-- `#15 [Task]` `[x]` Upload `regexExceptWhen-audit.md` to `GDrive/Dev2/MY LIBS/baseline/`
-- `#16 [Q]` `[x]` Answer GFM parity status (feature-by-feature breakdown)
-- `#17 [Task]` `[/]` Ticket `#39`: Replace hardcoded module counts in `demo/tests/`
-- `#18 [Task]` `[/]` Triage highest-priority CommonMark real-world user gaps (deferring niche edge cases)
-- `#19 [Task]` `[ ]` Implement approved high-priority CommonMark fixes, then head toward v1.0 release track
+- `#1`–`#16` `[x]` Waves 1–4 (`#31`–`#38`), `docs/SECURITY.md`, Git retro, `regexExceptWhen` audit + Drive upload, GFM parity breakdown
+- `#17 [Task]` `[/]` Ticket `#39`: Replace hardcoded module counts in `demo/tests/` (verifying)
+- `#18 [Task]` `[x]` Triage highest-priority CommonMark real-world user gaps → created `#40` & `#41`
+- `#19 [Task]` `[/]` Implement `#40` (inline) & `#41` (blocks), then head toward v1.0 release track
 
 ## Pending CEO Decisions / `ready-for-review`
-- `#22`–`#38` are all `ready-for-review` on `main` (896/896 tests passing).
+- `#22`–`#38` are all `ready-for-review` on `main`.
 
 ## Deferred Cleanup Queue
 - `git worktree remove /home/spark/work/TinyMarkdown-t31-041551 && git branch -d agent/t31-security`
@@ -33,4 +32,4 @@
 - `git worktree remove /home/spark/work/TinyMarkdown-t38-044652 && git branch -d agent/t38-quoted-codeblocks`
 
 ## Rolling Handoff Note
-- Uploaded `regexExceptWhen-audit.md` to Drive; created Ticket `#39` (dynamic demo module counts) and dispatched Implementer + CommonMark High-Priority Gap Triage Analyst in parallel.
+- Dispatched Wave 5 in parallel: fresh `/verify-simon` for `#39` + isolated worktree Implementers for `#40` (inline) and `#41` (blocks).
