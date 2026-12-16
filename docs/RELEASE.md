@@ -2,9 +2,14 @@
 
 Repeatable checklist for cutting `v1.0.0` and all future releases of **TinyMarkdown** (`tinymarkdown`). Every command below is verified against `package.json`.
 
+## Responsibility Split (90% Agent / 10% Maintainer)
+
+- **Agent (Steps 1–3, 4.1, 4.3, 5):** Syncs stats & docs, runs all verification gates, updates `CHANGELOG.md`, bumps version & creates the annotated git tag, pushes `main` + tags, inspects the `npm pack` tarball, and (after publish) runs the post-publish smoke check and creates the GitHub Release.
+- **Maintainer / CEO (Step 4.2):** Performs final sign-off / spot-check and runs `npm publish --access public` locally (authenticated with npm 2FA).
+
 ---
 
-## 1. Sync Stats & Freshness Docs (When Code, Modules, or Presets Changed)
+## 1. Sync Stats & Freshness Docs *(Agent)*
 
 If any code, modules, presets, or tests changed since the last stats refresh, regenerate live metrics before starting the release:
 
@@ -22,7 +27,7 @@ Commit any refreshed stats and docs to `main` before bumping the version.
 
 ---
 
-## 2. Pre-Release Verification Gates
+## 2. Pre-Release Verification Gates *(Agent)*
 
 Start from a clean `main` working tree (`git status` clean, latest `origin/main` pulled) and run every gate:
 
@@ -42,7 +47,7 @@ All commands must exit `0`. Confirm `npm pack --dry-run` includes only `package.
 
 ---
 
-## 3. Update `CHANGELOG.md` & Bump Version (SemVer)
+## 3. Update `CHANGELOG.md` & Bump Version *(Agent)*
 
 TinyMarkdown follows [Semantic Versioning 2.0.0](https://semver.org/) and [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
@@ -70,7 +75,7 @@ TinyMarkdown follows [Semantic Versioning 2.0.0](https://semver.org/) and [Keep 
 
 3. **Push commit and tag to GitHub**:
    ```bash
-   git push origin main --follow-tags
+   git push --follow-tags
    ```
 
 ---
@@ -83,9 +88,9 @@ TinyMarkdown follows [Semantic Versioning 2.0.0](https://semver.org/) and [Keep 
 "prepublishOnly": "npm run typecheck && npm test && npm run size:check && npm run build"
 ```
 
-### 4.1 Inspect the unpacked tarball
+### 4.1 Inspect the unpacked tarball *(Agent)*
 
-Before publishing, verify the real tarball contents:
+Before handing off for publish, verify the real tarball contents:
 
 ```bash
 npm pack
@@ -98,24 +103,23 @@ Verify that both entry points and their TypeScript declarations are present:
 - `package/dist/presets.js`, `package/dist/presets.cjs`, `package/dist/presets/index.d.ts`
 - `package/README.md`, `package/LICENSE`, `package/package.json`
 
-### 4.2 Publish (2FA & Provenance)
+### 4.2 Final Check & Publish *(Maintainer / CEO)*
 
-- **Local publish (with npm 2FA enabled)**:
-  ```bash
-  npm whoami
-  npm publish --access public
-  ```
-  Enter your 2FA one-time password when prompted (or pass `--otp=<code>`).
+Pull `main` locally, do a final spot-check, and publish with npm 2FA:
 
-- **GitHub Actions / Trusted Publishing (with npm provenance)**:
-  ```bash
-  npm publish --provenance --access public
-  ```
-  `--provenance` generates a signed SLSA provenance attestation and requires a supported CI environment (e.g. GitHub Actions with `permissions: id-token: write`). Do not pass `--provenance` when publishing from a local machine.
+```bash
+git pull
+npm whoami
+npm publish --access public
+```
 
-### 4.3 Post-publish smoke check
+Enter your 2FA one-time password when prompted (or pass `--otp=<code>`).
 
-Install the newly published package into a clean temporary directory and verify both ESM and CommonJS imports (root + `./presets`):
+*(For CI/GitHub Actions Trusted Publishing with `permissions: id-token: write`, use `npm publish --provenance --access public`; do not pass `--provenance` when publishing from a local machine.)*
+
+### 4.3 Post-publish smoke check *(Agent)*
+
+Once published, install the package into a clean temporary directory and verify both ESM and CommonJS imports (root + `./presets`):
 
 ```bash
 mkdir -p /tmp/tmd-smoke && cd /tmp/tmd-smoke
@@ -126,11 +130,11 @@ node -e "const { tinyMarkdown, bold } = require('tinymarkdown'); const { tinyMar
 rm -rf /tmp/tmd-smoke
 ```
 
-Confirm both commands print `<p><strong>ok</strong></p> <p><em>ok</em></p>` and spot-check the package page at `https://www.npmjs.com/package/tinymarkdown`.
+Confirm both commands print `<p><strong>ok</strong></p> <p><em>ok</em></p>` and spot-check `https://www.npmjs.com/package/tinymarkdown`.
 
 ---
 
-## 5. Create the GitHub Release
+## 5. Create the GitHub Release *(Agent)*
 
 Create a GitHub Release for the pushed tag (`v1.0.0` / `vX.Y.Z`) using the matching `CHANGELOG.md` section as the release notes:
 
@@ -139,17 +143,10 @@ Create a GitHub Release for the pushed tag (`v1.0.0` / `vX.Y.Z`) using the match
   gh release create v1.0.0 --title "v1.0.0" --notes "See CHANGELOG.md for full details."
   ```
   *(Or pass `--notes-file <path>` with the extracted `CHANGELOG.md` section.)*
-- **Via GitHub Web UI**: open **Releases → Draft a new release**, select the `vX.Y.Z` tag, paste the changelog section, and click **Publish release**.
+- **Via GitHub Web UI** *(if `gh` auth is unavailable in VM)*: open **Releases → Draft a new release**, select the `vX.Y.Z` tag, paste the prepared changelog section, and click **Publish release**.
 
 ---
 
-## 6. GitHub Pages Deployment
+## 6. GitHub Pages Deployment *(Active — Automatic)*
 
-The showcase website and interactive demo (`npm run build:site` → `dist-site/`) use the saved GitHub Actions workflow template at [`docs/deploy-pages.yml`](deploy-pages.yml).
-
-> **Template note:** `docs/deploy-pages.yml` is stored under `docs/` as a template and is **not active** until manually copied into `.github/workflows/deploy-pages.yml` (fine-grained PATs without `workflow` scope cannot push `.github/workflows/*`).
-
-To enable automatic GitHub Pages deployments (one-time setup):
-1. Copy `docs/deploy-pages.yml` to `.github/workflows/deploy-pages.yml` and push it to `main`.
-2. In GitHub repository **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**.
-3. Every push to `main` (or a manual **Actions → Deploy GitHub Pages → Run workflow** trigger) will run `npm ci`, build `dist-site/` via `npm run build:site`, and publish to `https://simoneast.github.io/TinyMarkdown/`.
+Automatic GitHub Pages deployment is **active** via `.github/workflows/deploy-pages.yml` on `main`. Every push to `main` (or a manual **Actions → Deploy GitHub Pages → Run workflow** trigger) runs `npm ci`, builds `dist-site/` via `npm run build:site`, and publishes directly to `https://simoneast.github.io/TinyMarkdown/`.
