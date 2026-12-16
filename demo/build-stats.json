@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-16T07:00:00.017Z",
+  "updatedAt": "2026-12-16T07:15:03.460Z",
   "bundles": {
     "core": {
       "rawBytes": 1643,
       "gzipBytes": 847
     },
     "full": {
-      "rawBytes": 29088,
-      "gzipBytes": 10773
+      "rawBytes": 32981,
+      "gzipBytes": 12088
     },
     "presets": {
       "rawBytes": 16964,
@@ -16,8 +16,8 @@
   },
   "modules": {
     "autolink": {
-      "rawBytes": 1940,
-      "gzipBytes": 1065
+      "rawBytes": 2054,
+      "gzipBytes": 1146
     },
     "blockquotes": {
       "rawBytes": 760,
@@ -56,8 +56,8 @@
       "gzipBytes": 315
     },
     "htmlUnrestricted": {
-      "rawBytes": 265,
-      "gzipBytes": 233
+      "rawBytes": 3551,
+      "gzipBytes": 1717
     },
     "htmlWhitelist": {
       "rawBytes": 2288,
@@ -68,8 +68,8 @@
       "gzipBytes": 1037
     },
     "indentedCodeBlocks": {
-      "rawBytes": 735,
-      "gzipBytes": 448
+      "rawBytes": 1184,
+      "gzipBytes": 646
     },
     "inlineCode": {
       "rawBytes": 785,

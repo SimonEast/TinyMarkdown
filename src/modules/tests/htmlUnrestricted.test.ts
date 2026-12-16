@@ -155,7 +155,7 @@ describe('htmlUnrestricted plugin — HTML blocks (CommonMark §4.6 Types 1–7)
     [
       '4-space indented <div> is an indented code block, not an HTML block',
       '  <div>\n\n    <div>',
-      '<div>\n<pre><code>&lt;div&gt;</code></pre>',
+      '<div>\n<pre><code>&lt;div&gt;\n</code></pre>',
     ],
   ])('%s', (_label, input, expected) => {
     expect(md(input).html()).toBe(expected);
