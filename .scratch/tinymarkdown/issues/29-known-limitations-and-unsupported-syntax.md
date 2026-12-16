@@ -33,7 +33,7 @@ This list may be incorporated into documentation (`README.md`) to guide consumer
 
 ### A. Eager Blank-Line Partitioning
 - **Pattern**: Containers containing unindented blank lines.
-- **Behavior**: `src/engine.ts` partitions the document on `/\n\s*\n/` into initial paragraph blocks. Block modules (`codeBlocks`, `lists`, `indentedCodeBlocks`) stitch continuation lines back together across blocks. However, an unindented blank line inside a deeply nested container (e.g. a list containing an indented blockquote separated by a blank line) may terminate the container early.
+- **Behavior**: `src/engine.ts` partitions the document on `/\n\s*\n/` into initial paragraph blocks. Block modules (`codeBlocks`, `lists`, `indentedCodeBlocks`) stitch continuation lines back together across blocks (with `codeBlocks` restoring exact multiple and whitespace-only blank lines via `context.raw` as of #32). However, an unindented blank line inside a deeply nested container (e.g. a list containing an indented blockquote separated by a blank line) may terminate the container early.
 
 ### B. Lazy Continuation in Blockquotes (CommonMark §5.1)
 - **Pattern**:
@@ -49,6 +49,16 @@ This list may be incorporated into documentation (`README.md`) to guide consumer
 
 ### D. Setext Headings (Now Supported in #30)
 - **Status**: Supported as of ticket #30. Both Level 1 (`===`) and Level 2 (`---`) Setext headings are parsed into `<h1>` and `<h2>` elements. Standalone `---` preceded by a blank line remains a horizontal rule (`<hr>`).
+
+### E. Fenced Code Blocks Inside Blockquotes (Documented in #32)
+- **Pattern**:
+  ````markdown
+  > ```js
+  > const x = 1;
+  > ```
+  ````
+- **Behavior**: `codeBlocks` runs at block priority 20 before `blockquotes` (priority 25), and TinyMarkdown does not perform recursive container-block parsing. Fenced code blocks nested inside `>` blockquotes are parsed as paragraph text inside `<blockquote>` rather than `<blockquote><pre><code>...</code></pre></blockquote>`.
+- **Rationale**: Recursive block parsing would significantly increase core complexity and bundle size; deferred out of v1 core unless added as an opt-in module.
 
 ---
 

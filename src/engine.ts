@@ -71,6 +71,12 @@ export function tinyMarkdown(
     }
     const raw = String(input);
 
+    // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines)
+    const normalized = raw
+      .replace(/\u001A/g, '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/^(\s*\n)+|(\n\s*)+$/g, '');
+
     // Per-render request context and stash for protected sentinels
     const stashList: string[] = [];
     const context: ParseContext = {
@@ -80,13 +86,8 @@ export function tinyMarkdown(
         return `\u001A${idx}\u001A`;
       },
       data: new Map<string | symbol, unknown>(),
+      raw: normalized,
     };
-
-    // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines)
-    const normalized = raw
-      .replace(/\u001A/g, '')
-      .replace(/\r\n?/g, '\n')
-      .replace(/^(\s*\n)+|(\n\s*)+$/g, '');
 
     // Phase 1b: Block Partitioning (split by blank lines into paragraphs)
     let blocks: IRTuple[] = normalized
