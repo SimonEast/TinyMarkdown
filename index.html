@@ -157,6 +157,10 @@
                     <button type="button" class="preset-btn" id="preset-core">Core</button>
                     <button type="button" class="preset-btn" id="preset-basic">Basic</button>
                     <button type="button" class="preset-btn active" id="preset-standard">Standard</button>
+                    <button type="button" class="preset-btn" id="preset-qa">Q&amp;A</button>
+                    <button type="button" class="preset-btn" id="preset-gfm-safe" title="GitHub Issues &amp; Pull Requests (XSS-safe)">GFM Safe</button>
+                    <button type="button" class="preset-btn" id="preset-gfm" title="Trusted GitHub READMEs (htmlUnrestricted)">GFM</button>
+                    <button type="button" class="preset-btn" id="preset-commonmark" title="CommonMark without htmlEntities">CommonMark</button>
                     <button type="button" class="preset-btn" id="preset-all">All</button>
                   </div>
                   <div class="popover-summary">
@@ -241,8 +245,8 @@
           <article class="feature-card">
             <h3><span data-stat="module-count">23</span> modular plugins</h3>
             <p>
-              Pick from presets (<code>basicPreset</code>, <code>standardPreset</code>) or compose individual plugins for
-              headings, lists, GFM tables, footnotes, task lists, smart typography, and safe HTML.
+              Pick from 7 tree-shakable presets (<code>basicPreset</code>, <code>standardPreset</code>, <code>qaPreset</code>,
+              <code>gfmSafePreset</code> for GitHub Issues &amp; PRs, <code>gfmPreset</code>, <code>commonmarkPreset</code>) or compose individual plugins.
             </p>
           </article>
 
@@ -295,16 +299,26 @@
         <!-- Tab 1: Presets -->
         <div class="qs-panel active" id="qs-panel-presets" role="tabpanel">
           <div class="qs-panel-header">
-            <span class="qs-panel-title">Ready-to-use presets for comments or full docs</span>
+            <span class="qs-panel-title">7 tree-shakable presets — from chat comments to GitHub Issues &amp; PRs</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
-          <pre><code>import { tinyMarkdownBasic, tinyMarkdownStandard } from 'tinymarkdown/presets';
+          <pre><code>import { tinyMarkdownBasic, tinyMarkdownQa, tinyMarkdownGfmSafe } from 'tinymarkdown/presets';
 
-// Basic preset: headings, bold, italics, links, inlineCode
+// Basic preset (2.50 KB gzip): headings, bold, italics, links, inlineCode
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
 
-// Standard preset: basic + lists, codeBlocks, blockquotes, images, referenceLinks, hr, brs
-const docHtml = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();</code></pre>
+// Q&amp;A / forum preset (8.62 KB gzip): tables, strikethrough, autolinks, typography, htmlWhitelist()
+const forumHtml = tinyMarkdownQa('Press &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; --- see https://example.com').html();
+
+// GitHub Issues &amp; Pull Requests preset (9.23 KB gzip): CommonMark emphasis, tables, task lists,
+// strikethrough, autolinks, indented code, and safe htmlWhitelist() — blocks &lt;script&gt; &amp; unsafe URLs
+const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt;summary&gt;Logs&lt;/summary&gt;OK&lt;/details&gt;').html();</code></pre>
+          <p class="qs-note">
+            Also available: <code>tinyMarkdownStandard</code>, plus trusted-input presets (<code>tinyMarkdownGfm</code>,
+            <code>tinyMarkdownCommonmark</code>, <code>tinyMarkdownCommonmarkWithFullEntities</code>).
+            See <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer"><code>docs/PRESETS.md</code></a>
+            for the full module matrix and safety policies.
+          </p>
         </div>
 
         <!-- Tab 2: Custom Minimal -->
@@ -594,6 +608,7 @@ const md = tinyMarkdown(
         <a href="https://github.com/SimonEast/TinyMarkdown" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/issues" target="_blank" rel="noopener noreferrer">Issues</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/security/advisories/new" target="_blank" rel="noopener noreferrer">Security Advisories</a>
+        <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer">PRESETS.md</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
       </div>
     </div>

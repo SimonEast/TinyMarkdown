@@ -20,6 +20,8 @@ if (!existsSync(distEntry)) {
 const {
   tinyMarkdown,
   tinyMarkdownStandard,
+  tinyMarkdownCommonmark,
+  tinyMarkdownCommonmarkWithFullEntities,
   standardPreset,
   bold,
   italics,
@@ -43,6 +45,8 @@ const {
  * - `fullCommonMark`: `standardPreset` (with `emphasis` replacing `bold` + `italics`) + CommonMark-aligned
  *   opt-ins (`autolink({ emails: true, bareUrls: false })`, `tables`, `indentedCodeBlocks`, `htmlUnrestricted`,
  *   `htmlEntities`) for upper-bound spec parity measurement.
+ * - `commonmark`: Pre-configured `tinyMarkdownCommonmark` preset (without the ~11 KB `htmlEntities` table).
+ * - `commonmarkWithFullEntities`: Pre-configured `tinyMarkdownCommonmarkWithFullEntities` preset (with §2.5 `htmlEntities`).
  */
 export const PROFILES = {
   standard: {
@@ -86,6 +90,16 @@ export const PROFILES = {
       );
       return (md) => parser(md).html();
     })(),
+  },
+  commonmark: {
+    name: 'commonmark',
+    description: 'tinyMarkdownCommonmark (no htmlEntities)',
+    parse: (md) => tinyMarkdownCommonmark(md).html(),
+  },
+  commonmarkWithFullEntities: {
+    name: 'commonmarkWithFullEntities',
+    description: 'tinyMarkdownCommonmarkWithFullEntities (with §2.5 htmlEntities)',
+    parse: (md) => tinyMarkdownCommonmarkWithFullEntities(md).html(),
   },
 };
 

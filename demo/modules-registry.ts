@@ -17,8 +17,18 @@ const EXCLUDED_KEYS = new Set([
   'tinyMarkdown',
   'tinyMarkdownBasic',
   'tinyMarkdownStandard',
+  'tinyMarkdownQa',
+  'tinyMarkdownGfmSafe',
+  'tinyMarkdownGfm',
+  'tinyMarkdownCommonmark',
+  'tinyMarkdownCommonmarkWithFullEntities',
   'basicPreset',
   'standardPreset',
+  'qaPreset',
+  'gfmSafePreset',
+  'gfmPreset',
+  'commonmarkPreset',
+  'commonmarkWithFullEntitiesPreset',
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
@@ -58,7 +68,7 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; never bundled in presets).',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

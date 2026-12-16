@@ -32,8 +32,18 @@ export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   basicPreset,
   standardPreset,
+  qaPreset,
+  gfmSafePreset,
+  gfmPreset,
+  commonmarkPreset,
+  commonmarkWithFullEntitiesPreset,
   tinyMarkdownBasic,
   tinyMarkdownStandard,
+  tinyMarkdownQa,
+  tinyMarkdownGfmSafe,
+  tinyMarkdownGfm,
+  tinyMarkdownCommonmark,
+  tinyMarkdownCommonmarkWithFullEntities,
 } from './presets';
 export type {
   IRTuple,

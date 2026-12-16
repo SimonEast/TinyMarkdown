@@ -1,6 +1,6 @@
 # Ticket #57: New Tree-Shakable Presets (`qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`)
 
-- **Status:** ready
+- **Status:** ready-for-review
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch
@@ -32,9 +32,42 @@ Expand `src/presets/index.ts` (and `tinymarkdown/presets`) beyond `basicPreset` 
    - `npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run build:site`, `npm run size:check` (Core Engine `<= 1,024 B` gzip) all pass.
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified
-- [ ] Typecheck passes (`npm run typecheck`)
-- [ ] Full test suite passes (`npx vitest run --no-color`)
-- [ ] Bundle size check passes (`npm run size:check`, Core Engine `<= 1,024 B` gzip)
-- [ ] Full preset details placed in `docs/PRESETS.md` with brief summary + link in `README.md` (explicitly noting `gfmSafePreset` for GitHub Issues & PRs)
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
+- [x] All acceptance criteria verified
+- [x] Typecheck passes (`npm run typecheck`)
+- [x] Full test suite passes (`npx vitest run --no-color`)
+- [x] Bundle size check passes (`npm run size:check`, Core Engine `<= 1,024 B` gzip)
+- [x] Full preset details placed in `docs/PRESETS.md` with brief summary + link in `README.md` (explicitly noting `gfmSafePreset` for GitHub Issues & PRs)
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+
+## Changes made 2026-12-16
+- **`src/presets/index.ts` & `src/index.ts`**:
+  - Added 5 new tree-shakable preset arrays (`qaPreset`, `gfmSafePreset`, `gfmPreset`, `commonmarkPreset`, `commonmarkWithFullEntitiesPreset`) and 5 pre-configured parser instances (`tinyMarkdownQa`, `tinyMarkdownGfmSafe`, `tinyMarkdownGfm`, `tinyMarkdownCommonmark`, `tinyMarkdownCommonmarkWithFullEntities`), annotated with `/*#__PURE__*/` so bundlers drop unused presets (including the ~11 KB `htmlEntities` table).
+  - Kept `basicPreset` and `standardPreset` unchanged (`847 B` gzip Core Engine, `+0 B`).
+  - Explicitly highlighted **GitHub Issues & Pull Requests** in `gfmSafePreset` / `tinyMarkdownGfmSafe` JSDoc, and added `@security` warnings on `gfmPreset`, `commonmarkPreset`, and `commonmarkWithFullEntitiesPreset` pointing untrusted-input users to `gfmSafePreset` / `qaPreset`.
+  - Re-exported all 10 new symbols from `src/index.ts`.
+- **Documentation (`docs/PRESETS.md`, `README.md`, `index.html`)**:
+  - Created `docs/PRESETS.md` with the complete preset reference: quick comparison table with verified tree-shaken min+gzip sizes, per-preset module lists, security/HTML policies, code examples, module membership matrix, and extension guide.
+  - Updated `README.md` Quickstart with a concise 7-preset summary (calling out `gfmSafePreset` for GitHub Issues & PRs) and a link to `docs/PRESETS.md`.
+  - Updated `index.html` Quickstart Presets tab, Features card, footer, and Playground Modules popover with preset buttons (`Q&A`, `GFM Safe`, `GFM`, `CommonMark`).
+- **Demo, Conformance & Tests**:
+  - Updated `demo/modules-registry.ts` (`EXCLUDED_KEYS`) so the 10 new preset/parser exports are excluded from auto-discovered module checkboxes.
+  - Updated `demo/app.ts` and `demo/styles.css` to wire up the new playground preset buttons with wrapping `.presets-row` layout.
+  - Added `commonmark` (542/652, 83.1%) and `commonmarkWithFullEntities` (551/652, 84.5%) profiles to `tests/conformance/profiles.mjs` without modifying `demo/build-stats.json` or `tests/conformance/baseline.json`.
+  - Expanded `src/presets/tests/presets.test.ts` (94 tests) covering composition invariants (`htmlEntities` & `htmlUnrestricted` guardrails), functional coverage across all 7 presets, and live-tag XSS safety across all 4 safe presets.
+  - Expanded `src/tests/package-exports.test.ts` to verify all 7 presets and instances across `dist/index.d.ts`, `dist/presets/index.d.ts`, ESM, and CJS.
+
+## Steps to verify
+1. Run `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check`, and `npx vitest run --no-color` — confirm all pass with Core Engine at `847 B` gzip and `demo/build-stats.json` / `tests/conformance/baseline.json` unmodified.
+2. Run `node tests/conformance/run.mjs --profile=commonmark` and `node tests/conformance/run.mjs --profile=commonmarkWithFullEntities` — confirm both run cleanly and show the §2.5 entity delta (`542/652` vs `551/652`).
+3. Open the interactive demo (`npm run dev`), open the **Modules** dropdown, and click **Q&A**, **GFM Safe**, **GFM**, and **CommonMark** to verify the exact expected modules toggle and active button highlighting updates cleanly.
+4. In the **GFM Safe** preset, paste `<script>alert(1)</script>`, `<img src="x" onerror="alert(1)">`, `- [x] Task`, and `<kbd>Ctrl+C</kbd>` — confirm `<script>` and `onerror` are neutralized while task lists and `<kbd>` render.
+5. Review `README.md` (concise preset summary + link), `docs/PRESETS.md` (full matrix & security warnings), and `index.html` Quickstart Presets tab.
+
+## Verification brake
+- **2026-12-16 — PASS** (Fresh `/verify-simon` Subagent ID: `c_ca76f2c509ae63d5`): Audited all 5 axes. Confirmed `npm run typecheck` (0 errors), `npm run build` + `npm run build:site`, `npm run size:check` (Core Engine `847 B` gzip `<= 1,024 B`), `npx vitest run --no-color` (31/31 files, 1,729/1,729 tests incl. 94 preset tests and 10 UI tests), real Vite+Terser tree-shaking (`hasHtmlEntities=false` on all 6 other presets), headless Chrome smoke test on `#preset-qa`, `#preset-gfm-safe`, `#preset-gfm`, `#preset-commonmark`, concise `README.md` + full `docs/PRESETS.md`, and **GitHub Issues & Pull Requests** callout for `gfmSafePreset`.
+
+## Code improvement opportunities
+- **Update `scripts/dump-docs-stats.mjs` for 7 presets** (from `/verify-simon` `c_ca76f2c509ae63d5`): `parsePresetMemberships()` currently only parses `basicPreset` and `standardPreset`, and the `Presets Bundle` row label still reads ``(`basicPreset` + `standardPreset`)``.
+- **Tree-shaking regression test**: Add an automated Vite/Rollup tree-shaking test (e.g. in `src/tests/package-exports.test.ts` or a dedicated script) asserting that importing `tinyMarkdownGfmSafe` or `tinyMarkdownBasic` from `dist/presets.js` never bundles the ~11 KB `htmlEntities` lookup table.
+- **Per-preset size tracking in `scripts/verify-size.mjs`**: Consider measuring individual tree-shaken preset sizes alongside `core`/`presets`/`full` in `verify-size.mjs` (and surfacing them in `dump-docs-stats.mjs`) so `docs/PRESETS.md` sizes can be refreshed automatically.
+- **UI test coverage for new playground preset buttons**: Add a Puppeteer check in `demo/tests/ui.test.ts` clicking `#preset-gfm-safe` and verifying `emphasis`, `tables`, `taskLists`, and `htmlWhitelist` are checked while `htmlUnrestricted` and `htmlEntities` remain unchecked.
