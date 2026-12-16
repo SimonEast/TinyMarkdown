@@ -58,7 +58,7 @@ describe('tinyMarkdownStandard preset instance', () => {
     expect(html).toContain('<hr>');
     expect(html).toContain('<h2>Features</h2>');
     expect(html).toContain('<ol>\n<li>Fast\n<ul>\n<li>Tree-shakable</li>\n<li>Secure</li>\n</ul>\n</li>\n<li>Lightweight</li>\n</ol>');
-    expect(html).toContain('<pre><code class="language-javascript">const a = 1;</code></pre>');
+    expect(html).toContain('<pre><code class="language-javascript">const a = 1;\n</code></pre>');
     expect(html).toContain('<p><img src="https://example.com/logo.png" alt="Logo" title="Tiny Logo" /></p>');
   });
 

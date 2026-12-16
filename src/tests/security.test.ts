@@ -38,7 +38,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       const input = '```\n\u001A0\u001A\n```\n\n`hello`';
       const html = md(input).html();
 
-      expect(html).toBe('<pre><code>0</code></pre>\n<p><code>hello</code></p>');
+      expect(html).toBe('<pre><code>0\n</code></pre>\n<p><code>hello</code></p>');
       expect(html).not.toContain('\u001A');
     });
   });

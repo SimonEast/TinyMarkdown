@@ -1,27 +1,102 @@
 import type { IRTuple, Plugin } from '../types';
 
 /**
- * Matches an ATX heading line starting with 1 to 6 `#` characters.
- * Requires space before heading content (if non-empty) and supports optional closing hashes (e.g. `## Heading ##`).
+ * Matches an ATX heading line with 0 to 3 leading spaces and 1 to 6 opening `#` characters.
+ * Requires horizontal whitespace or end-of-line immediately after the opening `#` run.
  *
  * Subpattern breakdown:
- * - ^(#{1,6}): Captures 1 to 6 opening `#` characters indicating heading depth.
- * - (?:[ \t]+(.*?))?: Matches optional space/tab followed by heading content.
- * - (?:[ \t]+#+)?: Matches optional closing `#` sequence preceded by whitespace.
- * - $: Asserts end of line.
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces only (tabs or 4+ spaces are not headings).
+ * - (#{1,6}): Captures 1 to 6 opening `#` characters indicating heading depth.
+ * - (?:[ \t]+(.*)|[ \t]*)$: Captures heading content after space/tab, or allows an empty heading.
  */
-const ATX_HEADING_REGEX = /^(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?$/;
+const ATX_HEADING_REGEX = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/;
+
+/**
+ * Matches an optional closing `#` sequence on an already edge-trimmed ATX heading string.
+ *
+ * Subpattern breakdown:
+ * - (?:^|[ \t]): Either the entire trimmed content is `#`s (empty heading like `### ###`)
+ *   or the closing `#` run is preceded by a space/tab.
+ * - #+$: One or more closing `#` characters at the end of the trimmed content.
+ */
+const ATX_CLOSING_HASHES_REGEX = /(?:^|[ \t])#+$/;
 
 /**
  * Matches a Setext heading underline formed by one or more `=` or `-` characters,
- * with up to 3 leading indentation spaces and optional trailing whitespace.
+ * with up to 3 leading spaces and optional trailing horizontal whitespace.
  *
  * Subpattern breakdown:
- * - ^[ \t]{0,3}: Allows 0 to 3 leading spaces.
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces only (tabs cannot start a Setext underline).
  * - (=+|-+): Captures sequence of 1 or more `=` or `-` characters.
  * - [ \t]*$: Optional trailing spaces/tabs until end of line.
  */
-const SETEXT_UNDERLINE_REGEX = /^[ \t]{0,3}(=+|-+)[ \t]*$/;
+const SETEXT_UNDERLINE_REGEX = /^ {0,3}(=+|-+)[ \t]*$/;
+
+/**
+ * Matches an unordered list item (`-`, `*`, `+`) or a thematic break line (3+ `-`, `*`, or `_`),
+ * used to prevent Setext underlines from hijacking preceding list items or horizontal rules.
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
+ * - [-*+](?:[ \t]|$): Matches unordered list marker followed by space/tab or end-of-line.
+ * - (?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$: Matches a thematic break line.
+ */
+const SETEXT_BLOCKER_BULLET_OR_HR_REGEX =
+  /^ {0,3}(?:[-*+](?:[ \t]|$)|(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$)/;
+
+/**
+ * Matches any ordered list marker (`1.`, `14)`, etc.) at the start of a block.
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
+ * - \d{1,9}[.)]: 1 to 9 digits followed by `.` or `)`.
+ * - (?:[ \t]|$): Followed by space/tab or end of line (empty item).
+ */
+const SETEXT_BLOCKER_ANY_OL_REGEX = /^ {0,3}\d{1,9}[.)](?:[ \t]|$)/;
+
+/**
+ * Matches a paragraph-interrupting ordered list marker (`1.` or `1)`).
+ *
+ * Subpattern breakdown:
+ * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
+ * - 1[.)]: Specifically marker `1.` or `1)`.
+ * - [ \t]: Followed by space/tab (empty list items cannot interrupt paragraphs).
+ */
+const SETEXT_BLOCKER_INTERRUPT_OL_REGEX = /^ {0,3}1[.)][ \t]/;
+
+/**
+ * Strips leading and trailing ASCII spaces and tabs in strict O(n) time
+ * (avoids regex backtracking on long whitespace runs and preserves NBSP per CommonMark §4.2).
+ */
+function trimSpacesAndTabs(str: string): string {
+  let start = 0;
+  let end = str.length;
+  while (start < end && (str[start] === ' ' || str[start] === '\t')) start++;
+  while (end > start && (str[end - 1] === ' ' || str[end - 1] === '\t')) end--;
+  return str.slice(start, end);
+}
+
+/**
+ * Checks whether accumulated preceding lines can legally form a Setext heading
+ * (returns false if empty or if the preceding block is a list item or thematic break).
+ */
+function canFormSetext(lines: string[]): boolean {
+  if (lines.length === 0) return false;
+  const first = lines[0];
+  if (SETEXT_BLOCKER_BULLET_OR_HR_REGEX.test(first) || SETEXT_BLOCKER_ANY_OL_REGEX.test(first)) {
+    return false;
+  }
+  if (lines.length > 1) {
+    const last = lines[lines.length - 1];
+    if (
+      SETEXT_BLOCKER_BULLET_OR_HR_REGEX.test(last) ||
+      SETEXT_BLOCKER_INTERRUPT_OL_REGEX.test(last)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 /**
  * Transforms paragraph block tuples into heading IR tuples (`h1`-`h6`).
@@ -53,12 +128,15 @@ function parseHeadingBlock([tag, content, attrs]: IRTuple): IRTuple[] {
     if (atxMatch) {
       flushP();
       const level = atxMatch[1].length;
-      result.push([`h${level}`, atxMatch[2] ?? '', undefined]);
+      // Trim outer spaces/tabs, strip optional closing `#` run, then trim again
+      const trimmed = trimSpacesAndTabs(atxMatch[2] ?? '');
+      const headingText = trimSpacesAndTabs(trimmed.replace(ATX_CLOSING_HASHES_REGEX, ''));
+      result.push([`h${level}`, headingText, undefined]);
       continue;
     }
 
     const setextMatch = line.match(SETEXT_UNDERLINE_REGEX);
-    if (setextMatch && currentP.length > 0) {
+    if (setextMatch && canFormSetext(currentP)) {
       const headingText = currentP.join('\n');
       currentP = [];
       const level = setextMatch[1][0] === '=' ? 1 : 2;

@@ -185,7 +185,7 @@ describe('autolink plugin - combined options & non-interference', () => {
     ],
     ['`https://example.com`', '<p><code>https://example.com</code></p>'],
     ['`user@example.com`', '<p><code>user@example.com</code></p>'],
-    ['```\nhttps://example.com\n```', '<pre><code>https://example.com</code></pre>'],
+    ['```\nhttps://example.com\n```', '<pre><code>https://example.com\n</code></pre>'],
     [
       '<a href="https://example.com">Visit site</a>',
       '<p><a href="https://example.com">Visit site</a></p>',

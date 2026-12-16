@@ -2,27 +2,29 @@ import type { IRTuple, Plugin } from '../types';
 
 interface ListContainer {
   tag: 'ul' | 'ol';
+  marker: string;
   indent: number;
   items: IRTuple[];
   isLoose?: boolean;
 }
 
 /**
- * Matches a list item bullet or numeric marker.
+ * Matches a list item bullet or numeric marker, including empty list items (e.g. `-`, `1.`, `1)`).
  *
  * Subpattern breakdown:
- * - ^([ \t]*): Captures leading spaces to calculate indentation depth.
- * - ([-*+]|\d+\.): Captures bullet marker (`-`, `*`, `+`) or ordered marker (`1.`, `2.`).
- * - [ \t]+: Requires at least one space/tab after marker.
- * - (.*)$: Captures the item text content.
+ * - ^([ \t]*): Captures leading spaces/tabs to calculate indentation depth.
+ * - ([-*+]|\d{1,9}[.)]): Captures bullet marker (`-`, `*`, `+`) or 1–9 digit ordered marker (`1.`, `1)`).
+ * - (?:[ \t]+(.*)|)$: Either requires at least one space/tab followed by item content, or matches
+ *   an empty list item ending immediately after the marker.
  */
-const LIST_ITEM_REGEX = /^([ \t]*)([-*+]|\d+\.)[ \t]+(.*)$/;
+const LIST_ITEM_REGEX = /^([ \t]*)([-*+]|\d{1,9}[.)])(?:[ \t]+(.*)|)$/;
 
 /**
  * Lists plugin module.
- * Converts unordered (`-`, `*`, `+`) and ordered (`1.`) markdown lists into
+ * Converts unordered (`-`, `*`, `+`) and ordered (`1.`, `1)`) markdown lists into
  * `['ul']`/`['ol']`, `['li', text]`, and `['/ul']`/`['/ol']` IR tuples.
- * Supports arbitrary indentation nesting and mixed list types.
+ * Supports arbitrary indentation nesting, mixed list types, empty items, marker-change
+ * list splitting, and CommonMark paragraph-interruption rules.
  *
  * Example:
  * ```javascript
@@ -54,7 +56,7 @@ export const lists: Plugin = [
           const openP = context.stash('<p>');
           const closeP = context.stash('</p>');
           for (const item of closed.items) {
-            if (typeof item[1] === 'string' && !item[1].startsWith(openP)) {
+            if (typeof item[1] === 'string' && item[1].length > 0 && !item[1].startsWith(openP)) {
               item[1] = item[1]
                 .split(/\n\s*\n/)
                 .map((p) => `${openP}${p}${closeP}`)
@@ -115,36 +117,54 @@ export const lists: Plugin = [
           const line = lines[i];
           const match = line.match(LIST_ITEM_REGEX);
           if (match) {
-            flushP();
             const indent = match[1].length;
             const marker = match[2];
-            const itemText = match[3];
-            const isOl = /^\d+\./.test(marker);
+            const itemText = match[3] ?? '';
+            const isOl = /^\d/.test(marker);
+            const startNum = isOl ? parseInt(marker, 10) : 1;
+
+            // CommonMark §5.3: only ordered lists starting at 1 (`1.` / `1)`) and non-empty
+            // items may interrupt an ongoing paragraph (prevents wrapped prose like `14. The...`
+            // from accidentally starting an `<ol start="14">`).
+            if (currentP.length > 0 && ((isOl && startNum !== 1) || !itemText.trim())) {
+              currentP.push(line);
+              continue;
+            }
+
+            flushP();
             const listTag = isOl ? 'ol' : 'ul';
+            // Track exact bullet character (`-`/`*`/`+`) or ordered delimiter (`.`/`)`)
+            const markerType = isOl ? marker[marker.length - 1] : marker;
 
             if (i === 0 && stack.length > 0) {
               closeContainersUntil(indent);
-              stack.forEach((c) => (c.isLoose = true));
+              // Only mark existing list loose if this block continues the same list
+              // (not when switching bullet markers or ordered delimiters at the same indent)
+              if (
+                stack.length > 0 &&
+                (stack[stack.length - 1].indent !== indent ||
+                  stack[stack.length - 1].marker === markerType)
+              ) {
+                stack.forEach((c) => (c.isLoose = true));
+              }
             }
 
             if (stack.length === 0 || indent > stack[stack.length - 1].indent) {
-              const startNum = isOl ? parseInt(marker, 10) : 1;
               const startAttr = isOl && startNum !== 1 ? { start: startNum } : undefined;
-              stack.push({ tag: listTag, indent, items: [] });
+              stack.push({ tag: listTag, marker: markerType, indent, items: [] });
               result.push([listTag, undefined, startAttr]);
             } else {
               closeContainersUntil(indent);
 
-              // If at same indent but list type changed (e.g. ul -> ol)
+              // Split into a new list when list type, bullet marker, or ordered delimiter changes
               if (
                 stack.length > 0 &&
                 stack[stack.length - 1].indent === indent &&
-                stack[stack.length - 1].tag !== listTag
+                stack[stack.length - 1].marker !== markerType
               ) {
                 popContainer();
-                const startNum = isOl ? parseInt(marker, 10) : 1;
                 const startAttr = isOl && startNum !== 1 ? { start: startNum } : undefined;
-                stack.push({ tag: listTag, indent, items: [] });
+                stack.push({ tag: listTag, marker: markerType, indent, items: [] });
                 result.push([listTag, undefined, startAttr]);
               }
             }

@@ -18,11 +18,77 @@ describe('lists plugin', () => {
     expect(md(input).html()).toBe(expected);
   });
 
-  //---- Ordered lists ----
+  //---- Ordered lists (dot and paren markers) ----
   test.each([
     ['1. First\n2. Second\n3. Third', '<ol>\n<li>First</li>\n<li>Second</li>\n<li>Third</li>\n</ol>'],
     ['1. One', '<ol>\n<li>One</li>\n</ol>'],
+    ['1) First\n2) Second\n3) Third', '<ol>\n<li>First</li>\n<li>Second</li>\n<li>Third</li>\n</ol>'],
+    ['3) Third\n4) Fourth', '<ol start="3">\n<li>Third</li>\n<li>Fourth</li>\n</ol>'],
   ])('parses ordered list: %s', (input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Paragraph interruption rules (CommonMark §5.3) ----
+  test.each([
+    [
+      'Non-1 dot ordered marker does not interrupt paragraph',
+      'The number of windows in my house is\n14. The number of doors is 6.',
+      '<p>The number of windows in my house is\n14. The number of doors is 6.</p>',
+    ],
+    [
+      'Non-1 paren ordered marker does not interrupt paragraph',
+      'Intro line\n2) Not a list item',
+      '<p>Intro line\n2) Not a list item</p>',
+    ],
+    [
+      '1. ordered marker interrupts paragraph',
+      'Intro line\n1. First item\n2. Second item',
+      '<p>Intro line</p>\n<ol>\n<li>First item</li>\n<li>Second item</li>\n</ol>',
+    ],
+    [
+      '1) ordered marker interrupts paragraph',
+      'Intro line\n1) First item\n2) Second item',
+      '<p>Intro line</p>\n<ol>\n<li>First item</li>\n<li>Second item</li>\n</ol>',
+    ],
+    [
+      'Empty list item does not interrupt paragraph',
+      'Foo\n-',
+      '<p>Foo\n-</p>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Splitting lists when marker changes (CommonMark §5.3) ----
+  test.each([
+    [
+      'Different bullet markers split into separate <ul> lists',
+      '- a\n* b\n+ c',
+      '<ul>\n<li>a</li>\n</ul>\n<ul>\n<li>b</li>\n</ul>\n<ul>\n<li>c</li>\n</ul>',
+    ],
+    [
+      'Different bullet markers across blank line stay tight separate lists',
+      '- a\n\n* b',
+      '<ul>\n<li>a</li>\n</ul>\n<ul>\n<li>b</li>\n</ul>',
+    ],
+    [
+      'Ordered list delimiter change (. vs )) splits into separate <ol> lists',
+      '1. a\n2) b',
+      '<ol>\n<li>a</li>\n</ol>\n<ol start="2">\n<li>b</li>\n</ol>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
+
+  //---- Empty list items ----
+  test.each([
+    ['Single empty hyphen item', '-', '<ul>\n<li></li>\n</ul>'],
+    ['Single empty asterisk item with trailing spaces', '*   ', '<ul>\n<li></li>\n</ul>'],
+    ['Empty item among populated items', '- foo\n-\n- bar', '<ul>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ul>'],
+    ['Empty ordered dot item', '1.', '<ol>\n<li></li>\n</ol>'],
+    ['Empty ordered paren item', '1)', '<ol>\n<li></li>\n</ol>'],
+    ['Empty item in loose list stays <li></li>', '- foo\n\n-', '<ul>\n<li><p>foo</p></li>\n<li></li>\n</ul>'],
+  ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
 
