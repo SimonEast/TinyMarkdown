@@ -3,6 +3,7 @@ import puppeteer, { type Browser, type Page } from 'puppeteer-core';
 import { createServer, type ViteDevServer } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { getExpectedModuleIds } from './helpers';
 
 /**
  * Resolves an installed Chrome/Chromium executable across Linux, macOS, and Windows.
@@ -135,6 +136,17 @@ describe('Demo Playground UI (Headless Browser)', () => {
   test('modules popover is initially closed with display: none', async () => {
     expect(await getMenuDisplay()).toBe('none');
     expect(await isDropdownClassOpen()).toBe(false);
+  });
+
+  test('renders a UI module card for every module file in src/modules', async () => {
+    const expectedModuleIds = getExpectedModuleIds();
+    const renderedModuleIds = await page.$$eval(
+      '.mod-item input[data-module-id]',
+      (inputs) => inputs.map((el) => (el as HTMLInputElement).dataset.moduleId ?? '').sort()
+    );
+
+    expect(expectedModuleIds.length).toBeGreaterThan(0);
+    expect(renderedModuleIds).toEqual(expectedModuleIds);
   });
 
   test('toggles modules popover open and closed with #btn-modules', async () => {
