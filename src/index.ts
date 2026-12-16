@@ -13,6 +13,7 @@ export { footnotes } from './modules/footnotes';
 export { headings } from './modules/headings';
 export { hr } from './modules/hr';
 export { lists } from './modules/lists';
+export { taskLists } from './modules/taskLists';
 export { inlineCode } from './modules/inlineCode';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';

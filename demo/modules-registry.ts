@@ -35,6 +35,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
   lists: 'Lists',
+  taskLists: 'Task Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
   autolink: 'Autolink',
