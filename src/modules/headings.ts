@@ -41,45 +41,23 @@ const SETEXT_UNDERLINE_REGEX = /^ {0,3}(=+|-+)[ \t]*$/;
 
 /**
  * Matches a thematic break line (3 or more `-`, `*`, or `_` with optional spaces/tabs),
- * used to split preceding horizontal rules off before a Setext heading (#96) and prevent
- * Setext underlines from hijacking a thematic break.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
- * - (?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$: 3+ matching divider markers with optional spaces/tabs.
+ * used to split preceding horizontal rules off before a Setext heading (#96).
  */
 const THEMATIC_BREAK_REGEX = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
 
 /**
- * Matches an unordered list item (`-`, `*`, `+`) at the start of a line,
- * used to prevent Setext underlines from hijacking preceding list items.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
- * - [-*+]: Unordered list marker character.
- * - (?:[ \t]|$): Followed by space/tab or end-of-line.
+ * Matches Setext heading blockers on the first line of a candidate block:
+ * unordered list items, any ordered list marker (`1.`, `14)`), or thematic breaks.
  */
-const SETEXT_BLOCKER_BULLET_REGEX = /^ {0,3}[-*+](?:[ \t]|$)/;
+const SETEXT_BLOCKER_FIRST_REGEX =
+  /^ {0,3}(?:[-*+](?:[ \t]|$)|\d{1,9}[.)](?:[ \t]|$)|(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$)/;
 
 /**
- * Matches any ordered list marker (`1.`, `14)`, etc.) at the start of a block.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
- * - \d{1,9}[.)]: 1 to 9 digits followed by `.` or `)`.
- * - (?:[ \t]|$): Followed by space/tab or end of line (empty item).
+ * Matches Setext heading blockers on the last line of a multi-line candidate block:
+ * unordered list items, paragraph-interrupting ordered list markers (`1.` / `1)`), or thematic breaks.
  */
-const SETEXT_BLOCKER_ANY_OL_REGEX = /^ {0,3}\d{1,9}[.)](?:[ \t]|$)/;
-
-/**
- * Matches a paragraph-interrupting ordered list marker (`1.` or `1)`).
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading ASCII spaces.
- * - 1[.)]: Specifically marker `1.` or `1)`.
- * - [ \t]: Followed by space/tab (empty list items cannot interrupt paragraphs).
- */
-const SETEXT_BLOCKER_INTERRUPT_OL_REGEX = /^ {0,3}1[.)][ \t]/;
+const SETEXT_BLOCKER_LAST_REGEX =
+  /^ {0,3}(?:[-*+](?:[ \t]|$)|1[.)][ \t]|(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$)/;
 
 /**
  * Matches a line indented by at least 4 columns (4 spaces, or 0–3 spaces followed by a tab),
@@ -91,17 +69,6 @@ const SETEXT_BLOCKER_INTERRUPT_OL_REGEX = /^ {0,3}1[.)][ \t]/;
 const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
 
 /**
- * Strips leading ASCII spaces and tabs in strict O(n) time (avoids regex backtracking
- * on long whitespace runs and preserves NBSP per CommonMark §4.2 / §4.3).
- */
-function trimLeadingSpacesAndTabs(str: string): string {
-  let start = 0;
-  const end = str.length;
-  while (start < end && (str[start] === ' ' || str[start] === '\t')) start++;
-  return start > 0 ? str.slice(start) : str;
-}
-
-/**
  * Strips leading and trailing ASCII spaces and tabs in strict O(n) time
  * (avoids regex backtracking on long whitespace runs and preserves NBSP per CommonMark §4.2).
  */
@@ -111,34 +78,6 @@ function trimSpacesAndTabs(str: string): string {
   while (start < end && (str[start] === ' ' || str[start] === '\t')) start++;
   while (end > start && (str[end - 1] === ' ' || str[end - 1] === '\t')) end--;
   return str.slice(start, end);
-}
-
-/**
- * Checks in O(1) whether `lines[start..]` can legally form a Setext heading
- * (returns false if empty or if the preceding block is a list item or thematic break).
- */
-function canFormSetext(lines: string[], start: number): boolean {
-  const count = lines.length - start;
-  if (count <= 0) return false;
-  const first = lines[start];
-  if (
-    SETEXT_BLOCKER_BULLET_REGEX.test(first) ||
-    THEMATIC_BREAK_REGEX.test(first) ||
-    SETEXT_BLOCKER_ANY_OL_REGEX.test(first)
-  ) {
-    return false;
-  }
-  if (count > 1) {
-    const last = lines[lines.length - 1];
-    if (
-      SETEXT_BLOCKER_BULLET_REGEX.test(last) ||
-      THEMATIC_BREAK_REGEX.test(last) ||
-      SETEXT_BLOCKER_INTERRUPT_OL_REGEX.test(last)
-    ) {
-      return false;
-    }
-  }
-  return true;
 }
 
 /**
@@ -168,7 +107,7 @@ function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
 
   const flushP = () => {
     if (currentP.length > 0) {
-      result.push(['p', currentP.join('\n'), undefined]);
+      result.push(['p', currentP.join('\n')]);
       currentP = [];
       firstNonIndentedIdx = -1;
     }
@@ -183,7 +122,7 @@ function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
       // Trim outer spaces/tabs, strip optional closing `#` run, then trim again
       const trimmed = trimSpacesAndTabs(atxMatch[2] ?? '');
       const headingText = trimSpacesAndTabs(trimmed.replace(ATX_CLOSING_HASHES_REGEX, ''));
-      result.push([`h${level}`, headingText, undefined]);
+      result.push([`h${level}`, headingText]);
       continue;
     }
 
@@ -193,18 +132,23 @@ function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
       // Step 1: O(1) prefix boundary past any preceding thematic break (#96) and leading
       // 4-space/tab-indented code lines (#115); validate without copying currentP first.
       const prefixEnd = firstNonIndentedIdx;
-      if (canFormSetext(currentP, prefixEnd)) {
+      if (
+        prefixEnd < currentP.length &&
+        !SETEXT_BLOCKER_FIRST_REGEX.test(currentP[prefixEnd]) &&
+        (currentP.length - prefixEnd === 1 ||
+          !SETEXT_BLOCKER_LAST_REGEX.test(currentP[currentP.length - 1]))
+      ) {
         if (prefixEnd > 0) {
-          result.push(['p', currentP.slice(0, prefixEnd).join('\n'), undefined]);
+          result.push(['p', currentP.slice(0, prefixEnd).join('\n')]);
         }
         const candidate = prefixEnd > 0 ? currentP.slice(prefixEnd) : currentP;
         const headingText = trimSpacesAndTabs(
-          candidate.map(trimLeadingSpacesAndTabs).join('\n')
+          candidate.map((l) => l.replace(/^[ \t]+/, '')).join('\n')
         );
         currentP = [];
         firstNonIndentedIdx = -1;
         const level = setextMatch[1][0] === '=' ? 1 : 2;
-        result.push([`h${level}`, headingText, undefined]);
+        result.push([`h${level}`, headingText]);
         continue;
       }
     }

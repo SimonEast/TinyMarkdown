@@ -7,11 +7,6 @@ import { isEscaped } from '../utils';
 
 /**
  * Matches a blank-line separator between blocks produced by Phase 1b partitioning (`/\n\s*\n/`).
- *
- * Subpattern breakdown:
- * - ^\n: Leading newline terminating the previous block.
- * - \s*: Zero or more whitespace characters (additional blank lines or whitespace-only lines).
- * - \n$: Trailing newline preceding the next block.
  */
 const BLANK_GAP_REGEX = /^\n\s*\n$/;
 
@@ -20,94 +15,46 @@ const BLANK_GAP_REGEX = /^\n\s*\n$/;
  * so `parseHtmlBlocks` (priority 19) passes fenced code lines through untouched to
  * `codeBlocks` (priority 20) while allowing already-open HTML blocks to consume fences
  * verbatim until a blank line (CommonMark §4.6 #161).
- *
- * Subpattern breakdown:
- * - ^ {0,3}: 0 to 3 leading ASCII spaces.
- * - (`{3,}|~{3,}): 3 or more backticks or tildes.
- * - [ \t]*: Optional horizontal whitespace.
- * - (\S*)(.*)$: First info-string token and remainder (checked for disallowed backticks).
  */
 const OPEN_FENCE_REGEX = /^ {0,3}(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
 
 /**
  * Matches a candidate fenced code block closing line (0–3 spaces + backticks or tildes).
- *
- * Subpattern breakdown:
- * - ^ {0,3}: 0 to 3 leading ASCII spaces.
- * - (`+|~+): Closing fence character run.
- * - [ \t]*$: Optional trailing spaces/tabs only.
  */
 const CLOSE_FENCE_REGEX = /^ {0,3}(`+|~+)[ \t]*$/;
 
 /**
- * CommonMark §4.6 Type 1 start condition: rawtext HTML blocks (`<pre>`, `<script>`,
- * `<style>`, `<textarea>`), which may span blank lines until a matching end tag.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading spaces (4+ spaces is an indented code block).
- * - <(?:pre|script|style|textarea): Case-insensitive rawtext tag name.
- * - (?:[ \t>]|$): Followed by horizontal whitespace, `>`, or end of line.
- * - i: Case-insensitive flag.
+ * CommonMark §4.6 Types 1–5 `[start, end]` rules (rawtext, comments, processing instructions,
+ * CDATA, and declarations), all of which may span blank lines until their end condition matches.
+ * Note: Type 5 (`<![CDATA[`) precedes Type 4 (`<![a-zA-Z]`) so CDATA is not misclassified.
  */
-const HTML_BLOCK_TYPE1_START = /^ {0,3}<(?:pre|script|style|textarea)(?:[ \t>]|$)/i;
+const HTML_BLOCK_RULES: [RegExp, RegExp][] = [
+  [/^ {0,3}<(?:pre|script|style|textarea)(?:[ \t>]|$)/i, /<\/(?:pre|script|style|textarea)>/i],
+  [/^ {0,3}<!--/, /-->/],
+  [/^ {0,3}<\?/, /\?>/],
+  [/^ {0,3}<!\[CDATA\[/, /\]\]>/],
+  [/^ {0,3}<![a-zA-Z]/, />/],
+];
 
 /**
- * CommonMark §4.6 Type 1 end condition: any line containing a closing rawtext tag.
- *
- * Subpattern breakdown:
- * - <\/(?:pre|script|style|textarea)>: Closing tag for any Type 1 element (case-insensitive).
- */
-const HTML_BLOCK_TYPE1_END = /<\/(?:pre|script|style|textarea)>/i;
-
-/**
- * CommonMark §4.6 Type 2–5 start/end conditions (comments, processing instructions,
- * declarations, and CDATA sections), all of which may span blank lines.
- *
- * Subpattern breakdown:
- * - Type 2: `^ {0,3}<!--` ending on a line containing `-->`.
- * - Type 3: `^ {0,3}<\?` ending on a line containing `?>`.
- * - Type 4: `^ {0,3}<![a-zA-Z]` ending on a line containing `>`.
- * - Type 5: `^ {0,3}<!\[CDATA\[` ending on a line containing `]]>`.
- */
-const HTML_BLOCK_TYPE2_START = /^ {0,3}<!--/;
-const HTML_BLOCK_TYPE2_END = /-->/;
-const HTML_BLOCK_TYPE3_START = /^ {0,3}<\?/;
-const HTML_BLOCK_TYPE3_END = /\?>/;
-const HTML_BLOCK_TYPE4_START = /^ {0,3}<![a-zA-Z]/;
-const HTML_BLOCK_TYPE4_END = />/;
-const HTML_BLOCK_TYPE5_START = /^ {0,3}<!\[CDATA\[/;
-const HTML_BLOCK_TYPE5_END = /\]\]>/;
-
-/**
- * CommonMark §4.6 Type 6 start condition: standard block-level HTML tags.
+ * CommonMark §4.6 Type 6 start condition: standard block-level HTML tags (62 tag names).
  * Terminates on the next blank line and may interrupt a paragraph.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading spaces.
- * - <\/?: Opening `<` or closing `</` delimiter.
- * - (?:address|...|ul): All 62 CommonMark 0.31.2 block-level HTML tag names (case-insensitive).
- * - (?:[ \t]|\/?>|$): Followed by space, tab, `>`, `/>`, or end of line.
  */
 const HTML_BLOCK_TYPE6_START =
-  /^ {0,3}<\/?(?:address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h1|h2|h3|h4|h5|h6|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?:[ \t]|\/?>|$)/i;
+  /^ {0,3}<\/?(?:address|article|aside|base(?:font)?|blockquote|body|caption|center|col(?:group)?|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame(?:set)?|h[1-6]|head(?:er)?|hr|html|iframe|legend|li|link|main|menu(?:item)?|nav|noframes|ol|opt(?:group|ion)|p|param|search|section|summary|t(?:able|body|d|foot|h|head|itle|r|rack)|ul)(?:[ \t]|\/?>|$)/i;
+
+const TAG_NAME = '[a-zA-Z][a-zA-Z0-9-]*';
+const attrList = (ws: string, noSentinel = '') =>
+  `(?:${ws}+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:${ws}*=${ws}*(?:[^\\s"'=<>\`${noSentinel}]+|'[^'${noSentinel}]*'|"[^"${noSentinel}]*"))?)*`;
 
 /**
  * CommonMark §4.6 Type 7 start condition: a complete single-line open tag (excluding
  * Type 1 rawtext tag names) or closing tag followed only by optional horizontal whitespace.
- * Terminates on the next blank line and CANNOT interrupt a paragraph.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading spaces.
- * - <(?: ... | ... ): Opening `<` followed by either an open tag or a closing tag:
- *   - Open tag: negative lookahead excluding `pre|script|style|textarea`, ASCII tag name
- *     `[a-zA-Z][a-zA-Z0-9-]*`, zero or more whitespace-separated valid attributes
- *     (`[ \t]+name(?:[ \t]*=[ \t]*(?:unquoted|'single'|"double"))?`), optional `[ \t]*\/?`.
- *   - Closing tag: `\/[a-zA-Z][a-zA-Z0-9-]*[ \t]*`.
- * - >[ \t]*$: Closing `>` followed only by optional spaces/tabs until end of line.
- * - i: Case-insensitive flag (for the Type 1 exclusion lookahead).
  */
-const HTML_BLOCK_TYPE7_START =
-  /^ {0,3}<(?:(?!(?:pre|script|style|textarea)(?:[ \t/>]))[a-zA-Z][a-zA-Z0-9-]*(?:[ \t]+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:[ \t]*=[ \t]*(?:[^\s"'=<>`]+|'[^']*'|"[^"]*"))?)*[ \t]*\/?|\/[a-zA-Z][a-zA-Z0-9-]*[ \t]*)>[ \t]*$/i;
+const HTML_BLOCK_TYPE7_START = new RegExp(
+  `^ {0,3}<(?:(?!(?:pre|script|style|textarea)[ \\t/>])${TAG_NAME}${attrList('[ \\t]')}[ \\t]*\\/?|\\/${TAG_NAME}[ \\t]*)>[ \\t]*$`,
+  'i'
+);
 
 /**
  * Per-render `context.data` key storing raw HTML block strings so Phase 6b can
@@ -117,14 +64,7 @@ const HTML_BLOCK_TYPE7_START =
 const HTML_BLOCK_STATE_KEY = Symbol.for('tinymarkdown.htmlUnrestricted.blocks');
 
 /**
- * Matches internal raw HTML block placeholders emitted by `serializeIR` for
- * `['\u001Ahb<index>', undefined, undefined, true]` tuples.
- *
- * Subpattern breakdown:
- * - <\u001Ahb: Opening placeholder prefix (safe because Phase 1 strips `\u001A` from user input).
- * - (\d+): Captures the zero-based index into the per-render raw HTML block array.
- * - >: Closing delimiter added by `serializeIR`.
- * - g: Global flag.
+ * Matches internal raw HTML block placeholders emitted by `serializeIR`.
  */
 const HTML_BLOCK_PLACEHOLDER_REGEX = /<\u001Ahb(\d+)>/g;
 
@@ -136,28 +76,13 @@ const HTML_BLOCK_PLACEHOLDER_REGEX = /<\u001Ahb(\d+)>/g;
  * Sticky (`y`) regex matching a CommonMark §6.6 open tag at the current scanner offset.
  * Excludes `\u001A` inside attribute values so Phase-3 sentinels from `inlineCode` are
  * never nested inside a raw HTML stash (SEC-08).
- *
- * Subpattern breakdown:
- * - <[a-zA-Z][a-zA-Z0-9-]*: Opening `<` and valid HTML5 / Web Component tag name.
- * - (?:\s+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:\s*=\s*(?:[^\s"'=<>`\u001A]+|'[^'\u001A]*'|"[^"\u001A]*"))?)*:
- *   Zero or more whitespace-separated attributes (boolean or key=value with unquoted,
- *   single-quoted, or double-quoted values). Disjoint prefixes ensure linear-time matching.
- * - \s*\/?>: Optional whitespace, optional self-closing `/`, and closing `>`.
- * - y: Sticky flag anchored at `lastIndex`.
  */
-const INLINE_OPEN_TAG_REGEX =
-  /<[a-zA-Z][a-zA-Z0-9-]*(?:\s+[a-zA-Z_:][a-zA-Z0-9_.:-]*(?:\s*=\s*(?:[^\s"'=<>`\u001A]+|'[^'\u001A]*'|"[^"\u001A]*"))?)*\s*\/?>/y;
+const INLINE_OPEN_TAG_REGEX = new RegExp(`<${TAG_NAME}${attrList('\\s', '\u001A')}\\s*\\/?>`, 'y');
 
 /**
  * Sticky (`y`) regex matching a CommonMark §6.6 closing tag (no attributes permitted).
- *
- * Subpattern breakdown:
- * - <\/: Opening `</` delimiter.
- * - [a-zA-Z][a-zA-Z0-9-]*: Valid tag name.
- * - \s*>: Optional trailing whitespace before `>`.
- * - y: Sticky flag anchored at `lastIndex`.
  */
-const INLINE_CLOSE_TAG_REGEX = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>/y;
+const INLINE_CLOSE_TAG_REGEX = new RegExp(`<\\/${TAG_NAME}\\s*>`, 'y');
 
 // ============================================================================
 // 3. Phase-2 HTML Block Parser
@@ -170,11 +95,9 @@ const INLINE_CLOSE_TAG_REGEX = /<\/[a-zA-Z][a-zA-Z0-9-]*\s*>/y;
  */
 function matchHtmlBlockStart(line: string, canInterruptParagraph: boolean): RegExp | null | undefined {
   if (!line.includes('<')) return undefined;
-  if (HTML_BLOCK_TYPE1_START.test(line)) return HTML_BLOCK_TYPE1_END;
-  if (HTML_BLOCK_TYPE2_START.test(line)) return HTML_BLOCK_TYPE2_END;
-  if (HTML_BLOCK_TYPE3_START.test(line)) return HTML_BLOCK_TYPE3_END;
-  if (HTML_BLOCK_TYPE5_START.test(line)) return HTML_BLOCK_TYPE5_END;
-  if (HTML_BLOCK_TYPE4_START.test(line)) return HTML_BLOCK_TYPE4_END;
+  for (const [start, end] of HTML_BLOCK_RULES) {
+    if (start.test(line)) return end;
+  }
   if (HTML_BLOCK_TYPE6_START.test(line)) return null;
   // Type 7 cannot interrupt a paragraph and requires a closing `>` on the same line
   if (!canInterruptParagraph && line.includes('>') && HTML_BLOCK_TYPE7_START.test(line)) {
@@ -219,15 +142,14 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
 
   const flushP = () => {
     if (currentP.length > 0) {
-      result.push(['p', currentP.join('\n'), undefined]);
+      result.push(['p', currentP.join('\n')]);
       currentP = [];
     }
   };
 
   const flushHtml = () => {
     if (htmlLines.length > 0) {
-      const idx = store.length;
-      store.push(htmlLines.join('\n'));
+      const idx = store.push(htmlLines.join('\n')) - 1;
       result.push([`\u001Ahb${idx}`, undefined, undefined, true]);
       htmlLines = [];
     }
@@ -337,6 +259,9 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
 // 4. Phase-3 Linear-Time Inline Raw HTML Scanner
 // ============================================================================
 
+const isAsciiAlpha = (code: number) => (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+const isWs = (ch: string) => ch === ' ' || ch === '\t' || ch === '\n';
+
 /**
  * Scans `text` in linear `O(N)` time for valid CommonMark §6.6 inline Raw HTML
  * (open tags, closing tags, HTML comments, processing instructions, declarations,
@@ -354,10 +279,11 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
   // Monotonic cached positions ensure strictly O(N) scanning even when sentinels
   // or repeated unclosed openers precede a single closing delimiter (-2 = unsearched).
   let nextSentinel = text.indexOf('\u001A');
-  let nextCommentClose = -2;
-  let nextPiClose = -2;
-  let nextCdataClose = -2;
-  let nextDeclClose = -2;
+  const closeCache = [-2, -2, -2, -2];
+  const findClose = (slot: number, delim: string, from: number): number => {
+    const c = closeCache[slot];
+    return c === -2 || (c !== -1 && c < from) ? (closeCache[slot] = text.indexOf(delim, from)) : c;
+  };
 
   while (cursor < lastGt) {
     const pos = text.indexOf('<', cursor);
@@ -382,56 +308,37 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
           // CommonMark 0.31.2 short HTML5 comment `<!--->`
           matchEnd = pos + 6;
         } else {
-          if (nextCommentClose === -2 || (nextCommentClose !== -1 && nextCommentClose < pos + 4)) {
-            nextCommentClose = text.indexOf('-->', pos + 4);
-          }
-          if (nextCommentClose !== -1) matchEnd = nextCommentClose + 3;
+          const end = findClose(0, '-->', pos + 4);
+          if (end !== -1) matchEnd = end + 3;
         }
       } else if (text.startsWith('<![CDATA[', pos)) {
-        if (nextCdataClose === -2 || (nextCdataClose !== -1 && nextCdataClose < pos + 9)) {
-          nextCdataClose = text.indexOf(']]>', pos + 9);
-        }
-        if (nextCdataClose !== -1) matchEnd = nextCdataClose + 3;
-      } else {
-        const declChar = text.charCodeAt(pos + 2);
-        // ASCII letter A–Z or a–z: CommonMark §6.6 declaration `<!LETTER ...>`
-        if ((declChar >= 65 && declChar <= 90) || (declChar >= 97 && declChar <= 122)) {
-          if (nextDeclClose === -2 || (nextDeclClose !== -1 && nextDeclClose < pos + 3)) {
-            nextDeclClose = text.indexOf('>', pos + 3);
-          }
-          if (nextDeclClose !== -1) matchEnd = nextDeclClose + 1;
-        }
+        const end = findClose(1, ']]>', pos + 9);
+        if (end !== -1) matchEnd = end + 3;
+      } else if (isAsciiAlpha(text.charCodeAt(pos + 2))) {
+        const end = findClose(2, '>', pos + 3);
+        if (end !== -1) matchEnd = end + 1;
       }
     } else if (next === '?') {
-      if (nextPiClose === -2 || (nextPiClose !== -1 && nextPiClose < pos + 2)) {
-        nextPiClose = text.indexOf('?>', pos + 2);
-      }
-      if (nextPiClose !== -1) matchEnd = nextPiClose + 2;
+      const end = findClose(3, '?>', pos + 2);
+      if (end !== -1) matchEnd = end + 2;
     } else if (next === '/') {
       INLINE_CLOSE_TAG_REGEX.lastIndex = pos;
       const m = INLINE_CLOSE_TAG_REGEX.exec(text);
       if (m) matchEnd = pos + m[0].length;
-    } else {
-      const code = text.charCodeAt(pos + 1);
-      if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
-        INLINE_OPEN_TAG_REGEX.lastIndex = pos;
-        const m = INLINE_OPEN_TAG_REGEX.exec(text);
-        if (m) matchEnd = pos + m[0].length;
-      }
+    } else if (isAsciiAlpha(text.charCodeAt(pos + 1))) {
+      INLINE_OPEN_TAG_REGEX.lastIndex = pos;
+      const m = INLINE_OPEN_TAG_REGEX.exec(text);
+      if (m) matchEnd = pos + m[0].length;
     }
 
     // Step 3: Skip angle-bracket Markdown link/image destinations (`[...](<url>)` / `![...](<url> "title")`)
     // so Phase-5 `inlineLinkParser` parses them with full `isSafeUrl()` and `sanitizeLinkAttr()` checks (CommonMark #580)
     if (matchEnd !== -1) {
       let prev = pos - 1;
-      while (prev >= 0 && (text[prev] === ' ' || text[prev] === '\t' || text[prev] === '\n')) {
-        prev--;
-      }
+      while (prev >= 0 && isWs(text[prev])) prev--;
       if (prev >= 1 && text[prev] === '(' && text[prev - 1] === ']') {
         let after = matchEnd;
-        while (after < text.length && (text[after] === ' ' || text[after] === '\t' || text[after] === '\n')) {
-          after++;
-        }
+        while (after < text.length && isWs(text[after])) after++;
         const ch = text[after];
         if (ch === ')' || ch === '"' || ch === "'") {
           cursor = pos + 1;

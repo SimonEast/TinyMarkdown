@@ -124,15 +124,15 @@ describe('blockquotes integration with other plugins', () => {
 
     // Verify IR structure directly
     expect(md(input).ir).toEqual([
-      ['blockquote', undefined, undefined],
+      ['blockquote'],
       ['h1', 'Quoted Heading', undefined],
-      ['hr', undefined, undefined],
+      ['hr'],
       [
         'p',
         'Quoted text with <strong>bold</strong> and \u001A0\u001A and <a href="https://example.com">link</a>.',
         undefined,
       ],
-      ['/blockquote', undefined, undefined],
+      ['/blockquote'],
     ]);
   });
 

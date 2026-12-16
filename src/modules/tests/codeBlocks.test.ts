@@ -271,6 +271,7 @@ describe('codeBlocks integration with other plugins', () => {
         'pre',
         '<code class="language-markdown"># Code Heading\n---\n**not bold** and *not italic*\n`not inline code`\n</code>',
         undefined,
+        true,
       ],
       [
         'p',

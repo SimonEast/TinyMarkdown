@@ -1,5 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeAttr, escapeHtml, isEscaped, isSafeUrl } from '../utils';
+import { escapeAttr, escapeHtml, isEscaped, isSafeUrl, updateAnchorDepth } from '../utils';
 
 /**
  * Options configuration for the autolink plugin.
@@ -15,21 +15,17 @@ export type AutolinkOptions = {
 
 /**
  * Splits text into alternating plain-text segments and protected HTML tags or sentinels.
- *
- * Subpattern breakdown:
- * - (<[^>]+>): Matches any existing HTML tag (e.g. `<a ...>`, `</a>`, `<img ... />`, `<strong>`).
- * - |\u001A\d+\u001A: Matches a TinyMarkdown stashed sentinel token (inline code or whitelisted HTML).
  */
 const TAG_OR_SENTINEL_SPLIT = /(<[^>]+>|\u001A\d+\u001A)/;
 
 /**
  * Characters percent-encoded in CommonMark §6.5 angle-bracket URI `href` attributes
  * while remaining literal (HTML-escaped) in visible link text.
- *
- * Subpattern breakdown:
- * - [\\[\]^`{|}]: Matches backslash, square brackets, caret, backtick, curly braces, and pipe.
  */
 const URI_ENCODE_CHARS = /[\\[\]^`{|}]/g;
+
+/** Scheme prefix check shared by Phase-3 angle autolinks and Phase-5 bare autolinks. */
+const HAS_SCHEME = /^(?:https?:|mailto:)/i;
 
 /**
  * Common TLDs permitted when `bareDomains: true` is enabled.
@@ -108,18 +104,6 @@ function trimTrailing(raw: string): [string, string] {
 export function autolink(options: AutolinkOptions = {}): Plugin {
   const { emails = false, bareDomains = false, bareUrls = true } = options;
 
-  // Regex subpattern breakdown (all quantifiers are disjoint or boundary-guarded to prevent ReDoS):
-  // - Phase-3 `rawUrlChar`: `[^\s\x00-\x1F<>"\x7F]` — excludes whitespace, ASCII control chars
-  //   (including `\u001A` stash sentinels per SEC-08/Invariant #2), `<`, `>`, `"`, and DEL.
-  // - Phase-3 `angleMatcher`: `<(https?://<rawUrlChar>+|(?:mailto:)?<email>)>` — matches
-  //   angle-bracket autolinks before `BACKSLASH_ESCAPE_HOOK` (priority 20) so `\*` stays intact.
-  // - Phase-5 `urlChar`: `(?:[^\s<>"'&]|&amp;)` — valid bare URL body char, allowing Phase-4-escaped
-  //   `&amp;` while stopping cleanly at quotes, whitespace, `&lt;`, and `&gt;`.
-  // - `email`: `[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}` — disjoint dot-terminated domain labels.
-  // - Bare `http(s)://`: `(?<![a-z0-9])https?:\/\/[a-z0-9\[]<urlChar>*` — requires a host char.
-  // - Opt-in emails: `(?<![a-z0-9._%+-])(?:mailto:)?<email>` — negative lookbehind prevents O(N^2) retries.
-  // - Opt-in bare domains: `(?<![a-z0-9./@_-])(?:[a-z0-9-]+\.)+(?:<COMMON_TLDS>)(?![a-z0-9-]|\.[a-z0-9])(?::\d+)?(?:[/?#]<urlChar>*)?`
-  //   — restricts to common TLDs, avoids email domains and unknown multi-label suffixes, and supports optional port/path.
   const email = '[a-z0-9._%+-]+@(?:[a-z0-9-]+\\.)+[a-z]{2,}';
 
   // Phase-3 matcher for angle-bracket autolinks (`<https://...>`, `<mailto:...>`, `<user@domain>`)
@@ -167,7 +151,7 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
 
           // Step 3: Validate protocol allowlist, percent-encode RFC 3986 unsafe chars per CommonMark §6.5,
           // HTML-escape href & visible text, and stash the rendered anchor.
-          const rawHref = /^(?:https?:|mailto:)/i.test(raw) ? raw : `mailto:${raw}`;
+          const rawHref = HAS_SCHEME.test(raw) ? raw : `mailto:${raw}`;
           if (!isSafeUrl(rawHref)) return full;
 
           const encodedHref = rawHref.replace(
@@ -185,34 +169,20 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
       phase: 'inline',
       priority: 72,
       transform: (text, context) => {
-        // Step 1: Split around existing HTML tags and stashed sentinels
         let anchorDepth = 0;
 
-        // Step 2: Transform only plain-text segments outside <a>...</a> and tags
         return text
           .split(TAG_OR_SENTINEL_SPLIT)
           .map((part, idx) => {
             if (idx & 1) {
-              // Unstash Phase-3 sentinels (e.g. htmlWhitelist `<a>` / `</a>`) when tracking
-              // anchorDepth so bare URLs inside whitelisted anchors are never double-wrapped (RT-14).
-              // Self-contained `<a ...>...</a>` sentinels from Phase-3 autolink do not alter depth.
-              const resolved = part.startsWith('\u001A') ? (context.unstash?.(part) ?? part) : part;
-              if (
-                /^<a[\s>]/i.test(resolved) &&
-                !resolved.endsWith('/>') &&
-                !/<\/a[\s>]/i.test(resolved)
-              ) {
-                anchorDepth++;
-              } else if (/^<\/a[\s>]/i.test(resolved) && anchorDepth) {
-                anchorDepth--;
-              }
+              anchorDepth = updateAnchorDepth(part, anchorDepth, context);
               return part;
             }
             if (anchorDepth || !part) return part;
 
             return part.replace(bareMatcher, (full) => {
               const [raw, tail] = trimTrailing(full);
-              const href = /^(?:https?:|mailto:)/i.test(raw)
+              const href = HAS_SCHEME.test(raw)
                 ? raw
                 : emails && /^[^/?#]+@/.test(raw)
                   ? `mailto:${raw}`

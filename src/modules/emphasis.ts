@@ -1,93 +1,67 @@
 import type { ParseContext, Plugin } from '../types';
 
-/**
- * CommonMark §2.1 Unicode whitespace: ASCII tab/LF/FF/CR plus Unicode `Zs` space separators.
- * Subpattern breakdown:
- * - [\t\n\f\r]: CommonMark ASCII whitespace control characters.
- * - \p{Zs}: Unicode Space_Separator general category (includes ASCII space U+0020 and U+00A0).
- */
+/** CommonMark §2.1 Unicode whitespace: ASCII tab/LF/FF/CR plus Unicode `Zs` space separators. */
 const UNICODE_WHITESPACE = /^[\t\n\f\r\p{Zs}]$/u;
 
-/**
- * CommonMark 0.31.2 §2.1 Unicode punctuation: Unicode general categories P (Punctuation)
- * and S (Symbol, including `$`, `£`, `€`, `+`, `=`, `^`, `~`, `<`, `>`).
- * Subpattern breakdown:
- * - \p{P}: All Unicode punctuation categories (Pc, Pd, Pe, Pf, Pi, Po, Ps).
- * - \p{S}: All Unicode symbol categories (Sc, Sk, Sm, So).
- */
+/** CommonMark 0.31.2 §2.1 Unicode punctuation: Unicode general categories P and S. */
 const UNICODE_PUNCTUATION = /^[\p{P}\p{S}]$/u;
 
-/**
- * Void / self-closing HTML tag names that do not open a nesting scope.
- * Subpattern breakdown:
- * - ^<(?:br|hr|img|input|wbr)[\s/>]: Matches void inline tags case-insensitively.
- */
+/** Void / self-closing HTML tag names that do not open a nesting scope. */
 const VOID_TAG_PREFIX = /^<(?:br|hr|img|input|wbr)[\s/>]/i;
 
-interface DelimNode {
-  /** Monotonic sequence index for O(1) openersBottom comparisons even after node removal. */
-  index: number;
-  /** Position of this delimiter run in the output `tokens` array. */
-  tokenIndex: number;
-  char: '*' | '_';
-  /** Remaining unconsumed delimiter count. */
-  count: number;
-  /** Original run length, used for CommonMark's Rule of 3. */
-  origCount: number;
-  canOpen: boolean;
-  canClose: boolean;
-  /** Closing HTML tags emitted on the left of remaining literal delimiters. */
-  closeTags: string;
-  /** Opening HTML tags emitted on the right of remaining literal delimiters. */
-  openTags: string;
-  prev: DelimNode | null;
-  next: DelimNode | null;
+/** Tuple slot indices for `DelimNode` (erased at compile time). */
+const enum D {
+  INDEX = 0, // Monotonic sequence index for O(1) openersBottom comparisons
+  TOKEN = 1, // Position of this delimiter run in the output `tokens` array
+  CHAR = 2, // '*' | '_'
+  COUNT = 3, // Remaining unconsumed delimiter count
+  ORIG = 4, // Original run length (for CommonMark's Rule of 3)
+  FLAGS = 5, // 2-bit flags: bit 0 (1) = canOpen, bit 1 (2) = canClose
+  CLOSE = 6, // Closing HTML tags emitted on the left of remaining literal delimiters
+  OPEN = 7, // Opening HTML tags emitted on the right of remaining literal delimiters
+  PREV = 8, // Previous DelimNode in scope chain
+  NEXT = 9, // Next DelimNode in scope chain
 }
 
-/** Classifies a Phase-3 sentinel (`\u001A<id>\u001A`) for flanking: HTML element -> `'a'`, escaped punct -> `'!'`. */
-function sentinelChar(sentinel: string, context: ParseContext): string {
-  const resolved = context.unstash ? context.unstash(sentinel) : '';
-  return resolved.startsWith('<') ? 'a' : '!';
-}
+type DelimNode = [
+  number,
+  number,
+  '*' | '_',
+  number,
+  number,
+  number,
+  string,
+  string,
+  DelimNode | null,
+  DelimNode | null,
+];
 
 /** Removes a delimiter node from its per-scope doubly-linked stack in O(1). */
 function unlink(node: DelimNode): void {
-  if (node.prev) node.prev.next = node.next;
-  if (node.next) node.next.prev = node.prev;
+  if (node[D.PREV]) node[D.PREV][D.NEXT] = node[D.NEXT];
+  if (node[D.NEXT]) node[D.NEXT][D.PREV] = node[D.PREV];
 }
 
 /**
  * Linear-time O(N) CommonMark §6.2 emphasis and strong-emphasis delimiter-stack parser.
- *
- * Skips existing HTML tags (`<...>`) and Phase-3 `\u001A<id>\u001A` sentinels so URLs,
- * HTML attributes, and inline code spans are never corrupted. Isolates delimiter chains
- * per HTML container scope so emphasis never crosses mismatched open/close tags (e.g.
- * `*[bar*](/url)`) and never scans across prior closed scopes (guaranteeing strict O(N)
- * worst-case time even with thousands of links/tags).
- *
- * @param text - Phase-5 inline text (post-escaping)
- * @param context - Per-render parse context (used to classify `\u001A` sentinels)
- * @returns Inline HTML string with resolved `<em>` / `<strong>` tags
  */
 function parseEmphasis(text: string, context: ParseContext): string {
-  // Fast exit when no emphasis delimiters exist in the block
   if (!text.includes('*') && !text.includes('_')) return text;
 
   const len = text.length;
   const tokens: string[] = [];
   const allDelims: DelimNode[] = [];
-
-  // Per-HTML-container-scope delimiter chains: prevents cross-tag misnesting AND prevents
-  // O(N^2) backward walks across unclosed delimiters inside thousands of prior closed tags.
   const scopeHeads: (DelimNode | null)[] = [null];
   const scopeTails: (DelimNode | null)[] = [null];
-
-  // Step 1: Tokenize `text` into plain/tag/sentinel segments and per-scope delimiter chains
   const scopeStack: number[] = [0];
   let prevChar = ' ';
   let segStart = 0;
   let i = 0;
 
+  const sentinelChar = (start: number, end: number) =>
+    (context.unstash?.(text.slice(start, end + 1)) ?? '').startsWith('<') ? 'a' : '!';
+
+  // Step 1: Tokenize `text` into plain/tag/sentinel segments and per-scope delimiter chains
   while (i < len) {
     const ch = text[i];
 
@@ -96,22 +70,17 @@ function parseEmphasis(text: string, context: ParseContext): string {
       const gt = text.indexOf('>', i + 1);
       if (gt !== -1) {
         const tag = text.slice(i, gt + 1);
-        const isClose = tag[1] === '/';
-        const isVoid = tag.endsWith('/>') || VOID_TAG_PREFIX.test(tag);
-
-        if (isClose) {
+        if (tag[1] === '/') {
           if (scopeStack.length > 1) scopeStack.pop();
-          prevChar = 'a'; // Outside a closed inline element acts as non-ws, non-punct
-        } else if (isVoid) {
-          prevChar = 'a'; // Void inline element (e.g. <img>) acts as non-ws, non-punct
+          prevChar = 'a';
+        } else if (tag.endsWith('/>') || VOID_TAG_PREFIX.test(tag)) {
+          prevChar = 'a';
         } else {
-          const newScope = scopeHeads.length;
+          scopeStack.push(scopeHeads.length);
           scopeHeads.push(null);
           scopeTails.push(null);
-          scopeStack.push(newScope);
-          prevChar = ' '; // Start of an inline container (e.g. <a>) acts as boundary whitespace
+          prevChar = ' ';
         }
-
         i = gt + 1;
         continue;
       }
@@ -121,7 +90,7 @@ function parseEmphasis(text: string, context: ParseContext): string {
     if (ch === '\u001A') {
       const end = text.indexOf('\u001A', i + 1);
       if (end !== -1) {
-        prevChar = sentinelChar(text.slice(i, end + 1), context);
+        prevChar = sentinelChar(i, end);
         i = end + 1;
         continue;
       }
@@ -129,9 +98,7 @@ function parseEmphasis(text: string, context: ParseContext): string {
 
     // Case C: Collect a contiguous run of `*` or `_` delimiters
     if (ch === '*' || ch === '_') {
-      if (i > segStart) {
-        tokens.push(text.slice(segStart, i));
-      }
+      if (i > segStart) tokens.push(text.slice(segStart, i));
 
       const runStart = i;
       while (i < len && text[i] === ch) i++;
@@ -143,18 +110,12 @@ function parseEmphasis(text: string, context: ParseContext): string {
         const nc = text[i];
         if (nc === '<') {
           const gt = text.indexOf('>', i + 1);
-          if (gt !== -1) {
-            // Closing tag ends the current inline container (-> boundary whitespace);
-            // opening/void tag starts an inline element (-> non-ws, non-punct).
-            nextChar = text[i + 1] === '/' ? ' ' : 'a';
-          } else {
-            nextChar = nc;
-          }
+          nextChar = gt !== -1 ? (text[i + 1] === '/' ? ' ' : 'a') : nc;
         } else if (nc === '\u001A') {
           const end = text.indexOf('\u001A', i + 1);
-          nextChar = end !== -1 ? sentinelChar(text.slice(i, end + 1), context) : nc;
+          nextChar = end !== -1 ? sentinelChar(i, end) : nc;
         } else {
-          nextChar = String.fromCodePoint(text.codePointAt(i)!);
+          nextChar = text.slice(i, i + (text.codePointAt(i)! > 0xffff ? 2 : 1));
         }
       }
 
@@ -178,20 +139,19 @@ function parseEmphasis(text: string, context: ParseContext): string {
       if (canOpen || canClose) {
         const scope = scopeStack[scopeStack.length - 1];
         const prevTail = scopeTails[scope];
-        const node: DelimNode = {
-          index: allDelims.length,
+        const node: DelimNode = [
+          allDelims.length,
           tokenIndex,
-          char: ch,
-          count: runLen,
-          origCount: runLen,
-          canOpen,
-          canClose,
-          closeTags: '',
-          openTags: '',
-          prev: prevTail,
-          next: null,
-        };
-        if (prevTail) prevTail.next = node;
+          ch,
+          runLen,
+          runLen,
+          (canOpen ? 1 : 0) | (canClose ? 2 : 0),
+          '',
+          '',
+          prevTail,
+          null,
+        ];
+        if (prevTail) prevTail[D.NEXT] = node;
         else scopeHeads[scope] = node;
         scopeTails[scope] = node;
         allDelims.push(node);
@@ -203,21 +163,15 @@ function parseEmphasis(text: string, context: ParseContext): string {
     }
 
     // Plain character: advance by full code point and update `prevChar`
-    const cp = text.codePointAt(i)!;
-    const step = cp > 0xffff ? 2 : 1;
-    prevChar = step === 2 ? String.fromCodePoint(cp) : ch;
+    const step = text.codePointAt(i)! > 0xffff ? 2 : 1;
+    prevChar = text.slice(i, i + step);
     i += step;
   }
 
-  if (segStart < len) {
-    tokens.push(text.slice(segStart));
-  }
-
-  // Fast exit if no potentially active delimiters were found
+  if (segStart < len) tokens.push(text.slice(segStart));
   if (allDelims.length === 0) return text;
 
   // Step 2: Resolve each scope's isolated delimiter chain independently in strict O(N) time.
-  // Fixed 12-slot `openersBottom` array indexes `(char, origCount % 3, canOpen)` per scope.
   const openersBottom = new Int32Array(12);
 
   for (let s = 0; s < scopeHeads.length; s++) {
@@ -227,67 +181,62 @@ function parseEmphasis(text: string, context: ParseContext): string {
     openersBottom.fill(-1);
 
     while (closer !== null) {
-      if (!closer.canClose) {
-        closer = closer.next;
+      if (!(closer[D.FLAGS] & 2)) {
+        closer = closer[D.NEXT];
         continue;
       }
 
       const bottomKey =
-        (closer.char === '_' ? 6 : 0) +
-        (closer.origCount % 3) * 2 +
-        (closer.canOpen ? 1 : 0);
+        (closer[D.CHAR] === '_' ? 6 : 0) +
+        (closer[D.ORIG] % 3) * 2 +
+        (closer[D.FLAGS] & 1);
       const bottomIndex = openersBottom[bottomKey];
 
       // Search backward within this scope for the nearest compatible opener
-      let opener = closer.prev;
-      let found = false;
-
-      while (opener !== null && opener.index > bottomIndex) {
-        if (opener.canOpen && opener.char === closer.char) {
-          // CommonMark Rule of 3: when either run can both open and close, disallow matches
-          // whose combined original lengths are a multiple of 3 unless both are multiples of 3.
-          const ruleOf3Blocked =
-            (opener.canClose || closer.canOpen) &&
-            closer.origCount % 3 !== 0 &&
-            (opener.origCount + closer.origCount) % 3 === 0;
-
-          if (!ruleOf3Blocked) {
-            found = true;
-            break;
-          }
+      let opener = closer[D.PREV];
+      while (opener !== null) {
+        if (opener[D.INDEX] <= bottomIndex) {
+          opener = null;
+          break;
         }
-        opener = opener.prev;
+        if (
+          opener[D.FLAGS] & 1 &&
+          opener[D.CHAR] === closer[D.CHAR] &&
+          !(
+            ((opener[D.FLAGS] & 2) || (closer[D.FLAGS] & 1)) &&
+            closer[D.ORIG] % 3 !== 0 &&
+            (opener[D.ORIG] + closer[D.ORIG]) % 3 === 0
+          )
+        ) {
+          break;
+        }
+        opener = opener[D.PREV];
       }
 
-      if (found && opener !== null) {
-        const useDelims = closer.count >= 2 && opener.count >= 2 ? 2 : 1;
-        const isStrong = useDelims === 2;
+      if (opener !== null) {
+        const useDelims = closer[D.COUNT] >= 2 && opener[D.COUNT] >= 2 ? 2 : 1;
+        const tag = useDelims === 2 ? 'strong' : 'em';
 
-        opener.count -= useDelims;
-        closer.count -= useDelims;
+        opener[D.COUNT] -= useDelims;
+        closer[D.COUNT] -= useDelims;
 
-        // Opening tags accumulate right-to-left (innermost first -> outermost last);
-        // closing tags accumulate left-to-right (innermost first -> outermost last).
-        opener.openTags = (isStrong ? '<strong>' : '<em>') + opener.openTags;
-        closer.closeTags += isStrong ? '</strong>' : '</em>';
+        opener[D.OPEN] = `<${tag}>${opener[D.OPEN]}`;
+        closer[D.CLOSE] += `</${tag}>`;
 
-        // Discard all intermediate delimiters strictly between `opener` and `closer`
-        opener.next = closer;
-        closer.prev = opener;
+        opener[D.NEXT] = closer;
+        closer[D.PREV] = opener;
 
-        if (opener.count === 0) unlink(opener);
+        if (opener[D.COUNT] === 0) unlink(opener);
 
-        if (closer.count === 0) {
-          const nextCloser = closer.next;
+        if (closer[D.COUNT] === 0) {
+          const nextCloser = closer[D.NEXT];
           unlink(closer);
           closer = nextCloser;
         }
-        // If `closer.count > 0`, keep `closer` active to match remaining delimiters
       } else {
-        // No opener matched: raise lower bound so future identical closers skip this prefix
-        openersBottom[bottomKey] = closer.prev ? closer.prev.index : -1;
-        const nextCloser = closer.next;
-        if (!closer.canOpen) unlink(closer);
+        openersBottom[bottomKey] = closer[D.PREV] ? closer[D.PREV][D.INDEX] : -1;
+        const nextCloser = closer[D.NEXT];
+        if (!(closer[D.FLAGS] & 1)) unlink(closer);
         closer = nextCloser;
       }
     }
@@ -295,9 +244,9 @@ function parseEmphasis(text: string, context: ParseContext): string {
 
   // Step 3: Materialize delimiter tokens (`closeTags + remaining literal chars + openTags`)
   for (const delim of allDelims) {
-    if (delim.closeTags || delim.openTags) {
-      tokens[delim.tokenIndex] =
-        delim.closeTags + delim.char.repeat(delim.count) + delim.openTags;
+    if (delim[D.CLOSE] || delim[D.OPEN]) {
+      tokens[delim[D.TOKEN]] =
+        delim[D.CLOSE] + delim[D.CHAR].repeat(delim[D.COUNT]) + delim[D.OPEN];
     }
   }
 

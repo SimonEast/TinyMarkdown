@@ -48,12 +48,12 @@ export const taskLists: Plugin = [
     transform: (blocks, context) =>
       blocks.map((block, idx): IRTuple => {
         const [tag, content, attrs, isRaw] = block;
-        const prev = idx > 0 ? blocks[idx - 1] : undefined;
-        const isFirstLooseListPara =
-          tag === 'p' && prev !== undefined && prev[0] === 'li' && prev[1] === undefined;
+        const prev = blocks[idx - 1];
 
         // Stash constant checkbox HTML so Phase 4 escapes only the user-authored task text
-        return (tag === 'li' || isFirstLooseListPara) && !isRaw && typeof content === 'string'
+        return (tag === 'li' || (tag === 'p' && prev?.[0] === 'li' && prev[1] === undefined)) &&
+          !isRaw &&
+          typeof content === 'string'
           ? [
               tag,
               content.replace(TASK_ITEM_REGEX, (_, state: string) =>

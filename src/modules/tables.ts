@@ -1,5 +1,4 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { isEscaped } from '../utils';
 
 /**
  * Shared Symbol identifying that the tables plugin is registered and active.
@@ -10,44 +9,31 @@ export const TABLES_ACTIVE = Symbol.for('tinymarkdown.tables.active');
 /**
  * Matches a line indented by at least 4 columns (4 spaces or 0–3 spaces + tab),
  * which begins an indented code block rather than a GFM pipe table (CommonMark §4.4).
- *
- * Subpattern breakdown:
- * - ^(?: {4}| {0,3}\t): 4 leading ASCII spaces or 0–3 spaces followed by a tab.
  */
-const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
+export const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
 
 /**
  * Splits a table row string into individual trimmed cell strings,
  * respecting escaped pipes (`\|`) and escaped backslashes (`\\|`).
- *
- * Examples:
- * - `| Col 1 | Col 2 \| with pipe |` -> `['Col 1', 'Col 2 | with pipe']`
- * - `| x \\| y |` -> `['x \\\\', 'y']` (Phase 3 turns `\\` into `\`)
- * - `x | y \|` -> `['x', 'y |']`
  */
 export function splitCells(row: string): string[] {
-  // Step 1: Strip outer boundary pipes only when unescaped
   let trimmed = row.trim();
-  if (trimmed.startsWith('|')) {
-    trimmed = trimmed.slice(1);
-  }
-  if (trimmed.endsWith('|') && !isEscaped(trimmed, trimmed.length - 1)) {
-    trimmed = trimmed.slice(0, -1);
-  }
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
 
-  // Step 2: Split on unescaped pipes while keeping `\\` intact for Phase-3 escaping
   const cells: string[] = [];
   let current = '';
 
   for (let i = 0; i < trimmed.length; i++) {
-    if (trimmed[i] === '\\' && (trimmed[i + 1] === '|' || trimmed[i + 1] === '\\')) {
+    const ch = trimmed[i];
+    if (ch === '\\' && (trimmed[i + 1] === '|' || trimmed[i + 1] === '\\')) {
       current += trimmed[i + 1] === '|' ? '|' : '\\\\';
       i++;
-    } else if (trimmed[i] === '|') {
+    } else if (ch === '|') {
+      if (i === trimmed.length - 1) break;
       cells.push(current.trim());
       current = '';
     } else {
-      current += trimmed[i];
+      current += ch;
     }
   }
   cells.push(current.trim());
@@ -56,11 +42,6 @@ export function splitCells(row: string): string[] {
 
 /**
  * Matches a valid delimiter cell consisting of one or more hyphens with optional alignment colons.
- *
- * Subpattern breakdown:
- * - ^\s*: Optional leading whitespace inside the cell.
- * - :?-+:?: One or more hyphens with optional leading/trailing alignment colons.
- * - \s*$: Optional trailing whitespace inside the cell.
  */
 export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
 
@@ -91,49 +72,39 @@ export const tables: Plugin = [
     phase: 'block',
     priority: 40,
     transform: (blocks: IRTuple[], context?: ParseContext): IRTuple[] => {
-      const result = blocks.flatMap(([tag, content, attrs]): IRTuple[] => {
+      const result = blocks.flatMap((block): IRTuple[] => {
+        const [tag, content] = block;
         if (tag !== 'p' || typeof content !== 'string') {
-          return [[tag, content, attrs]];
+          return [block];
         }
 
         // Reject 4-space/tab-indented code blocks (#85) before trimming line indentation
         const rawLines = content.split('\n');
         if (INDENTED_CODE_LINE_REGEX.test(rawLines[0])) {
-          return [[tag, content, attrs]];
+          return [block];
         }
 
         const lines = rawLines.map((l) => l.trim()).filter(Boolean);
-        if (lines.length < 2) {
-          return [[tag, content, attrs]];
-        }
-
-        // GFM pipe tables require at least one `|` in the header or delimiter row so
-        // pipe-less blocks like `Foo\n    ---` (#87) are not hijacked as 1-column tables
-        if (!lines[0].includes('|') && !lines[1].includes('|')) {
-          return [[tag, content, attrs]];
+        if (lines.length < 2 || (!lines[0].includes('|') && !lines[1].includes('|'))) {
+          return [block];
         }
 
         const headerCells = splitCells(lines[0]);
         const delimiterCells = splitCells(lines[1]);
 
-        // Validate table header and delimiter structure
         if (
           headerCells.length === 0 ||
           headerCells.length !== delimiterCells.length ||
           headerCells.every((c) => c === '') ||
           !delimiterCells.every((c) => DELIMITER_CELL_REGEX.test(c))
         ) {
-          return [[tag, content, attrs]];
+          return [block];
         }
 
-        // Extract column alignments from delimiter row
         const alignments = delimiterCells.map((col) => {
           const left = col.startsWith(':');
           const right = col.endsWith(':');
-          if (left && right) return 'center';
-          if (right) return 'right';
-          if (left) return 'left';
-          return undefined;
+          return left && right ? 'center' : right ? 'right' : left ? 'left' : undefined;
         });
 
         const tuples: IRTuple[] = [
@@ -155,8 +126,7 @@ export const tables: Plugin = [
             const cells = splitCells(line);
             tuples.push(['tr']);
             alignments.forEach((align, idx) => {
-              const cellText = cells[idx] ?? '';
-              tuples.push(['td', cellText, align ? { align } : undefined]);
+              tuples.push(['td', cells[idx] ?? '', align ? { align } : undefined]);
             });
             tuples.push(['/tr']);
           }

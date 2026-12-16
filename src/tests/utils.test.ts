@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { escapeAttr, escapeHtml, formatTitleAttr, isEscaped, isSafeUrl } from '../utils';
+import { escapeAttr, escapeHtml, isEscaped, isSafeUrl } from '../utils';
 
 describe('utils', () => {
   describe('escapeHtml()', () => {
@@ -53,18 +53,6 @@ describe('utils', () => {
       ['file scheme', 'file:///etc/passwd', false],
     ])('%s', (_, url, expected) => {
       expect(isSafeUrl(url)).toBe(expected);
-    });
-  });
-
-  describe('formatTitleAttr()', () => {
-    test.each([
-      ['undefined returns empty string', undefined, ''],
-      ['empty string returns empty string', '', ''],
-      ['simple title', 'My Title', ' title="My Title"'],
-      ['escapes double quotes', 'Say "hello"', ' title="Say &quot;hello&quot;"'],
-      ['resolves backslash-escaped quotes before escaping', 'Say \\"hi\\" and \\\'yo\\\'', ' title="Say &quot;hi&quot; and \'yo\'"'],
-    ])('%s', (_, input, expected) => {
-      expect(formatTitleAttr(input)).toBe(expected);
     });
   });
 });

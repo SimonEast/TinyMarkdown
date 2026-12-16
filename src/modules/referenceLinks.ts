@@ -1,6 +1,12 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { escapeAttr, escapeHtml, isSafeUrl } from '../utils';
-import { ATTR_STASH_TRIGGER, extractPlainAlt } from '../internal/inlineLinkParser';
+import {
+  escapeAndStashAttr,
+  ESCAPED_PUNCT_REGEX,
+  escapeHtml,
+  isSafeUrl,
+  updateAnchorDepth,
+} from '../utils';
+import { extractPlainAlt } from '../internal/inlineLinkParser';
 
 /**
  * Maximum link reference label length per CommonMark §4.7.
@@ -13,23 +19,8 @@ const MAX_LABEL_LEN = 999;
 const MAX_NESTING_DEPTH = 32;
 
 /**
- * Matches CommonMark §2.4 backslash-escaped ASCII punctuation inside Phase-2 definition
- * labels, destinations, and titles (which run before `BACKSLASH_ESCAPE_HOOK`).
- *
- * Subpattern breakdown:
- * - \\: Literal backslash escape prefix.
- * - ([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]): Captures any of the 32 ASCII punctuation characters.
- */
-const DEF_BACKSLASH_ESCAPE = /\\([!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/g;
-
-/**
  * Matches an ATX heading line (`# Heading`) so definitions immediately following an ATX
  * heading inside the same blank-line chunk are still recognized before `headings` splits them.
- *
- * Subpattern breakdown:
- * - ^[ ]{0,3}: Optional 0–3 leading spaces.
- * - #{1,6}: 1 to 6 `#` markers.
- * - (?:[ \t]|$): Followed by space, tab, or end of line.
  */
 const ATX_HEADING_LINE = /^[ ]{0,3}#{1,6}(?:[ \t]|$)/;
 
@@ -62,7 +53,7 @@ function getRefDefs(context: ParseContext): Map<string, RefLinkDef> {
  * Resolves CommonMark §2.4 backslash-escaped ASCII punctuation in raw Phase-2 strings.
  */
 const unescapeBackslashes = (str: string): string =>
-  str.replace(DEF_BACKSLASH_ESCAPE, '$1');
+  str.replace(ESCAPED_PUNCT_REGEX, '$1');
 
 /**
  * Normalizes a Phase-2 definition label per CommonMark §4.7:
@@ -91,10 +82,8 @@ function normalizeInlineLabel(raw: string, context: ParseContext): string {
  * HTML serialization (`&`, `<`, `>`, `"`), and stashes it if it contains delimiters that
  * subsequent Phase-5 inline hooks could mutate.
  */
-function sanitizeDefAttr(raw: string, context: ParseContext): string {
-  const escaped = escapeAttr(escapeHtml(raw));
-  return escaped && ATTR_STASH_TRIGGER.test(escaped) ? context.stash(escaped) : escaped;
-}
+const sanitizeDefAttr = (raw: string, context: ParseContext): string =>
+  escapeAndStashAttr(escapeHtml(raw), context);
 
 /**
  * Advances `pos` past horizontal spaces and tabs (`' '` and `'\t'`).
@@ -108,9 +97,6 @@ function skipHorizontalSpace(text: string, pos: number): number {
 /**
  * Attempts to parse a single CommonMark §4.7 link reference definition starting at `start`.
  * Runs in O(N) linear time with no regex backtracking.
- *
- * Returns the parsed `{ label, url, title, nextPos }` or `null` if `start` does not begin
- * a valid link reference definition.
  */
 function parseRefDefAt(
   text: string,
@@ -250,14 +236,9 @@ function parseRefDefAt(
         return { label: normLabel, url, title, nextPos };
       }
     }
-
-    // Invalid or trailing-text title: succeed without title only if title started on next line
-    return newlineBeforeTitle
-      ? { label: normLabel, url, nextPos: destLineEnd }
-      : null;
   }
 
-  // No title: valid only if we reached a newline after destination
+  // No valid title: valid only if we reached a newline after destination
   return newlineBeforeTitle
     ? { label: normLabel, url, nextPos: destLineEnd }
     : null;
@@ -289,10 +270,7 @@ function replaceRefLinks(
       const tagEnd = text.indexOf('>', i + 1);
       if (tagEnd !== -1) {
         const tag = text.slice(i, tagEnd + 1);
-        if (!isImage) {
-          if (/^<a[\s>]/i.test(tag) && !tag.endsWith('/>')) anchorDepth++;
-          else if (/^<\/a[\s>]/i.test(tag) && anchorDepth > 0) anchorDepth--;
-        }
+        if (!isImage) anchorDepth = updateAnchorDepth(tag, anchorDepth);
         out += tag;
         i = tagEnd + 1;
         continue;
@@ -362,11 +340,10 @@ function replaceRefLinks(
     const labelText = text.slice(openBracket + 1, closeBracket);
 
     // Step 4: Determine reference form — full `[text][id]`, collapsed `[id][]`, or shortcut `[id]`
-    let lookupKey: string | null = null;
-    let endIdx = -1;
+    let keyRaw = labelText;
+    let endIdx = closeBracket + 1;
 
     if (text[closeBracket + 1] === '[') {
-      // Scan second bracket `[id]` or `[]` (no unescaped `[` allowed in reference label)
       let secondClose = -1;
       const limit = Math.min(len, closeBracket + 2 + MAX_LABEL_LEN);
       for (let k = closeBracket + 2; k < limit; k++) {
@@ -376,26 +353,15 @@ function replaceRefLinks(
           break;
         }
       }
-
-      if (secondClose === closeBracket + 2) {
-        // Collapsed reference `[id][]`
-        lookupKey = normalizeInlineLabel(labelText, context);
+      if (secondClose !== -1) {
+        if (secondClose > closeBracket + 2) {
+          keyRaw = text.slice(closeBracket + 2, secondClose);
+        }
         endIdx = secondClose + 1;
-      } else if (secondClose > closeBracket + 2) {
-        // Full reference `[text][id]`
-        lookupKey = normalizeInlineLabel(text.slice(closeBracket + 2, secondClose), context);
-        endIdx = secondClose + 1;
-      } else {
-        // Unclosed second `[` -> allow shortcut fallback on `[text]`
-        lookupKey = normalizeInlineLabel(labelText, context);
-        endIdx = closeBracket + 1;
       }
-    } else {
-      // Shortcut reference `[id]`
-      lookupKey = normalizeInlineLabel(labelText, context);
-      endIdx = closeBracket + 1;
     }
 
+    const lookupKey = normalizeInlineLabel(keyRaw, context);
     const def = lookupKey ? defs.get(lookupKey) : undefined;
     if (!def) {
       out += text.slice(i, openBracket + 1);

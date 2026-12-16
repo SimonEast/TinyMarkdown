@@ -1,5 +1,10 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { DELIMITER_CELL_REGEX, splitCells, TABLES_ACTIVE } from './tables';
+import {
+  DELIMITER_CELL_REGEX,
+  INDENTED_CODE_LINE_REGEX,
+  splitCells,
+  TABLES_ACTIVE,
+} from './tables';
 
 /**
  * Headerless Tables plugin module for TinyMarkdown.
@@ -33,76 +38,67 @@ export const headerlessTables: Plugin = [
         return blocks;
       }
 
-      return blocks.flatMap(([tag, content, attrs]): IRTuple[] => {
+      return blocks.flatMap((block): IRTuple[] => {
+        const [tag, content] = block;
         if (tag !== 'p' || typeof content !== 'string') {
-          return [[tag, content, attrs]];
+          return [block];
         }
 
-        const lines = content.trim().split('\n').map((l) => l.trim()).filter(Boolean);
-        if (lines.length === 0) {
-          return [[tag, content, attrs]];
+        const rawLines = content.split('\n');
+        if (INDENTED_CODE_LINE_REGEX.test(rawLines[0])) {
+          return [block];
         }
 
-        let delimiterRowIndex = -1;
-        let bodyStartIndex = -1;
+        const lines = rawLines.map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0 || (!lines[0].includes('|') && (lines.length < 2 || !lines[1].includes('|')))) {
+          return [block];
+        }
 
         const firstRowCells = splitCells(lines[0]);
+        let delimiterCells: string[] | undefined;
+        let bodyStartIndex = 1;
 
-        // Pattern 1: Delimiter row is the first line
-        if (
-          firstRowCells.length > 0 &&
-          firstRowCells.every((c) => DELIMITER_CELL_REGEX.test(c))
-        ) {
-          delimiterRowIndex = 0;
-          bodyStartIndex = 1;
-        }
-        // Pattern 2: Empty header cells row on line 0, delimiter on line 1
-        else if (
+        if (firstRowCells.length > 0 && firstRowCells.every((c) => DELIMITER_CELL_REGEX.test(c))) {
+          // Pattern 1: Delimiter row is the first line
+          delimiterCells = firstRowCells;
+        } else if (
           lines.length >= 2 &&
           firstRowCells.length > 0 &&
           firstRowCells.every((c) => c === '')
         ) {
+          // Pattern 2: Empty header cells row on line 0, delimiter on line 1
           const secondRowCells = splitCells(lines[1]);
           if (
             secondRowCells.length === firstRowCells.length &&
             secondRowCells.every((c) => DELIMITER_CELL_REGEX.test(c))
           ) {
-            delimiterRowIndex = 1;
+            delimiterCells = secondRowCells;
             bodyStartIndex = 2;
           }
         }
 
-        if (delimiterRowIndex === -1) {
-          return [[tag, content, attrs]];
+        if (!delimiterCells) {
+          return [block];
         }
 
-        const delimiterCells = splitCells(lines[delimiterRowIndex]);
-        const bodyLines = lines.slice(bodyStartIndex);
-
-        // Extract column alignments from delimiter row
         const alignments = delimiterCells.map((col) => {
           const left = col.startsWith(':');
           const right = col.endsWith(':');
-          if (left && right) return 'center';
-          if (right) return 'right';
-          if (left) return 'left';
-          return undefined;
+          return left && right ? 'center' : right ? 'right' : left ? 'left' : undefined;
         });
 
         const tuples: IRTuple[] = [['table'], ['tbody']];
 
-        for (const line of bodyLines) {
+        for (const line of lines.slice(bodyStartIndex)) {
           const cells = splitCells(line);
           tuples.push(['tr']);
           alignments.forEach((align, idx) => {
-            const cellText = cells[idx] ?? '';
-            tuples.push(['td', cellText, align ? { align } : undefined]);
+            tuples.push(['td', cells[idx] ?? '', align ? { align } : undefined]);
           });
           tuples.push(['/tr']);
         }
 
-        tuples.push(['/tbody']);
-        tuples.push(['/table']);
+        tuples.push(['/tbody'], ['/table']);
         return tuples;
       });
     },

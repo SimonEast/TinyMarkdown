@@ -26,9 +26,9 @@ interface ListContainer {
 const LIST_MARKER_STICKY = /([ \t]*)([-*+]|\d{1,9}[.)])(?:([ \t]+)|$)/y;
 
 /**
- * Anchored line test for quickly detecting whether a line begins with a list marker.
+ * Multiline test for quickly detecting whether any line in a block begins with a list marker.
  */
-const LIST_ITEM_TEST_REGEX = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/;
+const LIST_ANY_LINE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/m;
 
 /**
  * Measures the column width of leading spaces and tabs starting from `startCol`,
@@ -91,11 +91,7 @@ export const lists: Plugin = [
       let lastListBlockIndex = -1;
       for (let b = blocks.length - 1; b >= 0; b--) {
         const [tag, content] = blocks[b];
-        if (
-          tag === 'p' &&
-          typeof content === 'string' &&
-          content.split('\n').some((l) => LIST_ITEM_TEST_REGEX.test(l))
-        ) {
+        if (tag === 'p' && typeof content === 'string' && LIST_ANY_LINE.test(content)) {
           lastListBlockIndex = b;
           break;
         }
@@ -103,7 +99,7 @@ export const lists: Plugin = [
 
       const flushP = () => {
         if (currentP.length > 0) {
-          result.push(['p', currentP.join('\n'), undefined]);
+          result.push(['p', currentP.join('\n')]);
           currentP = [];
         }
       };
@@ -117,13 +113,39 @@ export const lists: Plugin = [
             }
           }
         }
-        result.push([`/${closed.tag}`, undefined, undefined]);
+        result.push([`/${closed.tag}`]);
       };
 
       const closeAllContainers = () => {
         while (stack.length > 0) {
           popContainer();
         }
+      };
+
+      const pushContainer = (
+        tag: 'ol' | 'ul',
+        marker: string,
+        minIndent: number,
+        contentIndent: number,
+        isOl: boolean,
+        startNum: number
+      ) => {
+        stack.push({
+          tag,
+          marker,
+          minIndent,
+          contentIndent,
+          items: [],
+          isLoose: false,
+          hasTrailingBlock: false,
+        });
+        result.push([tag, undefined, isOl && startNum !== 1 ? { start: startNum } : undefined]);
+      };
+
+      const pushLi = (text: string) => {
+        const liTuple: IRTuple = ['li', text];
+        stack[stack.length - 1].items.push(liTuple);
+        result.push(liTuple);
       };
 
       /**
@@ -158,7 +180,7 @@ export const lists: Plugin = [
 
         const unindented = contLines.map((l) => l.replace(/^[ \t]+/, '')).join('\n');
         if (current.hasTrailingBlock) {
-          result.push(['p', unindented, undefined]);
+          result.push(['p', unindented]);
         } else {
           lastLi[1] = `${lastLi[1]}\n\n${unindented}`;
         }
@@ -172,43 +194,35 @@ export const lists: Plugin = [
        * (0–3 columns beyond its container base) rather than a 4+ space indented line.
        */
       const isValidListMarkerIndent = (indent: number): boolean => {
-        if (stack.length === 0) return indent < 4;
-        const top = stack[stack.length - 1];
-        if (indent >= top.contentIndent) {
-          return indent < top.contentIndent + 4;
-        }
-        // Find the deepest ancestor container that this indent could be a sibling of
         for (let k = stack.length - 1; k >= 0; k--) {
-          if (indent >= stack[k].minIndent) {
-            return indent < stack[k].minIndent + 4;
-          }
+          const base = indent >= stack[k].contentIndent ? stack[k].contentIndent : stack[k].minIndent;
+          if (indent >= base) return indent < base + 4;
         }
         return indent < 4;
       };
 
       // Step 2: Walk each partitioned block and emit list/item/paragraph IR tuples.
       for (let b = 0; b < blocks.length; b++) {
-        const [tag, content, attrs] = blocks[b];
+        const block = blocks[b];
+        const [tag, content] = block;
         if (tag !== 'p' || typeof content !== 'string') {
           closeAllContainers();
           flushP();
-          result.push([tag, content, attrs]);
+          result.push(block);
           continue;
         }
 
-        const lines = content.split('\n');
-        const hasListLine = lines.some((l) => LIST_ITEM_TEST_REGEX.test(l));
-
-        if (!hasListLine) {
-          if (stack.length > 0 && tryAttachContinuation(lines, b)) {
+        if (!LIST_ANY_LINE.test(content)) {
+          if (stack.length > 0 && tryAttachContinuation(content.split('\n'), b)) {
             continue;
           }
           closeAllContainers();
           flushP();
-          result.push([tag, content, attrs]);
+          result.push(block);
           continue;
         }
 
+        const lines = content.split('\n');
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
           LIST_MARKER_STICKY.lastIndex = 0;
@@ -218,7 +232,7 @@ export const lists: Plugin = [
           if (match && isValidListMarkerIndent(leadingIndent)) {
             const marker = match[2];
             const firstRestStart = LIST_MARKER_STICKY.lastIndex;
-            const isOl = /^\d/.test(marker);
+            const isOl = marker >= '0';
             const startNum = isOl ? parseInt(marker, 10) : 1;
 
             // CommonMark §5.3: only ordered lists starting at 1 (`1.` / `1)`) and non-empty
@@ -241,7 +255,7 @@ export const lists: Plugin = [
               const indent = baseCol + measureIndent(curMatch[1], baseCol);
               const curMarker = curMatch[2];
               const curSpaces = curMatch[3] ?? '';
-              const curIsOl = /^\d/.test(curMarker);
+              const curIsOl = curMarker >= '0';
               const curStartNum = curIsOl ? parseInt(curMarker, 10) : 1;
               const listTag: 'ol' | 'ul' = curIsOl ? 'ol' : 'ul';
               const markerType = curIsOl ? curMarker[curMarker.length - 1] : curMarker;
@@ -271,33 +285,13 @@ export const lists: Plugin = [
                   stack[stack.length - 1].hasTrailingBlock = true;
                 }
                 const minIndent = stack.length > 0 ? stack[stack.length - 1].contentIndent : 0;
-                const startAttr = curIsOl && curStartNum !== 1 ? { start: curStartNum } : undefined;
-                stack.push({
-                  tag: listTag,
-                  marker: markerType,
-                  minIndent,
-                  contentIndent,
-                  items: [],
-                  isLoose: false,
-                  hasTrailingBlock: false,
-                });
-                result.push([listTag, undefined, startAttr]);
+                pushContainer(listTag, markerType, minIndent, contentIndent, curIsOl, curStartNum);
               } else {
                 const top = stack[stack.length - 1];
                 if (top.marker !== markerType) {
                   const prevMinIndent = top.minIndent;
                   popContainer();
-                  const startAttr = curIsOl && curStartNum !== 1 ? { start: curStartNum } : undefined;
-                  stack.push({
-                    tag: listTag,
-                    marker: markerType,
-                    minIndent: prevMinIndent,
-                    contentIndent,
-                    items: [],
-                    isLoose: false,
-                    hasTrailingBlock: false,
-                  });
-                  result.push([listTag, undefined, startAttr]);
+                  pushContainer(listTag, markerType, prevMinIndent, contentIndent, curIsOl, curStartNum);
                 } else {
                   top.contentIndent = contentIndent;
                   top.hasTrailingBlock = false;
@@ -309,9 +303,7 @@ export const lists: Plugin = [
                 LIST_MARKER_STICKY.lastIndex = restStart;
                 const innerMatch = LIST_MARKER_STICKY.exec(line);
                 if (innerMatch && measureIndent(innerMatch[1], contentIndent) < 4) {
-                  const liTuple: IRTuple = ['li', '', undefined];
-                  stack[stack.length - 1].items.push(liTuple);
-                  result.push(liTuple);
+                  pushLi('');
                   curMatch = innerMatch;
                   restStart = LIST_MARKER_STICKY.lastIndex;
                   baseCol = contentIndent;
@@ -320,10 +312,7 @@ export const lists: Plugin = [
                 }
               }
 
-              const itemText = hasContent ? line.slice(restStart) : '';
-              const liTuple: IRTuple = ['li', itemText, undefined];
-              stack[stack.length - 1].items.push(liTuple);
-              result.push(liTuple);
+              pushLi(hasContent ? line.slice(restStart) : '');
               break;
             }
           } else if (i === 0 && stack.length > 0) {
@@ -356,11 +345,11 @@ export const lists: Plugin = [
       const expanded: IRTuple[] = [];
       for (const tuple of result) {
         if (looseItems.has(tuple) && typeof tuple[1] === 'string') {
-          expanded.push(['li', undefined, undefined]);
+          expanded.push(['li']);
           for (const para of tuple[1].split(/\n\s*\n/)) {
-            expanded.push(['p', para, undefined]);
+            expanded.push(['p', para]);
           }
-          expanded.push(['/li', undefined, undefined]);
+          expanded.push(['/li']);
         } else {
           expanded.push(tuple);
         }
@@ -389,11 +378,10 @@ export const lists: Plugin = [
 function fixListNesting(html: string): string {
   if (!html.includes('<ul') && !html.includes('<ol')) return html;
 
-  const normalized = html
+  const lines = html
     .replace(/<li>\n<p>/g, '<li><p>')
-    .replace(/<\/p>\n<\/li>/g, '</p></li>');
-
-  const lines = normalized.split('\n');
+    .replace(/<\/p>\n<\/li>/g, '</p></li>')
+    .split('\n');
   const result: string[] = [];
   // Tracks whether each active list container currently has an unclosed parent `<li>`
   const openLi: boolean[] = [];
@@ -408,19 +396,15 @@ function fixListNesting(html: string): string {
         if (openLi.length > 0) openLi[openLi.length - 1] = true;
       }
       openLi.push(false);
-      result.push(line);
     } else if (/^<\/[uo]l>/.test(trimmed)) {
       if (openLi.pop()) {
         result.push('</li>');
       }
-      result.push(line);
-    } else {
-      if (/^<li[ >]/.test(trimmed) && openLi.length > 0 && openLi[openLi.length - 1]) {
-        result.push('</li>');
-        openLi[openLi.length - 1] = false;
-      }
-      result.push(line);
+    } else if (/^<li[ >]/.test(trimmed) && openLi.length > 0 && openLi[openLi.length - 1]) {
+      result.push('</li>');
+      openLi[openLi.length - 1] = false;
     }
+    result.push(line);
   }
 
   return result.join('\n');

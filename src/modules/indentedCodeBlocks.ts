@@ -1,33 +1,11 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { escapeHtml } from '../utils';
+import { escapeHtml, recoverRawGap } from '../utils';
 
 /**
  * Matches a line indented by at least 4 columns (4 spaces, or 0–3 spaces followed by a tab).
- *
- * Subpattern breakdown:
- * - ^(?: {4}| {0,3}\t): Matches 4 leading spaces or 0–3 spaces followed by 1 tab (tab stop 4).
- * - (.*)$: Captures the remainder of the line, preserving internal indentation.
  */
 const INDENT_LINE_REGEX = /^(?: {4}| {0,3}\t)(.*)$/;
-
-/**
- * Matches a blank-line separator between blocks produced by Phase 1b partitioning (`/\n\s*\n/`).
- *
- * Subpattern breakdown:
- * - ^\n: Leading newline terminating the previous block.
- * - \s*: Zero or more whitespace characters (additional blank lines or whitespace-only lines).
- * - \n$: Trailing newline preceding the next block.
- */
-const BLANK_GAP_REGEX = /^\n\s*\n$/;
-
-/**
- * Strips up to 4 columns of indentation from a blank/whitespace gap line inside an indented code block.
- * Preserves extra spaces beyond 4 columns per CommonMark §4.4 (e.g. 6 spaces → 2 spaces).
- */
-function stripCodeIndent(line: string): string {
-  const match = line.match(INDENT_LINE_REGEX);
-  return match ? match[1] : '';
-}
+const INDENT_START_REGEX = /^(?: {4}| {0,3}\t)/;
 
 /**
  * Transforms paragraph block tuples indented by 4 spaces or 1 tab into `pre` code block tuples.
@@ -45,24 +23,20 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
 
   const flushP = () => {
     if (currentP.length > 0) {
-      result.push(['p', currentP.join('\n'), undefined]);
+      result.push(['p', currentP.join('\n')]);
       currentP = [];
     }
   };
 
   const flushCode = () => {
-    // Step 1: Trim leading and trailing blank lines per CommonMark §4.4
-    while (codeLines.length > 0 && codeLines[0].trim() === '') {
-      codeLines.shift();
-    }
-    while (codeLines.length > 0 && codeLines[codeLines.length - 1].trim() === '') {
-      codeLines.pop();
-    }
-    // Step 2: Emit `<pre><code>...\n</code></pre>` with HTML escaping and trailing newline
-    if (codeLines.length > 0) {
+    let s = 0;
+    let e = codeLines.length;
+    while (s < e && !codeLines[s].trim()) s++;
+    while (e > s && !codeLines[e - 1].trim()) e--;
+    if (e > s) {
       result.push([
         'pre',
-        `<code>${escapeHtml(codeLines.join('\n') + '\n')}</code>`,
+        `<code>${escapeHtml(codeLines.slice(s, e).join('\n') + '\n')}</code>`,
         undefined,
         true,
       ]);
@@ -83,54 +57,31 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
       continue;
     }
 
-    const lines = content.split('\n');
-    const startsIndented = INDENT_LINE_REGEX.test(lines[0]);
-
+    const startsIndented = INDENT_START_REGEX.test(content);
     if (!inCode && !startsIndented) {
-      // Fast path: block starts as a paragraph; indented lines cannot interrupt an active paragraph
-      if (lines.length > 1 && lines.some((l, i) => i > 0 && INDENT_LINE_REGEX.test(l))) {
-        // CommonMark §4.4 (#113): strip leading spaces/tabs on indented paragraph continuation lines
-        result.push([
-          'p',
-          lines.map((l, i) => (i > 0 && INDENT_LINE_REGEX.test(l) ? l.replace(/^[ \t]+/, '') : l)).join('\n'),
-          undefined,
-        ]);
-      } else {
-        result.push(block);
-      }
+      // Fast path: block starts as a paragraph; strip leading spaces/tabs on indented continuation lines (#113)
+      const cleaned = content.includes('\n')
+        ? content.replace(/\n(?: {4}| {0,3}\t)[ \t]*/g, '\n')
+        : content;
+      result.push(cleaned === content ? block : ['p', cleaned]);
       continue;
     }
 
-    // Step 1: Recover exact blank/whitespace-only gap lines between consecutive blocks from normalized input.
-    // Only executed when `inCode || startsIndented` and outside blockquotes so stripped `>` blocks
-    // cannot trigger an O(N^2) `raw.indexOf` miss storm (RT-06).
-    let gapLines: string[] = [''];
-    if (raw !== undefined && bqDepth === 0) {
-      const idx = raw.indexOf(content, rawPos);
-      if (idx !== -1) {
-        if (inCode && idx > rawPos) {
-          const gap = raw.slice(rawPos, idx);
-          if (BLANK_GAP_REGEX.test(gap)) {
-            gapLines = gap.slice(1, -1).split('\n');
-          }
-        }
-        rawPos = idx + content.length;
-      }
-    }
+    // Step 1: Recover exact blank/whitespace-only gap lines outside blockquotes (RT-06)
+    let gapLines: string[];
+    [gapLines, rawPos] = recoverRawGap(bqDepth === 0 ? raw : undefined, content, rawPos, inCode);
 
     if (inCode && startsIndented) {
-      // Preserve blank/whitespace lines (with 4-column dedent) separating consecutive indented chunks
-      codeLines.push(...gapLines.map(stripCodeIndent));
+      codeLines.push(...gapLines.map((l) => l.match(INDENT_LINE_REGEX)?.[1] ?? ''));
     }
 
     // Step 2: Scan lines within the block
-    for (const line of lines) {
+    for (const line of content.split('\n')) {
       const match = line.match(INDENT_LINE_REGEX);
       if (match && currentP.length === 0) {
         inCode = true;
         codeLines.push(match[1]);
-      } else if (inCode && line.trim() === '') {
-        // Blank line within an active indented code block
+      } else if (inCode && !line.trim()) {
         codeLines.push('');
       } else {
         if (inCode) flushCode();

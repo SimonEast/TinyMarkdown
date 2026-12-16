@@ -1,6 +1,12 @@
 import type { Plugin } from '../types';
 import { escapeHtml, isEscaped } from '../utils';
 
+/** Advances `i` past a contiguous run of backticks. */
+function runEnd(s: string, i: number): number {
+  while (i < s.length && s[i] === '`') i++;
+  return i;
+}
+
 /**
  * Inline code plugin module.
  *
@@ -39,7 +45,6 @@ export const inlineCode: Plugin = [
       let i = 0;
 
       while (i < text.length) {
-        // Step 1: Locate the next backtick
         const start = text.indexOf('`', i);
         if (start === -1) {
           out += text.slice(i);
@@ -47,29 +52,21 @@ export const inlineCode: Plugin = [
         }
         out += text.slice(i, start);
 
-        // Step 2: Skip backslash-escaped opening backticks by advancing 1 char
-        // so later unescaped backticks (e.g. \`a`b` or \``a`) can still open spans.
-        // Priority-20 BACKSLASH_ESCAPE_HOOK will unescape `\` + `` ` `` into `` ` ``.
         if (isEscaped(text, start)) {
           out += '`';
           i = start + 1;
           continue;
         }
 
-        // Step 3: Measure the exact opening backtick run length
-        let tickEnd = start;
-        while (tickEnd < text.length && text[tickEnd] === '`') tickEnd++;
+        const tickEnd = runEnd(text, start);
         const tickLen = tickEnd - start;
 
-        // Step 4: Find the first closing backtick run of exact length `tickLen`
-        // (backslashes inside code spans are literal per CommonMark §6.1)
         let search = tickEnd;
         let closeStart = -1;
         while (search < text.length) {
           const next = text.indexOf('`', search);
           if (next === -1) break;
-          let nextEnd = next;
-          while (nextEnd < text.length && text[nextEnd] === '`') nextEnd++;
+          const nextEnd = runEnd(text, next);
           if (nextEnd - next === tickLen) {
             closeStart = next;
             break;
@@ -77,35 +74,20 @@ export const inlineCode: Plugin = [
           search = nextEnd;
         }
 
-        if (closeStart === -1) {
-          // No matching closing run; emit the opening run literally
+        const rawSpan = closeStart !== -1 ? text.slice(tickEnd, closeStart) : '';
+        // Guard against unclosed runs or matching across an existing sentinel token (RT-04 / Invariant #2)
+        if (closeStart === -1 || rawSpan.includes('\u001A')) {
           out += text.slice(start, tickEnd);
           i = tickEnd;
           continue;
         }
 
-        // Guard against matching/re-stashing across an existing sentinel token (RT-04 / Invariant #2)
-        const rawSpan = text.slice(tickEnd, closeStart);
-        if (rawSpan.includes('\u001A')) {
-          out += text.slice(start, tickEnd);
-          i = tickEnd;
-          continue;
-        }
-
-        // Step 5: Normalize internal line breaks to spaces per CommonMark §6.1
+        // Normalize internal line breaks to spaces and strip single-space padding per CommonMark §6.1
         let content = rawSpan.replace(/\r?\n/g, ' ');
-
-        // Step 6: Strip one leading and trailing space if padded and not whitespace-only
-        if (
-          content.length > 2 &&
-          content.startsWith(' ') &&
-          content.endsWith(' ') &&
-          content.trim() !== ''
-        ) {
+        if (content.startsWith(' ') && content.endsWith(' ') && content.trim()) {
           content = content.slice(1, -1);
         }
 
-        // Step 7: Escape HTML characters and stash as a sentinel
         out += context.stash(`<code>${escapeHtml(content)}</code>`);
         i = closeStart + tickLen;
       }

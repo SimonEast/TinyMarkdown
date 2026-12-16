@@ -30,62 +30,11 @@ export interface HtmlWhitelistOptions {
   tagAttributes?: Record<string, string[]>;
 }
 
-/** Default safe semantic HTML tags allowed when no custom tags are specified */
-const DEFAULT_TAGS = [
-  // Formatting & Typography
-  'b',
-  'i',
-  'strong',
-  'em',
-  'kbd',
-  'br',
-  'details',
-  'summary',
-  'mark',
-  'sub',
-  'sup',
-  'del',
-  'ins',
-  // Structure & Layout
-  'p',
-  'div',
-  'span',
-  'blockquote',
-  'hr',
-  'pre',
-  'code',
-  // Headings
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  // Lists
-  'ul',
-  'ol',
-  'li',
-  // Tables
-  'table',
-  'thead',
-  'tbody',
-  'tfoot',
-  'tr',
-  'th',
-  'td',
-  'caption',
-  'colgroup',
-  'col',
-  // Links & Media
-  'a',
-  'img',
-  'video',
-  'source',
-
-  // KEEP THESE OFF - NOT SAFE BY DEFAULT:
-  // User can explicitly allow these if needed
-  // iframe, svg, object, embed, script, style, link, meta
-];
+/** Default safe semantic HTML tags allowed when no custom tags are specified (excludes script, iframe, svg, style, object, embed, link, meta) */
+const DEFAULT_TAGS =
+  'b i strong em kbd br details summary mark sub sup del ins p div span blockquote hr pre code h1 h2 h3 h4 h5 h6 ul ol li table thead tbody tfoot tr th td caption colgroup col a img video source'.split(
+    ' '
+  );
 
 /**
  * Default globally safe HTML attributes allowed on all whitelisted tags.
@@ -113,44 +62,19 @@ const DEFAULT_TAG_ATTRIBUTES: Record<string, string[]> = {
  * Single-URL attributes whose values must pass entity-decoded `isSafeUrl()` validation
  * even when enabled via custom `tagAttributes` or `globalAttributes` (RT-03).
  */
-const URL_ATTRIBUTES = new Set([
-  'href',
-  'src',
-  'poster',
-  'action',
-  'formaction',
-  'data',
-  'cite',
-  'background',
-  'longdesc',
-  'lowsrc',
-  'dynsrc',
-  'codebase',
-  'classid',
-  'profile',
-  'manifest',
-  'icon',
-  'itemid',
-  'itemtype',
-  'usemap',
-  'archive',
-  'xlink:href',
-]);
+const URL_ATTRIBUTES = new Set(
+  'href src poster action formaction data cite background longdesc lowsrc dynsrc codebase classid profile manifest icon itemid itemtype usemap archive xlink:href'.split(
+    ' '
+  )
+);
+
+/** HTML5 ASCII whitespace separator (RT-12). */
+const WS = /[ \t\n\f\r]+/;
 
 /**
  * Matches an opening, closing, or self-closing HTML tag using strict HTML5 ASCII whitespace
- * (`[ \t\n\f\r]`, rejecting non-HTML5 `\v` and `\u00A0` per RT-12).
- * Correctly accounts for quoted attribute values that may contain angle brackets (`>`),
- * while rejecting `\u001A` stash sentinels (from earlier Phase-3 plugins such as
- * `inlineCode`) so tags wrapping backtick spans cannot nest sentinels and leak `\u001A`.
- *
- * Subpattern breakdown:
- * - <(\/)?: Matches opening `<` and captures optional `/` for closing tags.
- * - ([a-zA-Z0-9-]+): Captures HTML tag name.
- * - ((?:[ \t\n\f\r]+[a-zA-Z0-9_:-]+(?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"[^"\u001A]*"|'[^'\u001A]*'|[^ \t\n\f\r"'=<>`\u001A]+))?)*):
- *   Captures zero or more attributes (double-quoted, single-quoted, or unquoted),
- *   excluding `\u001A` sentinels to prevent nested-stash leaks (SEC-08).
- * - [ \t\n\f\r]*(\/)?>: Captures optional self-closing `/` and closing `>`.
+ * (`[ \t\n\f\r]`, rejecting non-HTML5 `\v` and `\u00A0` per RT-12), while rejecting `\u001A`
+ * stash sentinels inside attribute values (SEC-08).
  */
 const HTML_TAG_REGEX =
   /<(\/)?([a-zA-Z0-9-]+)((?:[ \t\n\f\r]+[a-zA-Z0-9_:-]+(?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"[^"\u001A]*"|'[^'\u001A]*'|[^ \t\n\f\r"'=<>`\u001A]+))?)*)[ \t\n\f\r]*(\/)?>/g;
@@ -158,11 +82,6 @@ const HTML_TAG_REGEX =
 /**
  * Matches individual key="value" or boolean attributes within an HTML tag using strict HTML5
  * ASCII whitespace `[ \t\n\f\r]` (RT-12).
- *
- * Subpattern breakdown:
- * - ([a-zA-Z0-9_:-]+): Captures attribute name (including namespace prefixes like `xlink:href`).
- * - (?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"([^"]*)"|'([^']*)'|([^ \t\n\f\r"'=<>`]+)))?: Optional attribute value
- *   enclosed in double quotes, single quotes, or unquoted.
  */
 const ATTR_REGEX =
   /([a-zA-Z0-9_:-]+)(?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"([^"]*)"|'([^']*)'|([^ \t\n\f\r"'=<>`]+)))?/g;
@@ -171,11 +90,6 @@ const ATTR_REGEX =
  * Decodes numeric (decimal/hex, with optional semicolon) and URL-relevant named
  * HTML entities (`&colon;`, `&tab;`, `&newline;`) before URL scheme validation,
  * preventing entity-obfuscated protocol bypasses (e.g. `&#106;avascript:`, `javascript&colon;`).
- *
- * Subpattern breakdown:
- * - &: Leading ampersand.
- * - (?:#(x[0-9a-f]+|\d+)|(colon|tab|newline)): Hex (`x...`) or decimal codepoint, or named entity.
- * - ;?: Optional trailing semicolon (HTML5 permits omitted semicolons on numeric character refs).
  */
 const decodeUrlEntities = (str: string): string =>
   str.replace(
@@ -191,34 +105,23 @@ const decodeUrlEntities = (str: string): string =>
   );
 
 /**
- * Validates every comma-separated candidate URL in a `srcset` or `imagesrcset` attribute
- * after entity decoding (RT-03).
+ * Validates every candidate URL in a `srcset`/`imagesrcset` (comma-separated, `byComma = true`)
+ * or `ping` (whitespace-separated, `byComma = false`) attribute after entity decoding (RT-03).
  */
-function isSafeSrcset(rawValue: string): boolean {
-  const decoded = decodeUrlEntities(rawValue);
-  const candidates = decoded
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0);
-  if (candidates.length === 0) return false;
-  return candidates.every((entry) => {
-    const urlToken = entry.split(/[ \t\n\f\r]+/, 1)[0];
-    return urlToken.length > 0 && isSafeUrl(urlToken);
-  });
-}
-
-/**
- * Validates every whitespace-separated URL in a `ping` attribute after entity decoding (RT-03).
- */
-function isSafePing(rawValue: string): boolean {
-  const decoded = decodeUrlEntities(rawValue).trim();
-  if (!decoded) return false;
-  return decoded.split(/[ \t\n\f\r]+/).every((url) => isSafeUrl(url));
+function isSafeUrlList(rawValue: string, byComma?: boolean): boolean {
+  const items = decodeUrlEntities(rawValue)
+    .trim()
+    .split(byComma ? ',' : WS)
+    .map((entry) => (byComma ? entry.trim().split(WS, 1)[0] : entry))
+    .filter(Boolean);
+  return items.length > 0 && items.every((u) => isSafeUrl(u));
 }
 
 /** Escapes `"`, `<`, and `>` in Phase-3 serialized attribute values (SEC-09). */
 const escapeWhitelistAttrVal = (val: string): string =>
   escapeAttr(val).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const toLowerSet = (arr: string[]): Set<string> => new Set(arr.map((s) => s.toLowerCase()));
 
 /**
  * HTML Whitelist plugin module.
@@ -259,22 +162,14 @@ const escapeWhitelistAttrVal = (val: string): string =>
  * @returns Configured TinyMarkdown plugin
  */
 export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
-  const allowedTags = new Set(
-    (options.tags ?? DEFAULT_TAGS).map((t) => t.toLowerCase())
-  );
-  const allowedGlobalAttrs = new Set(
-    (options.globalAttributes ?? options.attributes ?? DEFAULT_GLOBAL_ATTRIBUTES).map(
-      (a) => a.toLowerCase()
-    )
+  const allowedTags = toLowerSet(options.tags ?? DEFAULT_TAGS);
+  const allowedGlobalAttrs = toLowerSet(
+    options.globalAttributes ?? options.attributes ?? DEFAULT_GLOBAL_ATTRIBUTES
   );
 
   const tagAttrsMap = new Map<string, Set<string>>();
-  const tagAttrsSource = options.tagAttributes ?? DEFAULT_TAG_ATTRIBUTES;
-  for (const [tag, attrs] of Object.entries(tagAttrsSource)) {
-    tagAttrsMap.set(
-      tag.toLowerCase(),
-      new Set(attrs.map((a) => a.toLowerCase()))
-    );
+  for (const [tag, attrs] of Object.entries(options.tagAttributes ?? DEFAULT_TAG_ATTRIBUTES)) {
+    tagAttrsMap.set(tag.toLowerCase(), toLowerSet(attrs));
   }
 
   return [
@@ -297,15 +192,13 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
             if (isClosing) {
               // Escape malformed closing tags carrying attributes or self-closing slashes (RT-12)
-              if (rawAttrs || isSelfClosing) {
-                return fullMatch;
-              }
-              return context.stash(`</${tagName}>`);
+              return rawAttrs || isSelfClosing ? fullMatch : context.stash(`</${tagName}>`);
             }
 
             // Parse and sanitize attributes (HTML5 first-attribute-wins deduplication per RT-11)
             const safeAttrs: string[] = [];
             const seenAttrs = new Set<string>();
+            const allowedForTag = tagAttrsMap.get(tagName);
             let hasTargetBlank = false;
             let anchorRelTokens: string[] | null = null;
             let attrMatch: RegExpExecArray | null;
@@ -313,26 +206,15 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
             while ((attrMatch = ATTR_REGEX.exec(rawAttrs)) !== null) {
               const attrName = attrMatch[1].toLowerCase();
-              if (seenAttrs.has(attrName)) {
-                continue;
-              }
+              if (seenAttrs.has(attrName)) continue;
               seenAttrs.add(attrName);
 
               // Strictly reject dangerous event handlers (on*), inline styles, and iframe srcdoc (RT-03)
-              if (
-                attrName.startsWith('on') ||
-                attrName === 'style' ||
-                attrName === 'srcdoc'
-              ) {
+              if (attrName.startsWith('on') || attrName === 'style' || attrName === 'srcdoc') {
                 continue;
               }
 
-              const allowedForTag = tagAttrsMap.get(tagName);
-              const isAllowed =
-                allowedGlobalAttrs.has(attrName) ||
-                (allowedForTag ? allowedForTag.has(attrName) : false);
-
-              if (!isAllowed) {
+              if (!allowedGlobalAttrs.has(attrName) && !allowedForTag?.has(attrName)) {
                 continue;
               }
 
@@ -340,38 +222,28 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
               // Tabnabbing & frame-targeting hardening on `<a>` (RT-07)
               if (tagName === 'a' && attrName === 'target') {
-                if (attrValue === undefined || attrValue.toLowerCase() !== '_blank') {
-                  continue;
-                }
+                if (attrValue?.toLowerCase() !== '_blank') continue;
                 hasTargetBlank = true;
                 safeAttrs.push('target="_blank"');
                 continue;
               }
 
               if (tagName === 'a' && attrName === 'rel') {
-                if (attrValue === undefined) {
-                  continue;
-                }
+                if (attrValue === undefined) continue;
                 anchorRelTokens = attrValue
-                  .split(/[ \t\n\f\r]+/)
+                  .split(WS)
                   .filter((tok) => tok.length > 0 && tok.toLowerCase() !== 'opener');
                 continue;
               }
 
               if (attrValue !== undefined) {
                 // Validate single-URL attributes, srcset/imagesrcset, and ping after entity decoding (RT-03)
-                if (URL_ATTRIBUTES.has(attrName)) {
-                  if (!isSafeUrl(decodeUrlEntities(attrValue))) {
-                    continue;
-                  }
-                } else if (attrName === 'srcset' || attrName === 'imagesrcset') {
-                  if (!isSafeSrcset(attrValue)) {
-                    continue;
-                  }
-                } else if (attrName === 'ping') {
-                  if (!isSafePing(attrValue)) {
-                    continue;
-                  }
+                if (
+                  (URL_ATTRIBUTES.has(attrName) && !isSafeUrl(decodeUrlEntities(attrValue))) ||
+                  ((attrName === 'srcset' || attrName === 'imagesrcset' || attrName === 'ping') &&
+                    !isSafeUrlList(attrValue, attrName !== 'ping'))
+                ) {
+                  continue;
                 }
                 safeAttrs.push(`${attrName}="${escapeWhitelistAttrVal(attrValue)}"`);
               } else {
@@ -383,7 +255,7 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
             if (tagName === 'a' && (hasTargetBlank || anchorRelTokens !== null)) {
               const tokens = anchorRelTokens ?? [];
               if (hasTargetBlank) {
-                const lower = new Set(tokens.map((t) => t.toLowerCase()));
+                const lower = toLowerSet(tokens);
                 if (!lower.has('noopener')) tokens.push('noopener');
                 if (!lower.has('noreferrer')) tokens.push('noreferrer');
               }
@@ -393,8 +265,7 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
             }
 
             const attrStr = safeAttrs.length > 0 ? ' ' + safeAttrs.join(' ') : '';
-            const closeSuffix = isSelfClosing ? ' />' : '>';
-            return context.stash(`<${tagName}${attrStr}${closeSuffix}`);
+            return context.stash(`<${tagName}${attrStr}${isSelfClosing ? ' />' : '>'}`);
           }
         ),
     },

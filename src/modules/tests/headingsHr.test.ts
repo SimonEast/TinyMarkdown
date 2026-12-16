@@ -230,7 +230,7 @@ describe('headings and hr integration', () => {
     expect(res.ir).toEqual([
       ['h1', 'Document Title', undefined],
       ['p', 'First introduction paragraph.', undefined],
-      ['hr', undefined, undefined],
+      ['hr'],
       ['h2', 'Subtitle', undefined],
       ['p', 'Second paragraph.', undefined],
     ]);

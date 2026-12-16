@@ -1,16 +1,6 @@
 import type { Plugin } from '../types';
 
 /**
- * Strips leading ASCII spaces from a string in strict O(n) time
- * (avoids regex backtracking on long whitespace runs and preserves NBSP).
- */
-function trimLeadingSpaces(str: string): string {
-  let start = 0;
-  while (start < str.length && str[start] === ' ') start++;
-  return start === 0 ? str : str.slice(start);
-}
-
-/**
  * Strips trailing ASCII spaces from a string in strict O(n) time
  * (avoids regex backtracking on long whitespace runs and preserves NBSP).
  */
@@ -26,34 +16,16 @@ function trimTrailingSpaces(str: string): string {
  * and strips trailing spaces before soft line breaks and at block end in strict O(n) time.
  */
 function transformLineBreaks(text: string): string {
-  if (!text.includes('\n')) {
-    return trimTrailingSpaces(trimLeadingSpaces(text));
-  }
-
   const lines = text.split('\n');
-  let out = '';
-
-  for (let i = 0; i < lines.length; i++) {
-    // Step 1: Strip leading ASCII spaces on each line (paragraph indentation & post-break spaces)
-    const line = trimLeadingSpaces(lines[i]);
-
-    // Step 2: Convert trailing 2+ spaces or trailing backslash before newline into `<br>\n`,
-    // otherwise strip trailing space(s) before a soft line break (CommonMark §6.8)
-    if (i < lines.length - 1) {
-      if (line.endsWith('  ')) {
-        out += trimTrailingSpaces(line) + '<br>\n';
-      } else if (line.endsWith('\\')) {
-        out += line.slice(0, -1) + '<br>\n';
-      } else {
-        out += trimTrailingSpaces(line) + '\n';
-      }
-    } else {
-      // Step 3: Strip trailing spaces at block end (trailing `\` stays literal per CommonMark §6.7)
-      out += trimTrailingSpaces(line);
-    }
-  }
-
-  return out;
+  const last = lines.length - 1;
+  return lines
+    .map((raw, i) => {
+      const line = raw.replace(/^ +/, '');
+      if (i === last) return trimTrailingSpaces(line);
+      if (line.endsWith('  ')) return trimTrailingSpaces(line) + '<br>';
+      return line.endsWith('\\') ? line.slice(0, -1) + '<br>' : trimTrailingSpaces(line);
+    })
+    .join('\n');
 }
 
 /**

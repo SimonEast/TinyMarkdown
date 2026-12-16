@@ -1,57 +1,15 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { escapeHtml } from '../utils';
+import { escapeHtml, recoverRawGap } from '../utils';
 
 /**
  * Matches a candidate opening fence of a code block (3 or more backticks or tildes).
- *
- * Subpattern breakdown:
- * - ^( {0,3}): Captures 0 to 3 leading spaces so body lines can be dedented up to that width
- *   (tabs count as 4 spaces and do not open a fenced code block).
- * - (`{3,}|~{3,}): Captures 3 or more backticks or tildes.
- * - [ \t]*: Optional horizontal whitespace between fence characters and info string.
- * - (\S*): Captures the first non-whitespace token (language identifier) without truncating at `~`.
- * - (.*)$: Captures the remainder of the info string so backtick fences can reject any backtick anywhere in it.
  */
 const OPEN_FENCE_REGEX = /^( {0,3})(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
 
 /**
  * Matches a closing fence line for an active open code block.
- *
- * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading spaces only (prevents tab-indented lines from prematurely closing a block).
- * - (`+|~+): Sequence of fence characters (checked against active fence char and minimum length).
- * - [ \t]*$: Optional trailing horizontal whitespace until end of line (rejects trailing text).
  */
 const CLOSE_FENCE_REGEX = /^ {0,3}(`+|~+)[ \t]*$/;
-
-/**
- * Matches a blank-line separator between blocks produced by Phase 1b partitioning (`/\n\s*\n/`).
- *
- * Subpattern breakdown:
- * - ^\n: Leading newline terminating the previous block.
- * - \s*: Zero or more whitespace characters (additional blank lines or whitespace-only lines).
- * - \n$: Trailing newline preceding the next block.
- */
-const BLANK_GAP_REGEX = /^\n\s*\n$/;
-
-/**
- * Checks if a line matches a closing fence for the active open code block.
- */
-function isClosingFence(line: string, fenceChar: string, fenceLength: number): boolean {
-  const match = line.match(CLOSE_FENCE_REGEX);
-  if (!match) return false;
-  const chars = match[1];
-  return chars[0] === fenceChar && chars.length >= fenceLength;
-}
-
-/**
- * Strips up to `indent` leading ASCII spaces from a code body line (CommonMark §4.5).
- */
-function dedentLine(line: string, indent: number): string {
-  let i = 0;
-  while (i < indent && line[i] === ' ') i++;
-  return i > 0 ? line.slice(i) : line;
-}
 
 /**
  * Scans `p` tuples for fenced code blocks (` ``` ` or `~~~`), flushing any open fence
@@ -71,23 +29,26 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
 
   const flushP = () => {
     if (currentP.length > 0) {
-      result.push(['p', currentP.join('\n'), undefined]);
+      result.push(['p', currentP.join('\n')]);
       currentP = [];
     }
   };
 
   const flushCode = () => {
-    // Allow benign language punctuation (including `;` per CommonMark #144) while stripping
-    // HTML/attribute-breaking characters (`"`, `'`, `<`, `>`, `=`, `/`, `~`, etc.)
     const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.;-]/g, '');
-    const classAttr = safeLang ? ` class="language-${safeLang}"` : '';
-    // CommonMark §4.5: strip up to opening fence indent and emit trailing `\n` for non-empty blocks
     const body =
       codeLines.length > 0
-        ? (fenceIndent > 0 ? codeLines.map((l) => dedentLine(l, fenceIndent)) : codeLines).join('\n') + '\n'
+        ? (fenceIndent > 0
+            ? codeLines.map((l) => l.replace(/^ +/, (m) => m.slice(fenceIndent)))
+            : codeLines
+          ).join('\n') + '\n'
         : '';
-    const escaped = escapeHtml(body);
-    result.push(['pre', `<code${classAttr}>${escaped}</code>`, undefined, true]);
+    result.push([
+      'pre',
+      `<code${safeLang ? ` class="language-${safeLang}"` : ''}>${escapeHtml(body)}</code>`,
+      undefined,
+      true,
+    ]);
     inCodeBlock = false;
     fenceIndent = 0;
     codeLines = [];
@@ -104,24 +65,8 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
     }
 
     // Step 1: Recover exact blank/whitespace-only lines between blocks from normalized input
-    let gapLines: string[] = [''];
-    if (raw !== undefined) {
-      const idx = raw.indexOf(content, rawPos);
-      if (idx !== -1) {
-        if (inCodeBlock && idx > rawPos) {
-          const gap = raw.slice(rawPos, idx);
-          if (BLANK_GAP_REGEX.test(gap)) {
-            gapLines = gap.slice(1, -1).split('\n');
-          }
-        }
-        rawPos = idx + content.length;
-      }
-    }
-
-    if (!inCodeBlock && !content.includes('```') && !content.includes('~~~')) {
-      result.push(block);
-      continue;
-    }
+    let gapLines: string[];
+    [gapLines, rawPos] = recoverRawGap(raw, content, rawPos, inCodeBlock);
 
     if (inCodeBlock) {
       // Preserve exact blank and whitespace-only lines separating blocks inside an open code block
@@ -132,7 +77,8 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
     const lines = content.split('\n');
     for (const line of lines) {
       if (inCodeBlock) {
-        if (isClosingFence(line, fenceChar, fenceLength)) {
+        const closeMatch = line.match(CLOSE_FENCE_REGEX);
+        if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLength) {
           flushCode();
         } else {
           codeLines.push(line);
@@ -140,7 +86,6 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
       } else {
         const match = line.match(OPEN_FENCE_REGEX);
         // CommonMark §4.5: backtick opening fences cannot contain backticks in their info string
-        // (prevents inline code spans like ```inline``` or ``` aa ``` from hijacking the document)
         if (match && !(match[2][0] === '`' && (match[3] + match[4]).includes('`'))) {
           flushP();
           inCodeBlock = true;
@@ -162,9 +107,7 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
     }
   }
 
-  if (inCodeBlock) {
-    flushCode();
-  }
+  if (inCodeBlock) flushCode();
 
   return result;
 }
