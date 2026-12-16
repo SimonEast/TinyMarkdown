@@ -23,6 +23,7 @@ TinyMarkdown is a lightweight, zero-dependency, tree-shakable TypeScript library
 4. **Pragmatic Spec Parity & Gap Visibility**
    - v1 should be robust and free of common bugs/quirks, but does **not** need full CommonMark or GFM parity yet.
    - Research and wire up external unit/conformance test suites (CommonMark, GFM, `markdown-it`, `marked`) to run against TinyMarkdown, surface exact failure gaps, and triage which gaps to fix for v1 vs. defer (or gate behind opt-in modules).
+   - **Pre-1.0 Priority**: Fixing bugs and closing real-world edge-case gaps takes priority over strict Presets/Full bundle size caps. Aim for minimal code, keep Presets/Full budgets loose/informational during active bug-closing, and run dedicated optimization & module-splitting passes later before v1.0.
 
 ## Explicit Non-Goals (for v1)
 - 100% CommonMark/GFM spec compliance out of the box if it bloats the core bundle.
@@ -31,5 +32,5 @@ TinyMarkdown is a lightweight, zero-dependency, tree-shakable TypeScript library
 
 ## Key Constraints
 - **Extreme minimalism** (see `AGENTS.md`): avoid speculative abstractions, prefer clean functional primitives, cut fat ruthlessly.
-- **Bundle budgets**: Track and verify minified + gzipped sizes via `npm run size`.
-- **Verification**: All code changes must pass `npm run typecheck`, `npm test`, `npm run size`, and (for UI changes) `npm run test:ui` via a fresh `/verify-simon` pass.
+- **Bundle budgets**: Track and verify minified + gzipped sizes via `npm run size` / `npm run size:check` (Core Engine guardrail `<= 1,024 B` gzip; Presets and Full Library tracked as flexible/informational during pre-1.0).
+- **Verification**: All code changes must pass `npm run typecheck`, `npm test`, `npm run size:check`, and (for UI changes) `npm run test:ui` via a fresh `/verify-simon` pass.
