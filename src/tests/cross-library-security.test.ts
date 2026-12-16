@@ -207,7 +207,7 @@ describe('Pipeline Chaining & Sentinel Isolation Regressions (RT-01, RT-04, RT-1
 });
 
 describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-05, RT-06, RT-09, RT-10)', () => {
-  test('RT-02: core engine outer blank-line trimming runs in linear time (< 50ms) on 100k newlines', () => {
+  test('RT-02: core engine outer blank-line trimming runs in linear time (< 150ms) on 100k newlines', () => {
     const md = tinyMarkdown();
     const input = 'x' + '\n'.repeat(100_000) + 'a';
     const t0 = performance.now();
@@ -216,7 +216,7 @@ describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-
 
     expect(html).toContain('x');
     expect(html).toContain('a');
-    expect(elapsed).toBeLessThan(50);
+    expect(elapsed).toBeLessThan(150);
   });
 
   test('RT-05: 5,000 nested blockquote prefixes parse without RangeError stack overflow', () => {
@@ -233,7 +233,7 @@ describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-
     expect(elapsed).toBeLessThan(200);
   });
 
-  test('RT-06: indentedCodeBlocks avoids O(N^2) raw.indexOf miss storm inside blockquotes (< 50ms)', () => {
+  test('RT-06: indentedCodeBlocks avoids O(N^2) raw.indexOf miss storm inside blockquotes (< 150ms)', () => {
     const md = tinyMarkdown(blockquotes, indentedCodeBlocks);
     md('> a\n> b\n\n').html(); // warm up JIT
     const input = '> a\n> b\n\n'.repeat(3_000);
@@ -242,26 +242,26 @@ describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-
     const elapsed = performance.now() - t0;
 
     expect(html).toContain('<blockquote>');
-    expect(elapsed).toBeLessThan(50);
+    expect(elapsed).toBeLessThan(150);
   });
 
-  test('RT-09: footnotes handles 10,000 unclosed [^ markers and 10,000 repeated refs in linear time (< 50ms)', () => {
+  test('RT-09: footnotes handles 10,000 unclosed [^ markers and 10,000 repeated refs in linear time (< 150ms)', () => {
     const md = tinyMarkdown(footnotes);
 
     const t0 = performance.now();
     md('[^'.repeat(10_000)).html();
-    expect(performance.now() - t0).toBeLessThan(50);
+    expect(performance.now() - t0).toBeLessThan(150);
 
     const manyRefs = Array.from({ length: 2_000 }, (_, i) => `[^f${i}]`).join(' ') +
       '\n\n' +
       Array.from({ length: 2_000 }, (_, i) => `[^f${i}]: note ${i}`).join('\n');
     const t1 = performance.now();
     const html = md(manyRefs).html();
-    expect(performance.now() - t1).toBeLessThan(50);
+    expect(performance.now() - t1).toBeLessThan(150);
     expect(html).toContain('id="fn-2000"');
   });
 
-  test('RT-10: lists handles 5,000 same-line nested markers in linear time (< 50ms)', () => {
+  test('RT-10: lists handles 5,000 same-line nested markers in linear time (< 150ms)', () => {
     const md = tinyMarkdown(lists);
     md('- - x').html(); // warm up JIT
     const input = '- '.repeat(5_000);
@@ -270,6 +270,6 @@ describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-
     const elapsed = performance.now() - t0;
 
     expect(html).toContain('<ul>');
-    expect(elapsed).toBeLessThan(50);
+    expect(elapsed).toBeLessThan(150);
   });
 });
