@@ -123,6 +123,16 @@ Another line with a pipe | character.`;
     expect(result).toContain('<p>');
   });
 
+  test.each([
+    { name: 'pipe-less heading + dash underline', input: 'Foo\n---' },
+    { name: 'pipe-less heading + 4-space indented dashes', input: 'Foo\n    ---' },
+    { name: '4-space indented code block with dashes', input: '    Foo\n    ---' },
+    { name: '4-space indented pipe table', input: '    | A | B |\n    | --- | --- |\n    | 1 | 2 |' },
+  ])('does not hijack $name as a table', ({ input }) => {
+    const result = md(input).html();
+    expect(result).not.toContain('<table>');
+  });
+
   test('integrates with inline formatting plugins inside table cells', () => {
     const mdFull = tinyMarkdown(tables, inlineCode, bold, italics, links);
     const input = `| Feature | Status | Link |

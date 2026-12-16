@@ -118,6 +118,11 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
       }
     }
 
+    if (!inCodeBlock && !content.includes('```') && !content.includes('~~~')) {
+      result.push(block);
+      continue;
+    }
+
     if (inCodeBlock) {
       // Preserve exact blank and whitespace-only lines separating blocks inside an open code block
       codeLines.push(...gapLines);
@@ -149,7 +154,12 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
         }
       }
     }
-    flushP();
+    if (!inCodeBlock && currentP.length === lines.length) {
+      result.push(block);
+      currentP = [];
+    } else {
+      flushP();
+    }
   }
 
   if (inCodeBlock) {

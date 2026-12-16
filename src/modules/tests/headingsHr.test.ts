@@ -3,6 +3,9 @@ import { tinyMarkdown } from '../../engine';
 import { headings } from '../headings';
 import { hr } from '../hr';
 import { lists } from '../lists';
+import { blockquotes } from '../blockquotes';
+import { indentedCodeBlocks } from '../indentedCodeBlocks';
+import { tables } from '../tables';
 import { bold } from '../bold';
 import { italics } from '../italics';
 import { links } from '../links';
@@ -84,6 +87,9 @@ describe('headings plugin', () => {
       ['Underline with up to 3 leading spaces', 'Heading 1\n   ===', '<h1>Heading 1</h1>'],
       ['Underline with trailing whitespace', 'Heading 2\n---   \t', '<h2>Heading 2</h2>'],
       ['Multi-line text Setext heading', 'Line 1\nLine 2\n=====', '<h1>Line 1\nLine 2</h1>'],
+      ['Multi-line Setext trims outer spaces/tabs and per-line leading spaces (#82)', '  Foo bar\n  baz\t\n====', '<h1>Foo bar\nbaz</h1>'],
+      ['0-3 leading spaces on both text and underline (#84)', '   Foo\n   ---', '<h2>Foo</h2>'],
+      ['4-space indented underline is rejected (#87)', 'Foo\n    ---', '<p>Foo\n    ---</p>'],
       ['Intro paragraph before Setext heading', 'Intro text\n\nHeading\n===', '<p>Intro text</p>\n<h1>Heading</h1>'],
       ['Setext heading before outro text', 'Heading\n===\nOutro text', '<h1>Heading</h1>\n<p>Outro text</p>'],
       ['Standalone === without preceding text', '===', '<p>===</p>'],
@@ -91,6 +97,23 @@ describe('headings plugin', () => {
       ['Tab-indented underline is not a Setext heading', 'Heading\n\t===', '<p>Heading\n\t===</p>'],
     ])('parses setext heading: %s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
+    });
+
+    test('ReDoS safety: 5,000-line Setext & ATX input parses in linear time (< 50ms)', () => {
+      const input = Array.from({ length: 2500 }, (_, i) => `Heading ${i}\n---`).join('\n');
+      const start = performance.now();
+      const html = md(input).html();
+      expect(performance.now() - start).toBeLessThan(50);
+      expect(html).toContain('<h2>Heading 0</h2>');
+      expect(html).toContain('<h2>Heading 2499</h2>');
+    });
+
+    test('ReDoS safety: 5,000 repeated Setext underlines after list item parse in O(N) (< 50ms)', () => {
+      const input = '- item\n' + '=\n'.repeat(5000);
+      const start = performance.now();
+      const html = md(input).html();
+      expect(performance.now() - start).toBeLessThan(50);
+      expect(html).toContain('- item\n=');
     });
   });
 });
@@ -165,7 +188,8 @@ describe('headings and hr integration', () => {
     ['Thematic break *** followed by ---', '***\n---', '<hr>\n<hr>'],
     ['Thematic break ___ followed by ---', '___\n---', '<hr>\n<hr>'],
     ['Thematic break --- followed by ---', '---\n---', '<hr>\n<hr>'],
-  ])('Setext underline does not hijack preceding block: %s', (_, input, expected) => {
+    ['Leading thematic break followed by consecutive Setext headings (#96)', '---\nFoo\n---\nBar\n---\nBaz', '<hr>\n<h2>Foo</h2>\n<h2>Bar</h2>\n<p>Baz</p>'],
+  ])('Setext underline interaction with preceding block: %s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
 
@@ -252,8 +276,8 @@ describe('headings and hr XSS / HTML escaping', () => {
   });
 });
 
-describe('Setext multi-line blocker edge cases', () => {
-  const md = tinyMarkdown(headings, lists, hr);
+describe('Setext multi-line blocker and cross-plugin CommonMark edge cases', () => {
+  const md = tinyMarkdown(blockquotes, headings, lists, hr, tables, indentedCodeBlocks, italics);
 
   test.each([
     [
@@ -270,6 +294,26 @@ describe('Setext multi-line blocker edge cases', () => {
       'paragraph line followed by *** HR then --- does not become Setext H2',
       'Intro line\n***\n---',
       '<p>Intro line</p>\n<hr>\n<hr>',
+    ],
+    [
+      'multi-line Setext with inline emphasis and trailing tab (#82)',
+      '  Foo *bar\nbaz*\t\n====',
+      '<h1>Foo <em>bar\nbaz</em></h1>',
+    ],
+    [
+      '4-space indented code block before --- is not hijacked by tables (#85)',
+      '    Foo\n    ---\n\n    Foo\n---',
+      '<pre><code>Foo\n---\n\nFoo\n</code></pre>\n<hr>',
+    ],
+    [
+      '4-space indented underline stays literal paragraph text, not table (#87)',
+      'Foo\n    ---',
+      '<p>Foo\n---</p>',
+    ],
+    [
+      'lazy blockquote continuation === cannot form a Setext heading (#93)',
+      '> foo\nbar\n===',
+      '<blockquote>\n<p>foo\nbar\n===</p>\n</blockquote>',
     ],
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
