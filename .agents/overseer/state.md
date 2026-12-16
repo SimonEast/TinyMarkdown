@@ -5,31 +5,22 @@
 - **Last updated**: 2026-12-16
 
 ## Current Strategic Focus
-- **Waves 1–4 (Complete, Fresh `/verify-simon` `PASS`, Merged to `main` & Pushed)**:
-  - Wave 1: `#31` (Security Hardening), `#33` (Focus c: Chrome auto-discovery, demo tests, `verify-size.mjs --check`, module XSS tests), `#34` (CommonMark 0.31.2 conformance runner).
-  - Wave 2: `#32` (Nested Code Blocks fixes), `#35` (`autolink` module with opt-in `emails` & common-TLD `bareDomains`), `#36` (`typography` module).
-  - Wave 3: `#37` (341-test persistent HTML obfuscation suite + fixed `SEC-08` & `SEC-09`).
-  - Wave 4: `#38` (Fenced code blocks inside blockquotes via minimal post-blockquote pass, +27 B Full gzip / +0 B Core).
-- **Completed Audit (`#13`)**: Audited `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (+ tests). Verdict: **Skip** incorporating `regexExceptWhen.js`; keep TinyMarkdown's sentinel stashing + precompiled `.split()`, and defer a tiny shared `mapOutside` / `TAG_OR_SENTINEL_SPLIT` helper until a 3rd Phase-5 module needs it (e.g., if hardening `bold`/`italics`/`footnotes` against matching inside `<a>`/`<img>` attributes).
+- **Waves 1–4 (`#31`–`#38`)**: Complete, fresh `/verify-simon` `PASS`, merged to `main`, pushed (`d4b1ea6`).
+- **Wave 5 (In Flight)**:
+  - `#39` (Replace hardcoded module counts in `demo/tests/` with dynamic assertions) — Implementer running in isolated worktree.
+  - CommonMark High-Priority Gap Triage — Read-only analyst ranking real-world user formatting bugs vs. niche spec edge cases.
+- **Next Up**: High-priority CommonMark fixes → **v1.0 Release Track** (README with honest comparison table, GitHub Pages one-pager + demo, npm package prep, release workflow).
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[x]` Bootstrap `.agents/overseer/` and `AGENTS.md` push policy (`8fbcf3b`)
-- `#2 [Q]` `[x]` Answer autolink/typography/dash feature status
-- `#3 [Task]` `[x]` Focus (a): Review `#22`–`#30`
-- `#4 [Task]` `[x]` Focus (c): Audit bundle, demo UI, coverage
-- `#5 [Task]` `[x]` Audit nested fenced code blocks
-- `#6 [Task]` `[x]` Research external conformance suites
-- `#7 [Task]` `[x]` Wave 1: `#31`, `#33`, `#34` implemented, fresh `/verify-simon` `PASS`, merged to `main` (`902719e`)
-- `#8 [Task]` `[x]` Create `docs/SECURITY.md` living audit reference and link from `AGENTS.md` (`5a309cd`)
-- `#9 [Task]` `[x]` Wave 2: `#32`, `#35`, `#36` implemented, fresh `/verify-simon` `PASS`, merged to `main` (`5a8a1dc`)
-- `#10 [Task]` `[x]` Wave 3: `#37` (Unusual/obfuscated HTML tags persistent suite + `SEC-08`/`SEC-09` fixes) merged to `main` (`01092b3`)
-- `#11 [Task]` `[x]` Wave 4: `#38` (Fenced code blocks inside blockquotes, `#29` Point E) merged to `main` (`1f0e9d5`)
-- `#12 [Q]` `[x]` Multi-subagent Git workflow retro & friction analysis
-- `#13 [Task]` `[x]` Audit `GDrive/Dev2/MY LIBS/baseline/regexExceptWhen.js` (+ tests) for minimal reuse in TinyMarkdown
-- `#14 [Task]` `[x]` Adaptive retro & final sign-off
+- `#1`–`#14` `[x]` Waves 1–4 (`#31`–`#38`), `docs/SECURITY.md`, Git workflow retro, `regexExceptWhen` audit (`d4b1ea6`)
+- `#15 [Task]` `[x]` Upload `regexExceptWhen-audit.md` to `GDrive/Dev2/MY LIBS/baseline/`
+- `#16 [Q]` `[x]` Answer GFM parity status (feature-by-feature breakdown)
+- `#17 [Task]` `[/]` Ticket `#39`: Replace hardcoded module counts in `demo/tests/`
+- `#18 [Task]` `[/]` Triage highest-priority CommonMark real-world user gaps (deferring niche edge cases)
+- `#19 [Task]` `[ ]` Implement approved high-priority CommonMark fixes, then head toward v1.0 release track
 
 ## Pending CEO Decisions / `ready-for-review`
-- `#22`–`#38` are all `ready-for-review` on `main` (all security issues from `#24`, `#26`, `#27`, `#28` fixed by `#31` & `#37`; `#31`–`#38` all verified with fresh `/verify-simon` `PASS`, 896/896 tests passing).
+- `#22`–`#38` are all `ready-for-review` on `main` (896/896 tests passing).
 
 ## Deferred Cleanup Queue
 - `git worktree remove /home/spark/work/TinyMarkdown-t31-041551 && git branch -d agent/t31-security`
@@ -42,4 +33,4 @@
 - `git worktree remove /home/spark/work/TinyMarkdown-t38-044652 && git branch -d agent/t38-quoted-codeblocks`
 
 ## Rolling Handoff Note
-- All 14 queued items are complete and pushed to `main`. Awaiting CEO `"Approved"` on `#22`–`#38` and direction on next wave (v1.0 README + GitHub Pages + release workflow, or hardening `bold`/`italics`/`footnotes` against matching inside `<a>`/`<img>` attributes using a tiny shared `mapOutside` helper).
+- Uploaded `regexExceptWhen-audit.md` to Drive; created Ticket `#39` (dynamic demo module counts) and dispatched Implementer + CommonMark High-Priority Gap Triage Analyst in parallel.
