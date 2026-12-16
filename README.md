@@ -6,6 +6,8 @@ Most Markdown parsers ship every feature at once, even if your app only needs bo
 
 It's built to handle untrusted user input safely out of the box: raw HTML is escaped by default, dangerous links (`javascript:`, `vbscript:`, `data:`, `file:`) are blocked, and parsing runs in linear time so crafted input can't freeze your page.
 
+**[Try the live, interactive demo](https://simoneast.github.io/TinyMarkdown/)** on the [TinyMarkdown website](https://simoneast.github.io/TinyMarkdown/) (`https://simoneast.github.io/TinyMarkdown/`).
+
 ---
 
 ## Why TinyMarkdown?
