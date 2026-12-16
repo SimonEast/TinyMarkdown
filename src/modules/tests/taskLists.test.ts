@@ -153,7 +153,7 @@ describe('taskLists module', () => {
       [
         'Indented code block is not transformed',
         '    [x] indented code task',
-        '<pre><code>[x] indented code task</code></pre>',
+        '<pre><code>[x] indented code task\n</code></pre>',
       ],
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
