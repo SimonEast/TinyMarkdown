@@ -185,6 +185,61 @@ const STANDARD_MODULE_IDS = new Set([
   'hr',
   'brs',
 ]);
+const STANDARD_EMPHASIS_IDS = [
+  'headings',
+  'emphasis',
+  'inlineCode',
+  'links',
+  'referenceLinks',
+  'images',
+  'codeBlocks',
+  'blockquotes',
+  'lists',
+  'hr',
+  'brs',
+];
+const QA_MODULE_IDS = new Set([
+  ...STANDARD_MODULE_IDS,
+  'tables',
+  'strikethrough',
+  'indentedCodeBlocks',
+  'autolink',
+  'typography',
+  'htmlWhitelist',
+]);
+const GFM_SAFE_MODULE_IDS = new Set([
+  ...STANDARD_EMPHASIS_IDS,
+  'tables',
+  'strikethrough',
+  'taskLists',
+  'autolink',
+  'indentedCodeBlocks',
+  'htmlWhitelist',
+]);
+const GFM_MODULE_IDS = new Set([
+  ...STANDARD_EMPHASIS_IDS,
+  'tables',
+  'strikethrough',
+  'taskLists',
+  'autolink',
+  'indentedCodeBlocks',
+  'htmlUnrestricted',
+]);
+const COMMONMARK_MODULE_IDS = new Set([
+  ...STANDARD_EMPHASIS_IDS,
+  'indentedCodeBlocks',
+  'autolink',
+  'htmlUnrestricted',
+]);
+
+const DEMO_PRESETS: Array<{ buttonId: string; moduleIds: Set<string> }> = [
+  { buttonId: 'preset-basic', moduleIds: BASIC_MODULE_IDS },
+  { buttonId: 'preset-standard', moduleIds: STANDARD_MODULE_IDS },
+  { buttonId: 'preset-qa', moduleIds: QA_MODULE_IDS },
+  { buttonId: 'preset-gfm-safe', moduleIds: GFM_SAFE_MODULE_IDS },
+  { buttonId: 'preset-gfm', moduleIds: GFM_MODULE_IDS },
+  { buttonId: 'preset-commonmark', moduleIds: COMMONMARK_MODULE_IDS },
+];
 
 // Dynamic modules discovered from src/index
 const modules: DiscoveredModule[] = getDiscoveredModules();
@@ -322,19 +377,14 @@ function updateActiveStats() {
 }
 
 function updatePresetButtonsState() {
-  const isCore = activeModules.size === 0;
-  const isBasic =
-    activeModules.size === BASIC_MODULE_IDS.size &&
-    [...BASIC_MODULE_IDS].every((id) => activeModules.has(id));
-  const isStandard =
-    activeModules.size === STANDARD_MODULE_IDS.size &&
-    [...STANDARD_MODULE_IDS].every((id) => activeModules.has(id));
-  const isAll = activeModules.size === modules.length;
-
-  document.getElementById('preset-core')?.classList.toggle('active', isCore);
-  document.getElementById('preset-basic')?.classList.toggle('active', isBasic);
-  document.getElementById('preset-standard')?.classList.toggle('active', isStandard);
-  document.getElementById('preset-all')?.classList.toggle('active', isAll);
+  document.getElementById('preset-core')?.classList.toggle('active', activeModules.size === 0);
+  for (const { buttonId, moduleIds } of DEMO_PRESETS) {
+    const isMatch =
+      activeModules.size === moduleIds.size &&
+      [...moduleIds].every((id) => activeModules.has(id));
+    document.getElementById(buttonId)?.classList.toggle('active', isMatch);
+  }
+  document.getElementById('preset-all')?.classList.toggle('active', activeModules.size === modules.length);
 }
 
 function updateCheckboxes() {
@@ -520,35 +570,23 @@ function renderMarkdown() {
 
 // Preset button handlers
 function setupPresets() {
-  document.getElementById('preset-core')?.addEventListener('click', () => {
+  const applyModules = (ids: Iterable<string>) => {
     activeModules.clear();
+    for (const id of ids) {
+      activeModules.add(id);
+    }
     saveActiveModules();
     updateCheckboxes();
     renderMarkdown();
-  });
+  };
 
-  document.getElementById('preset-basic')?.addEventListener('click', () => {
-    activeModules.clear();
-    BASIC_MODULE_IDS.forEach((id) => activeModules.add(id));
-    saveActiveModules();
-    updateCheckboxes();
-    renderMarkdown();
-  });
-
-  document.getElementById('preset-standard')?.addEventListener('click', () => {
-    activeModules.clear();
-    STANDARD_MODULE_IDS.forEach((id) => activeModules.add(id));
-    saveActiveModules();
-    updateCheckboxes();
-    renderMarkdown();
-  });
-
-  document.getElementById('preset-all')?.addEventListener('click', () => {
-    modules.forEach((m) => activeModules.add(m.id));
-    saveActiveModules();
-    updateCheckboxes();
-    renderMarkdown();
-  });
+  document.getElementById('preset-core')?.addEventListener('click', () => applyModules([]));
+  for (const { buttonId, moduleIds } of DEMO_PRESETS) {
+    document.getElementById(buttonId)?.addEventListener('click', () => applyModules(moduleIds));
+  }
+  document.getElementById('preset-all')?.addEventListener('click', () =>
+    applyModules(modules.map((m) => m.id))
+  );
 }
 
 // Dropdown handlers

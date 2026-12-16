@@ -136,14 +136,31 @@ describe('npm package metadata, exports, and declarations', () => {
 
   // -------- TypeScript declaration files --------
 
+  const ALL_PRESET_SYMBOLS = [
+    'basicPreset',
+    'standardPreset',
+    'qaPreset',
+    'gfmSafePreset',
+    'gfmPreset',
+    'commonmarkPreset',
+    'commonmarkWithFullEntitiesPreset',
+    'tinyMarkdownBasic',
+    'tinyMarkdownStandard',
+    'tinyMarkdownQa',
+    'tinyMarkdownGfmSafe',
+    'tinyMarkdownGfm',
+    'tinyMarkdownCommonmark',
+    'tinyMarkdownCommonmarkWithFullEntities',
+  ];
+
   test.each([
     [
       'dist/index.d.ts',
-      ['tinyMarkdown', 'bold', 'italics', 'links', 'basicPreset', 'standardPreset'],
+      ['tinyMarkdown', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
     ],
     [
       'dist/presets/index.d.ts',
-      ['basicPreset', 'standardPreset', 'tinyMarkdownBasic', 'tinyMarkdownStandard'],
+      ALL_PRESET_SYMBOLS,
     ],
   ])('%s exists and declares expected public exports', (relPath, expectedSymbols) => {
     const absPath = resolve(REPO_ROOT, relPath);
@@ -185,10 +202,29 @@ describe('npm package metadata, exports, and declarations', () => {
   ] as const)('%s exports working preset parsers', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
-    expect(Array.isArray(mod.basicPreset)).toBe(true);
-    expect(Array.isArray(mod.standardPreset)).toBe(true);
-    expect(typeof mod.tinyMarkdownBasic).toBe('function');
-    expect(typeof mod.tinyMarkdownStandard).toBe('function');
+    for (const presetKey of [
+      'basicPreset',
+      'standardPreset',
+      'qaPreset',
+      'gfmSafePreset',
+      'gfmPreset',
+      'commonmarkPreset',
+      'commonmarkWithFullEntitiesPreset',
+    ]) {
+      expect(Array.isArray(mod[presetKey]), `${presetKey} should be an array`).toBe(true);
+    }
+
+    for (const parserKey of [
+      'tinyMarkdownBasic',
+      'tinyMarkdownStandard',
+      'tinyMarkdownQa',
+      'tinyMarkdownGfmSafe',
+      'tinyMarkdownGfm',
+      'tinyMarkdownCommonmark',
+      'tinyMarkdownCommonmarkWithFullEntities',
+    ]) {
+      expect(typeof mod[parserKey], `${parserKey} should be a function`).toBe('function');
+    }
 
     expect(mod.tinyMarkdownBasic('# Hi **there**').html()).toBe(
       '<h1>Hi <strong>there</strong></h1>'
@@ -196,5 +232,12 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(mod.tinyMarkdownStandard('- Item 1\n- Item 2').html()).toBe(
       '<ul>\n<li>Item 1</li>\n<li>Item 2</li>\n</ul>'
     );
+    expect(mod.tinyMarkdownQa('~~old~~ <kbd>Esc</kbd>').html()).toBe(
+      '<p><del>old</del> <kbd>Esc</kbd></p>'
+    );
+    expect(mod.tinyMarkdownGfmSafe('- [x] PR ready <script>alert(1)</script>').html()).not.toContain(
+      '<script'
+    );
+    expect(mod.tinyMarkdownCommonmarkWithFullEntities('&copy;').html()).toBe('<p>©</p>');
   });
 });

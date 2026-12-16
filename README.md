@@ -32,19 +32,26 @@ npm install tinymarkdown
 ### 2. Start fast with a preset
 
 ```js
-import { tinyMarkdownBasic, tinyMarkdownStandard } from 'tinymarkdown/presets';
+import { tinyMarkdownBasic, tinyMarkdownGfmSafe } from 'tinymarkdown/presets';
 
-// Using the basic preset
+// Minimal chat/comment preset (2.50 KB gzip)
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
 
-// Using the standard preset
-const docHtml = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();
+// GitHub Issues & Pull Requests preset — tables, task lists, autolinks, and safe HTML allowlist
+const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with <kbd>Cmd+K</kbd>').html();
 ```
 
-| Preset | Ready-to-use parser | Best for | Included modules |
-| :--- | :--- | :--- | :--- |
-| `basicPreset` | `tinyMarkdownBasic` | Chat, comments, notifications | `headings`, `bold`, `italics`, `links`, `inlineCode` |
-| `standardPreset` | `tinyMarkdownStandard` | Articles, READMEs, docs | Everything in `basicPreset` + `lists`, `codeBlocks`, `blockquotes`, `images`, `referenceLinks`, `hr`, `brs` |
+TinyMarkdown ships 7 tree-shakable presets from `tinymarkdown/presets`:
+
+- **`basicPreset` / `tinyMarkdownBasic`** — Chat, comments, notifications *(raw HTML escaped)*
+- **`standardPreset` / `tinyMarkdownStandard`** — Articles, blogs, docs *(raw HTML escaped)*
+- **`qaPreset` / `tinyMarkdownQa`** — Stack Overflow / Q&A / forums *(adds tables, strikethrough, autolinks, smart typography, `htmlWhitelist()`)*
+- **`gfmSafePreset` / `tinyMarkdownGfmSafe`** — **GitHub Issues & Pull Requests** and untrusted user docs *(CommonMark `emphasis`, tables, task lists, strikethrough, autolinks, `htmlWhitelist()`)*
+- **`gfmPreset` / `tinyMarkdownGfm`** — Trusted GitHub READMEs & static sites *(same as `gfmSafePreset` with `htmlUnrestricted` — trusted input only)*
+- **`commonmarkPreset` / `tinyMarkdownCommonmark`** — Spec-aligned CommonMark without the ~11 KB entity table *(trusted input only)*
+- **`commonmarkWithFullEntitiesPreset` / `tinyMarkdownCommonmarkWithFullEntities`** — Full CommonMark parity including §2.5 HTML5 entities *(trusted input only)*
+
+See **[`docs/PRESETS.md`](docs/PRESETS.md)** for the full module matrix, tree-shaken gzipped sizes, security policies, and examples.
 
 ### 3. Choose only the features you need
 
