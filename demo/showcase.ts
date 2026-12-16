@@ -47,45 +47,121 @@ interface ModuleMeta {
 
 const buildStats = buildStatsRaw as unknown as BuildStats;
 const conformance = conformanceRaw as unknown as ConformanceBaseline;
+const KB_THRESHOLD_BYTES = 1536; // 1.5 KB
 
 /**
- * Concise preset membership and descriptions for every module in `src/modules/`,
+ * Concise 7-preset membership and descriptions for every module in `src/modules/`,
  * matching `README.md`. Sizes are merged dynamically from `demo/build-stats.json`.
  */
 const MODULE_META: Record<string, ModuleMeta> = {
-  strikethrough: { presets: [], summary: '~~deleted~~ text' },
-  italics: { presets: ['basic', 'standard'], summary: 'Simple *italic* / _italic_' },
-  bold: { presets: ['basic', 'standard'], summary: 'Simple **bold** / __bold__' },
-  taskLists: { presets: [], summary: '- [ ] / - [x] checkboxes' },
-  brs: { presets: ['standard'], summary: 'Hard line breaks (two trailing spaces or \\)' },
-  hr: { presets: ['standard'], summary: '--- / *** / ___ horizontal rules' },
-  typography: { presets: [], summary: 'Smart quotes, -- en-dash, --- em-dash, ...' },
-  blockquotes: { presets: ['standard'], summary: 'Nested > blockquotes' },
-  inlineCode: { presets: ['basic', 'standard'], summary: '`code` and ``code`` spans' },
-  headings: { presets: ['basic', 'standard'], summary: '# Headings and underlined (=== / ---) headings' },
-  indentedCodeBlocks: { presets: [], summary: '4-space indented code blocks' },
-  headerlessTables: { presets: [], summary: 'MultiMarkdown tables without a header row' },
-  tables: { presets: [], summary: 'GFM pipe tables with column alignment' },
-  codeBlocks: { presets: ['standard'], summary: 'Fenced ``` and ~~~ code blocks' },
-  links: { presets: ['basic', 'standard'], summary: 'Inline [text](url "title") links' },
-  footnotes: { presets: [], summary: 'MultiMarkdown [^id] footnotes' },
-  images: { presets: ['standard'], summary: 'Inline ![alt](src "title") images' },
-  autolink: { presets: [], summary: '<https://...>, <email>, and bare URLs/domains' },
-  emphasis: { presets: [], summary: 'Full CommonMark bold & italic nesting' },
-  htmlWhitelist: { presets: [], summary: 'Allowlist for safe HTML tags and attributes' },
-  lists: { presets: ['standard'], summary: 'Ordered, unordered, nested, tight, and loose lists' },
-  htmlUnrestricted: { presets: [], summary: 'Raw HTML blocks and inline tags (trusted input only)' },
-  referenceLinks: { presets: ['standard'], summary: 'Reference links & images ([text][id], [id][], [id], ![alt][id])' },
+  strikethrough: {
+    presets: ['qa', 'gfmSafe', 'gfm'],
+    summary: '~~deleted~~ text',
+  },
+  italics: {
+    presets: ['basic', 'standard', 'qa'],
+    summary: 'Simple *italic* / _italic_',
+  },
+  bold: {
+    presets: ['basic', 'standard', 'qa'],
+    summary: 'Simple **bold** / __bold__',
+  },
+  taskLists: {
+    presets: ['gfmSafe', 'gfm'],
+    summary: '- [ ] / - [x] checkboxes',
+  },
+  brs: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Hard line breaks (two trailing spaces or \\)',
+  },
+  hr: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: '--- / *** / ___ horizontal rules',
+  },
+  typography: {
+    presets: ['qa'],
+    summary: 'Smart quotes, -- en-dash, --- em-dash, ...',
+  },
+  blockquotes: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Nested > blockquotes',
+  },
+  inlineCode: {
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: '`code` and ``code`` spans',
+  },
+  headings: {
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: '# Headings and underlined (=== / ---) headings',
+  },
+  indentedCodeBlocks: {
+    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: '4-space indented code blocks',
+  },
+  headerlessTables: {
+    presets: [],
+    summary: 'MultiMarkdown tables without a header row',
+  },
+  tables: {
+    presets: ['qa', 'gfmSafe', 'gfm'],
+    summary: 'GFM pipe tables with column alignment',
+  },
+  codeBlocks: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Fenced ``` and ~~~ code blocks',
+  },
+  links: {
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Inline [text](url "title") links',
+  },
+  footnotes: {
+    presets: [],
+    summary: 'MultiMarkdown [^id] footnotes',
+  },
+  images: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Inline ![alt](src "title") images',
+  },
+  autolink: {
+    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: '<https://...>, <email>, and bare URLs/domains',
+  },
+  emphasis: {
+    presets: ['gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Full CommonMark bold & italic nesting',
+  },
+  htmlWhitelist: {
+    presets: ['qa', 'gfmSafe'],
+    summary: 'Allowlist for safe HTML tags and attributes',
+  },
+  lists: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Ordered, unordered, nested, tight, and loose lists',
+  },
+  htmlUnrestricted: {
+    presets: ['gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Raw HTML blocks and inline tags (trusted input only)',
+  },
+  referenceLinks: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    summary: 'Reference links & images ([text][id], [id][], [id], ![alt][id])',
+  },
+  htmlEntities: {
+    presets: ['commonmarkWithFullEntities'],
+    summary: 'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities',
+  },
 };
 
-/** Formats a byte count with thousands separators (e.g., 12088 -> "12,088 B"). */
-function formatBytes(bytes: number): string {
-  return `${bytes.toLocaleString('en-US')} B`;
-}
-
-/** Formats a byte count in kibibytes to two decimal places (e.g., 847 -> "0.83 KB"). */
-function formatKb(bytes: number): string {
-  return `${(bytes / 1024).toFixed(2)} KB`;
+/**
+ * Formats a byte count into a human-readable string:
+ * - `<= 1,536 bytes` (<= 1.5 KB): `X,XXX bytes` (never `B`)
+ * - `> 1,536 bytes` (> 1.5 KB): `X.XX KB` (2 decimal places)
+ */
+export function formatSize(bytes: number): string {
+  if (bytes > KB_THRESHOLD_BYTES) {
+    return `${(bytes / 1024).toFixed(2)} KB`;
+  }
+  return `${bytes.toLocaleString('en-US')} bytes`;
 }
 
 /**
@@ -127,14 +203,12 @@ function hydrateInlineStats() {
   const fullEmphasisBytes = buildStats.modules.emphasis?.gzipBytes ?? 0;
 
   const statValues: Record<string, string> = {
-    'core-bytes': formatBytes(core.gzipBytes),
-    'core-bytes-long': `${core.gzipBytes.toLocaleString('en-US')} bytes`,
-    'core-kb': formatKb(core.gzipBytes),
-    'presets-kb': formatKb(presets.gzipBytes),
-    'full-kb': formatKb(full.gzipBytes),
+    'core-size': formatSize(core.gzipBytes),
+    'presets-size': formatSize(presets.gzipBytes),
+    'full-size': formatSize(full.gzipBytes),
     'module-count': String(moduleCount),
-    'simple-emphasis-bytes': `${simpleEmphasisBytes} bytes`,
-    'full-emphasis-kb': formatKb(fullEmphasisBytes),
+    'simple-emphasis-size': formatSize(simpleEmphasisBytes),
+    'full-emphasis-size': formatSize(fullEmphasisBytes),
     'cm-version': conformance.version,
     'cm-total': String(conformance.totalExamples),
     'cm-full-rate': conformance.profiles.fullCommonMark.passRate,
@@ -166,12 +240,12 @@ function renderBundleSummaryTable() {
     },
     {
       name: 'Presets Bundle',
-      detail: 'basicPreset + standardPreset',
+      detail: 'all 7 presets combined, pre-tree-shaking',
       metric: buildStats.bundles.presets,
     },
     {
       name: 'Full Library',
-      detail: `all ${moduleCount} modules`,
+      detail: `all ${moduleCount} modules, incl. opt-in htmlEntities`,
       metric: buildStats.bundles.full,
     },
   ];
@@ -191,17 +265,13 @@ function renderBundleSummaryTable() {
 
     const tdRaw = document.createElement('td');
     tdRaw.className = 'num-cell';
-    tdRaw.textContent = formatBytes(row.metric.rawBytes);
+    tdRaw.textContent = formatSize(row.metric.rawBytes);
 
     const tdGzip = document.createElement('td');
     tdGzip.className = 'num-cell';
     const gzipStrong = document.createElement('strong');
-    gzipStrong.textContent = formatBytes(row.metric.gzipBytes);
-    const kbSpan = document.createElement('span');
-    kbSpan.className = 'table-sub';
-    kbSpan.textContent = ` (${formatKb(row.metric.gzipBytes)})`;
+    gzipStrong.textContent = formatSize(row.metric.gzipBytes);
     tdGzip.appendChild(gzipStrong);
-    tdGzip.appendChild(kbSpan);
 
     tr.appendChild(tdName);
     tr.appendChild(tdRaw);
@@ -217,7 +287,7 @@ function renderModuleSizesTable() {
   tbody.innerHTML = '';
 
   const entries = Object.entries(buildStats.modules).sort(
-    ([, a], [, b]) => a.gzipBytes - b.gzipBytes
+    ([idA, a], [idB, b]) => a.gzipBytes - b.gzipBytes || idA.localeCompare(idB)
   );
 
   for (const [id, metric] of entries) {
@@ -231,7 +301,7 @@ function renderModuleSizesTable() {
 
     const tdGzip = document.createElement('td');
     tdGzip.className = 'num-cell';
-    tdGzip.textContent = formatBytes(metric.gzipBytes);
+    tdGzip.textContent = formatSize(metric.gzipBytes);
 
     const tdPresets = document.createElement('td');
     if (meta.presets.length === 0) {
@@ -274,19 +344,22 @@ function renderConformanceSection() {
     }> = [
       {
         label: 'CommonMark opt-in',
-        description: 'standardPreset (emphasis) + tables, indentedCodeBlocks, autolink, htmlUnrestricted',
+        description:
+          'standardPreset (emphasis) + tables, indentedCodeBlocks, autolink, htmlUnrestricted, htmlEntities',
         profile: conformance.profiles.fullCommonMark,
         tone: 'primary',
       },
       {
         label: 'Full XSS-safe',
-        description: 'standardPreset + tables, headerlessTables, indentedCodeBlocks, footnotes, autolink, htmlWhitelist()',
+        description:
+          'standardPreset + tables, headerlessTables, indentedCodeBlocks, footnotes, autolink, htmlWhitelist()',
         profile: conformance.profiles.fullSafe,
         tone: 'safe',
       },
       {
         label: 'tinyMarkdownStandard',
-        description: 'Minimal default preset (leaves out raw HTML, indented code, autolinks, and nested emphasis)',
+        description:
+          'Minimal default preset (leaves out raw HTML, indented code, autolinks, and nested emphasis)',
         profile: conformance.profiles.standard,
         tone: 'muted',
       },
@@ -342,14 +415,19 @@ function renderConformanceSection() {
     highlightsEl.innerHTML = '';
 
     const featuredSections = [
-      'ATX headings',
-      'Hard line breaks',
+      'Emphasis and strong emphasis',
       'HTML blocks',
       'Fenced code blocks',
-      'Emphasis and strong emphasis',
+      'Images',
+      'Raw HTML',
+      'ATX headings',
+      'Hard line breaks',
       'Backslash escapes',
       'Indented code blocks',
-      'Images',
+      'Paragraphs',
+      'Thematic breaks',
+      'Link reference definitions',
+      'Code spans',
       'Lists',
     ];
 

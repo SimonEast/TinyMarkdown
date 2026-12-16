@@ -308,7 +308,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(pageErrors.length).toBe(0);
   });
 
-  test('renders all showcase sections hydrated dynamically from build-stats.json and conformance baseline', async () => {
+  test('renders all showcase sections with human-readable sizes and without internal sync notes', async () => {
     const sections = await page.evaluate(() => {
       const ids = ['hero', 'playground', 'features', 'quickstart', 'compare', 'stats'];
       return ids.map((id) => {
@@ -328,13 +328,31 @@ describe('Demo Playground UI (Headless Browser)', () => {
     }
 
     const coreBadgeText = await page.$eval('#core-size-badge', (el) => el.textContent?.trim() ?? '');
-    expect(coreBadgeText).toContain(`${buildStats.bundles.core.gzipBytes} B`);
+    expect(coreBadgeText).toBe(`Core: ${buildStats.bundles.core.gzipBytes} bytes gzipped`);
+
+    // Public-facing copy must not mention internal build-stats.json or baseline.json paths
+    const bodyText = await page.evaluate(() => document.body.textContent ?? '');
+    expect(bodyText).not.toContain('build-stats.json');
+    expect(bodyText).not.toContain('baseline.json');
 
     const bundleRowCount = await page.$$eval('#bundle-summary-body tr', (rows) => rows.length);
     expect(bundleRowCount).toBe(3);
 
+    const bundleSummaryText = await page.$eval('#bundle-summary-body', (el) => el.textContent ?? '');
+    expect(bundleSummaryText).toContain('847 bytes');
+    expect(bundleSummaryText).toContain('all 7 presets combined, pre-tree-shaking');
+    expect(bundleSummaryText).toContain('23.69 KB');
+    expect(bundleSummaryText).not.toMatch(/\d\s+B\b/);
+
     const moduleRowCount = await page.$$eval('#module-sizes-body tr', (rows) => rows.length);
     expect(moduleRowCount).toBe(Object.keys(buildStats.modules).length);
+
+    const moduleSizesText = await page.$eval('#module-sizes-body', (el) => el.textContent ?? '');
+    expect(moduleSizesText).toContain('1,254 bytes');
+    expect(moduleSizesText).toContain('1.51 KB');
+    expect(moduleSizesText).toContain('1.88 KB');
+    expect(moduleSizesText).toContain('10.87 KB');
+    expect(moduleSizesText).not.toMatch(/\d\s+B\b/);
 
     const conformanceText = await page.$eval('#conformance-profiles', (el) => el.textContent ?? '');
     expect(conformanceText).toContain(conformanceBaseline.profiles.fullCommonMark.passRate);

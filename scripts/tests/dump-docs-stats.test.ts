@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseArgs, parsePresetMemberships } from '../dump-docs-stats.mjs';
+import { formatSize, parseArgs, parsePresetMemberships } from '../dump-docs-stats.mjs';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../..');
 const SCRIPT_PATH = resolve(REPO_ROOT, 'scripts/dump-docs-stats.mjs');
@@ -58,10 +58,6 @@ function runCli(args: string[] = []): string {
   });
 }
 
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat('en-US').format(n);
-}
-
 describe('scripts/dump-docs-stats.mjs CLI', () => {
   const { buildStats, baseline } = loadLiveFixtures();
   const moduleIds = Object.keys(buildStats.modules);
@@ -71,18 +67,18 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
 
     // Headline summary metrics
     expect(output).toContain(`${moduleIds.length} modules`);
-    expect(output).toContain(`${formatNumber(buildStats.bundles.core.gzipBytes)} bytes`);
+    expect(output).toContain(formatSize(buildStats.bundles.core.gzipBytes));
 
-    // Bundle sizes table (exact README format)
+    // Bundle sizes table (human-readable bytes / KB > 1.5 KB format)
     expect(output).toContain('| Bundle | Minified | Min + Gzip |');
     expect(output).toContain(
-      `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatNumber(buildStats.bundles.core.rawBytes)} bytes | **${formatNumber(buildStats.bundles.core.gzipBytes)} bytes** (${(buildStats.bundles.core.gzipBytes / 1024).toFixed(2)} KB) |`,
+      `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatSize(buildStats.bundles.core.rawBytes)} | **${formatSize(buildStats.bundles.core.gzipBytes)}** |`,
     );
     expect(output).toContain(
-      `| **Presets Bundle** (\`basicPreset\` + \`standardPreset\`) | ${formatNumber(buildStats.bundles.presets.rawBytes)} bytes | **${formatNumber(buildStats.bundles.presets.gzipBytes)} bytes** (${(buildStats.bundles.presets.gzipBytes / 1024).toFixed(2)} KB) |`,
+      `| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | ${formatSize(buildStats.bundles.presets.rawBytes)} | **${formatSize(buildStats.bundles.presets.gzipBytes)}** |`,
     );
     expect(output).toContain(
-      `| **Full Library** (all ${moduleIds.length} modules) | ${formatNumber(buildStats.bundles.full.rawBytes)} bytes | **${formatNumber(buildStats.bundles.full.gzipBytes)} bytes** (${(buildStats.bundles.full.gzipBytes / 1024).toFixed(2)} KB) |`,
+      `| **Full Library** (all ${moduleIds.length} modules, incl. opt-in \`htmlEntities\`) | ${formatSize(buildStats.bundles.full.rawBytes)} | **${formatSize(buildStats.bundles.full.gzipBytes)}** |`,
     );
 
     // Individual module sizes table header & all modules present in ascending gzip order
@@ -93,16 +89,20 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     );
     let lastIndex = -1;
     for (const [id, stat] of sortedModules) {
-      const rowPrefix = `| \`${id}\` | ${formatNumber(stat.gzipBytes)} bytes |`;
+      const rowPrefix = `| \`${id}\` | ${formatSize(stat.gzipBytes)} |`;
       const idx = output.indexOf(rowPrefix);
       expect(idx, `Expected row for module "${id}"`).toBeGreaterThan(lastIndex);
       lastIndex = idx;
     }
 
-    // Preset membership spot-checks
-    expect(output).toContain('| `bold` | 241 bytes | `basic`, `standard` |');
-    expect(output).toContain('| `lists` | 1,544 bytes | `standard` |');
-    expect(output).toContain('| `strikethrough` | 174 bytes | — |');
+    // 7-preset membership spot-checks
+    expect(output).toContain('| `bold` | 241 bytes | `basic`, `standard`, `qa` |');
+    expect(output).toContain(
+      '| `lists` | 1.51 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` |',
+    );
+    expect(output).toContain('| `strikethrough` | 174 bytes | `qa`, `gfmSafe`, `gfm` |');
+    expect(output).toContain('| `htmlEntities` | 10.87 KB | `commonmarkWithFullEntities` |');
+    expect(output).toContain('| `footnotes` | 962 bytes | — |');
 
     // CommonMark 0.31.2 coverage table
     expect(output).toContain(`## CommonMark ${baseline.version} test coverage`);
@@ -160,11 +160,24 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     }
 
     const boldMod = data.modules.find((m: { id: string }) => m.id === 'bold');
-    expect(boldMod.presets).toEqual(['basic', 'standard']);
+    expect(boldMod.presets).toEqual(['basic', 'standard', 'qa']);
     const listsMod = data.modules.find((m: { id: string }) => m.id === 'lists');
-    expect(listsMod.presets).toEqual(['standard']);
+    expect(listsMod.presets).toEqual([
+      'standard',
+      'qa',
+      'gfmSafe',
+      'gfm',
+      'commonmark',
+      'commonmarkWithFullEntities',
+    ]);
     const strikeMod = data.modules.find((m: { id: string }) => m.id === 'strikethrough');
-    expect(strikeMod.presets).toEqual([]);
+    expect(strikeMod.presets).toEqual(['qa', 'gfmSafe', 'gfm']);
+    const taskMod = data.modules.find((m: { id: string }) => m.id === 'taskLists');
+    expect(taskMod.presets).toEqual(['gfmSafe', 'gfm']);
+    const entitiesMod = data.modules.find((m: { id: string }) => m.id === 'htmlEntities');
+    expect(entitiesMod.presets).toEqual(['commonmarkWithFullEntities']);
+    const footnotesMod = data.modules.find((m: { id: string }) => m.id === 'footnotes');
+    expect(footnotesMod.presets).toEqual([]);
 
     // Conformance
     expect(data.conformance.version).toBe(baseline.version);
@@ -206,6 +219,22 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
   });
 });
 
+describe('formatSize()', () => {
+  test.each([
+    [0, '0 bytes'],
+    [847, '847 bytes'],
+    [1254, '1,254 bytes'],
+    [1536, '1,536 bytes'],
+    [1537, '1.50 KB'],
+    [1544, '1.51 KB'],
+    [1929, '1.88 KB'],
+    [2501, '2.44 KB'],
+    [24259, '23.69 KB'],
+  ])('formatSize(%i) === %s', (bytes, expected) => {
+    expect(formatSize(bytes)).toBe(expected);
+  });
+});
+
 describe('parseArgs()', () => {
   test.each([
     [[], { json: false, refresh: false, help: false }],
@@ -224,7 +253,7 @@ describe('parseArgs()', () => {
 });
 
 describe('parsePresetMemberships()', () => {
-  test('expands ...basicPreset and ignores comments inside preset arrays', () => {
+  test('parses all 7 presets, expands nested/internal spreads, and strips factory calls and comments', () => {
     const sample = `
       export const basicPreset: Plugin[] = [
         headings, // ATX & Setext
@@ -235,9 +264,77 @@ describe('parsePresetMemberships()', () => {
         /* block plugins */
         lists,
       ];
+      export const qaPreset: Plugin[] = [
+        ...standardPreset,
+        tables,
+        /*#__PURE__*/ autolink(),
+        /*#__PURE__*/ htmlWhitelist(),
+      ];
+      const standardWithEmphasis: Plugin[] = [
+        headings,
+        emphasis,
+        lists,
+      ];
+      export const gfmSafePreset: Plugin[] = [
+        ...standardWithEmphasis,
+        tables,
+        taskLists,
+        /*#__PURE__*/ autolink(),
+        /*#__PURE__*/ htmlWhitelist(),
+      ];
+      export const gfmPreset: Plugin[] = [
+        ...standardWithEmphasis,
+        tables,
+        taskLists,
+        /*#__PURE__*/ autolink(),
+        htmlUnrestricted,
+      ];
+      export const commonmarkPreset: Plugin[] = [
+        ...standardWithEmphasis,
+        /*#__PURE__*/ autolink(),
+        htmlUnrestricted,
+      ];
+      export const commonmarkWithFullEntitiesPreset: Plugin[] = [
+        ...commonmarkPreset,
+        htmlEntities,
+      ];
     `;
     const result = parsePresetMemberships(sample);
     expect([...result.basic]).toEqual(['headings', 'bold']);
     expect([...result.standard]).toEqual(['headings', 'bold', 'lists']);
+    expect([...result.qa]).toEqual(['headings', 'bold', 'lists', 'tables', 'autolink', 'htmlWhitelist']);
+    expect([...result.gfmSafe]).toEqual([
+      'headings',
+      'emphasis',
+      'lists',
+      'tables',
+      'taskLists',
+      'autolink',
+      'htmlWhitelist',
+    ]);
+    expect([...result.gfm]).toEqual([
+      'headings',
+      'emphasis',
+      'lists',
+      'tables',
+      'taskLists',
+      'autolink',
+      'htmlUnrestricted',
+    ]);
+    expect([...result.commonmark]).toEqual([
+      'headings',
+      'emphasis',
+      'lists',
+      'autolink',
+      'htmlUnrestricted',
+    ]);
+    expect([...result.commonmarkWithFullEntities]).toEqual([
+      'headings',
+      'emphasis',
+      'lists',
+      'autolink',
+      'htmlUnrestricted',
+      'htmlEntities',
+    ]);
   });
 });
