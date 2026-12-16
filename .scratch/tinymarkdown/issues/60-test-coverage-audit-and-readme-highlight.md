@@ -1,6 +1,6 @@
 # Ticket #60: Test Coverage Audit, Gap-Fill & README Highlight
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** chore
 - **Priority:** high
 - **Review:** batch

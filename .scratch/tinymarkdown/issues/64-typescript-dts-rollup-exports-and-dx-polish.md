@@ -1,6 +1,6 @@
 # Ticket #64: Fix `.d.ts`/`.d.cts` Declaration Rollup, Dual ESM/CJS `exports`, Type Ergonomics & JSDoc Polish
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** fix
 - **Priority:** high
 - **Review:** batch

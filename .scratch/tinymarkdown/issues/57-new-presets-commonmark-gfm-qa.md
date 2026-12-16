@@ -1,6 +1,6 @@
 # Ticket #57: New Tree-Shakable Presets (`qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

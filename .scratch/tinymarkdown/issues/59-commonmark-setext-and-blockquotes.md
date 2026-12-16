@@ -1,6 +1,6 @@
 # Ticket #59: CommonMark 0.31.2 Setext Headings & Blockquote Lazy Continuation (+9–15 Examples)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** medium
 - **Review:** batch

@@ -1,6 +1,6 @@
 # Ticket #63: Release Workflow Guide (`docs/RELEASE.md`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** docs
 - **Priority:** medium
 - **Review:** batch

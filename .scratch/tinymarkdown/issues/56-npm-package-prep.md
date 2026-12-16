@@ -1,6 +1,6 @@
 # Ticket #56: npm Package Prep & Publish Readiness
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** chore
 - **Priority:** high
 - **Review:** batch

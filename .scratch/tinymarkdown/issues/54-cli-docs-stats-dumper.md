@@ -1,6 +1,6 @@
 # Ticket #54: CLI Docs Stats Dumper (`npm run docs:stats`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** tooling
 - **Priority:** high
 - **Review:** batch

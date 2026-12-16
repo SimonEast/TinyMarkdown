@@ -1,6 +1,6 @@
 # Ticket #49: Opt-in `htmlEntities` Module (CommonMark §2.5 Named & Numeric Entities)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** medium
 - **Review:** batch

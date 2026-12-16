@@ -1,6 +1,6 @@
 # Ticket #55: GitHub Pages Showcase Site + Embedded Interactive Demo
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch

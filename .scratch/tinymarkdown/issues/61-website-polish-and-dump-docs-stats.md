@@ -1,6 +1,6 @@
 # Ticket #61: Website Polish, Human-Readable Size Formatting & `dump-docs-stats.mjs` 7-Preset Update
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** chore
 - **Priority:** high
 - **Review:** batch

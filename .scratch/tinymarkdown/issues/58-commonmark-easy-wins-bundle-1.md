@@ -1,6 +1,6 @@
 # Ticket #58: Easy CommonMark 0.31.2 Parity Wins — Bundle 1 (+16–17 Examples)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feat
 - **Priority:** high
 - **Review:** batch
