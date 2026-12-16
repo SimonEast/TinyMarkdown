@@ -1,7 +1,7 @@
 # Setext Headings Support (Underline Syntax for H1 and H2)
 
 Type: feature
-Status: ready-for-review
+Status: resolved
 Blocked by: None
 
 ## What to build
