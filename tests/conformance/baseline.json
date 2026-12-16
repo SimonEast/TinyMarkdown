@@ -4,9 +4,9 @@
   "totalExamples": 652,
   "profiles": {
     "standard": {
-      "passed": 397,
-      "failed": 255,
-      "passRate": "60.9%",
+      "passed": 430,
+      "failed": 222,
+      "passRate": "66.0%",
       "sections": {
         "Tabs": {
           "passed": 4,
@@ -14,9 +14,9 @@
           "passRate": "36.4%"
         },
         "Backslash escapes": {
-          "passed": 9,
+          "passed": 10,
           "total": 13,
-          "passRate": "69.2%"
+          "passRate": "76.9%"
         },
         "Entity and numeric character references": {
           "passed": 4,
@@ -29,29 +29,29 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 15,
+          "passed": 17,
           "total": 19,
-          "passRate": "78.9%"
+          "passRate": "89.5%"
         },
         "ATX headings": {
-          "passed": 16,
+          "passed": 17,
           "total": 18,
-          "passRate": "88.9%"
+          "passRate": "94.4%"
         },
         "Setext headings": {
-          "passed": 19,
+          "passed": 22,
           "total": 27,
-          "passRate": "70.4%"
+          "passRate": "81.5%"
         },
         "Indented code blocks": {
-          "passed": 2,
+          "passed": 3,
           "total": 12,
-          "passRate": "16.7%"
+          "passRate": "25.0%"
         },
         "Fenced code blocks": {
-          "passed": 27,
+          "passed": 28,
           "total": 29,
-          "passRate": "93.1%"
+          "passRate": "96.6%"
         },
         "HTML blocks": {
           "passed": 0,
@@ -59,14 +59,14 @@
           "passRate": "0.0%"
         },
         "Link reference definitions": {
-          "passed": 21,
+          "passed": 23,
           "total": 27,
-          "passRate": "77.8%"
+          "passRate": "85.2%"
         },
         "Paragraphs": {
-          "passed": 4,
+          "passed": 7,
           "total": 8,
-          "passRate": "50.0%"
+          "passRate": "87.5%"
         },
         "Blank lines": {
           "passed": 1,
@@ -79,9 +79,9 @@
           "passRate": "64.0%"
         },
         "List items": {
-          "passed": 25,
+          "passed": 29,
           "total": 48,
-          "passRate": "52.1%"
+          "passRate": "60.4%"
         },
         "Lists": {
           "passed": 19,
@@ -94,24 +94,24 @@
           "passRate": "100.0%"
         },
         "Code spans": {
-          "passed": 19,
-          "total": 22,
-          "passRate": "86.4%"
-        },
-        "Emphasis and strong emphasis": {
-          "passed": 83,
-          "total": 132,
-          "passRate": "62.9%"
-        },
-        "Links": {
-          "passed": 63,
-          "total": 90,
-          "passRate": "70.0%"
-        },
-        "Images": {
           "passed": 20,
           "total": 22,
           "passRate": "90.9%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 87,
+          "total": 132,
+          "passRate": "65.9%"
+        },
+        "Links": {
+          "passed": 66,
+          "total": 90,
+          "passRate": "73.3%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
         },
         "Autolinks": {
           "passed": 8,
@@ -119,9 +119,9 @@
           "passRate": "42.1%"
         },
         "Raw HTML": {
-          "passed": 3,
+          "passed": 7,
           "total": 20,
-          "passRate": "15.0%"
+          "passRate": "35.0%"
         },
         "Hard line breaks": {
           "passed": 13,
@@ -129,9 +129,9 @@
           "passRate": "86.7%"
         },
         "Soft line breaks": {
-          "passed": 1,
+          "passed": 2,
           "total": 2,
-          "passRate": "50.0%"
+          "passRate": "100.0%"
         },
         "Textual content": {
           "passed": 3,
@@ -147,7 +147,6 @@
         6,
         7,
         8,
-        14,
         18,
         20,
         21,
@@ -165,16 +164,10 @@
         40,
         41,
         48,
-        49,
-        56,
         61,
         69,
-        70,
         82,
-        84,
         85,
-        87,
-        91,
         93,
         96,
         100,
@@ -182,14 +175,12 @@
         110,
         111,
         112,
-        113,
         114,
         115,
         116,
         117,
         118,
         134,
-        144,
         148,
         149,
         150,
@@ -237,12 +228,7 @@
         201,
         202,
         206,
-        209,
-        210,
         211,
-        222,
-        223,
-        224,
         225,
         231,
         232,
@@ -255,7 +241,6 @@
         252,
         253,
         254,
-        255,
         257,
         263,
         264,
@@ -264,10 +249,7 @@
         272,
         273,
         274,
-        275,
-        276,
         278,
-        280,
         286,
         287,
         288,
@@ -283,22 +265,17 @@
         320,
         321,
         324,
-        343,
         344,
         346,
         352,
         354,
-        359,
-        363,
         368,
         369,
         373,
         379,
         380,
-        385,
         389,
         392,
-        395,
         402,
         407,
         408,
@@ -344,7 +321,6 @@
         505,
         506,
         507,
-        508,
         512,
         518,
         519,
@@ -359,11 +335,7 @@
         538,
         540,
         545,
-        552,
-        556,
         564,
-        587,
-        590,
         594,
         595,
         596,
@@ -380,10 +352,7 @@
         615,
         616,
         617,
-        619,
-        620,
         623,
-        624,
         625,
         626,
         627,
@@ -391,16 +360,14 @@
         629,
         630,
         631,
-        632,
         642,
-        643,
-        649
+        643
       ]
     },
     "fullSafe": {
-      "passed": 443,
-      "failed": 209,
-      "passRate": "67.9%",
+      "passed": 473,
+      "failed": 179,
+      "passRate": "72.5%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -408,9 +375,9 @@
           "passRate": "72.7%"
         },
         "Backslash escapes": {
-          "passed": 11,
+          "passed": 12,
           "total": 13,
-          "passRate": "84.6%"
+          "passRate": "92.3%"
         },
         "Entity and numeric character references": {
           "passed": 5,
@@ -423,9 +390,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 16,
+          "passed": 17,
           "total": 19,
-          "passRate": "84.2%"
+          "passRate": "89.5%"
         },
         "ATX headings": {
           "passed": 18,
@@ -433,19 +400,19 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 19,
+          "passed": 22,
           "total": 27,
-          "passRate": "70.4%"
+          "passRate": "81.5%"
         },
         "Indented code blocks": {
-          "passed": 11,
+          "passed": 12,
           "total": 12,
-          "passRate": "91.7%"
+          "passRate": "100.0%"
         },
         "Fenced code blocks": {
-          "passed": 28,
+          "passed": 29,
           "total": 29,
-          "passRate": "96.6%"
+          "passRate": "100.0%"
         },
         "HTML blocks": {
           "passed": 3,
@@ -453,14 +420,14 @@
           "passRate": "6.8%"
         },
         "Link reference definitions": {
-          "passed": 21,
+          "passed": 24,
           "total": 27,
-          "passRate": "77.8%"
+          "passRate": "88.9%"
         },
         "Paragraphs": {
-          "passed": 6,
+          "passed": 8,
           "total": 8,
-          "passRate": "75.0%"
+          "passRate": "100.0%"
         },
         "Blank lines": {
           "passed": 1,
@@ -468,14 +435,14 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 18,
+          "passed": 19,
           "total": 25,
-          "passRate": "72.0%"
+          "passRate": "76.0%"
         },
         "List items": {
-          "passed": 26,
+          "passed": 29,
           "total": 48,
-          "passRate": "54.2%"
+          "passRate": "60.4%"
         },
         "Lists": {
           "passed": 20,
@@ -488,24 +455,24 @@
           "passRate": "100.0%"
         },
         "Code spans": {
-          "passed": 19,
-          "total": 22,
-          "passRate": "86.4%"
-        },
-        "Emphasis and strong emphasis": {
-          "passed": 87,
-          "total": 132,
-          "passRate": "65.9%"
-        },
-        "Links": {
-          "passed": 65,
-          "total": 90,
-          "passRate": "72.2%"
-        },
-        "Images": {
           "passed": 20,
           "total": 22,
           "passRate": "90.9%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 91,
+          "total": 132,
+          "passRate": "68.9%"
+        },
+        "Links": {
+          "passed": 68,
+          "total": 90,
+          "passRate": "75.6%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
         },
         "Autolinks": {
           "passed": 15,
@@ -513,9 +480,9 @@
           "passRate": "78.9%"
         },
         "Raw HTML": {
-          "passed": 5,
+          "passed": 8,
           "total": 20,
-          "passRate": "25.0%"
+          "passRate": "40.0%"
         },
         "Hard line breaks": {
           "passed": 15,
@@ -523,9 +490,9 @@
           "passRate": "100.0%"
         },
         "Soft line breaks": {
-          "passed": 1,
+          "passed": 2,
           "total": 2,
-          "passRate": "50.0%"
+          "passRate": "100.0%"
         },
         "Textual content": {
           "passed": 3,
@@ -537,7 +504,6 @@
         5,
         6,
         7,
-        14,
         21,
         25,
         26,
@@ -552,18 +518,12 @@
         40,
         41,
         46,
-        56,
         61,
         82,
-        84,
         85,
         87,
-        91,
         93,
         96,
-        100,
-        115,
-        144,
         148,
         149,
         150,
@@ -608,28 +568,19 @@
         201,
         202,
         206,
-        209,
-        210,
-        211,
-        222,
-        224,
         232,
         233,
         238,
         247,
         250,
         251,
-        252,
         254,
-        255,
         263,
         264,
         270,
         271,
         273,
         274,
-        275,
-        276,
         278,
         279,
         280,
@@ -648,22 +599,17 @@
         320,
         321,
         324,
-        343,
         344,
         346,
         352,
         354,
-        359,
-        363,
         368,
         369,
         373,
         379,
         380,
-        385,
         389,
         392,
-        395,
         402,
         407,
         408,
@@ -705,7 +651,6 @@
         505,
         506,
         507,
-        508,
         512,
         518,
         519,
@@ -718,11 +663,7 @@
         536,
         540,
         545,
-        552,
-        556,
         564,
-        587,
-        590,
         596,
         598,
         599,
@@ -732,23 +673,19 @@
         615,
         616,
         617,
-        619,
-        620,
         623,
         624,
         625,
         626,
         627,
         628,
-        629,
-        632,
-        649
+        629
       ]
     },
     "fullCommonMark": {
-      "passed": 554,
-      "failed": 98,
-      "passRate": "85.0%",
+      "passed": 590,
+      "failed": 62,
+      "passRate": "90.5%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -756,9 +693,9 @@
           "passRate": "72.7%"
         },
         "Backslash escapes": {
-          "passed": 12,
+          "passed": 13,
           "total": 13,
-          "passRate": "92.3%"
+          "passRate": "100.0%"
         },
         "Entity and numeric character references": {
           "passed": 14,
@@ -771,9 +708,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 17,
+          "passed": 18,
           "total": 19,
-          "passRate": "89.5%"
+          "passRate": "94.7%"
         },
         "ATX headings": {
           "passed": 18,
@@ -781,34 +718,34 @@
           "passRate": "100.0%"
         },
         "Setext headings": {
-          "passed": 19,
-          "total": 27,
-          "passRate": "70.4%"
-        },
-        "Indented code blocks": {
-          "passed": 11,
-          "total": 12,
-          "passRate": "91.7%"
-        },
-        "Fenced code blocks": {
-          "passed": 28,
-          "total": 29,
-          "passRate": "96.6%"
-        },
-        "HTML blocks": {
-          "passed": 43,
-          "total": 44,
-          "passRate": "97.7%"
-        },
-        "Link reference definitions": {
           "passed": 22,
           "total": 27,
           "passRate": "81.5%"
         },
+        "Indented code blocks": {
+          "passed": 12,
+          "total": 12,
+          "passRate": "100.0%"
+        },
+        "Fenced code blocks": {
+          "passed": 29,
+          "total": 29,
+          "passRate": "100.0%"
+        },
+        "HTML blocks": {
+          "passed": 44,
+          "total": 44,
+          "passRate": "100.0%"
+        },
+        "Link reference definitions": {
+          "passed": 25,
+          "total": 27,
+          "passRate": "92.6%"
+        },
         "Paragraphs": {
-          "passed": 6,
+          "passed": 8,
           "total": 8,
-          "passRate": "75.0%"
+          "passRate": "100.0%"
         },
         "Blank lines": {
           "passed": 1,
@@ -816,14 +753,14 @@
           "passRate": "100.0%"
         },
         "Block quotes": {
-          "passed": 18,
+          "passed": 19,
           "total": 25,
-          "passRate": "72.0%"
+          "passRate": "76.0%"
         },
         "List items": {
-          "passed": 27,
+          "passed": 31,
           "total": 48,
-          "passRate": "56.3%"
+          "passRate": "64.6%"
         },
         "Lists": {
           "passed": 22,
@@ -836,24 +773,24 @@
           "passRate": "100.0%"
         },
         "Code spans": {
-          "passed": 19,
+          "passed": 20,
           "total": 22,
-          "passRate": "86.4%"
+          "passRate": "90.9%"
         },
         "Emphasis and strong emphasis": {
-          "passed": 126,
+          "passed": 132,
           "total": 132,
-          "passRate": "95.5%"
+          "passRate": "100.0%"
         },
         "Links": {
-          "passed": 72,
+          "passed": 75,
           "total": 90,
-          "passRate": "80.0%"
+          "passRate": "83.3%"
         },
         "Images": {
-          "passed": 19,
+          "passed": 22,
           "total": 22,
-          "passRate": "86.4%"
+          "passRate": "100.0%"
         },
         "Autolinks": {
           "passed": 15,
@@ -861,9 +798,9 @@
           "passRate": "78.9%"
         },
         "Raw HTML": {
-          "passed": 16,
+          "passed": 20,
           "total": 20,
-          "passRate": "80.0%"
+          "passRate": "100.0%"
         },
         "Hard line breaks": {
           "passed": 15,
@@ -871,9 +808,9 @@
           "passRate": "100.0%"
         },
         "Soft line breaks": {
-          "passed": 1,
+          "passed": 2,
           "total": 2,
-          "passRate": "50.0%"
+          "passRate": "100.0%"
         },
         "Textual content": {
           "passed": 3,
@@ -885,49 +822,31 @@
         5,
         6,
         7,
-        14,
         32,
         33,
         34,
-        56,
         61,
         82,
-        84,
         85,
         87,
-        91,
         93,
         96,
-        100,
-        115,
-        144,
-        161,
         202,
         206,
-        209,
-        210,
-        211,
-        222,
-        224,
         232,
         233,
         238,
         247,
         250,
         251,
-        252,
         254,
-        255,
         263,
         264,
         270,
         271,
         273,
         274,
-        275,
-        276,
         278,
-        280,
         281,
         282,
         286,
@@ -941,15 +860,8 @@
         320,
         321,
         324,
-        343,
         344,
         346,
-        352,
-        359,
-        363,
-        380,
-        385,
-        395,
         491,
         494,
         500,
@@ -958,7 +870,6 @@
         504,
         505,
         507,
-        508,
         512,
         518,
         519,
@@ -966,20 +877,425 @@
         533,
         540,
         545,
-        552,
-        556,
-        580,
-        587,
-        590,
         596,
         598,
         599,
+        601
+      ]
+    },
+    "commonmark": {
+      "passed": 579,
+      "failed": 73,
+      "passRate": "88.8%",
+      "sections": {
+        "Tabs": {
+          "passed": 8,
+          "total": 11,
+          "passRate": "72.7%"
+        },
+        "Backslash escapes": {
+          "passed": 13,
+          "total": 13,
+          "passRate": "100.0%"
+        },
+        "Entity and numeric character references": {
+          "passed": 6,
+          "total": 17,
+          "passRate": "35.3%"
+        },
+        "Precedence": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Thematic breaks": {
+          "passed": 18,
+          "total": 19,
+          "passRate": "94.7%"
+        },
+        "ATX headings": {
+          "passed": 18,
+          "total": 18,
+          "passRate": "100.0%"
+        },
+        "Setext headings": {
+          "passed": 24,
+          "total": 27,
+          "passRate": "88.9%"
+        },
+        "Indented code blocks": {
+          "passed": 12,
+          "total": 12,
+          "passRate": "100.0%"
+        },
+        "Fenced code blocks": {
+          "passed": 29,
+          "total": 29,
+          "passRate": "100.0%"
+        },
+        "HTML blocks": {
+          "passed": 44,
+          "total": 44,
+          "passRate": "100.0%"
+        },
+        "Link reference definitions": {
+          "passed": 25,
+          "total": 27,
+          "passRate": "92.6%"
+        },
+        "Paragraphs": {
+          "passed": 8,
+          "total": 8,
+          "passRate": "100.0%"
+        },
+        "Blank lines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Block quotes": {
+          "passed": 19,
+          "total": 25,
+          "passRate": "76.0%"
+        },
+        "List items": {
+          "passed": 33,
+          "total": 48,
+          "passRate": "68.8%"
+        },
+        "Lists": {
+          "passed": 22,
+          "total": 26,
+          "passRate": "84.6%"
+        },
+        "Inlines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Code spans": {
+          "passed": 20,
+          "total": 22,
+          "passRate": "90.9%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 132,
+          "total": 132,
+          "passRate": "100.0%"
+        },
+        "Links": {
+          "passed": 74,
+          "total": 90,
+          "passRate": "82.2%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Autolinks": {
+          "passed": 9,
+          "total": 19,
+          "passRate": "47.4%"
+        },
+        "Raw HTML": {
+          "passed": 20,
+          "total": 20,
+          "passRate": "100.0%"
+        },
+        "Hard line breaks": {
+          "passed": 15,
+          "total": 15,
+          "passRate": "100.0%"
+        },
+        "Soft line breaks": {
+          "passed": 2,
+          "total": 2,
+          "passRate": "100.0%"
+        },
+        "Textual content": {
+          "passed": 3,
+          "total": 3,
+          "passRate": "100.0%"
+        }
+      },
+      "failedExamples": [
+        5,
+        6,
+        7,
+        25,
+        26,
+        27,
+        32,
+        33,
+        34,
+        37,
+        38,
+        39,
+        40,
+        41,
+        61,
+        82,
+        93,
+        96,
+        202,
+        206,
+        232,
+        233,
+        238,
+        247,
+        250,
+        251,
+        254,
+        263,
+        264,
+        270,
+        271,
+        273,
+        274,
+        278,
+        286,
+        287,
+        288,
+        290,
+        292,
+        293,
+        300,
+        318,
+        320,
+        321,
+        324,
+        344,
+        346,
+        491,
+        494,
+        500,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        512,
+        518,
+        519,
+        520,
+        533,
+        540,
+        545,
+        596,
+        597,
+        598,
+        599,
         601,
-        619,
-        620,
-        624,
-        632,
-        649
+        602,
+        604,
+        605,
+        608,
+        611
+      ]
+    },
+    "commonmarkWithFullEntities": {
+      "passed": 588,
+      "failed": 64,
+      "passRate": "90.2%",
+      "sections": {
+        "Tabs": {
+          "passed": 8,
+          "total": 11,
+          "passRate": "72.7%"
+        },
+        "Backslash escapes": {
+          "passed": 13,
+          "total": 13,
+          "passRate": "100.0%"
+        },
+        "Entity and numeric character references": {
+          "passed": 14,
+          "total": 17,
+          "passRate": "82.4%"
+        },
+        "Precedence": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Thematic breaks": {
+          "passed": 18,
+          "total": 19,
+          "passRate": "94.7%"
+        },
+        "ATX headings": {
+          "passed": 18,
+          "total": 18,
+          "passRate": "100.0%"
+        },
+        "Setext headings": {
+          "passed": 24,
+          "total": 27,
+          "passRate": "88.9%"
+        },
+        "Indented code blocks": {
+          "passed": 12,
+          "total": 12,
+          "passRate": "100.0%"
+        },
+        "Fenced code blocks": {
+          "passed": 29,
+          "total": 29,
+          "passRate": "100.0%"
+        },
+        "HTML blocks": {
+          "passed": 44,
+          "total": 44,
+          "passRate": "100.0%"
+        },
+        "Link reference definitions": {
+          "passed": 25,
+          "total": 27,
+          "passRate": "92.6%"
+        },
+        "Paragraphs": {
+          "passed": 8,
+          "total": 8,
+          "passRate": "100.0%"
+        },
+        "Blank lines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Block quotes": {
+          "passed": 19,
+          "total": 25,
+          "passRate": "76.0%"
+        },
+        "List items": {
+          "passed": 33,
+          "total": 48,
+          "passRate": "68.8%"
+        },
+        "Lists": {
+          "passed": 22,
+          "total": 26,
+          "passRate": "84.6%"
+        },
+        "Inlines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Code spans": {
+          "passed": 20,
+          "total": 22,
+          "passRate": "90.9%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 132,
+          "total": 132,
+          "passRate": "100.0%"
+        },
+        "Links": {
+          "passed": 75,
+          "total": 90,
+          "passRate": "83.3%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Autolinks": {
+          "passed": 9,
+          "total": 19,
+          "passRate": "47.4%"
+        },
+        "Raw HTML": {
+          "passed": 20,
+          "total": 20,
+          "passRate": "100.0%"
+        },
+        "Hard line breaks": {
+          "passed": 15,
+          "total": 15,
+          "passRate": "100.0%"
+        },
+        "Soft line breaks": {
+          "passed": 2,
+          "total": 2,
+          "passRate": "100.0%"
+        },
+        "Textual content": {
+          "passed": 3,
+          "total": 3,
+          "passRate": "100.0%"
+        }
+      },
+      "failedExamples": [
+        5,
+        6,
+        7,
+        32,
+        33,
+        34,
+        61,
+        82,
+        93,
+        96,
+        202,
+        206,
+        232,
+        233,
+        238,
+        247,
+        250,
+        251,
+        254,
+        263,
+        264,
+        270,
+        271,
+        273,
+        274,
+        278,
+        286,
+        287,
+        288,
+        290,
+        292,
+        293,
+        300,
+        318,
+        320,
+        321,
+        324,
+        344,
+        346,
+        491,
+        494,
+        500,
+        502,
+        503,
+        504,
+        505,
+        507,
+        512,
+        518,
+        519,
+        520,
+        533,
+        540,
+        545,
+        596,
+        597,
+        598,
+        599,
+        601,
+        602,
+        604,
+        605,
+        608,
+        611
       ]
     }
   }

@@ -15,7 +15,7 @@ It's built to handle untrusted user input safely out of the box: raw HTML is esc
 - **Safe by default** — Escapes raw HTML, blocks unsafe URLs, and avoids slow regex backtracking (see [`docs/SECURITY.md`](docs/SECURITY.md)).
 - **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`440 bytes` combined) for simple UIs, or swap in `emphasis` (`1.19 KB`) when you need nested formatting and stricter CommonMark rules.
 - **MultiMarkdown extras** — Features outside standard Markdown (like headerless tables and footnotes) follow [MultiMarkdown](https://fletcherpenney.net/multimarkdown/) syntax.
-- **Thoroughly tested** — 1,708 automated tests (99.36% line, 95.37% branch, and 100% function coverage across `src/`) covering every module, adversarial XSS/obfuscation vectors, ReDoS guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
+- **Thoroughly tested** — 1,819 automated tests (99.38% line, 95.57% branch, and 100% function coverage across `src/`) covering every module, adversarial XSS/obfuscation vectors, ReDoS guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
 
 ---
 
