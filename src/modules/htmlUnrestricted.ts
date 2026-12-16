@@ -1,4 +1,5 @@
 import type { Plugin } from '../types';
+import { isEscaped } from '../utils';
 
 /**
  * Matches any HTML tag (opening, closing, self-closing, void) or HTML comment.
@@ -41,6 +42,9 @@ export const htmlUnrestricted: Plugin = [
     phase: 'inline',
     priority: 15, // Runs after inlineCode (10) so backtick code spans stay protected
     transform: (text, context) =>
-      text.replace(HTML_ANY_TAG_REGEX, (match) => context.stash(match)),
+      text.replace(HTML_ANY_TAG_REGEX, (match, offset: number) =>
+        // Respect backslash-escaped opening `<` (SEC-11): leave for priority-20 + Phase-4 escaping
+        isEscaped(text, offset) ? match : context.stash(match)
+      ),
   },
 ];

@@ -56,7 +56,8 @@ const OPEN_SINGLE_QUOTE_REGEX = /([\s(\[{“—–])'/g;
  * Typography plugin module.
  * Converts straight quotes/apostrophes into smart curly quotes (`“...”`, `‘...’`, `don’t`, `’90s`),
  * `---` into em-dashes (`—`), `--` into en-dashes (`–`), and `...` into ellipses (`…`).
- * Strictly skips HTML tags/attributes, stashed code/HTML sentinels, and bare URLs.
+ * Strictly skips HTML tags/attributes, stashed code/HTML sentinels, escaped dash runs (`\---`),
+ * and bare URLs.
  *
  * Example:
  * ```javascript
@@ -70,28 +71,44 @@ export const typography: Plugin = [
   {
     phase: 'inline',
     priority: 90,
-    transform: (text) =>
+    transform: (text, context) =>
       text
         .split(SKIP_REGEX)
-        .map((part, idx, parts) =>
+        .map((part, idx, parts) => {
           // Odd indices are protected tags/sentinels/URLs; leave untouched.
+          if (idx % 2) return part;
+
+          // If immediately preceded by a backslash-escaped hyphen (`\-`, stashed as `-`),
+          // keep any contiguous leading hyphens literal so `\---` renders `---` (not `-–`).
+          const prevIsEscapedDash =
+            idx > 0 && context?.unstash?.(parts[idx - 1]) === '-';
+          const leadDashes = prevIsEscapedDash ? (part.match(/^-+/)?.[0] ?? '') : '';
+          const body = leadDashes ? part.slice(leadDashes.length) : part;
+
           // Even indices are plain text: prepend a synthetic boundary char (' ' after
-          // start-of-block or opening HTML tag, 'x' otherwise) so leading quotes
-          // inherit context across tag splits, then strip it with .slice(1).
-          idx % 2
-            ? part
-            : ((idx === 0 || OPEN_TAG_REGEX.test(parts[idx - 1]) ? ' ' : 'x') + part)
-                .replace(/---/g, '—')
-                .replace(/--/g, '–')
-                .replace(/\.\.\./g, '…')
-                .replace(DECADE_APOSTROPHE_REGEX, '$1’')
-                .replace(OPEN_DOUBLE_QUOTE_REGEX, '$1“')
-                .replace(OPEN_SINGLE_QUOTE_REGEX, '$1‘')
-                .replace(/‘"/g, '‘“')
-                .replace(/"/g, '”')
-                .replace(/'/g, '’')
-                .slice(1)
-        )
+          // start-of-block or opening HTML tag, '-' after escaped dashes, 'x' otherwise)
+          // so leading quotes inherit context across tag splits, then strip it with .slice(1).
+          const prefix = leadDashes
+            ? '-'
+            : idx === 0 || OPEN_TAG_REGEX.test(parts[idx - 1])
+              ? ' '
+              : 'x';
+
+          return (
+            leadDashes +
+            (prefix + body)
+              .replace(/---/g, '—')
+              .replace(/--/g, '–')
+              .replace(/\.\.\./g, '…')
+              .replace(DECADE_APOSTROPHE_REGEX, '$1’')
+              .replace(OPEN_DOUBLE_QUOTE_REGEX, '$1“')
+              .replace(OPEN_SINGLE_QUOTE_REGEX, '$1‘')
+              .replace(/‘"/g, '‘“')
+              .replace(/"/g, '”')
+              .replace(/'/g, '’')
+              .slice(1)
+          );
+        })
         .join(''),
   },
 ];

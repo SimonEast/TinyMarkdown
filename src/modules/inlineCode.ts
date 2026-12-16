@@ -1,20 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeHtml } from '../utils';
-
-/**
- * Matches inline code spans surrounded by exact-length opening and closing backtick runs.
- * Boundary lookarounds prevent opening runs from backtracking into shorter lengths and
- * prevent shorter closing delimiters from matching partway through a longer backtick run
- * (CommonMark §6.1).
- *
- * Subpattern breakdown:
- * - (?<!`): Negative lookbehind ensuring the opening run starts at the beginning of a backtick sequence.
- * - (`+): Captures the full opening delimiter of one or more backticks.
- * - (?!`): Negative lookahead ensuring the opening run is not truncated by backtracking.
- * - ([\s\S]+?): Non-greedy match of non-empty inner code content.
- * - (?<!`)\1(?!`): Matches a closing backtick run of the exact same length, bounded on both sides.
- */
-const INLINE_CODE_REGEX = /(?<!`)(`+)(?!`)([\s\S]+?)(?<!`)\1(?!`)/g;
+import { escapeHtml, isEscaped } from '../utils';
 
 /**
  * Inline code plugin module.
@@ -22,6 +7,11 @@ const INLINE_CODE_REGEX = /(?<!`)(`+)(?!`)([\s\S]+?)(?<!`)\1(?!`)/g;
  * Shields backticked code spans from subsequent inline transformations
  * (bold, italics, links) by escaping HTML characters and stashing the
  * resulting `<code>...</code>` element via request-scoped sentinels.
+ *
+ * Respects backslash-escaped opening backticks (`\`this`` stays literal) while
+ * advancing by one character so subsequent unescaped backticks can still open a
+ * code span (`\`a`b`` -> `` `a<code>b</code> ``). Backslashes *inside* code
+ * spans remain literal per CommonMark §6.1.
  *
  * Example:
  * ```javascript
@@ -35,11 +25,59 @@ export const inlineCode: Plugin = [
     phase: 'inline',
     priority: 10, // Runs early (Phase 3) before Phase 4 base escaping
     transform: (text, context) => {
-      return text.replace(INLINE_CODE_REGEX, (_match, _ticks, code) => {
-        // Step 1: Normalize internal line breaks to spaces per CommonMark §6.1
-        let content = code.replace(/\r?\n/g, ' ');
+      let out = '';
+      let i = 0;
 
-        // Step 2: Strip one leading and trailing space if padded and not whitespace-only
+      while (i < text.length) {
+        // Step 1: Locate the next backtick
+        const start = text.indexOf('`', i);
+        if (start === -1) {
+          out += text.slice(i);
+          break;
+        }
+        out += text.slice(i, start);
+
+        // Step 2: Skip backslash-escaped opening backticks by advancing 1 char
+        // so later unescaped backticks (e.g. \`a`b` or \``a`) can still open spans.
+        // Priority-20 BACKSLASH_ESCAPE_HOOK will unescape `\` + `` ` `` into `` ` ``.
+        if (isEscaped(text, start)) {
+          out += '`';
+          i = start + 1;
+          continue;
+        }
+
+        // Step 3: Measure the exact opening backtick run length
+        let tickEnd = start;
+        while (tickEnd < text.length && text[tickEnd] === '`') tickEnd++;
+        const tickLen = tickEnd - start;
+
+        // Step 4: Find the first closing backtick run of exact length `tickLen`
+        // (backslashes inside code spans are literal per CommonMark §6.1)
+        let search = tickEnd;
+        let closeStart = -1;
+        while (search < text.length) {
+          const next = text.indexOf('`', search);
+          if (next === -1) break;
+          let nextEnd = next;
+          while (nextEnd < text.length && text[nextEnd] === '`') nextEnd++;
+          if (nextEnd - next === tickLen) {
+            closeStart = next;
+            break;
+          }
+          search = nextEnd;
+        }
+
+        if (closeStart === -1) {
+          // No matching closing run; emit the opening run literally
+          out += text.slice(start, tickEnd);
+          i = tickEnd;
+          continue;
+        }
+
+        // Step 5: Normalize internal line breaks to spaces per CommonMark §6.1
+        let content = text.slice(tickEnd, closeStart).replace(/\r?\n/g, ' ');
+
+        // Step 6: Strip one leading and trailing space if padded and not whitespace-only
         if (
           content.length > 2 &&
           content.startsWith(' ') &&
@@ -49,10 +87,12 @@ export const inlineCode: Plugin = [
           content = content.slice(1, -1);
         }
 
-        // Step 3: Escape HTML characters and stash as a sentinel
-        const escaped = escapeHtml(content);
-        return context.stash(`<code>${escaped}</code>`);
-      });
+        // Step 7: Escape HTML characters and stash as a sentinel
+        out += context.stash(`<code>${escapeHtml(content)}</code>`);
+        i = closeStart + tickLen;
+      }
+
+      return out;
     },
   },
 ];

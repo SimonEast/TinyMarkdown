@@ -1,5 +1,5 @@
 import type { Plugin } from '../types';
-import { escapeAttr, isSafeUrl } from '../utils';
+import { escapeAttr, isEscaped, isSafeUrl } from '../utils';
 
 /**
  * Options configuration for the htmlWhitelist plugin.
@@ -185,7 +185,12 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
       transform: (text, context) =>
         text.replace(
           HTML_TAG_REGEX,
-          (fullMatch, isClosing, rawTagName, rawAttrs, isSelfClosing) => {
+          (fullMatch, isClosing, rawTagName, rawAttrs, isSelfClosing, offset: number) => {
+            // Respect backslash-escaped opening `<` (SEC-11): leave for priority-20 + Phase-4 escaping
+            if (isEscaped(text, offset)) {
+              return fullMatch;
+            }
+
             const tagName = rawTagName.toLowerCase();
             if (!allowedTags.has(tagName)) {
               return fullMatch; // Disallowed tag: leave for Phase 4 base escaping
