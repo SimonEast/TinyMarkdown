@@ -5,6 +5,7 @@ import buildStatsRaw from './build-stats.json';
 export interface DiscoveredModule {
   id: string;
   name: string;
+  description?: string;
   plugin: Plugin;
   category: 'block' | 'inline' | 'render';
   rawBytes?: number;
@@ -30,6 +31,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
   bold: 'Bold',
   italics: 'Italics',
+  emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
@@ -48,6 +50,11 @@ const FRIENDLY_NAMES: Record<string, string> = {
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
+};
+
+const MODULE_DESCRIPTIONS: Record<string, string> = {
+  emphasis:
+    'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
@@ -75,6 +82,7 @@ export function getDiscoveredModules(): DiscoveredModule[] {
     result.push({
       id: key,
       name: FRIENDLY_NAMES[key] ?? key,
+      description: MODULE_DESCRIPTIONS[key],
       plugin,
       category,
       rawBytes: modStats?.rawBytes,

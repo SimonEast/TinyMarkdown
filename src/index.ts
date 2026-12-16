@@ -19,6 +19,7 @@ export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelis
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
+export { emphasis } from './modules/emphasis';
 export { strikethrough } from './modules/strikethrough';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
