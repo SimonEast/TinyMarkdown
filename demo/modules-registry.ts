@@ -34,7 +34,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'emojis']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -54,6 +54,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   images: 'Images',
   brs: 'Line Breaks',
   typography: 'Typography',
+  emojis: 'Emojis (Opt-in)',
   indentedCodeBlocks: 'Indented Code',
   tables: 'Tables (GFM)',
   headerlessTables: 'Headerless Tables',
@@ -66,6 +67,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
+  emojis:
+    'Strictly opt-in GitHub-style :shortcode: emoji converter with a curated 116-shortcode default map and custom/map overrides.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
 };
