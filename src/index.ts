@@ -11,6 +11,12 @@ export { tables } from './modules/tables';
 export { headerlessTables } from './modules/headerlessTables';
 export { footnotes } from './modules/footnotes';
 export { headings } from './modules/headings';
+export {
+  headingIds,
+  type HeadingIdsOptions,
+  type HeadingAnchorOptions,
+} from './modules/headingIds';
+export { toc, type TocOptions } from './modules/toc';
 export { hr } from './modules/hr';
 export { lists } from './modules/lists';
 export { taskLists } from './modules/taskLists';
