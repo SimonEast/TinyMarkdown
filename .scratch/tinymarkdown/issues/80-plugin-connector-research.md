@@ -1,7 +1,7 @@
 # 80 — Research: Opt-in Plugin-Connector / AST Adapter Module
 
 - **Type:** research
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Target:** v1.1+ (exploratory)
 - **Review:** gate
 - **Research Report:** [`.scratch/tinymarkdown/research/plugin-connector.md`](../research/plugin-connector.md)
@@ -32,4 +32,7 @@
 
 ## Completion checklist (do not skip)
 - [x] Research doc created and linked from this ticket ([`plugin-connector.md`](../research/plugin-connector.md))
-- [ ] CEO review & go/no-go decision recorded
+- [x] CEO review & go/no-go decision recorded
+
+## CEO Decision [2026-12-18]
+- **Approved:** No-Go on `mdast`/`remark`, `markdown-it`, and `marked` connectors; defer `tinymarkdown/hast` unless user demand emerges. Added brief mention in `README.md` linking to [`docs/RECIPES.md`](../../../docs/RECIPES.md).

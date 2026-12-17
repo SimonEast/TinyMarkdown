@@ -186,6 +186,13 @@ const md = tinyMarkdown(
 );
 ```
 
+### Recipes & Integration Guides
+
+- **Using `rehype` / `hast` plugins:** Wire synchronous `rehype` transforms in ~10 lines with a `RenderHook` (`+0 bytes` to TinyMarkdown).
+- **Custom Components / Web Components:** Render interactive Custom Elements (`<my-callout markdown="1">`, `<my-badge />`) safely without a client-side MDX compiler using `markdownInHtml` + `htmlWhitelist`.
+
+See [`docs/RECIPES.md`](docs/RECIPES.md) for full copy-paste examples and security notes.
+
 ---
 
 ## How it compares

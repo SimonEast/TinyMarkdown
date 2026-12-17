@@ -1,7 +1,7 @@
 # 81 — Research: MDX Support (Client-Side Feasibility & Scoped Module Options)
 
 - **Type:** research
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Target:** v1.1+ (exploratory)
 - **Review:** gate
 - **Research Report:** [`.scratch/tinymarkdown/research/mdx-support.md`](../research/mdx-support.md)
@@ -36,4 +36,7 @@
 
 ## Completion checklist (do not skip)
 - [x] Research doc created and linked from this ticket
-- [ ] CEO review & go/no-go decision recorded
+- [x] CEO review & go/no-go decision recorded
+
+## CEO Decision [2026-12-18]
+- **Approved:** Hard No-Go on full client-side MDX; defer safe Layer-1 `customComponents` to `v1.2+` (demand-gated). Documented the existing `markdownInHtml` + `htmlWhitelist` Web Components recipe in [`docs/RECIPES.md`](../../../docs/RECIPES.md) and linked it from `README.md`.
