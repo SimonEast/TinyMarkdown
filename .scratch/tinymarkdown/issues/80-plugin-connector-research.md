@@ -1,9 +1,10 @@
 # 80 — Research: Opt-in Plugin-Connector / AST Adapter Module
 
 - **Type:** research
-- **Status:** open
+- **Status:** ready-for-review
 - **Target:** v1.1+ (exploratory)
 - **Review:** gate
+- **Research Report:** [`.scratch/tinymarkdown/research/plugin-connector.md`](../research/plugin-connector.md)
 
 ## Executive Summary + Action Steps
 
@@ -25,10 +26,10 @@
 - **Maintenance cost**: Would adapting external ASTs be simpler to maintain than porting the top 5–10 requested plugins directly as native zero-dep TinyMarkdown modules?
 
 ## Acceptance Criteria
-- [ ] Written research report at `.scratch/tinymarkdown/research/plugin-connector.md` with Executive Summary + Action Steps.
-- [ ] Concrete comparison matrix covering `hast`/`rehype`, `mdast`/`remark`, `markdown-it`, and `marked` (feasibility, fidelity, bundle size, security risk, plugin coverage).
-- [ ] Prototype sketch (if viable) or clear recommendation on whether to build a connector vs stay native.
+- [x] Written research report at `.scratch/tinymarkdown/research/plugin-connector.md` with Executive Summary + Action Steps.
+- [x] Concrete comparison matrix covering `hast`/`rehype`, `mdast`/`remark`, `markdown-it`, and `marked` (feasibility, fidelity, bundle size, security risk, plugin coverage).
+- [x] Prototype sketch (if viable) or clear recommendation on whether to build a connector vs stay native.
 
 ## Completion checklist (do not skip)
-- [ ] Research doc created and linked from this ticket
+- [x] Research doc created and linked from this ticket ([`plugin-connector.md`](../research/plugin-connector.md))
 - [ ] CEO review & go/no-go decision recorded
