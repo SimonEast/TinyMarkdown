@@ -15,6 +15,7 @@ export { hr } from './modules/hr';
 export { lists } from './modules/lists';
 export { taskLists } from './modules/taskLists';
 export { inlineCode } from './modules/inlineCode';
+export { math, type MathOptions } from './modules/math';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
 export { htmlEntities } from './modules/htmlEntities';

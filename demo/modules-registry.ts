@@ -34,7 +34,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'math']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -43,6 +43,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
   inlineCode: 'Inline Code',
+  math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
   lists: 'Lists',
@@ -68,6 +69,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  math:
+    'Opt-in TeX math delimiter & protection plugin ($...$ inline and $$...$$ display blocks) with currency-safe rules and optional KaTeX/MathJax render hook.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
