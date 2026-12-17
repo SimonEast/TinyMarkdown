@@ -48,6 +48,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
   mark: 'Highlight / Mark',
+  subSup: 'Subscript & Superscript',
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
@@ -86,6 +87,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Strictly opt-in GitHub-style :shortcode: emoji converter with a curated 116-shortcode default map and custom/map overrides.',
   mark:
     'Opt-in text highlight plugin converting ==highlighted text== into <mark>highlighted text</mark>.',
+  subSup:
+    'Opt-in Pandoc/MultiMarkdown single-delimiter subscript (H~2~O) and superscript (x^2^) syntax.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
   headingIds:

@@ -32,6 +32,7 @@ export { italics } from './modules/italics';
 export { emphasis } from './modules/emphasis';
 export { strikethrough } from './modules/strikethrough';
 export { mark } from './modules/mark';
+export { subSup } from './modules/subSup';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
 export { referenceLinks } from './modules/referenceLinks';
