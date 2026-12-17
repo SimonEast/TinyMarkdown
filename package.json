@@ -40,6 +40,16 @@
         "types": "./dist/presets.d.cts",
         "default": "./dist/presets.cjs"
       }
+    },
+    "./streaming": {
+      "import": {
+        "types": "./dist/streaming.d.ts",
+        "default": "./dist/streaming.js"
+      },
+      "require": {
+        "types": "./dist/streaming.d.cts",
+        "default": "./dist/streaming.cjs"
+      }
     }
   },
   "files": [

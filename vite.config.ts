@@ -5,6 +5,7 @@ import { generateBundledDeclarations } from './scripts/bundle-dts.ts';
 const entries = {
   index: resolve(import.meta.dirname, 'src/index.ts'),
   presets: resolve(import.meta.dirname, 'src/presets/index.ts'),
+  streaming: resolve(import.meta.dirname, 'src/streaming/index.ts'),
 };
 
 /**
