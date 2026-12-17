@@ -1,0 +1,186 @@
+import type { IRTuple, ParseContext, Plugin } from '../types';
+
+/**
+ * Configuration options for the `frontmatter` plugin factory.
+ */
+export interface FrontmatterOptions {
+  /**
+   * Optional callback invoked whenever a valid leading frontmatter block is stripped.
+   * Receives the raw inner text (between the opening and closing delimiter lines,
+   * with `\n` line endings) and the detected format (`'yaml'` or `'toml'`).
+   *
+   * TinyMarkdown intentionally does not bundle a YAML or TOML parser; pass `raw`
+   * to your preferred parser if you need structured metadata.
+   */
+  onFrontmatter?: (raw: string, format: 'yaml' | 'toml') => void;
+
+  /**
+   * Frontmatter delimiter formats to recognize.
+   * Defaults to `['yaml', 'toml']`.
+   * - `'yaml'`: `---` ... `---` (or `...`)
+   * - `'toml'`: `+++` ... `+++`
+   */
+  formats?: ('yaml' | 'toml')[];
+}
+
+/**
+ * Strips leading blank or horizontal-whitespace-only lines from the remaining document body.
+ *
+ * Subpattern breakdown:
+ * - `^`: Anchors to the start of the remaining document text.
+ * - `(?:[^\S\n]*\n)+`: Matches one or more blank lines (`[^\S\n]` is strictly disjoint from `\n`, guaranteeing linear O(N) time).
+ */
+const LEADING_BLANK_LINES_REGEX = /^(?:[^\S\n]*\n)+/;
+
+/**
+ * Splits remaining document text into paragraph chunks on blank-line separators,
+ * matching TinyMarkdown core Phase 1b partitioning in strict linear O(N) time.
+ *
+ * Subpattern breakdown:
+ * - `\n`: Newline terminating a paragraph line.
+ * - `(?:[^\S\n]*\n)+`: One or more blank/whitespace-only separator lines (`[^\S\n]` disjoint from `\n`).
+ */
+const BLANK_LINE_SPLIT_REGEX = /\n(?:[^\S\n]*\n)+/;
+
+/**
+ * Returns true if `str[start..end)` consists solely of ASCII spaces (`' '`) or tabs (`'\t'`).
+ * Pure O(k) scan with zero regex backtracking.
+ */
+function isHorizontalWhitespaceOnly(str: string, start: number, end: number): boolean {
+  for (let i = start; i < end; i++) {
+    const ch = str.charCodeAt(i);
+    if (ch !== 32 && ch !== 9) return false;
+  }
+  return true;
+}
+
+/**
+ * Checks whether the line slice `str[pos..end)` is a valid closing delimiter for `format`.
+ */
+function isClosingDelimiter(
+  str: string,
+  pos: number,
+  end: number,
+  format: 'yaml' | 'toml'
+): boolean {
+  if (end - pos < 3) return false;
+  const matchesMarker =
+    format === 'yaml'
+      ? str.startsWith('---', pos) || str.startsWith('...', pos)
+      : str.startsWith('+++', pos);
+  return matchesMarker && isHorizontalWhitespaceOnly(str, pos + 3, end);
+}
+
+/**
+ * Frontmatter plugin factory.
+ * Strips leading YAML (`---` ... `---` or `...`) or TOML (`+++` ... `+++`) metadata blocks
+ * at the very start of a document before any other block parser runs (Phase 2, priority `5`),
+ * ensuring frontmatter text never enters the HTML output.
+ *
+ * Strictly linear O(N) line scanning with zero `eval`, zero bundled YAML/TOML parsing, and
+ * zero prototype-pollution or HTML-injection surface.
+ *
+ * **Supported syntax:**
+ * - Leading YAML frontmatter delimited by `---` and closed by `---` or `...` (line 0 only)
+ * - Leading TOML frontmatter delimited by `+++` and closed by `+++` (line 0 only)
+ * - Optional leading UTF-8 BOM (`\uFEFF`), optional trailing spaces/tabs on delimiter lines,
+ *   blank lines inside frontmatter, and `\r\n` / `\r` / `\n` line endings
+ * - Optional `onFrontmatter(raw, format)` callback and `formats` filter (`['yaml', 'toml']` by default)
+ *
+ * **Not supported:**
+ * - Parsing YAML or TOML into JavaScript objects (use `onFrontmatter` with your own parser)
+ * - JSON (`{ ... }`) or custom delimiters
+ * - Indented opening delimiters (`   ---`), 4+ marker characters (`----`), or mid-document `---`
+ *   (handled as thematic breaks by `hr` or setext `<h2>` headings by `headings`)
+ * - Unclosed opening delimiters (left untouched so normal Markdown parsing handles them gracefully)
+ * - Note: TinyMarkdown's core Phase 1 strips leading blank lines before Phase 2 hooks run
+ *
+ * Example:
+ * ```javascript
+ * import { tinyMarkdown, frontmatter, headings } from 'tinymarkdown';
+ *
+ * let meta = '';
+ * const md = tinyMarkdown(
+ *   frontmatter({ onFrontmatter: (raw) => { meta = raw; } }),
+ *   headings
+ * );
+ * md('---\ntitle: Hello\n---\n\n# World').html(); // '<h1>World</h1>'
+ * // meta === 'title: Hello'
+ * ```
+ *
+ * @param options - Optional configuration for callback and enabled formats
+ * @returns Configured TinyMarkdown plugin module
+ */
+export function frontmatter(options: FrontmatterOptions = {}): Plugin {
+  const formats = options.formats ?? ['yaml', 'toml'];
+  const allowYaml = formats.includes('yaml');
+  const allowToml = formats.includes('toml');
+  const onFrontmatter = options.onFrontmatter;
+
+  return [
+    {
+      phase: 'block',
+      priority: 5, // Runs before all other block hooks (htmlUnrestricted 19, codeBlocks 20, headings 30, hr 35)
+      transform(blocks: IRTuple[], context: ParseContext): IRTuple[] {
+        // Step 1: Fast exit when disabled or document has no leading paragraph block
+        if ((!allowYaml && !allowToml) || blocks.length === 0) return blocks;
+        if (blocks[0][0] !== 'p' || typeof blocks[0][1] !== 'string') return blocks;
+
+        // Step 2: Obtain normalized document source (preferring engine's context.raw)
+        const source =
+          context?.raw ?? blocks.map((b) => (typeof b[1] === 'string' ? b[1] : '')).join('\n\n');
+
+        // Step 3: Validate opening delimiter on line 0 (allowing a single leading UTF-8 BOM)
+        const start = source.charCodeAt(0) === 0xfeff ? 1 : 0;
+        const firstNewline = source.indexOf('\n', start);
+        if (firstNewline === -1) return blocks;
+
+        let format: 'yaml' | 'toml' | undefined;
+        if (
+          allowYaml &&
+          source.startsWith('---', start) &&
+          isHorizontalWhitespaceOnly(source, start + 3, firstNewline)
+        ) {
+          format = 'yaml';
+        } else if (
+          allowToml &&
+          source.startsWith('+++', start) &&
+          isHorizontalWhitespaceOnly(source, start + 3, firstNewline)
+        ) {
+          format = 'toml';
+        } else {
+          return blocks;
+        }
+
+        // Step 4: Scan line-by-line in O(N) time for the first matching closing delimiter
+        const bodyStart = firstNewline + 1;
+        let pos = bodyStart;
+        while (pos <= source.length) {
+          const nextNewline = source.indexOf('\n', pos);
+          const lineEnd = nextNewline === -1 ? source.length : nextNewline;
+
+          if (isClosingDelimiter(source, pos, lineEnd, format)) {
+            const rawFrontmatter = pos > bodyStart ? source.slice(bodyStart, pos - 1) : '';
+            onFrontmatter?.(rawFrontmatter, format);
+
+            // Step 5: Re-partition the remaining document body cleanly into paragraph IR tuples
+            const rest =
+              nextNewline === -1
+                ? ''
+                : source.slice(nextNewline + 1).replace(LEADING_BLANK_LINES_REGEX, '');
+            if (!rest.trim()) return [];
+            return rest
+              .split(BLANK_LINE_SPLIT_REGEX)
+              .map((chunk): IRTuple => ['p', chunk, undefined]);
+          }
+
+          if (nextNewline === -1) break;
+          pos = nextNewline + 1;
+        }
+
+        // Unclosed opening delimiter: leave document untouched for normal Markdown parsing
+        return blocks;
+      },
+    },
+  ];
+}

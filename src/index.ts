@@ -4,6 +4,7 @@
  */
 
 export { tinyMarkdown } from './engine';
+export { frontmatter, type FrontmatterOptions } from './modules/frontmatter';
 export { codeBlocks } from './modules/codeBlocks';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';

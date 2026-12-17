@@ -34,9 +34,10 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['frontmatter', 'htmlWhitelist', 'autolink']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
+  frontmatter: 'Frontmatter (YAML/TOML)',
   headings: 'Headings',
   bold: 'Bold',
   italics: 'Italics',
@@ -64,6 +65,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  frontmatter:
+    'Strips leading YAML (--- ... --- / ...) and TOML (+++ ... +++) frontmatter blocks with an optional onFrontmatter(raw, format) callback.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
