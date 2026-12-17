@@ -29,7 +29,7 @@ describe('Check all samples and modules with inspector', () => {
     const inspector = createInspectorParser(allModules);
     const sample = `# Heading\n\n- List 1\n  - List 2\n\n\`\`\`js\nconst x = 1;\n\`\`\`\n\n> Quote`;
     const res = inspector.parse(sample);
-    expect(res.html).toContain('<h1>');
+    expect(res.html).toContain('<h1 id="heading">Heading</h1>');
     expect(res.snapshots.length).toBeGreaterThan(0);
   });
 

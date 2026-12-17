@@ -36,9 +36,12 @@ const EXCLUDED_KEYS = new Set([
 
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'emojis']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'headingIds', 'toc']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
+  headingIds: 'Heading IDs',
+  toc: 'Table of Contents',
   bold: 'Bold',
   italics: 'Italics',
   emphasis: 'Emphasis (CommonMark)',
@@ -75,6 +78,10 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Strictly opt-in GitHub-style :shortcode: emoji converter with a curated 116-shortcode default map and custom/map overrides.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  headingIds:
+    'Strictly opt-in GitHub-style unique slug IDs for h1–h6 headings with optional permalink anchor links and custom prefix/slugify.',
+  toc:
+    'Strictly opt-in Table of Contents generator replacing [[toc]] or [TOC] markers with a nested <nav> list of document headings.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
