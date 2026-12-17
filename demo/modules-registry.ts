@@ -37,6 +37,7 @@ const EXCLUDED_KEYS = new Set([
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'emojis']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'headingIds', 'toc']);
+const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -50,6 +51,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
   containers: 'Containers (VitePress)',
+  alerts: 'Alerts (Callouts)',
   lists: 'Lists',
   taskLists: 'Task Lists',
   hr: 'Horizontal Rule',
@@ -72,6 +74,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   containers:
     'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
+  alerts:
+    'Opt-in GitHub / Obsidian callout alerts (> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]) with optional custom titles. Requires Blockquotes.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   emojis:
