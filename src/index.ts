@@ -30,6 +30,10 @@ export { images } from './modules/images';
 export { typography } from './modules/typography';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
+  completePartialMarkdown,
+  type CompletePartialMarkdownOptions,
+} from './streaming';
+export {
   basicPreset,
   standardPreset,
   qaPreset,
