@@ -17,8 +17,10 @@
           <span class="brand-mark" aria-hidden="true">md</span>
           <span>TinyMarkdown</span>
         </a>
-        <span class="badge-pill">v1.0.0</span>
-        <span class="badge-pill badge-success" id="core-size-badge">Core: 912 bytes gzipped</span>
+        <div class="nav-meta-pills" id="nav-meta-pills">
+          <span class="badge-pill">v1.0.0</span>
+          <span class="badge-pill badge-success" id="core-size-badge" data-stat="core-size-badge">Core: 912 bytes gzipped</span>
+        </div>
       </div>
 
       <nav class="nav-links" aria-label="Primary navigation">
@@ -55,6 +57,11 @@
     <!-- Hero Section -->
     <section class="hero" id="hero">
       <div class="site-container hero-inner">
+        <div class="hero-meta-pills" id="hero-meta-pills">
+          <span class="badge-pill">v1.0.0</span>
+          <span class="badge-pill badge-success" id="hero-core-size-badge" data-stat="core-size-badge">Core: 912 bytes gzipped</span>
+        </div>
+
         <div class="hero-eyebrow">
           <span>Zero dependencies</span>
           <span aria-hidden="true">&middot;</span>
@@ -66,9 +73,11 @@
         <h1 class="hero-title">A tiny, safe Markdown parser — import only the syntax you need.</h1>
 
         <p class="hero-subtitle">
-          TinyMarkdown starts with an <strong data-stat="core-size">912 bytes</strong> (minified + gzipped) core and
-          <strong data-stat="module-count">24</strong> tree-shakable plugins across 7 presets. Raw HTML is escaped by default,
-          dangerous URLs are blocked, and anything you don't import is dropped by your bundler.
+          TinyMarkdown starts with a <strong data-stat="core-size">912 bytes</strong> (minified + gzipped) core that
+          intentionally only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box — opt in to everything else
+          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">24</strong>
+          tree-shakable plugins across 7 presets. Raw HTML is escaped by default, dangerous URLs are blocked, and
+          anything you don't import is dropped by your bundler.
         </p>
 
         <div class="hero-actions">
@@ -237,8 +246,9 @@
           <article class="feature-card">
             <h3><span data-stat="core-size">912 bytes</span> gzipped core</h3>
             <p>
-              Zero dependencies, built-in TypeScript types, ESM &amp; CommonJS outputs, and clean tree-shaking
-              (<code>sideEffects: false</code>). Pay zero bytes for syntax you never import.
+              Intentionally minimal: out of the box, the core only gives you paragraph (<code>&lt;p&gt;</code>) tags, so
+              you opt in to headings, bold/italics, links, lists, tables, and more via plugins. Zero dependencies,
+              built-in TypeScript types, ESM &amp; CommonJS outputs, and clean tree-shaking (<code>sideEffects: false</code>).
             </p>
           </article>
 
@@ -333,6 +343,9 @@ const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt
 const md = tinyMarkdown(bold, italics, links, inlineCode);
 const html = md('Check **this** out: `npm i tinymarkdown`').html();
 // =&gt; &lt;p&gt;Check &lt;strong&gt;this&lt;/strong&gt; out: &lt;code&gt;npm i tinymarkdown&lt;/code&gt;&lt;/p&gt;</code></pre>
+          <p class="qs-note">
+            With no plugins, <code>tinyMarkdown()</code> only renders paragraph (<code>&lt;p&gt;</code>) tags. Add only the syntax plugins your UI needs.
+          </p>
         </div>
 
         <!-- Tab 3: Safe HTML & Extras -->
@@ -458,7 +471,7 @@ const md = tinyMarkdown(
           <div class="section-kicker">Honest Comparison</div>
           <h2 class="section-title" id="compare-title">How TinyMarkdown compares</h2>
           <p class="section-lead">
-            Trade-offs side-by-side against <code>micromark</code>, <code>marked</code>, and <code>markdown-it</code>.
+            Trade-offs side-by-side against <a href="https://github.com/micromark/micromark" target="_blank" rel="noopener noreferrer"><code>micromark</code></a>, <a href="https://github.com/markedjs/marked" target="_blank" rel="noopener noreferrer"><code>marked</code></a>, and <a href="https://github.com/markdown-it/markdown-it" target="_blank" rel="noopener noreferrer"><code>markdown-it</code></a>.
           </p>
         </div>
 
@@ -468,9 +481,9 @@ const md = tinyMarkdown(
               <tr>
                 <th>Feature</th>
                 <th class="col-tinymd">TinyMarkdown</th>
-                <th><code>micromark</code></th>
-                <th><code>marked</code></th>
-                <th><code>markdown-it</code></th>
+                <th><a href="https://github.com/micromark/micromark" target="_blank" rel="noopener noreferrer"><code>micromark</code></a></th>
+                <th><a href="https://github.com/markedjs/marked" target="_blank" rel="noopener noreferrer"><code>marked</code></a></th>
+                <th><a href="https://github.com/markdown-it/markdown-it" target="_blank" rel="noopener noreferrer"><code>markdown-it</code></a></th>
               </tr>
             </thead>
             <tbody>
@@ -505,7 +518,7 @@ const md = tinyMarkdown(
                 <td><strong>Escapes raw HTML by default</strong></td>
                 <td class="col-tinymd"><strong>Yes</strong> (escaped unless you opt in)</td>
                 <td>Yes (<code>allowDangerousHtml: false</code>)</td>
-                <td>No (passes raw HTML through; needs DOMPurify)</td>
+                <td>No (passes raw HTML through; needs <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a>)</td>
                 <td>Yes (<code>html: false</code> by default)</td>
               </tr>
               <tr>
@@ -514,7 +527,7 @@ const md = tinyMarkdown(
                   <strong>Yes</strong> (blocks <code>javascript:</code>, <code>data:</code>, <code>vbscript:</code>, <code>file:</code>, <code>//</code> across links, images, autolinks, and <code>htmlWhitelist</code>)
                 </td>
                 <td>Partial (<code>allowDangerousProtocol: false</code> in Markdown links/images, not raw HTML)</td>
-                <td>No (allows <code>javascript:</code> links; needs DOMPurify)</td>
+                <td>No (allows <code>javascript:</code> links; needs <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a>)</td>
                 <td>Partial (blocks bad schemes in Markdown links, not inside raw HTML when <code>html: true</code>)</td>
               </tr>
               <tr>
@@ -530,14 +543,14 @@ const md = tinyMarkdown(
                 <td><strong>Best for</strong></td>
                 <td class="col-tinymd">Small client bundles, tight formatting control, untrusted user input</td>
                 <td>100% spec-compliant CommonMark/GFM or <code>remark</code> AST pipelines</td>
-                <td>Fast full GFM rendering (pair with DOMPurify)</td>
+                <td>Fast full GFM rendering (pair with <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a>)</td>
                 <td>Full CommonMark support and a large plugin ecosystem</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="table-footnote">
-          TinyMarkdown sizes are measured with <code>terser</code> + gzip. <code>micromark</code>, <code>marked</code>, and <code>markdown-it</code> sizes are typical published minified + gzipped ranges.
+          TinyMarkdown sizes are measured with <code>terser</code> + gzip. <a href="https://github.com/micromark/micromark" target="_blank" rel="noopener noreferrer"><code>micromark</code></a>, <a href="https://github.com/markedjs/marked" target="_blank" rel="noopener noreferrer"><code>marked</code></a>, and <a href="https://github.com/markdown-it/markdown-it" target="_blank" rel="noopener noreferrer"><code>markdown-it</code></a> sizes are typical published minified + gzipped ranges.
         </p>
       </div>
     </section>

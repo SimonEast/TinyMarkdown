@@ -204,6 +204,7 @@ function hydrateInlineStats() {
 
   const statValues: Record<string, string> = {
     'core-size': formatSize(core.gzipBytes),
+    'core-size-badge': `Core: ${formatSize(core.gzipBytes)} gzipped`,
     'presets-size': formatSize(presets.gzipBytes),
     'full-size': formatSize(full.gzipBytes),
     'module-count': String(moduleCount),

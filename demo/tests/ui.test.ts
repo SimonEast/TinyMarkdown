@@ -447,4 +447,95 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
+
+  test('moves version and core-size pills from sticky header to above hero eyebrow on mobile only', async () => {
+    const expectedCoreText = `Core: ${buildStats.bundles.core.gzipBytes} bytes gzipped`;
+
+    // Desktop (1280x800): header pills visible, mobile hero pills hidden
+    await page.setViewport({ width: 1280, height: 800 });
+    const desktopState = await page.evaluate(() => {
+      const navPillsWrap = document.getElementById('nav-meta-pills')!;
+      const navPills = Array.from(document.querySelectorAll('.site-nav .badge-pill'));
+      const heroPillsWrap = document.getElementById('hero-meta-pills')!;
+      const heroPills = Array.from(document.querySelectorAll('#hero-meta-pills .badge-pill'));
+      return {
+        navWrapDisplay: getComputedStyle(navPillsWrap).display,
+        navWrapHeight: navPillsWrap.getBoundingClientRect().height,
+        navPillDisplays: navPills.map((el) => getComputedStyle(el).display),
+        navCoreText: document.getElementById('core-size-badge')?.textContent?.trim() ?? '',
+        heroWrapDisplay: getComputedStyle(heroPillsWrap).display,
+        heroPillDisplays: heroPills.map((el) => getComputedStyle(el).display),
+        heroCoreText: document.getElementById('hero-core-size-badge')?.textContent?.trim() ?? '',
+      };
+    });
+
+    expect(desktopState.navWrapDisplay).not.toBe('none');
+    expect(desktopState.navWrapHeight).toBeGreaterThan(0);
+    expect(desktopState.navPillDisplays.length).toBe(2);
+    for (const d of desktopState.navPillDisplays) expect(d).not.toBe('none');
+    expect(desktopState.navCoreText).toBe(expectedCoreText);
+    expect(desktopState.heroWrapDisplay).toBe('none');
+    expect(desktopState.heroPillDisplays).toEqual(['none', 'none']);
+    expect(desktopState.heroCoreText).toBe(expectedCoreText);
+
+    // Mobile (390x844): header pills hidden, hero pills visible above .hero-eyebrow, sticky header compact
+    await page.setViewport({ width: 390, height: 844 });
+    const mobileState = await page.evaluate(() => {
+      const nav = document.querySelector('.site-nav')!;
+      const navPillsWrap = document.getElementById('nav-meta-pills')!;
+      const navPills = Array.from(document.querySelectorAll('.site-nav .badge-pill'));
+      const heroPillsWrap = document.getElementById('hero-meta-pills')!;
+      const heroPills = Array.from(document.querySelectorAll('#hero-meta-pills .badge-pill'));
+      const eyebrow = document.querySelector('.hero-eyebrow')!;
+      const pillsRect = heroPillsWrap.getBoundingClientRect();
+      const eyebrowRect = eyebrow.getBoundingClientRect();
+      return {
+        navHeight: nav.getBoundingClientRect().height,
+        navWrapDisplay: getComputedStyle(navPillsWrap).display,
+        navPillDisplays: navPills.map((el) => getComputedStyle(el).display),
+        heroWrapDisplay: getComputedStyle(heroPillsWrap).display,
+        heroPillDisplays: heroPills.map((el) => getComputedStyle(el).display),
+        heroPillHeights: heroPills.map((el) => el.getBoundingClientRect().height),
+        pillsHeight: pillsRect.height,
+        pillsBottom: pillsRect.bottom,
+        eyebrowTop: eyebrowRect.top,
+      };
+    });
+
+    expect(mobileState.navWrapDisplay).toBe('none');
+    expect(mobileState.navPillDisplays).toEqual(['none', 'none']);
+    expect(mobileState.heroWrapDisplay).not.toBe('none');
+    expect(mobileState.heroPillDisplays.length).toBe(2);
+    for (const d of mobileState.heroPillDisplays) expect(d).not.toBe('none');
+    expect(mobileState.pillsHeight).toBeGreaterThan(0);
+    for (const h of mobileState.heroPillHeights) {
+      expect(h).toBeGreaterThan(0);
+    }
+    expect(mobileState.pillsBottom).toBeLessThanOrEqual(mobileState.eyebrowTop);
+    expect(mobileState.navHeight).toBeLessThanOrEqual(72);
+
+    // Restore desktop viewport
+    await page.setViewport({ width: 1280, height: 800 });
+  });
+
+  test('links comparison table libraries with safe external attributes', async () => {
+    const links = await page.$$eval('#compare a[href]', (anchors) =>
+      anchors.map((a) => ({
+        href: a.getAttribute('href'),
+        target: a.getAttribute('target'),
+        rel: a.getAttribute('rel'),
+      }))
+    );
+
+    const hrefs = new Set(links.map((l) => l.href));
+    expect(hrefs.has('https://github.com/micromark/micromark')).toBe(true);
+    expect(hrefs.has('https://github.com/markedjs/marked')).toBe(true);
+    expect(hrefs.has('https://github.com/markdown-it/markdown-it')).toBe(true);
+    expect(hrefs.has('https://github.com/cure53/DOMPurify')).toBe(true);
+
+    for (const link of links) {
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toBe('noopener noreferrer');
+    }
+  });
 });

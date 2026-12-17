@@ -688,10 +688,6 @@ function setupTheme() {
 }
 
 // Initial setup
-const coreSizeBadgeEl = document.getElementById('core-size-badge');
-if (coreSizeBadgeEl) {
-  coreSizeBadgeEl.textContent = `Core: ${formatSize(CORE_GZIP_BYTES)} gzipped`;
-}
 initShowcase();
 initModulesUI();
 setupPresets();
