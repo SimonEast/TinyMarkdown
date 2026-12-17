@@ -34,7 +34,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -45,6 +45,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
+  alerts: 'Alerts (Callouts)',
   lists: 'Lists',
   taskLists: 'Task Lists',
   hr: 'Horizontal Rule',
@@ -64,6 +65,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  alerts:
+    'Opt-in GitHub / Obsidian callout alerts (> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]) with optional custom titles. Requires Blockquotes.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
