@@ -54,6 +54,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   alerts: 'Alerts (Callouts)',
   lists: 'Lists',
   taskLists: 'Task Lists',
+  definitionLists: 'Definition Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
   referenceLinks: 'Reference Links',
@@ -76,6 +77,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
   alerts:
     'Opt-in GitHub / Obsidian callout alerts (> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]) with optional custom titles. Requires Blockquotes.',
+  definitionLists:
+    'Opt-in MultiMarkdown / PHP Markdown Extra definition lists (<dl>, <dt>, <dd>) supporting multiple terms, multiple definitions, and continuation lines.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   emojis:
