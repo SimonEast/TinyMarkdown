@@ -34,7 +34,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'markdownInHtml']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -60,12 +60,15 @@ const FRIENDLY_NAMES: Record<string, string> = {
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
+  markdownInHtml: 'Markdown in HTML',
   htmlEntities: 'HTML Entities (Opt-in)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
+  markdownInHtml:
+    'Opt-in PHP Markdown Extra / MultiMarkdown containers (`<div markdown="1">` and `markdown="span"`) with safe container tag and attribute allowlists.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
 };
