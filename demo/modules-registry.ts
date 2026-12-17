@@ -29,12 +29,13 @@ const EXCLUDED_KEYS = new Set([
   'gfmPreset',
   'commonmarkPreset',
   'commonmarkWithFullEntitiesPreset',
+  'classes',
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'attrs']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -61,6 +62,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
   htmlEntities: 'HTML Entities (Opt-in)',
+  attrs: 'Attributes & Classes',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
@@ -68,6 +70,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  attrs:
+    'Opt-in curly-brace attributes ({.class #id key=value}) for inline and block elements with strict XSS blocklisting (also exports class-only classes() wrapper).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

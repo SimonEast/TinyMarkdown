@@ -28,6 +28,7 @@ export { referenceLinks } from './modules/referenceLinks';
 export { autolink, type AutolinkOptions } from './modules/autolink';
 export { images } from './modules/images';
 export { typography } from './modules/typography';
+export { attrs, classes, type AttrsOptions } from './modules/attrs';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   basicPreset,
