@@ -192,8 +192,8 @@ const md = tinyMarkdown(
 
 | Feature | TinyMarkdown | [`micromark`](https://github.com/micromark/micromark) | [`marked`](https://github.com/markedjs/marked) | [`markdown-it`](https://github.com/markdown-it/markdown-it) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Size (minified + gzipped)** | **912 bytes** core · **20.18 KB** all 7 presets · **21.24 KB** full *(incl. opt-in `htmlEntities`)* | ~14–15 KB core · ~22 KB w/ GFM | ~12–14 KB | ~28–33 KB |
-| **Only bundle what you use** | **Yes** (24 individual plugins) | Partial (monolithic CommonMark core; GFM/MDX extensions are separate packages) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
+| **Size (minified + gzipped)** | **912 bytes** core · **20.18 KB** all 7 presets · **21.92 KB** full *(incl. opt-in `htmlEntities` & `htmlEntitiesLite`)* | ~14–15 KB core · ~22 KB w/ GFM | ~12–14 KB | ~28–33 KB |
+| **Only bundle what you use** | **Yes** (25 individual plugins) | Partial (monolithic CommonMark core; GFM/MDX extensions are separate packages) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
 | **Dependencies** | **0** | 18 (`micromark-util-*`, `decode-named-character-reference`, etc.) | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
 | **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | Yes (`allowDangerousHtml: false` by default) | No (passes raw HTML through; needs [DOMPurify](https://github.com/cure53/DOMPurify)) | Yes (`html: false` by default) |
 | **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:`, `//` in links, images, autolinks, and `htmlWhitelist`) | Partial (`allowDangerousProtocol: false` in Markdown links/images; not inside raw HTML when `allowDangerousHtml: true`) | No (allows `javascript:` links; needs [DOMPurify](https://github.com/cure53/DOMPurify)) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
@@ -212,7 +212,7 @@ Measured with `npm run size` (`terser` minified + gzipped):
 | :--- | :--- | :--- |
 | **Core Engine** (`tinyMarkdown` + utils) | 1.61 KB | **912 bytes** |
 | **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | 49.64 KB | **20.18 KB** |
-| **Full Library** (all 24 modules, incl. opt-in `htmlEntities`) | 52.54 KB | **21.24 KB** |
+| **Full Library** (all 25 modules, incl. opt-in `htmlEntities` & `htmlEntitiesLite`) | 53.86 KB | **21.92 KB** |
 
 <details>
 <summary>Individual module sizes (minified + gzipped)</summary>
@@ -235,6 +235,7 @@ Measured with `npm run size` (`terser` minified + gzipped):
 | `links` | 884 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `[text](url "title")` links |
 | `footnotes` | 929 bytes | — | MultiMarkdown `[^id]` footnotes |
 | `images` | 1,001 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `![alt](src "title")` images |
+| `htmlEntitiesLite` | 1,022 bytes | — | Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through |
 | `emphasis` | 1,143 bytes | `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Full CommonMark bold & italic nesting |
 | `autolink` | 1,171 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | `<https://...>`, `<email>`, and bare URLs/domains |
 | `blockquotes` | 1,347 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Nested `>` blockquotes |

@@ -28,6 +28,7 @@ export { inlineCode } from './modules/inlineCode';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
 export { htmlEntities } from './modules/htmlEntities';
+export { htmlEntitiesLite } from './modules/htmlEntitiesLite';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { emphasis } from './modules/emphasis';

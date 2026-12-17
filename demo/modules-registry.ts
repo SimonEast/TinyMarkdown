@@ -73,7 +73,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
-  htmlEntities: 'HTML Entities (Opt-in)',
+  htmlEntities: 'HTML Entities (Full)',
+  htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
@@ -99,6 +100,9 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Strictly opt-in GitHub-style unique slug IDs for h1–h6 headings with optional permalink anchor links and custom prefix/slugify.',
   toc:
     'Strictly opt-in Table of Contents generator replacing [[toc]] or [TOC] markers with a nested <nav> list of document headings.',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  htmlEntitiesLite:
+    'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
