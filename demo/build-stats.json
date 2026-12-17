@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-17T10:34:11.693Z",
+  "updatedAt": "2026-12-17T10:44:48.100Z",
   "bundles": {
     "core": {
       "rawBytes": 1648,
       "gzipBytes": 912
     },
     "full": {
-      "rawBytes": 59857,
-      "gzipBytes": 23898
+      "rawBytes": 59904,
+      "gzipBytes": 23905
     },
     "presets": {
       "rawBytes": 50833,
@@ -16,8 +16,8 @@
   },
   "modules": {
     "attrs": {
-      "rawBytes": 6203,
-      "gzipBytes": 2586
+      "rawBytes": 6256,
+      "gzipBytes": 2576
     },
     "autolink": {
       "rawBytes": 2120,

@@ -319,7 +319,10 @@ function applyAttrsToOpeningTag(openTag: string, parsed: Map<string, string>): s
   let attrMatch: RegExpExecArray | null;
   while ((attrMatch = EXISTING_ATTR_REGEX.exec(rawAttrStr)) !== null) {
     const key = attrMatch[1].toLowerCase();
-    const val = attrMatch[2] ?? attrMatch[3] ?? attrMatch[4] ?? null;
+    // Escape `"` when normalizing single-quoted existing attributes to double quotes
+    const val =
+      attrMatch[2] ??
+      (attrMatch[3] !== undefined ? escapeAttr(attrMatch[3]) : (attrMatch[4] ?? null));
     if (!merged.has(key)) merged.set(key, val);
   }
 
@@ -507,10 +510,11 @@ function transformInlineAttrs(
               parts[lastElPartIdx] = context.stash(updatedOpen + resolved.slice(firstClose + 1));
             }
           } else {
-            // Stash updated opening tag so downstream `typography` (priority 90) cannot curl quotes
-            parts[lastElPartIdx] = context.stash(
-              applyAttrsToOpeningTag(parts[lastElPartIdx], parsed)
-            );
+            // Unstash embedded attribute sentinels (from `links`/`images`/`referenceLinks` via
+            // `escapeAndStashAttr`) before re-stashing so no nested `\u001A` sentinel leaks,
+            // and stash the updated opening tag so `typography` (priority 90) cannot curl quotes.
+            const resolvedOpen = context.unstash?.(parts[lastElPartIdx]) ?? parts[lastElPartIdx];
+            parts[lastElPartIdx] = context.stash(applyAttrsToOpeningTag(resolvedOpen, parsed));
           }
           i = closeIdx + 1;
           lastElPartIdx = -1;

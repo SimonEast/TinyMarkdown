@@ -37,13 +37,14 @@ Add an opt-in `attrs` plugin module (`src/modules/attrs.ts`) supporting Pandoc /
 
 ## Changes made [2026-12-17]
 
-- Added `src/modules/attrs.ts` (`6,203 bytes` raw / `2,586 bytes` min+gzip) exporting `attrs(options?: AttrsOptions): Plugin`, `classes(options?: Omit<AttrsOptions, 'allowed'>): Plugin`, and `AttrsOptions` with full `Supported syntax` + `Not supported` JSDoc.
+- Added `src/modules/attrs.ts` (`6,256 bytes` raw / `2,576 bytes` min+gzip) exporting `attrs(options?: AttrsOptions): Plugin`, `classes(options?: Omit<AttrsOptions, 'allowed'>): Plugin`, and `AttrsOptions` with full `Supported syntax` + `Not supported` JSDoc.
   - Block hook (`priority: 60`) parses trailing `{...}` on headings (`h1`–`h6`) and standalone `{...}` lines after paragraphs, headings, blockquotes, lists, tables, code blocks, and horizontal rules, cleanly merging `class` tokens and preserving existing attributes (such as `<ol start="3">`).
   - Inline hook (`priority: 88`, before `typography`/`brs` at `90`) runs a single-pass $O(N)$ tag/sentinel scanner supporting paired tags (`<em>`, `<strong>`, `<a>`, `<del>`), void tags (`<img>`, `<br />`), and Phase-3 stashed elements (`inlineCode`, `autolink`, `htmlWhitelist`), resolving Phase-3 sentinels before escaping (SEC-10) and stashing updated opening tags so `typography` never curls attribute quotes (SEC-12/SEC-13).
   - Security: `Set`-based allowlist (`['id', 'class']` default), opt-in `allowDataAttributes` (`/^data-[a-z0-9-]+$/`), unconditional hard-blocklist (`on*`, `style`, `srcdoc`, `href`, `src`, `action`, `formaction`, `xlink:href`, `xmlns`, `__proto__`, `constructor`, `prototype`), strict `class`/`id` token validation (`/^[a-zA-Z0-9_-]+$/`), and full attribute escaping.
 - Exported `attrs`, `classes`, and `AttrsOptions` from `src/index.ts` (strictly opt-in; presets untouched; `src/engine.ts` untouched at `912 bytes` gzipped).
 - Registered `attrs` in `demo/modules-registry.ts` (`FACTORY_MODULES`, `FRIENDLY_NAMES`, `MODULE_DESCRIPTIONS`; excluded secondary wrapper `classes` in `EXCLUDED_KEYS`) and refreshed `demo/build-stats.json` via `npm run size`.
-- Added 80 unit, inline/block, class-merging, `classes()` wrapper, code/escape exclusion, XSS/security, and ReDoS `< 150ms` tests in `src/modules/tests/attrs.test.ts` (`94.98%` statements, `100%` functions, `98.00%` lines on `attrs.ts`; full suite `36` files / `2,345` tests passing).
+- Added 85 unit, inline/block, class-merging, `classes()` wrapper, code/escape exclusion, XSS/security, embedded-sentinel, and ReDoS `< 150ms` tests in `src/modules/tests/attrs.test.ts` (`95.00%` statements, `100%` functions, `98.01%` lines on `attrs.ts`; full suite `36` files / `2,350` tests passing).
+- Fixed Pass-1 `/verify-simon` finding: unstashed embedded Phase-5 attribute sentinels (from `links`/`images`/`referenceLinks` `escapeAndStashAttr`) via `context.unstash()` before re-stashing updated opening tags in `transformInlineAttrs()`, and applied `escapeAttr()` when normalizing single-quoted existing attributes to double quotes in `applyAttrsToOpeningTag()`.
 
 ## Steps to verify
 
@@ -57,7 +58,8 @@ Add an opt-in `attrs` plugin module (`src/modules/attrs.ts`) supporting Pandoc /
 
 ## Verification brake
 
-*(Pending Overseer `/verify-simon` pass)*
+- Pass 1 (`c_6a36a2a00d86b3e0`): FAIL
+  - [ ] `[security]` Re-stashing Phase-5 opening tags in `transformInlineAttrs()` without first calling `context.unstash()` created nested `\u001A` sentinels for `links`/`images`/`referenceLinks` URLs/titles stashed by `escapeAndStashAttr()`.
 
 ## Code improvement opportunities
 

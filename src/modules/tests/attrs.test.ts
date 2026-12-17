@@ -7,6 +7,7 @@ import {
   italics,
   emphasis,
   links,
+  referenceLinks,
   images,
   inlineCode,
   headings,
@@ -20,6 +21,7 @@ import {
   strikethrough,
   typography,
   htmlWhitelist,
+  htmlUnrestricted,
   autolink,
   basicPreset,
   standardPreset,
@@ -38,6 +40,7 @@ describe('attrs() and classes() module', () => {
       taskLists,
       inlineCode,
       images,
+      referenceLinks,
       links,
       autolink(),
       strikethrough,
@@ -105,6 +108,40 @@ describe('attrs() and classes() module', () => {
 
     test('blocks data-* attributes by default when allowDataAttributes is false', () => {
       expect(md('*em*{.ok data-foo="bar"}').html()).toBe('<p><em class="ok">em</em></p>');
+    });
+
+    test.each([
+      [
+        'link with underscore in URL (stashed via escapeAndStashAttr)',
+        '[click](https://example.com/my_page){.btn}',
+        '<p><a href="https://example.com/my_page" class="btn">click</a></p>',
+      ],
+      [
+        'image with underscore in URL (stashed via escapeAndStashAttr)',
+        '![alt](https://example.com/my_img.png){.thumb}',
+        '<p><img src="https://example.com/my_img.png" alt="alt" class="thumb" /></p>',
+      ],
+      [
+        'link with asterisk in title (stashed via escapeAndStashAttr)',
+        '[click](https://example.com "a *title*"){.btn}',
+        '<p><a href="https://example.com" title="a *title*" class="btn">click</a></p>',
+      ],
+      [
+        'reference link with underscore in URL (stashed via escapeAndStashAttr)',
+        '[click][ref]{.btn}\n\n[ref]: https://example.com/my_page',
+        '<p><a href="https://example.com/my_page" class="btn">click</a></p>',
+      ],
+    ])('resolves embedded Phase-5 sentinels without leaking \u001A: %s', (_, input, expected) => {
+      const html = md(input).html();
+      expect(html).toBe(expected);
+      expect(html).not.toContain('\u001A');
+    });
+
+    test('escapes double quotes when normalizing single-quoted existing attributes', () => {
+      const mdRaw = tinyMarkdown(htmlUnrestricted, attrs());
+      expect(mdRaw(`<span title='a " b'>x</span>{.c}`).html()).toBe(
+        '<p><span title="a &quot; b" class="c">x</span></p>'
+      );
     });
   });
 
