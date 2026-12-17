@@ -34,7 +34,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   headings: 'Headings',
@@ -45,6 +45,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
+  containers: 'Containers (VitePress)',
   lists: 'Lists',
   taskLists: 'Task Lists',
   hr: 'Horizontal Rule',
@@ -64,6 +65,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  containers:
+    'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
