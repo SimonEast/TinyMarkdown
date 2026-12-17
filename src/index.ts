@@ -7,6 +7,7 @@ export { tinyMarkdown } from './engine';
 export { codeBlocks } from './modules/codeBlocks';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
+export { containers, type ContainersOptions } from './modules/containers';
 export { tables } from './modules/tables';
 export { headerlessTables } from './modules/headerlessTables';
 export { footnotes } from './modules/footnotes';
