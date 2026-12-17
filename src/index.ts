@@ -42,6 +42,7 @@ export { autolink, type AutolinkOptions } from './modules/autolink';
 export { images } from './modules/images';
 export { typography } from './modules/typography';
 export { emojis, type EmojisOptions } from './modules/emojis';
+export { attrs, classes, type AttrsOptions } from './modules/attrs';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   completePartialMarkdown,

@@ -29,6 +29,7 @@ const EXCLUDED_KEYS = new Set([
   'gfmPreset',
   'commonmarkPreset',
   'commonmarkWithFullEntitiesPreset',
+  'classes',
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
@@ -39,6 +40,7 @@ const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'emojis']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'headingIds', 'toc']);
 const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
 const FACTORY_MODULES = new Set(['frontmatter', 'htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'attrs']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -75,6 +77,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
   htmlUnrestricted: 'HTML Unrestricted',
   htmlEntities: 'HTML Entities (Full)',
   htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
+  htmlEntities: 'HTML Entities (Opt-in)',
+  attrs: 'Attributes & Classes',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
@@ -103,6 +107,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
   htmlEntitiesLite:
     'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
+  attrs:
+    'Opt-in curly-brace attributes ({.class #id key=value}) for inline and block elements with strict XSS blocklisting (also exports class-only classes() wrapper).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
