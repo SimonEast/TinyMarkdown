@@ -60,14 +60,17 @@ const FRIENDLY_NAMES: Record<string, string> = {
   footnotes: 'Footnotes',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
-  htmlEntities: 'HTML Entities (Opt-in)',
+  htmlEntities: 'HTML Entities (Full)',
+  htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  htmlEntitiesLite:
+    'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
