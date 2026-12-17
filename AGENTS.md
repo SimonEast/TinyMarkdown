@@ -64,6 +64,8 @@ Whenever a ticket adds, removes, or changes a Markdown module, preset, default o
 ## Writing tests
 You MUST review [testing.md](../.agents/testing.md) when writing new tests.
 - For UI components, verify real computed styles and user interaction flows using the headless browser suite (`npm run test:ui`). Never rely on class name checks alone (see [UI verification memory](../.agents/memory/failures/ui-verification.md)).
+- **Complexity, recursion & coverage-timing guardrails** *(added post-`#53`/`#59`)*: Check new regexes for overlapping quantifiers (e.g., `(\s*\n)+`) that cause ReDoS, prefer iterative stacks over deep recursion for arbitrarily nested Markdown constructs (e.g., nested blockquotes/containers), and calibrate ReDoS/performance timing assertions with `>= 150ms` ceilings (or relative scaling ratios) verified under `npm run test:coverage` (V8 instrumentation slows tight `< 50ms` assertions).
+- **Consumer TypeScript declaration check** *(added post-`#62`/`#64`)*: Whenever `package.json`, `vite.config.ts`, `tsconfig.json`, or `scripts/bundle-dts.ts` changes, run an isolated consumer `tsc --noEmit` check (both `bundler` and `node16` ESM/CJS resolution) against the built `dist/` declarations during `/verify-simon` so broken declaration rollups are caught pre-merge.
 
 ## Markdown Extensions Reference: MultiMarkdown (MultiMD)
 When designing or implementing markdown extensions or plugins that stray outside standard CommonMark/GFM (e.g. headerless tables, table captions, footnotes, definition lists), use MultiMarkdown (MultiMD) syntax as the primary reference standard. Keeping syntax consistent with MultiMD maximizes compatibility and portability across markdown engines.
