@@ -41,6 +41,7 @@ const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'headingIds', 'toc
 const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
 const FACTORY_MODULES = new Set(['frontmatter', 'htmlWhitelist', 'autolink']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'attrs']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'markdownInHtml']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -77,6 +78,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   htmlUnrestricted: 'HTML Unrestricted',
   htmlEntities: 'HTML Entities (Full)',
   htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
+  markdownInHtml: 'Markdown in HTML',
   htmlEntities: 'HTML Entities (Opt-in)',
   attrs: 'Attributes & Classes',
 };
@@ -98,6 +100,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Opt-in text highlight plugin converting ==highlighted text== into <mark>highlighted text</mark>.',
   subSup:
     'Opt-in Pandoc/MultiMarkdown single-delimiter subscript (H~2~O) and superscript (x^2^) syntax.',
+  markdownInHtml:
+    'Opt-in PHP Markdown Extra / MultiMarkdown containers (`<div markdown="1">` and `markdown="span"`) with safe container tag and attribute allowlists.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
   headingIds:

@@ -27,6 +27,7 @@ export { definitionLists } from './modules/definitionLists';
 export { inlineCode } from './modules/inlineCode';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
+export { markdownInHtml, type MarkdownInHtmlOptions } from './modules/markdownInHtml';
 export { htmlEntities } from './modules/htmlEntities';
 export { htmlEntitiesLite } from './modules/htmlEntitiesLite';
 export { bold } from './modules/bold';
