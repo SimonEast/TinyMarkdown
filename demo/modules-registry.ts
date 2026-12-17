@@ -47,6 +47,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   blockquotes: 'Blockquotes',
   lists: 'Lists',
   taskLists: 'Task Lists',
+  definitionLists: 'Definition Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
   referenceLinks: 'Reference Links',
@@ -64,6 +65,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  definitionLists:
+    'Opt-in MultiMarkdown / PHP Markdown Extra definition lists (<dl>, <dt>, <dd>) supporting multiple terms, multiple definitions, and continuation lines.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
   htmlEntities:
