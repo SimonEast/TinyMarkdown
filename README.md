@@ -2,7 +2,7 @@
 
 **A tiny, safe Markdown-to-HTML parser for JavaScript and TypeScript — import only the syntax you need.**
 
-Most Markdown parsers ship every feature at once, even if your app only needs bold, italics, and links. TinyMarkdown starts with a **912 bytes** (minified + gzipped) core and lets you pick the exact plugins you want. Anything you don't import gets dropped by your bundler.
+Most Markdown parsers ship every feature at once, even if your app only needs bold, italics, and links. TinyMarkdown starts with a **912 bytes** (minified + gzipped) core that intentionally only renders paragraphs (`<p>`) out of the box — you opt in to everything else (headings, bold/italics, links, lists, tables, etc.) via modular plugins. Anything you don't import gets dropped by your bundler.
 
 It's built to handle untrusted user input safely out of the box: raw HTML is escaped by default, dangerous links (`javascript:`, `vbscript:`, `data:`, `file:`, protocol-relative `//`) are blocked, and parsing runs in linear time so crafted input can't freeze your page.
 
@@ -12,7 +12,7 @@ It's built to handle untrusted user input safely out of the box: raw HTML is esc
 
 ## Why TinyMarkdown?
 
-- **912 bytes gzipped core** — Zero dependencies, works in JavaScript and TypeScript (ESM, CommonJS, and built-in types), and tree-shakes cleanly (`sideEffects: false`).
+- **912 bytes gzipped core** — Intentionally minimal: out of the box, the core only gives you paragraph (`<p>`) tags, so you opt in to all other syntax via plugins. Zero dependencies, works in JavaScript and TypeScript (ESM, CommonJS, and built-in types), and tree-shakes cleanly (`sideEffects: false`).
 - **Only ship what you use** — 24 small plugins for headings, lists, tables, footnotes, safe HTML, and more. You pay zero bytes for features you don't import.
 - **Safe by default** — Escapes raw HTML, blocks unsafe URLs, and avoids slow regex backtracking (see [`docs/SECURITY.md`](docs/SECURITY.md)).
 - **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`515 bytes` combined) for simple UIs, or swap in `emphasis` (`1,143 bytes`) when you need nested formatting and stricter CommonMark rules.
@@ -57,7 +57,7 @@ See **[`docs/PRESETS.md`](docs/PRESETS.md)** for the full module matrix, tree-sh
 
 ### 3. Choose only the features you need
 
-Import only the plugins your UI needs so your bundler drops the rest:
+With no plugins, `tinyMarkdown()` only outputs paragraph (`<p>`) tags. Import only the plugins your UI needs (headings, bold/italics, links, lists, tables, etc.) so your bundler drops the rest:
 
 ```js
 import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymarkdown';
@@ -190,17 +190,17 @@ const md = tinyMarkdown(
 
 ## How it compares
 
-| Feature | TinyMarkdown | `micromark` | `marked` | `markdown-it` |
+| Feature | TinyMarkdown | [`micromark`](https://github.com/micromark/micromark) | [`marked`](https://github.com/markedjs/marked) | [`markdown-it`](https://github.com/markdown-it/markdown-it) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Size (minified + gzipped)** | **912 bytes** core · **20.18 KB** all 7 presets · **21.24 KB** full *(incl. opt-in `htmlEntities`)* | ~14–15 KB core · ~22 KB w/ GFM | ~12–14 KB | ~28–33 KB |
 | **Only bundle what you use** | **Yes** (24 individual plugins) | Partial (monolithic CommonMark core; GFM/MDX extensions are separate packages) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
 | **Dependencies** | **0** | 18 (`micromark-util-*`, `decode-named-character-reference`, etc.) | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
-| **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | Yes (`allowDangerousHtml: false` by default) | No (passes raw HTML through; needs DOMPurify) | Yes (`html: false` by default) |
-| **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:`, `//` in links, images, autolinks, and `htmlWhitelist`) | Partial (`allowDangerousProtocol: false` in Markdown links/images; not inside raw HTML when `allowDangerousHtml: true`) | No (allows `javascript:` links; needs DOMPurify) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
+| **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | Yes (`allowDangerousHtml: false` by default) | No (passes raw HTML through; needs [DOMPurify](https://github.com/cure53/DOMPurify)) | Yes (`html: false` by default) |
+| **URL sanitization** | **Yes** (blocks `javascript:`, `data:`, `vbscript:`, `file:`, `//` in links, images, autolinks, and `htmlWhitelist`) | Partial (`allowDangerousProtocol: false` in Markdown links/images; not inside raw HTML when `allowDangerousHtml: true`) | No (allows `javascript:` links; needs [DOMPurify](https://github.com/cure53/DOMPurify)) | Partial (blocks bad schemes in Markdown links, but not inside raw HTML when `html: true`) |
 | **CommonMark 0.31.2 tests** | **92.5%** (with CommonMark modules enabled) | **100%** | ~95%+ | ~100% |
-| **Best for** | Small client bundles, tight formatting control, untrusted user input | 100% spec-compliant CommonMark/GFM or `remark` AST pipelines | Fast full GFM rendering (pair with DOMPurify) | Full CommonMark support and a large plugin ecosystem |
+| **Best for** | Small client bundles, tight formatting control, untrusted user input | 100% spec-compliant CommonMark/GFM or `remark` AST pipelines | Fast full GFM rendering (pair with [DOMPurify](https://github.com/cure53/DOMPurify)) | Full CommonMark support and a large plugin ecosystem |
 
-*TinyMarkdown sizes come directly from `npm run size` (`terser` + gzip). `micromark`, `marked`, and `markdown-it` sizes are typical published minified + gzipped ranges.*
+*TinyMarkdown sizes come directly from `npm run size` (`terser` + gzip). [`micromark`](https://github.com/micromark/micromark), [`marked`](https://github.com/markedjs/marked), and [`markdown-it`](https://github.com/markdown-it/markdown-it) sizes are typical published minified + gzipped ranges.*
 
 ---
 
