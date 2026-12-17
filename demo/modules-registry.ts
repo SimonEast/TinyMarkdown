@@ -42,6 +42,7 @@ const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
 const FACTORY_MODULES = new Set(['frontmatter', 'htmlWhitelist', 'autolink']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'attrs']);
 const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'markdownInHtml']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'math']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -55,6 +56,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   mark: 'Highlight / Mark',
   subSup: 'Subscript & Superscript',
   inlineCode: 'Inline Code',
+  math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
   containers: 'Containers (VitePress)',
@@ -113,6 +115,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
   attrs:
     'Opt-in curly-brace attributes ({.class #id key=value}) for inline and block elements with strict XSS blocklisting (also exports class-only classes() wrapper).',
+  math:
+    'Opt-in TeX math delimiter & protection plugin ($...$ inline and $$...$$ display blocks) with currency-safe rules and optional KaTeX/MathJax render hook.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

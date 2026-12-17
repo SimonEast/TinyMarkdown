@@ -25,6 +25,7 @@ export { lists } from './modules/lists';
 export { taskLists } from './modules/taskLists';
 export { definitionLists } from './modules/definitionLists';
 export { inlineCode } from './modules/inlineCode';
+export { math, type MathOptions } from './modules/math';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
 export { markdownInHtml, type MarkdownInHtmlOptions } from './modules/markdownInHtml';
