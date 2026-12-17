@@ -42,6 +42,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   italics: 'Italics',
   emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
+  mark: 'Highlight / Mark',
   inlineCode: 'Inline Code',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
@@ -66,6 +67,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 const MODULE_DESCRIPTIONS: Record<string, string> = {
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
+  mark:
+    'Opt-in text highlight plugin converting ==highlighted text== into <mark>highlighted text</mark>.',
   htmlEntities:
     'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
 };
