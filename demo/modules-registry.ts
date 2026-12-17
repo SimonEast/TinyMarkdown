@@ -35,14 +35,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers']);
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'emojis']);
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'headingIds', 'toc']);
-const FACTORY_MODULES = new Set(['alerts', 'htmlWhitelist', 'autolink']);
-const FACTORY_MODULES = new Set(['frontmatter', 'htmlWhitelist', 'autolink']);
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'attrs']);
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'markdownInHtml']);
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'math']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -105,12 +98,11 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   markdownInHtml:
     'Opt-in PHP Markdown Extra / MultiMarkdown containers (`<div markdown="1">` and `markdown="span"`) with safe container tag and attribute allowlists.',
   htmlEntities:
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
   headingIds:
     'Strictly opt-in GitHub-style unique slug IDs for h1–h6 headings with optional permalink anchor links and custom prefix/slugify.',
   toc:
     'Strictly opt-in Table of Contents generator replacing [[toc]] or [TOC] markers with a nested <nav> list of document headings.',
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
   htmlEntitiesLite:
     'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
   attrs:
