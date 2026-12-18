@@ -1,6 +1,6 @@
 # Ticket #75: Frontmatter (`frontmatter` module: YAML/TOML `--- ... ---` / `+++ ... +++`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -69,3 +69,6 @@ Add a strictly opt-in `frontmatter(options?)` plugin module (`src/modules/frontm
 ## Code improvement opportunities
 - **Core Phase 1 leading-blank-line visibility**: Because `src/engine.ts` strips leading blank lines before populating `context.raw` (to stay under 1 KB), a document starting with `\n---\ntitle: x\n---` is normalized to line 0 before Phase 2 plugins run. Documented in JSDoc; if strict pre-normalization line-0 detection is ever needed in v2, a tiny `hasLeadingBlankLine` flag or raw offset on `context` could expose it without changing Phase 1b.
 - **README & Website docs sync**: Once the `v1.1` module batch merges, run `npm run docs:stats` and update `README.md` / `index.html` to include `frontmatter` (`612 bytes` gzipped) in the opt-in modules list.
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_36d495b8a92a0066; merged to v1.1 & main.

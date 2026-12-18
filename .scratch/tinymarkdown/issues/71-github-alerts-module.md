@@ -1,6 +1,6 @@
 # Ticket #71: GitHub / Obsidian Callout Alerts (`alerts` module)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -67,3 +67,6 @@ Action steps:
 - [x] Unit, blockquote-coexistence, code-block exclusion, XSS security, and ReDoS tests written in `src/modules/tests/alerts.test.ts`
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage`, `npm run build`, and `npm run size:check` all pass
 - [x] Clean commit on `agent/v1.1-t71-alerts` (unpushed, verification delegated to Overseer)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_067f15540a774fc8; merged to v1.1 & main.

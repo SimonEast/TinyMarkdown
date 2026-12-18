@@ -1,6 +1,6 @@
 # Ticket #78: Markdown Inside HTML Blocks (`markdownInHtml` module: `<div markdown="1">`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -78,3 +78,6 @@ Action steps:
 - [x] Comprehensive unit, nesting, coexistence, XSS security, and ReDoS `< 150ms` tests in `src/modules/tests/markdownInHtml.test.ts`
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage -- --no-color`, `npm run build`, and `npm run size:check` all pass
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_1a00d3c62d87c31f; merged to v1.1 & main.

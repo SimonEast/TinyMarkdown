@@ -1,6 +1,6 @@
 # Ticket #76: Lightweight HTML Entities (`htmlEntitiesLite` Module)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -72,3 +72,6 @@ Provide a lightweight, strictly opt-in `htmlEntitiesLite` module (86.9% smaller 
 - [x] Comprehensive tests in `src/modules/tests/htmlEntitiesLite.test.ts` pass with 100% coverage and ReDoS `< 150ms` assertions
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage -- --no-color`, `npm run build`, and `npm run size:check` verified
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_11f8398df5b77978; merged to v1.1 & main.

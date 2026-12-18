@@ -3,7 +3,7 @@
 Type: feature
 Target: v1.1
 Review: batch
-Status: claimed
+Status: resolved
 
 ## Executive Summary + Action Steps
 
@@ -76,3 +76,6 @@ Add an opt-in `attrs` plugin module (`src/modules/attrs.ts`) supporting Pandoc /
 - [x] `src/modules/tests/attrs.test.ts` covers inline, block, class merging, `classes()`, exclusions, security, and ReDoS
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage -- --no-color`, `npm run build`, and `npm run size:check` all pass
 - [ ] Independent `/verify-simon` pass completed (delegated to Overseer)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_505878f0df87fd53; merged to v1.1 & main.

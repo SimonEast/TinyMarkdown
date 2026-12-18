@@ -1,6 +1,6 @@
 # Ticket #73: Highlight / Mark Module (`mark`: `==text==` → `<mark>text</mark>`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -66,3 +66,6 @@ Action steps:
 - [x] Comprehensive tests in `src/modules/tests/mark.test.ts` (syntax, edge cases, composition, XSS, ReDoS `< 150ms`) pass under `vitest` and `test:coverage`
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage -- --no-color`, `npm run build`, and `npm run size:check` all pass
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_e7dcf665214c3c0e; merged to v1.1 & main.

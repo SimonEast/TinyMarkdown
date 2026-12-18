@@ -1,6 +1,6 @@
 # Ticket #66: Streaming Markdown Phase 1 (`completePartialMarkdown`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Priority:** high
 - **Target:** v1.1
@@ -81,3 +81,6 @@ Implement Phase 1 of TinyMarkdown's opt-in streaming Markdown architecture (from
 - **Bundle size tightening (`1.83 KB` -> `~0.9–1.2 KB` gzipped)**: A follow-up pass (or alongside Phase 2 `createMarkdownStream`) can fold `isFenceOpen` line scanning and skip-span merging to trim ~400–600 bytes gzipped without sacrificing readability or linear $O(N)$ guarantees.
 - **Docs & demo showcase**: Document `tinymarkdown/streaming` in `README.md` and add a live "Simulate LLM Stream" toggle to the interactive demo playground once Phase 2 (`createMarkdownStream`) lands.
 - **Size tracking**: Add `src/streaming/index.ts` as an informational entry in `scripts/verify-size.mjs` so streaming bundle sizes are tracked automatically on every release.
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_7ce09efcb1807a37; merged to v1.1 & main.

@@ -1,6 +1,6 @@
 # Ticket #72: MultiMarkdown Definition Lists (`definitionLists` module)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Review:** batch
@@ -73,3 +73,6 @@ Add an opt-in MultiMarkdown / PHP Markdown Extra `definitionLists` block plugin 
 - [x] Unit, integration, non-interference, XSS, and ReDoS tests written and passing in `src/modules/tests/definitionLists.test.ts`
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage`, `npm run build`, `npm run size:check` all green
 - [ ] Independent `/verify-simon` pass returned `PASS` (delegated to Overseer)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_03b3c788bf139a5a; merged to v1.1 & main.

@@ -1,6 +1,6 @@
 # Ticket #70: `headingIds` & `toc` (Table of Contents) Modules
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -70,3 +70,6 @@ Action steps:
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage`, `npm run build`, and `npm run size:check` all pass
 - [x] `src/engine.ts` untouched (Core Engine remains `912 bytes`)
 - [x] Committed cleanly on `agent/v1.1-t70-toc` (not pushed, not self-verified)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_231262344b50dc23; merged to v1.1 & main.

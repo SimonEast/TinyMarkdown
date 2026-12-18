@@ -1,6 +1,6 @@
 # Ticket #65: Research — Making TinyMarkdown Streamable (Progressive LLM Rendering)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** research
 - **Priority:** medium
 - **Review:** batch
@@ -35,3 +35,6 @@
 
 ## Comments
 - **2026-12-17**: Completed full research report at `.scratch/tinymarkdown/research/streaming-markdown.md`. Ready for CEO/Overseer review to green-light implementation tickets.
+
+## Overseer Closeout [2026-12-18]
+- Research complete; Phase 1 (#66) shipped, Phase 2 (#67) deferred to v1.2.

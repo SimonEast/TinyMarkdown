@@ -1,6 +1,6 @@
 # Ticket #79: Math (`math` module: `$...$` & `$$...$$` with optional `render` hook)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -79,3 +79,6 @@ Add a zero-dependency, strictly opt-in `math(options?)` plugin module (`src/modu
 - [x] Comprehensive test suite in `src/modules/tests/math.test.ts` passes with full coverage and ReDoS `< 150ms` checks
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage -- --no-color`, `npm run build`, and `npm run size:check` all pass
 - [ ] Independent `/verify-simon` subagent returned `PASS` (delegated to Overseer)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_9bd82cd7158750d3; merged to v1.1 & main.

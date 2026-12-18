@@ -1,6 +1,6 @@
 # Ticket #68: VitePress-Style Custom Containers (`containers` module)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -72,3 +72,6 @@ Add an opt-in `containers` plugin module (`src/modules/containers.ts`) implement
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage`, `npm run build`, and `npm run size:check` all pass
 - [x] Ticket living audit log updated (`Changes made`, `Steps to verify`, `Code improvement opportunities`)
 - [x] Changes committed cleanly on `agent/v1.1-t68-containers` (not pushed; `/verify-simon` handed back to parent Overseer)
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_a52609c5d220b7e5; merged to v1.1 & main.

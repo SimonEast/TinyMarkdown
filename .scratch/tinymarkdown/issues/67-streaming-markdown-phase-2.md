@@ -2,7 +2,7 @@
 
 - **Status:** ready
 - **Type:** feature
-- **Target:** v1.1
+- **Target:** v1.2
 - **Priority:** medium
 - **Review:** batch
 - **Blocked by:** #66
@@ -325,3 +325,6 @@ Write failing tests at the public API seam (`createMarkdownStream`) before writi
 - [ ] Update `## Changes made`, `## Steps to verify`, `## Code improvement opportunities`
 - [ ] Run `/verify-simon` via `invoke_subagent` and record `Subagent ID` + `PASS`
 - [ ] Set status per `Review:` tier (`auto` → `resolved`, `batch`/`gate` → `ready-for-review`) & commit
+
+## Overseer Note [2026-12-18]
+- Deferred to `v1.2` per CEO directive.

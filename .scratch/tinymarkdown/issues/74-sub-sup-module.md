@@ -1,6 +1,6 @@
 # Ticket #74: Subscript & Superscript (`subSup` module: `H~2~O`, `x^2^`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Review:** batch
@@ -61,3 +61,6 @@ Add an opt-in, tree-shakable `subSup` inline plugin module (`src/modules/subSup.
 - [x] Unit, coexistence, XSS security, and ReDoS `< 150ms` tests in `src/modules/tests/subSup.test.ts` pass under `npm run test:coverage`
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run build`, and `npm run size:check` pass (Core Engine `912 bytes`)
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_1c5dd4f6f2b1917a; merged to v1.1 & main.

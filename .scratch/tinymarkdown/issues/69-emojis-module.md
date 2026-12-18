@@ -1,6 +1,6 @@
 # Ticket #69: GitHub-style Shortcode Emojis (`emojis` module)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.1
 - **Priority:** medium
@@ -68,3 +68,6 @@ Add an opt-in, ultra-lean, prototype-safe GitHub-style shortcode emoji plugin (`
 - [x] `src/modules/tests/emojis.test.ts` covers unit, boundary, security, and ReDoS timing tests (106 tests, 100% coverage)
 - [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run test:coverage`, `npm run build`, and `npm run size:check` all pass
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
+
+## Overseer Closeout [2026-12-18]
+- Verified PASS by fresh /verify-simon subagent c_4f2035f410e2e508; merged to v1.1 & main.
