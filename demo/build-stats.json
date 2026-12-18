@@ -1,31 +1,31 @@
 {
-  "updatedAt": "2026-12-18T08:14:43.655Z",
+  "updatedAt": "2026-12-18T09:07:19.192Z",
   "bundles": {
     "core": {
       "rawBytes": 1648,
       "gzipBytes": 912
     },
     "full": {
-      "rawBytes": 93028,
-      "gzipBytes": 35511
+      "rawBytes": 97162,
+      "gzipBytes": 37021
     },
     "presets": {
-      "rawBytes": 51128,
-      "gzipBytes": 20798
+      "rawBytes": 51485,
+      "gzipBytes": 20952
     }
   },
   "modules": {
     "abbreviations": {
-      "rawBytes": 1750,
-      "gzipBytes": 936
+      "rawBytes": 1824,
+      "gzipBytes": 960
     },
     "alerts": {
       "rawBytes": 1322,
       "gzipBytes": 773
     },
     "attrs": {
-      "rawBytes": 6236,
-      "gzipBytes": 2566
+      "rawBytes": 7157,
+      "gzipBytes": 2927
     },
     "autolink": {
       "rawBytes": 2120,
@@ -44,8 +44,8 @@
       "gzipBytes": 256
     },
     "codeBlocks": {
-      "rawBytes": 1301,
-      "gzipBytes": 761
+      "rawBytes": 1317,
+      "gzipBytes": 769
     },
     "containers": {
       "rawBytes": 1956,
@@ -76,8 +76,8 @@
       "gzipBytes": 707
     },
     "headingIds": {
-      "rawBytes": 2177,
-      "gzipBytes": 1195
+      "rawBytes": 2295,
+      "gzipBytes": 1257
     },
     "headings": {
       "rawBytes": 1460,
@@ -100,8 +100,8 @@
       "gzipBytes": 1954
     },
     "htmlWhitelist": {
-      "rawBytes": 3020,
-      "gzipBytes": 1599
+      "rawBytes": 3360,
+      "gzipBytes": 1752
     },
     "images": {
       "rawBytes": 1977,
@@ -136,8 +136,8 @@
       "gzipBytes": 168
     },
     "markdownInHtml": {
-      "rawBytes": 5553,
-      "gzipBytes": 2409
+      "rawBytes": 6398,
+      "gzipBytes": 2706
     },
     "math": {
       "rawBytes": 2171,
@@ -146,6 +146,10 @@
     "referenceLinks": {
       "rawBytes": 5824,
       "gzipBytes": 2499
+    },
+    "safeOutput": {
+      "rawBytes": 2996,
+      "gzipBytes": 1473
     },
     "strikethrough": {
       "rawBytes": 185,
@@ -164,8 +168,8 @@
       "gzipBytes": 265
     },
     "toc": {
-      "rawBytes": 3396,
-      "gzipBytes": 1641
+      "rawBytes": 3402,
+      "gzipBytes": 1646
     },
     "typography": {
       "rawBytes": 958,

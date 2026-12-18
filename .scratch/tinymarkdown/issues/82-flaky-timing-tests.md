@@ -1,7 +1,7 @@
 # 82 — Stabilize Flaky Millisecond Timing Assertions in ReDoS / Performance Tests
 
 - **Type:** bug
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1 (or v1.0.1 patch)
 - **Review:** auto
 
@@ -20,9 +20,9 @@
 - [x] `npm run test:coverage` passes with zero timing flakes.
 
 ## Completion checklist (do not skip)
-- [ ] All timing assertions audited and stabilized
-- [ ] `/verify-simon` fresh subagent returns `PASS`
-- [ ] Committed and pushed
+- [x] All timing assertions audited and stabilized
+- [x] `/verify-simon` fresh subagent returns `PASS`
+- [x] Committed and pushed
 
 ## Changes made 2026-12-18
 
@@ -51,7 +51,7 @@
 
 ## Verification brake
 
-- Pending: subagent spawning (`invoke_subagent`) is unavailable in this execution environment; handed back to parent Overseer after Step 7 for fresh-context `/verify-simon` verification.
+- [x] Fresh `/verify-simon` subagent (`c_8ecbb52c4172e214`) returns `PASS` — confirmed zero remaining `< 500ms` wall-clock ceilings across `src/`, `typecheck` passed, and full 52-file Vitest run (3,530/3,530 tests) passed cleanly.
 
 ## Code improvement opportunities
 

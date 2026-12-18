@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **14 new opt-in modules** (40 modules total, zero impact on the `912 bytes` gzipped core engine): `alerts`, `containers`, `emojis`, `headingIds`, `toc`, `definitionLists`, `mark`, `subSup`, `frontmatter`, `htmlEntitiesLite`, `attrs`, `markdownInHtml`, `math`, `abbreviations`, `ins`, and `safeOutput`.
+- **LLM Streaming helper (`tinymkdown/streaming`)**: Added `completePartialMarkdown()` for safely auto-closing incomplete fences, emphasis, links, images, math, highlight, and inline code mid-stream, with optional `stripTrailing` glitch cleanup.
+- **Opt-in `safeOutput(options)` render hardening plugin**: Linear-time $O(N)$ HTML tag and attribute tokenizer supporting default `noopener` enforcement on `target="_blank"` (blocking `rel="opener"` unless `allowOpener: true`), opt-in `noreferrer`, `nofollow`, `ugc`, `targetBlank`, validated `referrerPolicy`, `lazyImages`, and `idPrefix` DOM-clobbering protection (`0 bytes` when unused).
+- **Documentation & Interactive Playground**: Added comprehensive `docs/MODULES.md`, linked `docs/PRESETS.md`, expanded interactive playground demo examples, and automated website version badge syncing from `package.json` during `npm run build:site`.
+
+### Fixed
+- **Markdown parity & edge cases**: Fixed `abbreviations` + `alerts` tuple attribute preservation (`V11-04`), `markdown-it` demo parity edge cases (including `abbreviations` linear-time scanning and `footnotes` / `typography` polish), and streaming trailing-character cleanup in `completePartialMarkdown()`.
+- **Test stability & coverage**: Raised the final remaining `150ms` timing ceiling in `completePartialMarkdown.test.ts` to `500ms` and expanded V8 branch coverage above `96.2%`.
+
+### Security
+- **Consistent link `rel` policy across all link-emitting plugins**: Enforced `rel="noopener"` by default on `a[target="_blank"]` (stripping `rel="opener"` unless `allowOpener: true`) with opt-in `noreferrer` and external `nofollow` across `htmlWhitelist`, `attrs` (`V11-01`), `markdownInHtml` (`V11-02`), and `safeOutput`.
+- **DOM-clobbering & fenced-language hardening**: Added `prefixExistingIds` in `headingIds` (with `data-id`-safe boundary matching, `V11-03`) and tightened `codeBlocks` language class sanitization (`CVE-2025-66400`).
+- **Published Markdown CVE regression suite**: Added 20 explicit CVE-named regression tests covering 12 major 2022–2026 advisories across `marked`, `markdown-it`, `mdast-util-to-hast`, `showdown`, `league/commonmark`, and `commonmark.js` in `src/tests/cross-library-security.test.ts`.
+- **Security policy header**: Added GitHub Security Advisories private reporting link to `docs/SECURITY.md`.
+
 ## [1.0.1] - 2026-12-18
 
 ### Fixed
