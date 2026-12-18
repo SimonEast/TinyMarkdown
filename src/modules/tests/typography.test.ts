@@ -12,7 +12,7 @@ import { hr } from '../hr';
 import { htmlWhitelist } from '../htmlWhitelist';
 
 describe('typography module', () => {
-  describe('Dashes and ellipsis', () => {
+  describe('Dashes, symbols, dot runs, and punctuation collapsing', () => {
     const md = tinyMarkdown(typography);
 
     test.each([
@@ -24,7 +24,14 @@ describe('typography module', () => {
       ['Single hyphen unchanged', 'well-known', '<p>well-known</p>'],
       ['Ellipsis from triple dots', 'Wait... really?', '<p>Wait\u2026 really?</p>'],
       ['Multiple ellipses', 'One... two...', '<p>One\u2026 two\u2026</p>'],
-      ['Two dots unchanged', 'a..b', '<p>a..b</p>'],
+      ['Two dots normalize to ellipsis', 'a..b', '<p>a\u2026b</p>'],
+      ['Dot-run normalization (markdown-it demo)', 'test.. test... test..... test?..... test!....', '<p>test\u2026 test\u2026 test\u2026 test?.. test!..</p>'],
+      ['Single dot unchanged', 'a.b', '<p>a.b</p>'],
+      ['Typographic symbols (markdown-it demo)', '(c) (C) (r) (R) (tm) (TM) +-', '<p>\u00A9 \u00A9 \u00AE \u00AE \u2122 \u2122 \u00B1</p>'],
+      ['Mixed-case (Tm) converts to trademark', 'Brand(Tm)', '<p>Brand\u2122</p>'],
+      ['Repeated punctuation collapsing (markdown-it demo)', '!!!!!! ???? ,,', '<p>!!! ??? ,</p>'],
+      ['Three bangs and three questions stay unchanged', '!!! ??? ,', '<p>!!! ??? ,</p>'],
+      ['Mixed ?!?! is not collapsed', 'Wait?!?!', '<p>Wait?!?!</p>'],
     ])('%s: md(%j) -> %j', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
@@ -110,14 +117,14 @@ describe('typography module', () => {
         '<p>\u201C<a href="https://example.com">hello</a>\u201D</p>',
       ],
       [
-        'Whitelisted HTML tag attributes untouched',
-        '<a href="https://example.com/a--b" title="don\'t -- test">don\'t -- test</a>',
-        '<p><a href="https://example.com/a--b" title="don\'t -- test">don\u2019t \u2013 test</a></p>',
+        'Whitelisted HTML tag attributes untouched (including symbols and dots)',
+        '<a href="https://example.com/a..b" title="(c) +- ......">don\'t -- (c)</a>',
+        '<p><a href="https://example.com/a..b" title="(c) +- ......">don\u2019t \u2013 \u00A9</a></p>',
       ],
       [
-        'Bare URL dashes preserved',
-        'Visit https://example.com/a--b---c today.',
-        '<p>Visit https://example.com/a--b---c today.</p>',
+        'Bare URL dashes and dots preserved',
+        'Visit https://example.com/a--b---c..d today.',
+        '<p>Visit https://example.com/a--b---c..d today.</p>',
       ],
       [
         'Quoted bare URL gets smart quotes while URL dashes stay intact',
@@ -129,14 +136,14 @@ describe('typography module', () => {
     });
   });
 
-  describe('Inline code and fenced code block isolation', () => {
+  describe('Inline code, fenced code block, and backslash escape isolation', () => {
     const md = tinyMarkdown(codeBlocks, inlineCode, typography);
 
     test.each([
       [
-        'Inline code preserves straight quotes, dashes, and dots',
-        `Run \`don't -- test --- ... "hi"\` now --- please.`,
-        `<p>Run <code>don't -- test --- ... "hi"</code> now \u2014 please.</p>`,
+        'Inline code preserves straight quotes, dashes, symbols, dots, and punctuation',
+        `Run \`don't -- test --- ... (c) (r) (tm) +- ...... !!!!!! ???? ,, "hi"\` now --- please.`,
+        `<p>Run <code>don't -- test --- ... (c) (r) (tm) +- ...... !!!!!! ???? ,, "hi"</code> now \u2014 please.</p>`,
       ],
       [
         'Quotes wrapping inline code become smart quotes',
@@ -145,15 +152,22 @@ describe('typography module', () => {
       ],
       [
         'Fenced code block untouched',
-        '```js\nconst s = "don\'t -- test --- ...";\n```',
-        '<pre><code class="language-js">const s = "don\'t -- test --- ...";\n</code></pre>',
+        '```js\nconst s = "don\'t -- (c) +- ..... !!!!!!";\n```',
+        '<pre><code class="language-js">const s = "don\'t -- (c) +- ..... !!!!!!";\n</code></pre>',
       ],
+      ['escaped single hyphen followed by space', '\\- hello', '<p>- hello</p>'],
+      ['escaped single hyphen inside word', 'foo\\-bar', '<p>foo-bar</p>'],
+      ['escaped triple dash', '\\---', '<p>---</p>'],
+      ['escaped parenthesized symbols', '\\(c) \\(r) \\(tm)', '<p>(c) (r) (tm)</p>'],
+      ['escaped plus-minus', '\\+- and +\\-', '<p>+- and +-</p>'],
+      ['escaped dot runs', '\\.. and \\... and \\.....', '<p>.. and ... and .....</p>'],
+      ['escaped repeated punctuation', '\\!!!!!! \\???? \\,,', '<p>!!!!!! ???? ,,</p>'],
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
   });
 
-  describe('XSS / HTML escaping safety', () => {
+  describe('XSS / HTML escaping safety & ReDoS (< 500ms budget)', () => {
     const md = tinyMarkdown(typography);
 
     test.each([
@@ -170,13 +184,16 @@ describe('typography module', () => {
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
-  });
 
-  test.each([
-    ['escaped single hyphen followed by space', '\\- hello', '<p>- hello</p>'],
-    ['escaped single hyphen inside word', 'foo\\-bar', '<p>foo-bar</p>'],
-  ])('keeps %s literal without disturbing typography', (_, input, expected) => {
-    const md = tinyMarkdown(typography);
-    expect(md(input).html()).toBe(expected);
+    test.each([
+      ['50k dots', '.'.repeat(50_000)],
+      ['50k bangs and questions', '!'.repeat(25_000) + '?'.repeat(25_000)],
+      ['50k commas', ','.repeat(50_000)],
+      ['20k symbol tokens', '(c)(r)(tm)+-'.repeat(5_000)],
+    ])('linear-time performance on %s', (_, payload) => {
+      const start = performance.now();
+      md(payload).html();
+      expect(performance.now() - start).toBeLessThan(500);
+    });
   });
 });

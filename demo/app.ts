@@ -13,40 +13,80 @@ const buildStats = buildStatsRaw as unknown as BuildStats;
 const CORE_GZIP_BYTES = buildStats?.bundles?.core?.gzipBytes ?? 847;
 
 const SAMPLES: Record<string, string> = {
-  standard: `# TinyMarkdown Interactive Demo
+  standard: `# TinyMarkdown Interactive Demo :rocket:
 
-Welcome to **TinyMarkdown** — an ultra-lightweight, modular Markdown parser and HTML renderer!
+Welcome to **TinyMarkdown** — an ultra-lightweight, tree-shakable Markdown-to-HTML parser (${formatSize(CORE_GZIP_BYTES)} gzipped core) with zero dependencies!
 
-## Features at a Glance
+[[toc]]
 
-- **Fast & Minimal**: Zero dependencies, sub-kilobyte core engine.
-- **Tree-Shakable**: Import only the modules you need.
-- **Secure by Default**: Phase 4 base escaping prevents XSS breakout.
+## Typography & Inline Formatting
+
+Smart typography converts \`(c)\` (c), \`(r)\` (r), \`(tm)\` (tm), \`+-\` +-, \`...\` ..., \`--\` --, and \`---\` --- into crisp punctuation with "smart quotes".
+
+Mix **bold**, *italics*, ***nested emphasis***, ~~strikethrough~~, ++inserted text++, ==highlighted text==, \`inline code\`, chemical formulas like H~2~O, exponents like x^2^ / 19^th^, and emojis like :yum: :sparkles: :tada:.
+
+Abbreviations expand automatically on hover: HTML and GFM keep prose concise without losing clarity.
+
+## Links, Autolinks & Images
+
+- Inline & reference links: [GitHub Repository][repo] and autolinked https://github.com/SimonEast/TinyMarkdown
+- Inline image syntax: ![TinyMarkdown badge](#tinymarkdown-badge "TinyMarkdown")
+
+## Callouts: Alerts & Containers
+
+> [!TIP] Modular by Design
+> Import only the plugins you need — every module is independently tree-shakable.
+
+::: info VitePress-Style Container
+Custom containers (\`info\`, \`tip\`, \`warning\`, \`danger\`, \`details\`) support **inline formatting** and nesting.
+:::
 
 > "Simplicity is the soul of efficiency."
 > — Austin Freeman
 
-### Code Example
+## Tables, Task Lists & Definition Lists
+
+| Module | Category | Footprint |
+| :--- | :---: | ---: |
+| **Core Engine** | Pipeline | \`${formatSize(CORE_GZIP_BYTES)}\` |
+| **Tables & Task Lists** | GFM | \`Opt-in\` |
+| **Alerts & Containers** | v1.1 | \`Opt-in\` |
+
+- [x] Sub-kilobyte core pipeline
+- [x] CommonMark + GFM + v1.1 opt-in extensions
+- [ ] Toggle modules above to inspect live bundle size & IR
+
+TinyMarkdown
+: Modular, zero-dependency Markdown parser with XSS-safe defaults.
+: Supports MultiMarkdown definition lists, footnotes, and abbreviations.
+
+## Code, Math & Attributes {#code-math .demo-section}
+
 \`\`\`javascript
-import { tinyMarkdown, bold, links } from 'tinymkdown';
-const md = tinyMarkdown(bold, links);
-console.log(md('[Docs](https://example.com)').html());
+import { tinyMarkdown, emphasis, links, emojis } from 'tinymkdown';
+const md = tinyMarkdown(emphasis, links, emojis());
+console.log(md('Hello **world** :yum:').html());
 \`\`\`
 
-Here is an unordered list with nesting:
-- Module Architecture
-  - Core Pipeline Engine (${formatSize(CORE_GZIP_BYTES)} gzipped)
-  - Modular Block & Inline Hooks
-- Strict HTML5 compliance
-  1. Correct parent li closure
-  2. Safe protocol enforcement
+Inline TeX math like $E = mc^2$ stays protected alongside currency ($10 to $20), and display equations render cleanly:
 
-Visit the [GitHub Repository][repo] or explore the IR Graph and Phase Pipeline tabs above.
+$$
+\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}
+$$
+
+## Footnotes
+
+TinyMarkdown supports named footnotes[^1] as well as inline footnotes^[Inline footnotes are numbered automatically in order of appearance!].
+
+[^1]: Named footnotes support **bold**, \`code\`, and [links](https://github.com/SimonEast/TinyMarkdown).
+
+*[HTML]: Hyper Text Markup Language
+*[GFM]: GitHub Flavored Markdown
 
 [repo]: https://github.com/SimonEast/TinyMarkdown "TinyMarkdown on GitHub"
 
 ---
-*Built with care for modern web applications.*`,
+*Explore the **HTML**, **IR Graph**, and **Phase Pipeline** tabs above — or switch presets in **Modules**.*`,
 
   lists: `# Nested Lists & Containers
 
@@ -78,7 +118,13 @@ Ordered inside unordered:
 
 3. Third item (starts at 3)
 4. Fourth item
-5. Fifth item`,
+5. Fifth item
+
+### Task Lists (GFM)
+
+- [x] Nested unordered & ordered lists
+- [x] Loose multi-paragraph list items
+- [ ] Toggle **Task Lists** in Modules to compare`,
 
   code: `# Code Blocks & Legacy Indentation
 
@@ -161,7 +207,7 @@ Here is a paragraph with a standard numeric footnote[^1] and a named reference[^
 
 Footnotes are numbered sequentially based on their order of appearance in the text, not definition order.
 
-Multiple citations can also reuse the exact same footnote[^1]!
+Multiple citations can also reuse the exact same footnote[^1], and inline footnotes^[Inline footnotes require no separate definition block!] work seamlessly too.
 
 Unmatched markers without definitions remain literal: [^missing].
 
@@ -232,6 +278,37 @@ const COMMONMARK_MODULE_IDS = new Set([
   'htmlUnrestricted',
 ]);
 
+/**
+ * Default modules enabled on first load (when no cookie is saved) so the
+ * default v1.0 + v1.1 demo renders every showcased feature out of the box
+ * while staying XSS-safe (`htmlWhitelist` rather than `htmlUnrestricted`).
+ */
+const DEFAULT_DEMO_MODULE_IDS = new Set([
+  ...STANDARD_EMPHASIS_IDS,
+  'headingIds',
+  'toc',
+  'strikethrough',
+  'mark',
+  'ins',
+  'subSup',
+  'math',
+  'containers',
+  'alerts',
+  'taskLists',
+  'definitionLists',
+  'autolink',
+  'typography',
+  'emojis',
+  'indentedCodeBlocks',
+  'tables',
+  'headerlessTables',
+  'footnotes',
+  'abbreviations',
+  'htmlWhitelist',
+  'htmlEntitiesLite',
+  'attrs',
+]);
+
 const DEMO_PRESETS: Array<{ buttonId: string; moduleIds: Set<string> }> = [
   { buttonId: 'preset-basic', moduleIds: BASIC_MODULE_IDS },
   { buttonId: 'preset-standard', moduleIds: STANDARD_MODULE_IDS },
@@ -268,7 +345,7 @@ function loadSavedModules(): Set<string> {
       // ignore JSON parse error
     }
   }
-  return new Set(STANDARD_MODULE_IDS);
+  return new Set(DEFAULT_DEMO_MODULE_IDS);
 }
 
 function saveActiveModules() {

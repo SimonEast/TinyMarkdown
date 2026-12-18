@@ -8,6 +8,8 @@ import { links } from '../links';
 import { headings } from '../headings';
 import { lists } from '../lists';
 import { tables } from '../tables';
+import { subSup } from '../subSup';
+import { htmlWhitelist } from '../htmlWhitelist';
 
 describe('footnotes plugin', () => {
   const md = tinyMarkdown(footnotes);
@@ -131,20 +133,24 @@ describe('footnotes plugin', () => {
     );
   });
 
-  test('reuses same footnote number for multiple references to the same footnote', () => {
+  test('deduplicates repeated reference IDs and emits one backlink per reference (Ticket #85)', () => {
     const input = [
-      'First reference[^1] and another reference[^1] to the same note.',
+      'First reference[^1], second[^1], and third[^1] to the same note.',
       '',
       '[^1]: Shared note content',
     ].join('\n');
 
     expect(md(input).html()).toBe(
-      '<p>First reference<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup> ' +
-      'and another reference<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup> to the same note.</p>\n' +
+      '<p>First reference<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>, ' +
+      'second<sup id="fnref-1-2"><a href="#fn-1" class="footnote-ref">1</a></sup>, ' +
+      'and third<sup id="fnref-1-3"><a href="#fn-1" class="footnote-ref">1</a></sup> to the same note.</p>\n' +
       '<section class="footnotes">\n' +
       '<hr>\n' +
       '<ol>\n' +
-      '<li id="fn-1">Shared note content <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+      '<li id="fn-1">Shared note content ' +
+      '<a href="#fnref-1" class="footnote-backref">↩</a> ' +
+      '<a href="#fnref-1-2" class="footnote-backref">↩</a> ' +
+      '<a href="#fnref-1-3" class="footnote-backref">↩</a></li>\n' +
       '</ol>\n' +
       '</section>'
     );
@@ -162,7 +168,18 @@ describe('footnotes plugin', () => {
 });
 
 describe('footnotes integration with inline formatting and block plugins', () => {
-  const md = tinyMarkdown(footnotes, bold, italics, inlineCode, links, headings, lists, tables);
+  const md = tinyMarkdown(
+    footnotes,
+    bold,
+    italics,
+    inlineCode,
+    links,
+    headings,
+    lists,
+    tables,
+    subSup,
+    htmlWhitelist()
+  );
 
   test('formats rich inline styles inside footnote definition text', () => {
     const input = [
@@ -265,19 +282,27 @@ describe('footnotes integration with inline formatting and block plugins', () =>
 
   test.each([
     [
-      'blank-line-separated space-indented continuation paragraph in definition',
+      'blank-line-separated space-indented continuation paragraph wrapped in <p>',
       'See note[^1].\n\n[^1]: First paragraph\n\n    Second indented paragraph',
       '<p>See note<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
         '<section class="footnotes">\n<hr>\n<ol>\n' +
-        '<li id="fn-1">First paragraph\nSecond indented paragraph <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '<li id="fn-1"><p>First paragraph</p>\n<p>Second indented paragraph <a href="#fnref-1" class="footnote-backref">↩</a></p></li>\n' +
         '</ol>\n</section>',
     ],
     [
-      'blank-line-separated tab-indented continuation paragraph in definition',
+      'blank-line-separated tab-indented continuation paragraph wrapped in <p>',
       'See note[^t].\n\n[^t]: First line\n\n\tTab continuation',
       '<p>See note<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
         '<section class="footnotes">\n<hr>\n<ol>\n' +
-        '<li id="fn-1">First line\nTab continuation <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+        '<li id="fn-1"><p>First line</p>\n<p>Tab continuation <a href="#fnref-1" class="footnote-backref">↩</a></p></li>\n' +
+        '</ol>\n</section>',
+    ],
+    [
+      'multi-paragraph footnote referenced twice places both backlinks in final <p>',
+      'One[^1] and two[^1].\n\n[^1]: Para 1\n\n    Para 2',
+      '<p>One<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup> and two<sup id="fnref-1-2"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+        '<section class="footnotes">\n<hr>\n<ol>\n' +
+        '<li id="fn-1"><p>Para 1</p>\n<p>Para 2 <a href="#fnref-1" class="footnote-backref">↩</a> <a href="#fnref-1-2" class="footnote-backref">↩</a></p></li>\n' +
         '</ol>\n</section>',
     ],
     [
@@ -300,5 +325,76 @@ describe('footnotes integration with inline formatting and block plugins', () =>
     ],
   ])('handles %s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
+  });
+
+  describe('inline footnotes ^[text] (Ticket #85)', () => {
+    test.each([
+      [
+        'standalone inline footnote without any block definitions',
+        'Inline footnote^[Text of inline footnote] definition.',
+        '<p>Inline footnote<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup> definition.</p>\n' +
+          '<section class="footnotes">\n<hr>\n<ol>\n' +
+          '<li id="fn-1">Text of inline footnote <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+          '</ol>\n</section>',
+      ],
+      [
+        'inline footnote with bold, inline code, link, and escaped bracket',
+        'Note^[With **bold**, `code`, [link](https://example.com), and \\] bracket].',
+        '<p>Note<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+          '<section class="footnotes">\n<hr>\n<ol>\n' +
+          '<li id="fn-1">With <strong>bold</strong>, <code>code</code>, <a href="https://example.com">link</a>, and ] bracket <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+          '</ol>\n</section>',
+      ],
+      [
+        'inline and named footnotes numbered sequentially together (markdown-it demo pattern)',
+        'Footnote 1[^first], footnote 2[^second], dup[^second], inline^[Text of inline footnote].\n\n[^first]: Footnote **can have markup**\n\n    and multiple paragraphs.\n\n[^second]: Footnote text.',
+        '<p>Footnote 1<sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>, ' +
+          'footnote 2<sup id="fnref-2"><a href="#fn-2" class="footnote-ref">2</a></sup>, ' +
+          'dup<sup id="fnref-2-2"><a href="#fn-2" class="footnote-ref">2</a></sup>, ' +
+          'inline<sup id="fnref-3"><a href="#fn-3" class="footnote-ref">3</a></sup>.</p>\n' +
+          '<section class="footnotes">\n<hr>\n<ol>\n' +
+          '<li id="fn-1"><p>Footnote <strong>can have markup</strong></p>\n<p>and multiple paragraphs. <a href="#fnref-1" class="footnote-backref">↩</a></p></li>\n' +
+          '<li id="fn-2">Footnote text. <a href="#fnref-2" class="footnote-backref">↩</a> <a href="#fnref-2-2" class="footnote-backref">↩</a></li>\n' +
+          '<li id="fn-3">Text of inline footnote <a href="#fnref-3" class="footnote-backref">↩</a></li>\n' +
+          '</ol>\n</section>',
+      ],
+      [
+        'respects backslash escapes and inline code spans',
+        'Escaped \\^[not a fn], ^\\[also not], and `^[in code]`.',
+        '<p>Escaped ^[not a fn], ^[also not], and <code>^[in code]</code>.</p>',
+      ],
+      [
+        'skips ^[text] inside whitelisted HTML tag attributes',
+        '<span title="^[in attr]">Safe</span>',
+        '<p><span title="^[in attr]">Safe</span></p>',
+      ],
+      [
+        'coexists with superscript immediately preceding named footnote (x^2^[^1])',
+        'Formula x^2^[^1].\n\n[^1]: Squared',
+        '<p>Formula x<sup>2</sup><sup id="fnref-1"><a href="#fn-1" class="footnote-ref">1</a></sup>.</p>\n' +
+          '<section class="footnotes">\n<hr>\n<ol>\n' +
+          '<li id="fn-1">Squared <a href="#fnref-1" class="footnote-backref">↩</a></li>\n' +
+          '</ol>\n</section>',
+      ],
+    ])('%s', (_, input, expected) => {
+      expect(md(input).html()).toBe(expected);
+    });
+  });
+
+  describe('security & ReDoS (< 500ms budget)', () => {
+    test('escapes XSS payloads and strips forged sentinels inside inline footnotes', () => {
+      const html = md('Text^[<script>alert(1)</script> and \u001A0\u001A] with `safe`.').html();
+      expect(html).not.toContain('<script>');
+      expect(html).not.toContain('\u001A');
+      expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+      expect(html).toContain('<code>safe</code>');
+    });
+
+    test('completes in < 500ms on 10,000 unclosed ^[ and [^ markers', () => {
+      const payload = '^['.repeat(10_000) + '[^'.repeat(10_000);
+      const start = performance.now();
+      md(payload).html();
+      expect(performance.now() - start).toBeLessThan(500);
+    });
   });
 });

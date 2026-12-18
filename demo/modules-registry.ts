@@ -29,24 +29,35 @@ const EXCLUDED_KEYS = new Set([
   'gfmPreset',
   'commonmarkPreset',
   'commonmarkWithFullEntitiesPreset',
+  'classes',
   'escapeHtml',
   'escapeAttr',
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
+  frontmatter: 'Frontmatter (YAML/TOML)',
   headings: 'Headings',
+  headingIds: 'Heading IDs',
+  toc: 'Table of Contents',
   bold: 'Bold',
   italics: 'Italics',
   emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
+  mark: 'Highlight / Mark',
+  ins: 'Inserted Text',
+  subSup: 'Subscript & Superscript',
   inlineCode: 'Inline Code',
+  math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
   blockquotes: 'Blockquotes',
+  containers: 'Containers (VitePress)',
+  alerts: 'Alerts (Callouts)',
   lists: 'Lists',
   taskLists: 'Task Lists',
+  definitionLists: 'Definition Lists',
   hr: 'Horizontal Rule',
   links: 'Links',
   referenceLinks: 'Reference Links',
@@ -54,20 +65,55 @@ const FRIENDLY_NAMES: Record<string, string> = {
   images: 'Images',
   brs: 'Line Breaks',
   typography: 'Typography',
+  emojis: 'Emojis (Opt-in)',
   indentedCodeBlocks: 'Indented Code',
   tables: 'Tables (GFM)',
   headerlessTables: 'Headerless Tables',
   footnotes: 'Footnotes',
+  abbreviations: 'Abbreviations',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
-  htmlEntities: 'HTML Entities (Opt-in)',
+  htmlEntities: 'HTML Entities (Full)',
+  htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
+  markdownInHtml: 'Markdown in HTML',
+  attrs: 'Attributes & Classes',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  containers:
+    'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
+  alerts:
+    'Opt-in GitHub / Obsidian callout alerts (> [!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION]) with optional custom titles. Requires Blockquotes.',
+  definitionLists:
+    'Opt-in MultiMarkdown / PHP Markdown Extra definition lists (<dl>, <dt>, <dd>) supporting multiple terms, multiple definitions, and continuation lines.',
+  frontmatter:
+    'Strips leading YAML (--- ... --- / ...) and TOML (+++ ... +++) frontmatter blocks with an optional onFrontmatter(raw, format) callback.',
   emphasis:
     'Drop-in CommonMark-compliant replacement for bold + italics with full nesting, Rule of 3, and punctuation flanking.',
+  emojis:
+    'Strictly opt-in GitHub-style :shortcode: emoji converter with a curated 116-shortcode default map and custom/map overrides.',
+  mark:
+    'Opt-in text highlight plugin converting ==highlighted text== into <mark>highlighted text</mark>.',
+  ins:
+    'Opt-in inserted-text plugin converting ++inserted text++ into <ins>inserted text</ins>.',
+  abbreviations:
+    'Opt-in MultiMarkdown / markdown-it abbreviation definitions (*[HTML]: Hyper Text Markup Language) expanded on whole-word matches into <abbr title="...">.',
+  subSup:
+    'Opt-in Pandoc/MultiMarkdown single-delimiter subscript (H~2~O) and superscript (x^2^) syntax.',
+  markdownInHtml:
+    'Opt-in PHP Markdown Extra / MultiMarkdown containers (`<div markdown="1">` and `markdown="span"`) with safe container tag and attribute allowlists.',
   htmlEntities:
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~11 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+  headingIds:
+    'Strictly opt-in GitHub-style unique slug IDs for h1–h6 headings with optional permalink anchor links and custom prefix/slugify.',
+  toc:
+    'Strictly opt-in Table of Contents generator replacing [[toc]] or [TOC] markers with a nested <nav> list of document headings.',
+  htmlEntitiesLite:
+    'Lightweight opt-in decoder (1,022 bytes gzip, 86.9% smaller than htmlEntities) for all numeric entities plus 80 security & publishing named entities; unknown valid-syntax entities pass through for native browser rendering.',
+  attrs:
+    'Opt-in curly-brace attributes ({.class #id key=value}) for inline and block elements with strict XSS blocklisting (also exports class-only classes() wrapper).',
+  math:
+    'Opt-in TeX math delimiter & protection plugin ($...$ inline and $$...$$ display blocks) with currency-safe rules and optional KaTeX/MathJax render hook.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

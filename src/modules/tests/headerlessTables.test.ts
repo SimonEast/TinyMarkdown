@@ -198,6 +198,16 @@ describe('headerlessTables XSS / HTML escaping', () => {
       '| --- | --- |\n| OnlyOne |',
       '<table>\n<tbody>\n<tr>\n<td>OnlyOne</td>\n<td></td>\n</tr>\n</tbody>\n</table>',
     ],
+    [
+      'leaves 4-space indented delimiter row untouched for indentedCodeBlocks',
+      '    | --- | --- |\n    | A | B |',
+      '<p>    | --- | --- |\n    | A | B |</p>',
+    ],
+    [
+      'leaves ordinary pipe-containing paragraph as paragraph',
+      'foo | bar\nbaz | qux',
+      '<p>foo | bar\nbaz | qux</p>',
+    ],
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });

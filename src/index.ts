@@ -4,31 +4,54 @@
  */
 
 export { tinyMarkdown } from './engine';
+export { frontmatter, type FrontmatterOptions } from './modules/frontmatter';
 export { codeBlocks } from './modules/codeBlocks';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
+export { containers, type ContainersOptions } from './modules/containers';
+export { alerts, type AlertsOptions } from './modules/alerts';
 export { tables } from './modules/tables';
 export { headerlessTables } from './modules/headerlessTables';
 export { footnotes } from './modules/footnotes';
+export { abbreviations } from './modules/abbreviations';
 export { headings } from './modules/headings';
+export {
+  headingIds,
+  type HeadingIdsOptions,
+  type HeadingAnchorOptions,
+} from './modules/headingIds';
+export { toc, type TocOptions } from './modules/toc';
 export { hr } from './modules/hr';
 export { lists } from './modules/lists';
 export { taskLists } from './modules/taskLists';
+export { definitionLists } from './modules/definitionLists';
 export { inlineCode } from './modules/inlineCode';
+export { math, type MathOptions } from './modules/math';
 export { htmlWhitelist, type HtmlWhitelistOptions } from './modules/htmlWhitelist';
 export { htmlUnrestricted } from './modules/htmlUnrestricted';
+export { markdownInHtml, type MarkdownInHtmlOptions } from './modules/markdownInHtml';
 export { htmlEntities } from './modules/htmlEntities';
+export { htmlEntitiesLite } from './modules/htmlEntitiesLite';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { emphasis } from './modules/emphasis';
 export { strikethrough } from './modules/strikethrough';
+export { mark } from './modules/mark';
+export { ins } from './modules/ins';
+export { subSup } from './modules/subSup';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
 export { referenceLinks } from './modules/referenceLinks';
 export { autolink, type AutolinkOptions } from './modules/autolink';
 export { images } from './modules/images';
 export { typography } from './modules/typography';
+export { emojis, type EmojisOptions } from './modules/emojis';
+export { attrs, classes, type AttrsOptions } from './modules/attrs';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
+export {
+  completePartialMarkdown,
+  type CompletePartialMarkdownOptions,
+} from './streaming';
 export {
   basicPreset,
   standardPreset,

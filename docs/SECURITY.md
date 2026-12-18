@@ -1,3 +1,40 @@
+# Security Policy
+
+## Supported Versions
+
+Security fixes are released on the latest `1.x` minor/patch version. Earlier pre-1.0 versions are not supported.
+
+| Version | Supported |
+| :--- | :--- |
+| `1.x` (latest) | Yes |
+| `< 1.0` | No |
+
+## Reporting a Vulnerability
+
+**Please do not open a public GitHub issue for security vulnerabilities.**
+
+Instead, report vulnerabilities privately through GitHub Security Advisories:
+https://github.com/SimonEast/TinyMarkdown/security/advisories
+
+To help reproduce and resolve the issue quickly, please include:
+- The minimal Markdown input that triggers the issue.
+- The TinyMarkdown version and enabled preset or module list (plus any custom plugin options).
+- The expected safe HTML output versus the actual HTML output (and browser/environment details if relevant).
+
+### Response & Disclosure Process
+- **Acknowledgement:** Maintainers aim to acknowledge private reports within **3 business days**.
+- **Triage & Fix:** Confirmed vulnerabilities are prioritized for a patch release along with regression tests and an entry in the audit log below.
+- **Coordinated Disclosure:** Please allow time for a fix and npm release before public disclosure. Credit will be given in the advisory and release notes unless you prefer to remain anonymous.
+
+## Security Scope
+
+TinyMarkdown is designed to safely render **untrusted Markdown by default**:
+- Core and all standard modules escape raw HTML, neutralize dangerous URL schemes (`javascript:`, `vbscript:`, `data:`, `file:`, protocol-relative `//`, and backslash-authority variants), and guard against ReDoS and stack-overflow DoS vectors.
+- **`htmlUnrestricted` is explicitly unsafe for untrusted input:** opting into `htmlUnrestricted` bypasses HTML escaping by design and should only be used with trusted content or paired with a downstream HTML sanitizer (such as DOMPurify).
+- Custom `htmlWhitelist` overrides (such as adding `script`/`iframe` tags or unsafe attributes) weaken the default policy at the caller's discretion.
+
+---
+
 # TinyMarkdown Security & Audit Log
 
 Living reference of security invariants, historical vulnerabilities, fixes (with ticket & commit references), and mutation patterns for future security audits. Agents performing code reviews or security audits should read this file and adapt past vectors to probe for novel bypasses.

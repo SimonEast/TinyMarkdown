@@ -103,8 +103,7 @@ function resolveEntity(
 ): string | undefined {
   if (dec !== undefined) return decodeCodePoint(parseInt(dec, 10));
   if (hex !== undefined) return decodeCodePoint(parseInt(hex, 16));
-  if (named !== undefined) return getEntityMap().get(named);
-  return undefined;
+  return getEntityMap().get(named!);
 }
 
 /**

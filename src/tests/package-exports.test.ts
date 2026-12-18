@@ -64,6 +64,10 @@ const REQUIRED_DIST_FILES = [
   'dist/presets.cjs',
   'dist/presets.d.ts',
   'dist/presets.d.cts',
+  'dist/streaming.js',
+  'dist/streaming.cjs',
+  'dist/streaming.d.ts',
+  'dist/streaming.d.cts',
 ];
 
 /** Recursively list relative file paths under a directory. */
@@ -216,6 +220,16 @@ describe('npm package metadata, exports, and declarations', () => {
           default: './dist/presets.cjs',
         },
       },
+      './streaming': {
+        import: {
+          types: './dist/streaming.d.ts',
+          default: './dist/streaming.js',
+        },
+        require: {
+          types: './dist/streaming.d.cts',
+          default: './dist/streaming.cjs',
+        },
+      },
     });
 
     // TypeScript requires "types" to appear first in each conditional export object
@@ -256,17 +270,24 @@ describe('npm package metadata, exports, and declarations', () => {
     'tinyMarkdownCommonmarkWithFullEntities',
   ];
 
+  const ALL_STREAMING_SYMBOLS = [
+    'completePartialMarkdown',
+    'CompletePartialMarkdownOptions',
+  ];
+
   test.each([
     [
       'dist/index.d.ts',
-      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
+      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS, ...ALL_STREAMING_SYMBOLS],
     ],
     [
       'dist/index.d.cts',
-      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS],
+      ['tinyMarkdown', 'PluginInput', 'bold', 'italics', 'links', ...ALL_PRESET_SYMBOLS, ...ALL_STREAMING_SYMBOLS],
     ],
     ['dist/presets.d.ts', ALL_PRESET_SYMBOLS],
     ['dist/presets.d.cts', ALL_PRESET_SYMBOLS],
+    ['dist/streaming.d.ts', ALL_STREAMING_SYMBOLS],
+    ['dist/streaming.d.cts', ALL_STREAMING_SYMBOLS],
   ])('%s is self-contained, rolled up, and declares expected public exports', (relPath, expectedSymbols) => {
     const absPath = resolve(REPO_ROOT, relPath);
     expect(existsSync(absPath)).toBe(true);
@@ -287,6 +308,7 @@ describe('npm package metadata, exports, and declarations', () => {
       'DELIMITER_CELL_REGEX',
       'isEscaped',
       'formatTitleAttr',
+      'isFenceOpen',
     ]) {
       expect(content).not.toContain(internalSymbol);
     }
@@ -298,9 +320,10 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(existsSync(resolve(REPO_ROOT, 'dist/internal'))).toBe(false);
     expect(existsSync(resolve(REPO_ROOT, 'dist/modules'))).toBe(false);
     expect(existsSync(resolve(REPO_ROOT, 'dist/presets'))).toBe(false);
+    expect(existsSync(resolve(REPO_ROOT, 'dist/streaming'))).toBe(false);
   });
 
-  test('dist/index.d.ts preserves polished JSDoc hover documentation', () => {
+  test('dist/index.d.ts and dist/streaming.d.ts preserve polished JSDoc hover documentation', () => {
     const dts = readFileSync(resolve(REPO_ROOT, 'dist/index.d.ts'), 'utf8');
     expect(dts).not.toContain('fullSafe');
     expect(dts).not.toContain('Subpattern breakdown');
@@ -309,11 +332,17 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(dts).toContain('@param options');
     expect(dts).toContain('@param url');
     expect(dts).toContain('@returns');
+
+    const streamingDts = readFileSync(resolve(REPO_ROOT, 'dist/streaming.d.ts'), 'utf8');
+    expect(streamingDts).toContain('Supported syntax:');
+    expect(streamingDts).toContain('Not supported:');
+    expect(streamingDts).toContain('@param markdown');
+    expect(streamingDts).toContain('@returns');
   });
 
   // -------- Consumer TypeScript resolution tests (bundler, node16 ESM, node16 CJS) --------
 
-  test('consumer tsc --noEmit passes under moduleResolution: "bundler" with strict preset types', () => {
+  test('consumer tsc --noEmit passes under moduleResolution: "bundler" with strict preset & streaming types', () => {
     runConsumerTypecheck({
       packageType: 'module',
       compilerOptions: {
@@ -329,6 +358,8 @@ describe('npm package metadata, exports, and declarations', () => {
           autolink,
           htmlWhitelist,
           tinyMarkdownGfmSafe,
+          completePartialMarkdown,
+          type CompletePartialMarkdownOptions,
           type ParserInstance,
           type Plugin,
           type PluginInput,
@@ -337,13 +368,19 @@ describe('npm package metadata, exports, and declarations', () => {
           tinyMarkdownBasic,
           gfmSafePreset,
         } from 'tinymkdown/presets';
+        import {
+          completePartialMarkdown as healStream,
+          type CompletePartialMarkdownOptions as StreamOpts,
+        } from 'tinymkdown/streaming';
 
         const p1: ParserInstance = tinyMarkdown([basicPreset, tables]);
         const p2: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
         const p3: ParserInstance = tinyMarkdown(autolink({ emails: true }), htmlWhitelist());
         const readonlyPresets: readonly Plugin[] = basicPreset;
         const nestedInput: PluginInput = [readonlyPresets, [tables]] as const;
-        const html: string = p1.render('hi') + p2('hi').html() + p3.render('hi') + tinyMarkdownGfmSafe('hi').html() + tinyMarkdownBasic('hi').html();
+        const opts: CompletePartialMarkdownOptions & StreamOpts = { links: true, incompleteHtml: true };
+        const healed: string = completePartialMarkdown('**hi', opts) + healStream('\`code');
+        const html: string = p1.render(healed) + p2('hi').html() + p3.render('hi') + tinyMarkdownGfmSafe('hi').html() + tinyMarkdownBasic('hi').html();
         void nestedInput;
         void html;
 
@@ -355,6 +392,8 @@ describe('npm package metadata, exports, and declarations', () => {
         basicPreset.push(tables);
         // @ts-expect-error subpath preset arrays must be readonly Plugin[]
         gfmSafePreset.push(tables);
+        // @ts-expect-error streaming helper requires string input
+        healStream(12345);
       `,
     });
   });
@@ -373,15 +412,24 @@ describe('npm package metadata, exports, and declarations', () => {
           basicPreset,
           tables,
           tinyMarkdownGfmSafe,
+          completePartialMarkdown,
           type ParserInstance,
         } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
         } from 'tinymkdown/presets';
+        import {
+          completePartialMarkdown as healStream,
+          type CompletePartialMarkdownOptions,
+        } from 'tinymkdown/streaming';
 
         const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
-        const out: string = md.render('hello') + tinyMarkdownGfmSafe('x').html() + tinyMarkdownBasic('y').html();
+        const opts: CompletePartialMarkdownOptions = { emphasis: true };
+        const out: string =
+          md.render(completePartialMarkdown('**hi', opts)) +
+          tinyMarkdownGfmSafe(healStream('\`x')).html() +
+          tinyMarkdownBasic('y').html();
         void out;
 
         // @ts-expect-error strictly typed root preset
@@ -390,6 +438,8 @@ describe('npm package metadata, exports, and declarations', () => {
         tinyMarkdownBasic(12345);
         // @ts-expect-error readonly preset array
         gfmSafePreset.push(tables);
+        // @ts-expect-error strictly typed streaming subpath
+        healStream(12345);
       `,
     });
   });
@@ -405,9 +455,13 @@ describe('npm package metadata, exports, and declarations', () => {
       source: `
         import tmd = require('tinymkdown');
         import presets = require('tinymkdown/presets');
+        import streaming = require('tinymkdown/streaming');
 
         const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
-        const out: string = md.render('hello') + tmd.tinyMarkdownGfmSafe('x').html() + presets.tinyMarkdownBasic('y').html();
+        const out: string =
+          md.render(tmd.completePartialMarkdown('**hi')) +
+          tmd.tinyMarkdownGfmSafe(streaming.completePartialMarkdown('\`x')).html() +
+          presets.tinyMarkdownBasic('y').html();
         void out;
 
         // @ts-expect-error strictly typed CJS root preset
@@ -418,6 +472,8 @@ describe('npm package metadata, exports, and declarations', () => {
         tmd.basicPreset.push(tmd.tables);
         // @ts-expect-error readonly CJS subpath preset array
         presets.gfmSafePreset.push(tmd.tables);
+        // @ts-expect-error strictly typed CJS streaming helper
+        streaming.completePartialMarkdown(12345);
       `,
     });
   });
@@ -438,12 +494,28 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(typeof mod.links).toBe('object');
     expect(typeof mod.escapeHtml).toBe('function');
     expect(typeof mod.isSafeUrl).toBe('function');
+    expect(typeof mod.completePartialMarkdown).toBe('function');
     expect(mod.TABLES_ACTIVE).toBeUndefined();
 
     const md = mod.tinyMarkdown(mod.bold, mod.italics, mod.links);
     expect(md('Hello **world** and *friend* [site](https://example.com)').html()).toBe(
       '<p>Hello <strong>world</strong> and <em>friend</em> <a href="https://example.com">site</a></p>'
     );
+    expect(mod.completePartialMarkdown('Hello **world')).toBe('Hello **world**');
+  });
+
+  test.each([
+    ['ESM streaming (dist/streaming.js)', 'esm-file', './dist/streaming.js'],
+    ['ESM subpath self-reference (tinymkdown/streaming)', 'esm-pkg', 'tinymkdown/streaming'],
+    ['CJS streaming (dist/streaming.cjs)', 'cjs-file', './dist/streaming.cjs'],
+    ['CJS subpath self-reference (tinymkdown/streaming)', 'cjs-pkg', 'tinymkdown/streaming'],
+  ] as const)('%s exports working completePartialMarkdown helper', async (_label, mode, specifier) => {
+    const mod = await loadEntry(mode, specifier);
+
+    expect(typeof mod.completePartialMarkdown).toBe('function');
+    expect(mod.isFenceOpen).toBeUndefined();
+    expect(mod.completePartialMarkdown('Hello **bold*')).toBe('Hello **bold**');
+    expect(mod.completePartialMarkdown('Click [here](javascript:alert(1)')).toBe('Click here');
   });
 
   test.each([

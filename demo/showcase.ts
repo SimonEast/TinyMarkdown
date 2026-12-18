@@ -150,6 +150,10 @@ const MODULE_META: Record<string, ModuleMeta> = {
     presets: ['commonmarkWithFullEntities'],
     summary: 'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities',
   },
+  htmlEntitiesLite: {
+    presets: [],
+    summary: 'Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through',
+  },
 };
 
 /**
