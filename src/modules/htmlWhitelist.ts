@@ -152,7 +152,7 @@ const toLowerSet = (arr: string[]): Set<string> => new Set(arr.map((s) => s.toLo
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, htmlWhitelist } from 'tmarkdown';
+ * import { tinyMarkdown, htmlWhitelist } from 'tinymkdown';
  * const md = tinyMarkdown(htmlWhitelist());
  * md('<kbd title="Control">Ctrl</kbd> <script>alert(1)</script>').html();
  * // '<p><kbd title="Control">Ctrl</kbd> &lt;script&gt;alert(1)&lt;/script&gt;</p>'

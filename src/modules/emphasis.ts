@@ -277,7 +277,7 @@ function parseEmphasis(text: string, context: ParseContext): string {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, emphasis } from 'tmarkdown';
+ * import { tinyMarkdown, emphasis } from 'tinymkdown';
  * const md = tinyMarkdown(emphasis);
  * md('***foo** bar*').html(); // '<p><em><strong>foo</strong> bar</em></p>'
  * ```

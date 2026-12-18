@@ -20,7 +20,7 @@ import { replaceInlineLinks } from '../internal/inlineLinkParser';
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, links } from 'tmarkdown';
+ * import { tinyMarkdown, links } from 'tinymkdown';
  * const md = tinyMarkdown(links);
  * md('[Google](https://google.com)').html();
  * // '<p><a href="https://google.com">Google</a></p>'

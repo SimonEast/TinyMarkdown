@@ -71,7 +71,7 @@ const OPEN_SINGLE_QUOTE_REGEX = /([\s(\[{“—–])'/g;
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, typography } from 'tmarkdown';
+ * import { tinyMarkdown, typography } from 'tinymkdown';
  * const md = tinyMarkdown(typography);
  * md('She said "don\'t wait..." --- really?').html();
  * // '<p>She said “don’t wait…” — really?</p>'

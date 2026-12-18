@@ -1,6 +1,6 @@
 # TinyMarkdown Presets Reference
 
-TinyMarkdown ships **7 tree-shakable presets** from `tmarkdown/presets` (also re-exported from `tmarkdown`). Each preset is available both as:
+TinyMarkdown ships **7 tree-shakable presets** from `tinymkdown/presets` (also re-exported from `tinymkdown`). Each preset is available both as:
 
 - A **plugin array** (e.g. `gfmSafePreset`) that you can spread into `tinyMarkdown(...gfmSafePreset, footnotes)` to customize.
 - A **pre-configured parser instance** (e.g. `tinyMarkdownGfmSafe`) ready to call directly.
@@ -37,7 +37,7 @@ Minimal formatting for chat messages, short comments, and notifications.
 - **HTML policy:** Raw HTML is escaped as plain text.
 
 ```js
-import { tinyMarkdownBasic } from 'tmarkdown/presets';
+import { tinyMarkdownBasic } from 'tinymkdown/presets';
 
 const html = tinyMarkdownBasic('Hello **world**! See [docs](https://example.com).').html();
 ```
@@ -50,7 +50,7 @@ Balanced Markdown for articles, documentation, and general user content without 
 - **HTML policy:** Raw HTML is escaped as plain text.
 
 ```js
-import { tinyMarkdownStandard } from 'tmarkdown/presets';
+import { tinyMarkdownStandard } from 'tinymkdown/presets';
 
 const html = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();
 ```
@@ -63,7 +63,7 @@ Stack Overflow / Q&A / forum style Markdown for technical communities and discus
 - **HTML policy:** `htmlWhitelist()` — allows safe formatting tags (`<kbd>`, `<details>`, `<summary>`, `<sub>`, `<sup>`, `<mark>`, etc.) while escaping unlisted tags and stripping `on*` handlers and unsafe URLs.
 
 ```js
-import { tinyMarkdownQa } from 'tmarkdown/presets';
+import { tinyMarkdownQa } from 'tinymkdown/presets';
 
 const html = tinyMarkdownQa('Press <kbd>Ctrl+C</kbd> --- see https://example.com').html();
 ```
@@ -76,7 +76,7 @@ Built specifically for **GitHub Issues & Pull Requests**, user comments, wikis, 
 - **HTML policy:** `htmlWhitelist()` — safe for untrusted user input.
 
 ```js
-import { tinyMarkdownGfmSafe } from 'tmarkdown/presets';
+import { tinyMarkdownGfmSafe } from 'tinymkdown/presets';
 
 const html = tinyMarkdownGfmSafe([
   '- [x] Fix ***nested emphasis*** in PR #42',
@@ -98,7 +98,7 @@ Full GitHub Flavored Markdown for trusted GitHub READMEs, static sites, and deve
 - **HTML policy:** `htmlUnrestricted` *(trusted input only)*.
 
 ```js
-import { tinyMarkdownGfm } from 'tmarkdown/presets';
+import { tinyMarkdownGfm } from 'tinymkdown/presets';
 
 const html = tinyMarkdownGfm('<div align="center"><h1>My Project</h1></div>').html();
 ```
@@ -111,7 +111,7 @@ Spec-aligned CommonMark 0.31.2 preset without the ~11 KB HTML5 named entity look
 - **HTML policy:** `htmlUnrestricted` *(trusted input only)*.
 
 ```js
-import { tinyMarkdownCommonmark } from 'tmarkdown/presets';
+import { tinyMarkdownCommonmark } from 'tinymkdown/presets';
 
 const html = tinyMarkdownCommonmark('***Nested emphasis*** and <https://example.com>').html();
 ```
@@ -124,7 +124,7 @@ Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML
 - **HTML policy:** `htmlUnrestricted` *(trusted input only)*.
 
 ```js
-import { tinyMarkdownCommonmarkWithFullEntities } from 'tmarkdown/presets';
+import { tinyMarkdownCommonmarkWithFullEntities } from 'tinymkdown/presets';
 
 const html = tinyMarkdownCommonmarkWithFullEntities('&copy; 2026 &mdash; TinyMarkdown').html();
 ```
@@ -164,7 +164,7 @@ const html = tinyMarkdownCommonmarkWithFullEntities('&copy; 2026 &mdash; TinyMar
 Every preset array can be spread into `tinyMarkdown(...)` to add extra opt-in modules (such as MultiMarkdown `footnotes` or `headerlessTables`):
 
 ```js
-import { tinyMarkdown, gfmSafePreset, footnotes, headerlessTables } from 'tmarkdown';
+import { tinyMarkdown, gfmSafePreset, footnotes, headerlessTables } from 'tinymkdown';
 
 const md = tinyMarkdown(...gfmSafePreset, footnotes, headerlessTables);
 const html = md('Shipped in v1[^1].\n\n[^1]: Safe for untrusted user docs.').html();

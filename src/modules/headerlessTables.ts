@@ -23,7 +23,7 @@ import {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, tables, headerlessTables } from 'tmarkdown';
+ * import { tinyMarkdown, tables, headerlessTables } from 'tinymkdown';
  * const md = tinyMarkdown(tables, headerlessTables);
  * md('| --- | --- |\n| Key | Value |').html();
  * ```

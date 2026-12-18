@@ -185,7 +185,7 @@ export const commonmarkWithFullEntitiesPreset: readonly Plugin[] = [
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownBasic } from 'tmarkdown/presets';
+ * import { tinyMarkdownBasic } from 'tinymkdown/presets';
  * const html = tinyMarkdownBasic('# Hello **World**').html();
  * ```
  */
@@ -196,7 +196,7 @@ export const tinyMarkdownBasic: ParserInstance = /*#__PURE__*/ tinyMarkdown(...b
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownStandard } from 'tmarkdown/presets';
+ * import { tinyMarkdownStandard } from 'tinymkdown/presets';
  * const html = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();
  * ```
  */
@@ -209,7 +209,7 @@ export const tinyMarkdownStandard: ParserInstance = /*#__PURE__*/ tinyMarkdown(.
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownQa } from 'tmarkdown/presets';
+ * import { tinyMarkdownQa } from 'tinymkdown/presets';
  * const html = tinyMarkdownQa('Press <kbd>Ctrl+C</kbd> — see https://example.com').html();
  * ```
  */
@@ -223,7 +223,7 @@ export const tinyMarkdownQa: ParserInstance = /*#__PURE__*/ tinyMarkdown(...qaPr
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownGfmSafe } from 'tmarkdown/presets';
+ * import { tinyMarkdownGfmSafe } from 'tinymkdown/presets';
  * const html = tinyMarkdownGfmSafe('- [x] Ship PR #42 with <kbd>Cmd+K</kbd>').html();
  * ```
  */
@@ -238,7 +238,7 @@ export const tinyMarkdownGfmSafe: ParserInstance = /*#__PURE__*/ tinyMarkdown(..
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownGfm } from 'tmarkdown/presets';
+ * import { tinyMarkdownGfm } from 'tinymkdown/presets';
  * const html = tinyMarkdownGfm('<div align="center"><h1>My Repo</h1></div>').html();
  * ```
  */
@@ -253,7 +253,7 @@ export const tinyMarkdownGfm: ParserInstance = /*#__PURE__*/ tinyMarkdown(...gfm
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownCommonmark } from 'tmarkdown/presets';
+ * import { tinyMarkdownCommonmark } from 'tinymkdown/presets';
  * const html = tinyMarkdownCommonmark('***Nested emphasis*** and <https://example.com>').html();
  * ```
  */
@@ -268,7 +268,7 @@ export const tinyMarkdownCommonmark: ParserInstance = /*#__PURE__*/ tinyMarkdown
  *
  * Example:
  * ```javascript
- * import { tinyMarkdownCommonmarkWithFullEntities } from 'tmarkdown/presets';
+ * import { tinyMarkdownCommonmarkWithFullEntities } from 'tinymkdown/presets';
  * const html = tinyMarkdownCommonmarkWithFullEntities('&copy; 2026 &mdash; TinyMarkdown').html();
  * ```
  */

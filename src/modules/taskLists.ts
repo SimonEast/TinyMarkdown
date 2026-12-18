@@ -35,7 +35,7 @@ const TASK_ITEM_REGEX = /^\[([ xX])\](?=\s)/;
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, lists, taskLists } from 'tmarkdown';
+ * import { tinyMarkdown, lists, taskLists } from 'tinymkdown';
  * const md = tinyMarkdown(lists, taskLists);
  * md('- [ ] Todo\n- [x] Done').html();
  * // '<ul>\n<li><input type="checkbox" disabled> Todo</li>\n<li><input type="checkbox" checked disabled> Done</li>\n</ul>'

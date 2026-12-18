@@ -28,7 +28,7 @@ Welcome to **TinyMarkdown** — an ultra-lightweight, modular Markdown parser an
 
 ### Code Example
 \`\`\`javascript
-import { tinyMarkdown, bold, links } from 'tmarkdown';
+import { tinyMarkdown, bold, links } from 'tinymkdown';
 const md = tinyMarkdown(bold, links);
 console.log(md('[Docs](https://example.com)').html());
 \`\`\`

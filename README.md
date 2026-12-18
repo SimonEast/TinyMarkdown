@@ -28,13 +28,13 @@ All examples below work in both JavaScript and TypeScript.
 ### 1. Install
 
 ```bash
-npm install tmarkdown
+npm install tinymkdown
 ```
 
 ### 2. Start fast with a preset
 
 ```js
-import { tinyMarkdownBasic, tinyMarkdownGfmSafe } from 'tmarkdown/presets';
+import { tinyMarkdownBasic, tinyMarkdownGfmSafe } from 'tinymkdown/presets';
 
 // Minimal chat/comment preset (~2.6 KB gzipped)
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
@@ -43,7 +43,7 @@ const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.c
 const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with <kbd>Cmd+K</kbd>').html();
 ```
 
-TinyMarkdown ships 7 tree-shakable presets from `tmarkdown/presets`:
+TinyMarkdown ships 7 tree-shakable presets from `tinymkdown/presets`:
 
 - **`basicPreset` / `tinyMarkdownBasic`** — Chat, comments, notifications *(raw HTML escaped)*
 - **`standardPreset` / `tinyMarkdownStandard`** — Articles, blogs, docs *(raw HTML escaped)*
@@ -60,19 +60,19 @@ See **[`docs/PRESETS.md`](docs/PRESETS.md)** for the full module matrix, tree-sh
 With no plugins, `tinyMarkdown()` only outputs paragraph (`<p>`) tags. Import only the plugins your UI needs (headings, bold/italics, links, lists, tables, etc.) so your bundler drops the rest:
 
 ```js
-import { tinyMarkdown, bold, italics, links, inlineCode } from 'tmarkdown';
+import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymkdown';
 
 // Pass in only the modules you want to use
 const md = tinyMarkdown(bold, italics, links, inlineCode);
 
 // Render Markdown to HTML
-const html = md('Check **this** out: `npm i tmarkdown`').html();
+const html = md('Check **this** out: `npm i tinymkdown`').html();
 ```
 
 Result:
 
 ```html
-<p>Check <strong>this</strong> out: <code>npm i tmarkdown</code></p>
+<p>Check <strong>this</strong> out: <code>npm i tinymkdown</code></p>
 ```
 
 ### Add tables, footnotes, autolinks, and safe HTML
@@ -91,7 +91,7 @@ import {
   footnotes,
   autolink,
   htmlWhitelist,
-} from 'tmarkdown';
+} from 'tinymkdown';
 
 // Build your custom markdown function with the standard preset plus any extra modules you want
 const md = tinyMarkdown(
@@ -166,7 +166,7 @@ import {
   autolink,
   // WARNING: use `htmlUnrestricted` only when you trust the input — allows raw HTML tags
   htmlUnrestricted, 
-} from 'tmarkdown';
+} from 'tinymkdown';
 
 const md = tinyMarkdown(
   headings,

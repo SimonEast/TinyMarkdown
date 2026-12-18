@@ -70,7 +70,7 @@ function measureIndent(str: string, startCol = 0): number {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, lists } from 'tmarkdown';
+ * import { tinyMarkdown, lists } from 'tinymkdown';
  * const md = tinyMarkdown(lists);
  * md('- Item 1\n- Item 2').html();
  * // '<ul>\n<li>Item 1</li>\n<li>Item 2</li>\n</ul>'

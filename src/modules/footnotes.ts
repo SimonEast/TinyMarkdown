@@ -55,7 +55,7 @@ function getFootnoteState(context?: ParseContext): FootnoteState {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, footnotes } from 'tmarkdown';
+ * import { tinyMarkdown, footnotes } from 'tinymkdown';
  * const md = tinyMarkdown(footnotes);
  * md('Here is a note[^1].\n\n[^1]: Note content').html();
  * ```

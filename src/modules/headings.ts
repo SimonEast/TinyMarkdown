@@ -185,7 +185,7 @@ function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, headings } from 'tmarkdown';
+ * import { tinyMarkdown, headings } from 'tinymkdown';
  * const md = tinyMarkdown(headings);
  * md('# Hello World').html(); // '<h1>Hello World</h1>'
  * md('Title\n=====').html(); // '<h1>Title</h1>'

@@ -398,7 +398,7 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, htmlUnrestricted } from 'tmarkdown';
+ * import { tinyMarkdown, htmlUnrestricted } from 'tinymkdown';
  * const md = tinyMarkdown(htmlUnrestricted);
  * md('<div class="box">\n  <script>alert(1)</script>\n</div>').html();
  * ```

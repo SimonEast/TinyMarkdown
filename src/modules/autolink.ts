@@ -93,7 +93,7 @@ function trimTrailing(raw: string): [string, string] {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, autolink } from 'tmarkdown';
+ * import { tinyMarkdown, autolink } from 'tinymkdown';
  * const md = tinyMarkdown(autolink({ emails: true, bareDomains: true }));
  * md('Visit https://example.com or email hi@example.com').html();
  * ```
