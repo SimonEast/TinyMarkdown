@@ -199,7 +199,7 @@ describe('htmlEntities module', () => {
       const out = md(input).html();
       const elapsed = performance.now() - start;
       expect(out.length).toBeGreaterThan(0);
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 

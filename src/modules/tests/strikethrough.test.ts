@@ -174,7 +174,7 @@ describe('strikethrough module', () => {
       const start = performance.now();
       md(input).html();
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(50);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 });

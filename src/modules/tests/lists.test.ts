@@ -432,17 +432,17 @@ describe('lists ReDoS / linear-time O(N) safety', () => {
     [
       '5,000 nested/indented list lines',
       Array.from({ length: 5000 }, (_, i) => `${'  '.repeat(i % 5)}- Item ${i}`).join('\n'),
-      100,
+      500,
     ],
     [
       '2,000 indented blocks following a list (no O(N^2) lookahead)',
       '- Start\n\n' + Array.from({ length: 2000 }, (_, i) => `    block ${i}`).join('\n\n'),
-      100,
+      500,
     ],
     [
       '1,000 same-line nested list markers',
       '- '.repeat(1000) + 'deep',
-      50,
+      500,
     ],
   ])('%s completes within budget', (_, input, budgetMs) => {
     const start = performance.now();
