@@ -329,9 +329,13 @@ describe('completePartialMarkdown()', () => {
       ['$ followed by space stays untouched (currency/prose)', 'Price $ 50', 'Price $ 50'],
       ['escaped \\$ stays untouched', 'Cost \\$50 and **bold', 'Cost \\$50 and **bold**'],
       ['inline code protects $ from math healing', 'Run `$HOME` now', 'Run `$HOME` now'],
-      ['completed single-line display math followed by bold', '$E = mc^2$\nNow **bold', '$E = mc^2$\nNow **bold**'],
-      ['inline $ run is skipped without opening single-dollar math', 'Price $ and **bold', 'Price $ and **bold**'],
-      ['escaped \$ inside closed inline math', 'Formula $a + \\$5$ and **bold', 'Formula $a + \\$5$ and **bold**'],
+      ['completed single-line display math followed by bold', '$$E = mc^2$$\nNow **bold', '$$E = mc^2$$\nNow **bold**'],
+      ['inline $$ run is skipped without opening single-dollar math', 'Price $$ and **bold', 'Price $$ and **bold**'],
+      ['escaped \\$ inside closed inline math', 'Formula $a + \\$5$ and **bold', 'Formula $a + \\$5$ and **bold**'],
+      ['adjacent code span and closed math span protect * from emphasis', '`a`$b *c$', '`a`$b *c$'],
+      ['adjacent code span and closed math span protect < from HTML strip', '`a`$x <y$', '`a`$x <y$'],
+      ['adjacent code span and unclosed math span protect <scr from HTML strip', '`a`$x <scr', '`a`$x <scr$'],
+      ['closed multi-line inline code span protects inner $$ line', '`foo\n$$\nbar`', '`foo\n$$\nbar`'],
     ])('handles %s', (_label, input, expected) => {
       expect(completePartialMarkdown(input, { math: true })).toBe(expected);
     });

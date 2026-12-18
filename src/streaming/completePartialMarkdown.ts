@@ -266,15 +266,30 @@ function scanAndHealMath(
       offset += line.length + 1;
     }
 
+    let codeIdx = 0;
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li];
       const lineStart = lineStarts[li];
       const lineEnd = lineStart + line.length;
 
+      // Skip `$$` lines whose start falls inside a protected inline code span
+      while (codeIdx < codeSpans.length && codeSpans[codeIdx][1] <= lineStart) codeIdx++;
+      if (codeIdx < codeSpans.length && lineStart >= codeSpans[codeIdx][0]) {
+        continue;
+      }
+
       // Multi-line `$$` fence line
       if (DISPLAY_MATH_FENCE_REGEX.test(line)) {
         let closeLi = -1;
+        let closeCodeIdx = codeIdx;
         for (let j = li + 1; j < lines.length; j++) {
+          const jStart = lineStarts[j];
+          while (closeCodeIdx < codeSpans.length && codeSpans[closeCodeIdx][1] <= jStart) {
+            closeCodeIdx++;
+          }
+          if (closeCodeIdx < codeSpans.length && jStart >= codeSpans[closeCodeIdx][0]) {
+            continue;
+          }
           if (DISPLAY_MATH_FENCE_REGEX.test(lines[j])) {
             closeLi = j;
             break;
@@ -676,9 +691,9 @@ function stripIncompleteTrailingToken(tail: string, protectedSpans: Span[]): str
 }
 
 /**
- * Merges two sorted span lists into a single sorted non-overlapping list of
- * ranges to skip during emphasis/strikethrough/mark scanning.
- * Input spans never partially overlap (one is either disjoint or fully nested).
+ * Merges two sorted half-open span lists into a single sorted non-overlapping list of
+ * ranges to skip during emphasis/strikethrough/mark/HTML scanning.
+ * Coalesces adjacent (`curr[0] === prev[1]`) and overlapping spans without mutating inputs.
  */
 function mergeSkipSpans(a: Span[], b: Span[]): Span[] {
   if (b.length === 0) return a;
@@ -688,7 +703,9 @@ function mergeSkipSpans(a: Span[], b: Span[]): Span[] {
   for (let i = 1; i < combined.length; i++) {
     const prev = merged[merged.length - 1];
     const curr = combined[i];
-    if (curr[0] > prev[1]) {
+    if (curr[0] <= prev[1]) {
+      if (curr[1] > prev[1]) merged[merged.length - 1] = [prev[0], curr[1]];
+    } else {
       merged.push(curr);
     }
   }
