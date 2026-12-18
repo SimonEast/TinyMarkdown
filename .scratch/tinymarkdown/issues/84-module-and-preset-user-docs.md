@@ -1,7 +1,7 @@
 # 84 — Comprehensive User Docs: All Modules, Linked Presets & LLM Streaming Mention (`v1.1`)
 
 - **Type:** docs
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -17,16 +17,16 @@
 5. Verify all module names, options, and sizes match live `src/index.ts`, `src/presets/index.ts`, `src/streaming/index.ts`, and `demo/build-stats.json` via `/verify-simon`.
 
 ## Acceptance Criteria
-- [ ] `docs/MODULES.md` documents every exported module in `v1.1` with concrete Markdown input + HTML output examples and options.
-- [ ] `docs/PRESETS.md` links every preset's included modules directly to their anchor in `docs/MODULES.md`.
-- [ ] `README.md` and `index.html` both include a brief mention of cleaning up partial/streaming Markdown for LLM output (`tinymkdown/streaming`), and `README.md` links cleanly to `docs/MODULES.md` and `docs/PRESETS.md`.
-- [ ] `npm run build:site` and `demo/tests/ui.test.ts` pass cleanly.
+- [x] `docs/MODULES.md` documents every exported module in `v1.1` with concrete Markdown input + HTML output examples and options.
+- [x] `docs/PRESETS.md` links every preset's included modules directly to their anchor in `docs/MODULES.md`.
+- [x] `README.md` and `index.html` both include a brief mention of cleaning up partial/streaming Markdown for LLM output (`tinymkdown/streaming`), and `README.md` links cleanly to `docs/MODULES.md` and `docs/PRESETS.md`.
+- [x] `npm run build:site` and `demo/tests/ui.test.ts` pass cleanly.
 
 ## Completion checklist (do not skip)
-- [ ] `docs/MODULES.md` created and verified against live source
-- [ ] `docs/PRESETS.md`, `README.md`, and `index.html` updated
-- [ ] `/verify-simon` fresh subagent returns `PASS`
-- [ ] Committed and pushed
+- [x] `docs/MODULES.md` created and verified against live source
+- [x] `docs/PRESETS.md`, `README.md`, and `index.html` updated
+- [x] `/verify-simon` fresh subagent returns `PASS`
+- [x] Merged to `v1.1`
 
 ## Changes made [2026-12-18]
 - Created `docs/MODULES.md` documenting all 39 exported `src/modules/*.ts` plugins (including `ins`, `abbreviations`, `mark`, `math`, `attrs`/`classes`, `alerts`, `containers`, `definitionLists`, `emojis`, `frontmatter`, `headingIds`, `htmlEntitiesLite`, `markdownInHtml`, `subSup`, `toc`) plus `completePartialMarkdown` from `tinymkdown/streaming`, grouped into Block, Inline, HTML & Entities, Extensions, and Streaming sections with predictable lowercase GitHub anchor IDs, import snippets (`tinymkdown` / `tinymkdown/streaming`), Markdown input and rendered HTML examples, full options tables for every factory, preset memberships, and human-readable bundle sizes (`bytes` up to `1,536 bytes`, `KB` above `1.5 KB`).
@@ -43,8 +43,8 @@
 5. Run `npm run typecheck`, `npx vitest run --no-color`, `npm run build:site`, and `npm run size:check` and confirm all checks pass.
 
 ## Verification brake
-- Pending independent `/verify-simon` pass: `invoke_subagent` is unavailable in this environment, so verification is handed back to the parent Overseer per the Verification Handoff Rule.
+- [x] Pass 1 (`c_6c79f2aa5ba4c687`): **PASS** — fresh `/verify-simon` verified all 39 modules + `completePartialMarkdown`, 146/146 `./MODULES.md#<anchor>` links (0 broken), `tinymkdown` naming, human-readable size formatting, LLM streaming mentions, `typecheck`, `3,528/3,528` tests, `build:site`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
-- Add a lightweight CI/test script (e.g., in `scripts/tests/`) that automatically validates all relative `#anchor` links between `docs/PRESETS.md`, `README.md`, and `docs/MODULES.md` and checks that every file in `src/modules/*.ts` has a corresponding `###` section in `docs/MODULES.md` so future module additions never drift out of sync.
-- Run `npm run size` once parallel v1.1 tickets finish merging so `demo/build-stats.json` includes `ins` and `abbreviations` (left untouched here to avoid merge conflicts with parallel tickets).
+- Add a lightweight CI/test script (e.g., in `scripts/tests/`) that automatically validates all relative `#anchor` links between `docs/PRESETS.md`, `README.md`, and `docs/MODULES.md` and checks that every file in `src/modules/*.ts` has a corresponding `###` section in `docs/MODULES.md`.
+- In `docs/MODULES.md` under `### ins`, add `strikethrough` to the import snippet so the paired `~~old~~` example is directly copy-pasteable.

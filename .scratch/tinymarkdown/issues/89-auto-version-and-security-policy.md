@@ -1,7 +1,7 @@
 # 89 — Auto-Update Website Version from `package.json` & Add GitHub Security Policy Header (`main` + `v1.1`)
 
 - **Type:** chore
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1 (also backport to `main`)
 - **Review:** auto
 
@@ -16,7 +16,7 @@
    - Add a headless browser check in `demo/tests/ui.test.ts` verifying the rendered version pill matches `v${pkg.version}` from `package.json`.
    - Also deduplicate the pre-existing duplicate `htmlEntities` key in `demo/modules-registry.ts` (`FRIENDLY_NAMES`).
 2. **GitHub Security Policy header in `docs/SECURITY.md`:**
-   - Add a clear, concise GitHub Security Policy section at the top of `docs/SECURITY.md` (which GitHub natively detects as the repo's Security Policy tab):
+   - Add a clear, concise GitHub Security Policy header at the top of `docs/SECURITY.md` (which GitHub natively detects as the repo's Security Policy tab):
      - **Supported Versions** table (latest `1.x` minor/patch supported; `< 1.0` unsupported).
      - **Reporting a Vulnerability**: direct reporters to submit privately via GitHub Security Advisories (`https://github.com/SimonEast/TinyMarkdown/security/advisories`) rather than opening public issues; outline helpful report details (repro Markdown input, enabled modules/preset, expected vs. actual HTML) and expected response/coordinated disclosure process.
      - **Security Scope**: concise summary of default XSS-safe model (`htmlUnrestricted` opt-in caveat).
@@ -24,10 +24,10 @@
 3. **Apply to both `v1.1` and `main`** so the live `v1.0.1` GitHub Pages site updates to `v1.0.1` immediately and GitHub's default-branch Security tab reflects the new policy.
 
 ## Acceptance Criteria
-- [ ] `index.html` version pills automatically display `v${pkg.version}` during both `vite` dev (`npm run test:ui`) and `npm run build:site` (verified in built `dist-site/index.html` or equivalent output).
-- [ ] `demo/tests/ui.test.ts` asserts rendered version pill equals `v${pkg.version}` from `package.json`.
-- [ ] `docs/SECURITY.md` starts with a clear GitHub Security Policy section pointing private reports to `https://github.com/SimonEast/TinyMarkdown/security/advisories`.
-- [ ] `npm run typecheck`, `npx vitest run --no-color`, `npm run build:site`, and `npm run size:check` pass.
+- [x] `index.html` version pills automatically display `v${pkg.version}` during both `vite` dev (`npm run test:ui`) and `npm run build:site` (verified in built `dist-site/index.html` or equivalent output).
+- [x] `demo/tests/ui.test.ts` asserts rendered version pill equals `v${pkg.version}` from `package.json`.
+- [x] `docs/SECURITY.md` starts with a clear GitHub Security Policy section pointing private reports to `https://github.com/SimonEast/TinyMarkdown/security/advisories`.
+- [x] `npm run typecheck`, `npx vitest run --no-color`, `npm run build:site`, and `npm run size:check` pass.
 
 ## Changes made [2026-12-18]
 - Created shared Vite `transformIndexHtml` helper `scripts/vite-pkg-version.ts` (`pkgVersionPlugin()`) that reads `package.json`'s `version` and replaces `%PKG_VERSION%` tokens with `v${pkg.version}`.
@@ -45,12 +45,13 @@
 5. Review `docs/SECURITY.md` from top to bottom: confirm the GitHub Security Policy header appears first with the private advisories link (`https://github.com/SimonEast/TinyMarkdown/security/advisories`), and that `## Core Security Invariants`, `## Historical Findings & Fixes`, `## Mutation Ideas for Future Security Audits`, and `## Regression Test Suite` remain intact below.
 
 ## Verification brake
-- [ ] Fresh `/verify-simon` subagent returns `PASS`
+- [x] Pass 1 (`c_d15378ece72a112b`): **PASS** — fresh `/verify-simon` verified `scripts/vite-pkg-version.ts`, both Vite configs, `index.html` minimal diff, `dist-site/index.html` output (`v1.0.0` × 2, zero `%PKG_VERSION%`), headless Chrome test, `demo/modules-registry.ts` dedup, `docs/SECURITY.md` policy header + preserved audit log, `typecheck`, `3,529/3,529` tests, `build:site`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
+- Guard `typeof pkg.version === 'string' && pkg.version.trim()` in `pkgVersionPlugin()` to fail fast on a malformed `package.json`.
 - Consider adding a lightweight unit test for `pkgVersionPlugin` (e.g., passing a temp `package.json` path) if more build-time HTML tokens are added later.
 
 ## Completion checklist (do not skip)
-- [ ] Implementation complete and tested
-- [ ] `/verify-simon` PASS recorded
-- [ ] Merged to `v1.1` (and backported cleanly to `main`)
+- [x] Implementation complete and tested
+- [x] `/verify-simon` PASS recorded
+- [x] Merged to `v1.1` (and backported when `v1.1` merges into `main`)

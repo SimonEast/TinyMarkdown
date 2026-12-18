@@ -1,7 +1,7 @@
 # 83 — Expand Default Web Demo Examples (`v1.1`)
 
 - **Type:** feat
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -32,13 +32,14 @@
 5. Check mobile viewport (`390x844`) and DevTools Console for zero horizontal overflow and zero errors.
 
 ## Verification brake
-- Pending fresh-context `/verify-simon` subagent run (handed back to parent Overseer; subagent spawning unavailable in this environment).
+- [x] Pass 1 (`c_80ba0825288642fe`): **PASS** — fresh `/verify-simon` verified strict scope, XSS-safe `DEFAULT_DEMO_MODULE_IDS` (`htmlUnrestricted` off), `typecheck`, `3,529/3,529` tests (13/13 headless Chromium UI tests), `build:site`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
-- `demo/modules-registry.ts`: `FRIENDLY_NAMES` has a duplicate `htmlEntities` key (lines 76 and 79); deduplicate in a small cleanup pass.
-- `demo/styles.css`: Add dedicated visual styles for `.markdown-alert`, `.custom-block`, `.math-display`, `mark`, `ins`, `abbr`, and `dl`/`dt`/`dd` inside `.rendered-content` so `v1.1` callouts and blocks have richer visual polish in the live preview.
+- `demo/app.ts:33`: `![TinyMarkdown badge](#tinymarkdown-badge "TinyMarkdown")` shows a broken-image icon because `#tinymarkdown-badge` resolves to the HTML page itself; swap to a tiny bundled static SVG asset later.
+- `demo/styles.css`: Add dedicated visual styles for `.markdown-alert`, `.custom-block`, `.math-display`, `mark`, `ins`, `abbr`, and `dl`/`dt`/`dd` inside `.rendered-content`.
+- `demo/tests/ui.test.ts:150`: Consider adding assertions that `$10 to $20` stays literal and `htmlUnrestricted` is unchecked on initial load.
 
 ## Completion checklist (do not skip)
 - [x] Demo examples expanded
-- [ ] `/verify-simon` fresh subagent returns `PASS`
-- [ ] Committed and pushed
+- [x] `/verify-simon` fresh subagent returns `PASS`
+- [x] Merged to `v1.1`

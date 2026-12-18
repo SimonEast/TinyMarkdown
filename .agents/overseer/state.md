@@ -5,25 +5,28 @@
 - **Last updated**: 2026-12-18
 
 ## Current Strategic Focus
-- **`main` (`v1.0.1` at `486caaa`, tag `v1.0.1`)**: `tinymkdown@1.0.0` live on npm; `v1.0.1` README/docs patch pushed and ready for Simon's local `npm publish --access public`.
-- **`v1.1`**: All 3 exploratory audits completed (`#1` `markdown-it` demo parity, `#2` streaming trailing-character glitches, `#5` V8 branch coverage); `#3` (Ticket `#83` web demo examples) and `#4` (Ticket `#84` comprehensive module & preset user docs) queued and ready to execute.
+- **`main` (`v1.0.1` at `486caaa`, tag `v1.0.1`)**: `tinymkdown@1.0.0` live on npm; `v1.0.1` README/docs patch ready for local publish. Once Wave 2 + Ticket `#89` complete, Simon wants to merge `v1.1` into `main` and keep live dev on `main` going forward.
+- **`v1.1` Wave 1 (`#85`–`#88`)**: All 4 verified (`PASS`) and merged onto `v1.1` (`52/52` test files, `3,528/3,528` tests, Core `912 bytes` gzipped).
+- **`v1.1` Wave 2 (`#83`, `#84`, `#89`)**: In flight in parallel worktrees.
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Audit + Fix]` `[/]` `markdown-it` demo audit complete (27/40 PASS, 6 PARTIAL, 7 MISSING — 3 real bugs in `frontmatter`, `footnotes`, `definitionLists` + small opt-in parity gaps) → `.scratch/tinymarkdown/research/markdown-it-demo-audit.md`; ready to create & execute fix tickets
-- `#2 [Research/Q]` `[x]` Streaming trailing-character glitches audit complete (found 2 real bugs + recommends `completePartialMarkdown(md, { stripTrailing: true })` at `~180–280 bytes` gzip instead of a `block` plugin) → `.scratch/tinymarkdown/research/streaming-trailing-glitches.md`
-- `#3 [Task]` `[ ]` Expand default web demo examples (`demo/app.ts`) → Ticket `#83`
-- `#4 [Task]` `[ ]` Write comprehensive user docs (`docs/MODULES.md` + linked `docs/PRESETS.md`) → Ticket `#84`
-- `#5 [Audit/Q]` `[x]` V8 branch coverage audit complete (`94.81%` branch coverage, `133` uncovered branches: `82` missing tests, `33` defensive guards, `11` V8/TS artifacts, `7` prunable dead branches) → `.scratch/tinymarkdown/research/coverage-branches-audit.md`
-
-## Pending CEO Decisions / `ready-for-review`
-- Approve which `v1.1` implementation batch to launch next:
-  1. Fix the 3 real `markdown-it` demo bugs (`frontmatter`, `footnotes`, `definitionLists`) + opt-in parity additions (`ins`, `abbreviations`, `typography` symbols, `:yum:`, inline footnotes, `~` deflists)
-  2. Implement `stripTrailing` + 2 bug fixes in `completePartialMarkdown`
-  3. Execute Ticket `#83` (richer web demo examples) + Ticket `#84` (comprehensive `docs/MODULES.md` + linked `docs/PRESETS.md`)
-  4. Add the P0/P1 missing coverage tests + prune 7 dead branches
+- `#1 [Audit + Fix]` `[x]` `markdown-it` demo parity audit + fixes (`#85` & `#86` verified `PASS` and merged to `v1.1`)
+- `#2 [Research + Fix]` `[x]` Streaming trailing-character glitches audit + `stripTrailing`/`mark`/`math` fixes (`#87` verified `PASS` and merged to `v1.1`)
+- `#3 [Task]` `[/]` Expand default web demo examples (`demo/app.ts`) → Ticket `#83` (`c_14f776866083f0c8`)
+- `#4 [Task]` `[/]` Write comprehensive user docs (`docs/MODULES.md` + linked `docs/PRESETS.md` + LLM partial-Markdown cleanup mention in `README.md` & `index.html`) → Ticket `#84` (`c_ad8eae24be495e4a`)
+- `#5 [Audit + Fix]` `[x]` V8 branch coverage audit + P0/P1 tests & 4 dead-branch prunes (`#88` verified `PASS` and merged to `v1.1`)
+- `#6 [Task]` `[/]` Auto-update website version from `package.json` + add GitHub Security Policy header to `docs/SECURITY.md` (with private reporting via `https://github.com/SimonEast/TinyMarkdown/security/advisories`) + dedup `htmlEntities` key → Ticket `#89` (`c_dfe48665d8f6b7b5` done, `/verify-simon` `c_d15378ece72a112b` active)
+- `#7 [Audit + Fix]` `[ ]` **Post-Wave-2 Defensive Security & Hardening Audit**:
+  - Cross-module XSS breakout analysis (including new `v1.1` modules & risky module combinations) + mitigations
+  - LLM Markdown syntax slip-up analysis (misnested code blocks, quotes, indents) — vulnerability check & mitigations
+  - Major/critical CVEs in other Markdown libraries — verify TinyMarkdown protection + unit test coverage
+  - Optional HTML output hardening features (e.g. optional `rel="nofollow"`, etc.)
+- `#8 [Q]` `[ ]` Audit all open tickets (`list-issues`) to flag any needing CEO clarification before actioning
+- `#9 [Q/Task]` `[ ]` `v1.1` release readiness gap check
+- `#10 [Task]` `[ ]` Merge `v1.1` into `main` (keeping live dev on `main` going forward) + push
 
 ## Deferred Cleanup Queue
-- Delete merged remote branch `agent/t53-red-team-fixes` (`git push origin --delete agent/t53-red-team-fixes`), merged local branches (`agent/t53-red-team-fixes`, `agent/bundle-optimization`, `agent/docs-mobile-header`, plus the 13 `agent/v1.1-*` branches), and prune old worktrees in one future batch cleanup.
+- Delete merged remote branch `agent/t53-red-team-fixes` (`git push origin --delete agent/t53-red-team-fixes`), merged local `agent/*` branches, and prune old worktrees in one future batch cleanup.
 
 ## Rolling Handoff Note
-- All 3 `v1.1` audits (`markdown-it-demo-audit.md`, `streaming-trailing-glitches.md`, `coverage-branches-audit.md`) and Tickets `#83`/`#84` are committed and pushed on `v1.1`. Ready to execute the approved implementation wave in parallel worktrees.
+- Wave 1 (`#85`–`#88`) is merged and green on `v1.1`. Wave 2 (`#83`, `#84`, `#89`) is finishing in parallel. Right after Wave 2 merges to `v1.1`, run `#7` (defensive security audit + CVE/LLM slip-up/optional hardening check), `#8` (open tickets needing clarification), `#9` (`v1.1` release readiness gap check), and `#10` (merge `v1.1` into `main`).
