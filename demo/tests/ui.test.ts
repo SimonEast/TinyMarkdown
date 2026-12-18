@@ -147,6 +147,62 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(await isDropdownClassOpen()).toBe(false);
   });
 
+  test('default demo showcases v1.0 + v1.1 features accurately on initial load', async () => {
+    const renderedHtml = await page.$eval('#view-rendered', (el) => el.innerHTML);
+
+    // Headings, headingIds, and Table of Contents
+    expect(renderedHtml).toContain('<h1');
+    expect(renderedHtml).toContain('<nav');
+
+    // Typography symbols: (c), (r), (tm), +-, ...
+    expect(renderedHtml).toContain('©');
+    expect(renderedHtml).toContain('®');
+    expect(renderedHtml).toContain('™');
+    expect(renderedHtml).toContain('±');
+    expect(renderedHtml).toContain('…');
+    expect(renderedHtml).toContain('–');
+    expect(renderedHtml).toContain('—');
+
+    // Inline formatting: emphasis, bold, strikethrough, ins, mark, sub/sup
+    expect(renderedHtml).toContain('<strong>');
+    expect(renderedHtml).toContain('<em>');
+    expect(renderedHtml).toContain('<del>');
+    expect(renderedHtml).toContain('<ins>');
+    expect(renderedHtml).toContain('<mark>');
+    expect(renderedHtml).toContain('<sub>2</sub>');
+    expect(renderedHtml).toContain('<sup>2</sup>');
+
+    // Emojis (including :yum:)
+    expect(renderedHtml).toContain('😋');
+
+    // Links, autolinks, and images
+    expect(renderedHtml).toContain('<a href="https://github.com/SimonEast/TinyMarkdown"');
+    expect(renderedHtml).toContain('<img ');
+
+    // Tables, task lists, fenced code blocks, and blockquotes
+    expect(renderedHtml).toContain('<table');
+    expect(renderedHtml).toContain('type="checkbox"');
+    expect(renderedHtml).toContain('<pre><code');
+    expect(renderedHtml).toContain('<blockquote>');
+
+    // v1.1 block & inline extensions: alerts, containers, definition lists, footnotes, abbr, math, attrs
+    expect(renderedHtml).toContain('markdown-alert');
+    expect(renderedHtml).toContain('custom-block');
+    expect(renderedHtml).toContain('<dl>');
+    expect(renderedHtml).toContain('<dt>');
+    expect(renderedHtml).toContain('<dd>');
+    expect(renderedHtml).toContain('class="footnotes"');
+    expect(renderedHtml).toContain('id="fn-2"');
+    expect(renderedHtml).toContain('<abbr title="Hyper Text Markup Language">HTML</abbr>');
+    expect(renderedHtml).toContain('math-inline');
+    expect(renderedHtml).toContain('math-display');
+    expect(renderedHtml).toContain('demo-section');
+
+    // Zero browser errors on initial load with default sample
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+
   test('renders a UI module card for every module file in src/modules', async () => {
     const expectedModuleIds = getExpectedModuleIds();
     const renderedModuleIds = await page.$$eval(
