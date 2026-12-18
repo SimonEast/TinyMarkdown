@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { pkgVersionPlugin } from './scripts/vite-pkg-version.ts';
 
 /**
  * Static site build configuration for the TinyMarkdown GitHub Pages showcase
@@ -15,4 +16,5 @@ export default defineConfig({
     emptyOutDir: true,
     sourcemap: false,
   },
+  plugins: [pkgVersionPlugin()],
 });

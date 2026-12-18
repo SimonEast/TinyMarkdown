@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite';
 import { resolve } from 'node:path';
 import { generateBundledDeclarations } from './scripts/bundle-dts.ts';
+import { pkgVersionPlugin } from './scripts/vite-pkg-version.ts';
 
 const entries = {
   index: resolve(import.meta.dirname, 'src/index.ts'),
@@ -42,5 +43,5 @@ export default defineConfig({
     },
     sourcemap: true,
   },
-  plugins: [bundleDtsPlugin()],
+  plugins: [bundleDtsPlugin(), pkgVersionPlugin()],
 });

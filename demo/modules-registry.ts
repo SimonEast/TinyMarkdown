@@ -76,7 +76,6 @@ const FRIENDLY_NAMES: Record<string, string> = {
   htmlEntities: 'HTML Entities (Full)',
   htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
   markdownInHtml: 'Markdown in HTML',
-  htmlEntities: 'HTML Entities (Opt-in)',
   attrs: 'Attributes & Classes',
 };
 
