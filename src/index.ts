@@ -13,6 +13,7 @@ export { alerts, type AlertsOptions } from './modules/alerts';
 export { tables } from './modules/tables';
 export { headerlessTables } from './modules/headerlessTables';
 export { footnotes } from './modules/footnotes';
+export { abbreviations } from './modules/abbreviations';
 export { headings } from './modules/headings';
 export {
   headingIds,
@@ -36,6 +37,7 @@ export { italics } from './modules/italics';
 export { emphasis } from './modules/emphasis';
 export { strikethrough } from './modules/strikethrough';
 export { mark } from './modules/mark';
+export { ins } from './modules/ins';
 export { subSup } from './modules/subSup';
 export { brs } from './modules/brs';
 export { links } from './modules/links';
