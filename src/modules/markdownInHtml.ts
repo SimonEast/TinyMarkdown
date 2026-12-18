@@ -1,5 +1,6 @@
 import type { IRTuple, Plugin, TagAttributes } from '../types';
 import { isSafeUrl } from '../utils';
+import { enforceAnchorRel, isExternalHref, type LinkRelPolicyOptions } from '../internal/linkPolicy';
 
 // ============================================================================
 // 1. Public Options & Security Allowlists
@@ -8,7 +9,7 @@ import { isSafeUrl } from '../utils';
 /**
  * Configuration options for the `markdownInHtml` plugin.
  */
-export interface MarkdownInHtmlOptions {
+export interface MarkdownInHtmlOptions extends LinkRelPolicyOptions {
   /**
    * Permitted container HTML tag names that may activate `markdown="1"|"block"|"span"` parsing.
    * Defaults to 15 safe semantic container tags (`div`, `section`, `article`, `aside`, `details`,
@@ -244,7 +245,8 @@ function parseMarkdownOpenTag(
   line: string,
   allowedTags: Set<string>,
   allowedExactAttrs: Set<string>,
-  allowedAttrPrefixes: string[]
+  allowedAttrPrefixes: string[],
+  relPolicy: LinkRelPolicyOptions
 ): ParsedOpenTag | null {
   if (!line.includes('<') || !line.includes('>') || !HAS_MARKDOWN_ATTR_REGEX.test(line)) {
     return null;
@@ -294,6 +296,9 @@ function parseMarkdownOpenTag(
   let seenAttrs: Set<string> | undefined;
   let firstAttrName = '';
   let safeAttrs: Record<string, string> | undefined;
+  let hasTargetBlank = false;
+  let anchorRelRaw: string | null = null;
+  let anchorHref: string | null = null;
 
   ATTR_REGEX.lastIndex = 0;
   let attrMatch: RegExpExecArray | null;
@@ -338,6 +343,21 @@ function parseMarkdownOpenTag(
       allowedAttrPrefixes.some((prefix) => attrName.startsWith(prefix));
     if (!isAllowed) continue;
 
+    // Tabnabbing & frame-targeting hardening when host opts into `<a>` (V11-02 / SEC-23)
+    if (tagName === 'a' && attrName === 'target') {
+      if (attrValue?.toLowerCase() !== '_blank') continue;
+      hasTargetBlank = true;
+      if (!safeAttrs) safeAttrs = Object.create(null) as Record<string, string>;
+      safeAttrs.target = '_blank';
+      continue;
+    }
+
+    if (tagName === 'a' && attrName === 'rel') {
+      if (attrValue === undefined) continue;
+      anchorRelRaw = attrValue;
+      continue;
+    }
+
     if (attrValue !== undefined) {
       // Validate opted-in URL-bearing attributes after entity decoding (SEC-03, SEC-15)
       if (
@@ -346,6 +366,9 @@ function parseMarkdownOpenTag(
           !isSafeUrlList(attrValue, attrName !== 'ping'))
       ) {
         continue;
+      }
+      if (tagName === 'a' && attrName === 'href') {
+        anchorHref = decodeUrlEntities(attrValue).trim();
       }
       if (!safeAttrs) safeAttrs = Object.create(null) as Record<string, string>;
       // Escape `<` and `>` here; Core `serializeIR` escapes `"` via `escapeAttr()` (SEC-09)
@@ -357,6 +380,20 @@ function parseMarkdownOpenTag(
   }
 
   if (!mode) return null;
+
+  // Enforce link `rel` policy when host opts into `<a>` (V11-02 / SEC-23)
+  if (tagName === 'a') {
+    const tokens = enforceAnchorRel(
+      anchorRelRaw,
+      hasTargetBlank,
+      isExternalHref(anchorHref),
+      relPolicy
+    );
+    if (tokens.length > 0) {
+      if (!safeAttrs) safeAttrs = Object.create(null) as Record<string, string>;
+      safeAttrs.rel = tokens.join(' ').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+  }
 
   return {
     tagName,
@@ -379,7 +416,8 @@ function transformMarkdownInHtml(
   blocks: IRTuple[],
   allowedTags: Set<string>,
   allowedExactAttrs: Set<string>,
-  allowedAttrPrefixes: string[]
+  allowedAttrPrefixes: string[],
+  relPolicy: LinkRelPolicyOptions
 ): IRTuple[] {
   const result: IRTuple[] = [];
   const stack: ContainerFrame[] = [];
@@ -493,7 +531,8 @@ function transformMarkdownInHtml(
         line,
         allowedTags,
         allowedExactAttrs,
-        allowedAttrPrefixes
+        allowedAttrPrefixes,
+        relPolicy
       );
       if (openTag) {
         flushP();
@@ -585,8 +624,14 @@ function transformMarkdownInHtml(
  * Secure by default: only permits a strict allowlist of safe semantic container tags and safe
  * attributes (`id`, `class`, `title`, `dir`, `lang`, `role`, `open`, `aria-*`, `data-*`),
  * hard-blocks dangerous tags (`script`, `iframe`, `object`, `embed`, `style`, `svg`, `math`, etc.)
- * and dangerous attributes (`on*`, `style`, `srcdoc`), and routes all inner Markdown through
- * TinyMarkdown's normal Phase-2 block, Phase-4 `escapeHtml`, and Phase-5 inline pipeline.
+ * and dangerous attributes (`on*`, `style`, `srcdoc`), enforces `rel="noopener"` (and strips `opener`
+ * unless `allowOpener: true`) on opted-in `<a target="_blank">` tags, and routes all inner Markdown
+ * through TinyMarkdown's normal Phase-2 block, Phase-4 `escapeHtml`, and Phase-5 inline pipeline.
+ *
+ * Security posture: unlike `htmlWhitelist()` (which excludes `id` and `class` by default), this
+ * opt-in container module permits `id` and `class` by default for styling callouts and layout
+ * wrappers. For untrusted input where DOM clobbering or host-CSS collisions are a concern, narrow
+ * `allowedAttributes` or pair with `safeOutput({ idPrefix })`.
  *
  * **Supported syntax:**
  * - Block Markdown inside safe HTML containers: `<div class="callout" markdown="1">...</div>`, `<div markdown=1>...</div>`, `<section markdown='block'>...</section>`
@@ -633,8 +678,14 @@ export function markdownInHtml(options: MarkdownInHtmlOptions = {}): Plugin {
     }
   }
 
+  const relPolicy: LinkRelPolicyOptions = {
+    allowOpener: options.allowOpener,
+    noreferrer: options.noreferrer,
+    nofollow: options.nofollow,
+  };
+
   const run = (blocks: IRTuple[]): IRTuple[] =>
-    transformMarkdownInHtml(blocks, allowedTags, allowedExactAttrs, allowedAttrPrefixes);
+    transformMarkdownInHtml(blocks, allowedTags, allowedExactAttrs, allowedAttrPrefixes, relPolicy);
 
   return [
     {

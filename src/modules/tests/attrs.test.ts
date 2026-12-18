@@ -90,7 +90,7 @@ describe('attrs() and classes() module', () => {
     test('preserves straight quotes in attributes when typography is enabled', () => {
       const mdWithTarget = fullParser({ allowed: ['id', 'class', 'target', 'title'] });
       expect(mdWithTarget('[link](https://example.com){.btn target="_blank" title="Open link"}').html()).toBe(
-        '<p><a href="https://example.com" class="btn" target="_blank" title="Open link">link</a></p>'
+        '<p><a href="https://example.com" class="btn" target="_blank" title="Open link" rel="noopener">link</a></p>'
       );
     });
 
@@ -102,7 +102,7 @@ describe('attrs() and classes() module', () => {
       expect(
         mdCustom('[link](https://example.com){.btn target="_blank" aria-label="Read more" data-track-id="hero-1"}').html()
       ).toBe(
-        '<p><a href="https://example.com" class="btn" target="_blank" aria-label="Read more" data-track-id="hero-1">link</a></p>'
+        '<p><a href="https://example.com" class="btn" target="_blank" aria-label="Read more" data-track-id="hero-1" rel="noopener">link</a></p>'
       );
     });
 
@@ -288,6 +288,50 @@ describe('attrs() and classes() module', () => {
       expect(withoutSafeQuotedValues).not.toMatch(/\son[a-z]+\s*=/i);
       expect(html).not.toContain('<script>');
       expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    });
+  });
+
+  describe('link target/rel policy hardening (V11-01 / SEC-23)', () => {
+    test.each([
+      [
+        'target="_blank" enforces rel="noopener" by default',
+        { allowed: ['class', 'target'] },
+        '[click](https://example.com){.btn target="_blank"}',
+        '<p><a href="https://example.com" class="btn" target="_blank" rel="noopener">click</a></p>',
+      ],
+      [
+        'strips non-_blank frame-targeting values like target="_top"',
+        { allowed: ['target'] },
+        '[click](https://example.com){target="_top"}',
+        '<p><a href="https://example.com">click</a></p>',
+      ],
+      [
+        'blocks {rel="opener"} from overwriting htmlWhitelist noopener on target="_blank"',
+        { allowed: ['rel', 'target'] },
+        '<a href="https://example.com" target="_blank">click</a>{rel="opener"}',
+        '<p><a href="https://example.com" target="_blank" rel="noopener">click</a></p>',
+      ],
+      [
+        'blocks {rel="opener"} from stripping existing noopener even without target="_blank"',
+        { allowed: ['rel'] },
+        '<a href="https://example.com" rel="noopener">click</a>{rel="opener"}',
+        '<p><a href="https://example.com" rel="noopener">click</a></p>',
+      ],
+      [
+        'allowOpener: true permits explicit rel="opener" override',
+        { allowed: ['rel', 'target'], allowOpener: true },
+        '<a href="https://example.com" target="_blank">click</a>{rel="opener"}',
+        '<p><a href="https://example.com" target="_blank" rel="opener">click</a></p>',
+      ],
+      [
+        'supports opt-in noreferrer and external nofollow',
+        { allowed: ['class', 'target'], noreferrer: true, nofollow: true },
+        '[ext](https://example.com){.btn target="_blank"} [int](/docs){.btn}',
+        '<p><a href="https://example.com" class="btn" target="_blank" rel="noopener noreferrer nofollow">ext</a> <a href="/docs" class="btn" rel="noreferrer">int</a></p>',
+      ],
+    ])('%s', (_desc, opts, input, expected) => {
+      const md = tinyMarkdown(links, htmlWhitelist(), attrs(opts));
+      expect(md(input).html()).toBe(expected);
     });
   });
 

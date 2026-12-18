@@ -35,7 +35,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math', 'safeOutput']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -77,6 +77,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   htmlEntitiesLite: 'HTML Entities Lite (Opt-in)',
   markdownInHtml: 'Markdown in HTML',
   attrs: 'Attributes & Classes',
+  safeOutput: 'Safe Output (Hardening)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
@@ -114,6 +115,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Opt-in curly-brace attributes ({.class #id key=value}) for inline and block elements with strict XSS blocklisting (also exports class-only classes() wrapper).',
   math:
     'Opt-in TeX math delimiter & protection plugin ($...$ inline and $$...$$ display blocks) with currency-safe rules and optional KaTeX/MathJax render hook.',
+  safeOutput:
+    'Opt-in Phase-6b HTML hardening plugin enforcing link rel policy (noopener/noreferrer/nofollow/ugc), external targetBlank, referrerpolicy, lazyImages, and global idPrefix.',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

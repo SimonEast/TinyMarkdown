@@ -412,6 +412,35 @@ describe('markdownInHtml', () => {
       ).toBe('<custom-card>\n<p><strong>Card</strong></p>\n</custom-card>');
     });
 
+    test.each([
+      [
+        'enforces rel="noopener" on opted-in <a target="_blank">',
+        { allowedTags: ['a'], allowedAttributes: ['href', 'target', 'rel'] },
+        '<a href="https://example.com" target="_blank" markdown="span">**hi**</a>',
+        '<a href="https://example.com" target="_blank" rel="noopener"><strong>hi</strong></a>',
+      ],
+      [
+        'strips non-_blank targets and rel="opener" by default',
+        { allowedTags: ['a'], allowedAttributes: ['href', 'target', 'rel'] },
+        '<a href="https://example.com" target="_top" rel="opener" markdown="span">hi</a>',
+        '<a href="https://example.com">hi</a>',
+      ],
+      [
+        'allowOpener: true preserves rel="opener"',
+        { allowedTags: ['a'], allowedAttributes: ['href', 'target', 'rel'], allowOpener: true },
+        '<a href="https://example.com" target="_blank" rel="opener" markdown="span">hi</a>',
+        '<a href="https://example.com" target="_blank" rel="opener">hi</a>',
+      ],
+      [
+        'supports opt-in noreferrer and external nofollow',
+        { allowedTags: ['a'], allowedAttributes: ['href', 'target', 'rel'], noreferrer: true, nofollow: true },
+        '<a href="https://example.com" target="_blank" markdown="span">hi</a>',
+        '<a href="https://example.com" target="_blank" rel="noopener noreferrer nofollow">hi</a>',
+      ],
+    ])('V11-02 anchor rel policy: %s', (_desc, opts, input, expected) => {
+      expect(fullSafeMd(opts).render(input)).toBe(expected);
+    });
+
     test('strips &tab;, &newline;, and out-of-range numeric entity URL obfuscation on opted-in attributes', () => {
       const md = fullSafeMd({
         allowedTags: ['custom-card'],
