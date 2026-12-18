@@ -1,7 +1,7 @@
 # 82 — Stabilize Flaky Millisecond Timing Assertions in ReDoS / Performance Tests
 
 - **Type:** bug
-- **Status:** open
+- **Status:** claimed
 - **Target:** v1.1 (or v1.0.1 patch)
 - **Review:** auto
 
@@ -15,11 +15,45 @@
 3. Verify zero flakes across repeated full-suite runs (`npx vitest run --no-color` and `npm run test:coverage`).
 
 ## Acceptance Criteria
-- [ ] All wall-clock timing assertions across `src/` use a consistent, machine-resilient threshold (with warm-up where needed) that still catches real $O(N^2)$ / ReDoS regressions.
-- [ ] `npx vitest run --no-color` passes 3 consecutive runs with zero timing flakes.
-- [ ] `npm run test:coverage` passes with zero timing flakes.
+- [x] All wall-clock timing assertions across `src/` use a consistent, machine-resilient threshold (with warm-up where needed) that still catches real $O(N^2)$ / ReDoS regressions.
+- [x] `npx vitest run --no-color` passes 3 consecutive runs with zero timing flakes.
+- [x] `npm run test:coverage` passes with zero timing flakes.
 
 ## Completion checklist (do not skip)
 - [ ] All timing assertions audited and stabilized
 - [ ] `/verify-simon` fresh subagent returns `PASS`
 - [ ] Committed and pushed
+
+## Changes made 2026-12-18
+
+- Audited all 52 test files across `src/**/*.test.ts`, `demo/**/*.test.ts`, `tests/**/*.test.ts`, and `scripts/**/*.test.ts` for wall-clock timing assertions (`performance.now()`, `Date.now()`, `hrtime`, `toBeLessThan`, `toBeLessThanOrEqual`).
+- Confirmed that every previously tight assertion across `src/modules/tests/*` and `src/tests/*` is already at `500ms` (with `emphasis.test.ts` using `500ms` normally / `1000ms` under `--coverage` and a JIT warm-up).
+- Found and raised the one remaining tight wall-clock ceiling in `src/streaming/tests/completePartialMarkdown.test.ts` (`MAX_MS` from `150` to `500`, and updated its test title from `(< 150ms)` to `(< 500ms)`).
+- Kept edits minimal per CEO guidance ("no need for major work unless friction persists") and avoided touching files overlapping `#90`/`#91`.
+- Verified `npm run typecheck`, 3 consecutive `npx vitest run --no-color` runs (52/52 files, 3,530/3,530 tests each), and `npm run test:coverage` (52/52 files, 3,530/3,530 tests) all pass with zero timing flakes.
+
+## Steps to verify
+
+1. Inspect the diff on branch `agent/t82-timing-check` (`git diff main..HEAD`) to confirm only `src/streaming/tests/completePartialMarkdown.test.ts` and this ticket file were modified.
+2. Run a repo-wide scan for remaining `< 500` timing ceilings across `src/` and `demo/` test files:
+   ```bash
+   grep -rnE "toBeLessThan\(" src/ demo/ --include="*.test.ts"
+   ```
+   Confirm every wall-clock assertion uses `500` (or `stressCeilingMs`/`crossScopeCeilingMs`/`budgetMs`/`MAX_MS` >= `500`).
+3. Run typecheck, 2–3 consecutive test passes, and coverage:
+   ```bash
+   npm run typecheck
+   npx vitest run --no-color
+   npx vitest run --no-color
+   npm run test:coverage
+   ```
+   Confirm all 52 test files (3,530 tests) pass consistently with zero timing flakes.
+
+## Verification brake
+
+- Pending: subagent spawning (`invoke_subagent`) is unavailable in this execution environment; handed back to parent Overseer after Step 7 for fresh-context `/verify-simon` verification.
+
+## Code improvement opportunities
+
+- **Stale test description labels (`< 50ms` / `< 150ms`)**: Roughly 20 existing test files (e.g. `blockquotes.test.ts`, `formatting.test.ts`, `headingsHr.test.ts`, `htmlEntities.test.ts`, `htmlUnrestricted.test.ts`, `inlineCode.test.ts`, `linksImages.test.ts`, `referenceLinks.test.ts`, `strikethrough.test.ts`, `taskLists.test.ts`, `alerts.test.ts`, `attrs.test.ts`, `containers.test.ts`, `headingIds.test.ts`, `htmlEntitiesLite.test.ts`, `mark.test.ts`, `markdownInHtml.test.ts`, `math.test.ts`, `subSup.test.ts`, `toc.test.ts`, `cross-library-security.test.ts`, `html-obfuscation.test.ts`, `security.test.ts`) already assert `toBeLessThan(500)` in code but still mention `(< 50ms)` or `(< 150ms)` in their `describe`/`test` titles. Intentionally left untouched here to keep the diff minimal and avoid merge conflicts with `#90`/`#91`; worth a quick cosmetic sweep later if convenient.
+- **Shared timing constant/helper**: If timing flakes ever return on slower CI runners, extracting a shared `PERF_CEILING_MS` helper (similar to `emphasis.test.ts`'s coverage-aware ceiling) would allow adjusting all ReDoS bounds in one place.

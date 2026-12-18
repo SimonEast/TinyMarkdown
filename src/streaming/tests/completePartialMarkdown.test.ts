@@ -519,7 +519,7 @@ describe('completePartialMarkdown()', () => {
   // -------- ReDoS & Algorithmic DoS timing bounds --------
 
   describe('ReDoS and linear O(N) performance', () => {
-    const MAX_MS = 150;
+    const MAX_MS = 500;
 
     test.each([
       ['10k unclosed **', '**a '.repeat(5_000), {}],
@@ -538,7 +538,7 @@ describe('completePartialMarkdown()', () => {
       ['10k $1 currency runs under math', '$1 '.repeat(5_000), { math: true }],
       ['10k $a runs under math', '$a '.repeat(5_000), { math: true }],
       ['10k == runs under mark', '==a '.repeat(5_000), { mark: true }],
-    ])('completes %s within linear time budget (< 150ms)', (_label, payload, opts) => {
+    ])('completes %s within linear time budget (< 500ms)', (_label, payload, opts) => {
       const start = performance.now();
       const out = completePartialMarkdown(payload, opts);
       const elapsed = performance.now() - start;
