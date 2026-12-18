@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser &amp; Interactive Playground</title>
-  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 912 bytes gzipped core with 24 tree-shakable plugins and 7 presets.">
+  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 912 bytes gzipped core with 40 tree-shakable plugins and 7 presets.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./demo/styles.css">
 </head>
@@ -75,7 +75,7 @@
         <p class="hero-subtitle">
           TinyMarkdown starts with a <strong data-stat="core-size">912 bytes</strong> (minified + gzipped) core that
           intentionally only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box — opt in to everything else
-          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">24</strong>
+          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">40</strong>
           tree-shakable plugins across 7 presets. Raw HTML is escaped by default, dangerous URLs are blocked, and
           anything you don't import is dropped by your bundler.
         </p>
@@ -111,7 +111,7 @@
             <span class="hero-stat-label">Core gzipped</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="module-count">24</span>
+            <span class="hero-stat-value" data-stat="module-count">40</span>
             <span class="hero-stat-label">Tree-shakable plugins</span>
           </div>
           <div class="hero-stat">
@@ -154,7 +154,7 @@
             <!-- Enabled Modules Dropdown -->
             <div class="dropdown" id="dropdown-modules">
               <button type="button" class="dropdown-btn" id="btn-modules">
-                <span id="modules-btn-label">Modules (12/24)</span>
+                <span id="modules-btn-label">Modules (12/40)</span>
                 <span style="font-size: 0.7rem;">▾</span>
               </button>
               <div class="dropdown-menu modules-popover" id="menu-modules">
@@ -253,7 +253,7 @@
           </article>
 
           <article class="feature-card">
-            <h3><span data-stat="module-count">24</span> modular plugins</h3>
+            <h3><span data-stat="module-count">40</span> modular plugins</h3>
             <p>
               Pick from 7 tree-shakable presets (<code>basicPreset</code>, <code>standardPreset</code>, <code>qaPreset</code>,
               <code>gfmSafePreset</code> for GitHub Issues &amp; PRs, <code>gfmPreset</code>, <code>commonmarkPreset</code>,
@@ -272,8 +272,8 @@
           <article class="feature-card">
             <h3>Two-tier emphasis, MultiMarkdown &amp; LLM streaming</h3>
             <p>
-              Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-size">440 bytes</span>
-              combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-size">1,220 bytes</span>)
+              Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-size">515 bytes</span>
+              combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-size">1,143 bytes</span>)
               for nested CommonMark rules. Extras follow MultiMarkdown syntax, and opt-in
               <code>tinymkdown/streaming</code> (<code>completePartialMarkdown</code>) cleans up partial or truncated
               Markdown mid-stream — auto-closing open formatting and stripping incomplete trailing tokens for LLM UIs.
@@ -395,7 +395,7 @@ const md = tinyMarkdown(
       'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
       'a', 'img', 'video', 'source',
     ],
-    globalAttributes: ['class', 'title', 'id', 'dir', 'lang'],
+    globalAttributes: ['title', 'dir', 'lang'], // id &amp; class are opt-in to prevent DOM clobbering / UI redressing
     tagAttributes: {
       a: ['href', 'target', 'title', 'rel'],
       img: ['src', 'alt', 'title', 'width', 'height'],
@@ -495,8 +495,8 @@ const md = tinyMarkdown(
                 <td><strong>Size (min + gzip)</strong></td>
                 <td class="col-tinymd">
                   <strong data-stat="core-size">912 bytes</strong> core &middot;
-                  <strong data-stat="presets-size">20.18 KB</strong> all 7 presets &middot;
-                  <strong data-stat="full-size">21.24 KB</strong> full
+                  <strong data-stat="presets-size">20.46 KB</strong> all 7 presets &middot;
+                  <strong data-stat="full-size">36.15 KB</strong> full
                 </td>
                 <td>~14–15 KB core &middot; ~22 KB w/ GFM</td>
                 <td>~12–14 KB</td>
@@ -505,7 +505,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>Only bundle what you use</strong></td>
                 <td class="col-tinymd">
-                  <strong>Yes</strong> (<span data-stat="module-count">24</span> individual plugins)
+                  <strong>Yes</strong> (<span data-stat="module-count">40</span> individual plugins)
                 </td>
                 <td>Partial (monolithic CM core; separate GFM/MDX extensions)</td>
                 <td>No (all-in-one core + extensions)</td>
@@ -566,8 +566,8 @@ const md = tinyMarkdown(
           <div class="section-kicker">Verified Numbers</div>
           <h2 class="section-title" id="stats-title">Bundle sizes &amp; CommonMark parity</h2>
           <p class="section-lead">
-            Backed by <strong>2,263 automated tests</strong> (99.58% line, 95.48% branch, and 100% function coverage across <code>src/</code>)
-            and <strong>92.5%</strong> CommonMark 0.31.2 parity (<strong>603 / 652</strong> examples, 17 sections at 100%) across 7 tree-shakable presets and 24 modules.
+            Backed by <strong>3,596 automated tests</strong> (99.06% line, 95.96% branch, and 99.39% function coverage across <code>src/</code>)
+            and <strong>92.5%</strong> CommonMark 0.31.2 parity (<strong>603 / 652</strong> examples, 17 sections at 100%) across 7 tree-shakable presets and 40 modules.
           </p>
         </div>
 
@@ -589,7 +589,7 @@ const md = tinyMarkdown(
             </div>
 
             <details class="module-details">
-              <summary>Individual module sizes (<span data-stat="module-count">24</span> plugins, smallest first)</summary>
+              <summary>Individual module sizes (<span data-stat="module-count">40</span> plugins, smallest first)</summary>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
