@@ -6,6 +6,7 @@ import path from 'node:path';
 import { getExpectedModuleIds } from './helpers';
 import buildStats from '../build-stats.json';
 import conformanceBaseline from '../../tests/conformance/baseline.json';
+import pkg from '../../package.json';
 
 /**
  * Resolves an installed Chrome/Chromium executable across Linux, macOS, and Windows.
@@ -593,5 +594,17 @@ describe('Demo Playground UI (Headless Browser)', () => {
       expect(link.target).toBe('_blank');
       expect(link.rel).toBe('noopener noreferrer');
     }
+  });
+
+  test('renders package.json version automatically in both desktop and mobile version pills', async () => {
+    const expectedVersion = `v${pkg.version}`;
+    const pillTexts = await page.$$eval('[data-stat="pkg-version"]', (els) =>
+      els.map((el) => el.textContent?.trim() ?? '')
+    );
+
+    expect(pillTexts).toEqual([expectedVersion, expectedVersion]);
+
+    const bodyText = await page.evaluate(() => document.body.textContent ?? '');
+    expect(bodyText).not.toContain('%PKG_VERSION%');
   });
 });

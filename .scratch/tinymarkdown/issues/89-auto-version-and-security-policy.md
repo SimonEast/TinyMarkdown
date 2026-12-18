@@ -1,7 +1,7 @@
 # 89 — Auto-Update Website Version from `package.json` & Add GitHub Security Policy Header (`main` + `v1.1`)
 
 - **Type:** chore
-- **Status:** ready
+- **Status:** claimed
 - **Target:** v1.1 (also backport to `main`)
 - **Review:** auto
 
@@ -29,8 +29,26 @@
 - [ ] `docs/SECURITY.md` starts with a clear GitHub Security Policy section pointing private reports to `https://github.com/SimonEast/TinyMarkdown/security/advisories`.
 - [ ] `npm run typecheck`, `npx vitest run --no-color`, `npm run build:site`, and `npm run size:check` pass.
 
+## Changes made [2026-12-18]
+- Created shared Vite `transformIndexHtml` helper `scripts/vite-pkg-version.ts` (`pkgVersionPlugin()`) that reads `package.json`'s `version` and replaces `%PKG_VERSION%` tokens with `v${pkg.version}`.
+- Wired `pkgVersionPlugin()` into both `vite.config.ts` (for `vite` dev/tests) and `vite.site.config.ts` (for `npm run build:site`).
+- Updated only the two version pills in `index.html` (lines 21 and 61) to `<span class="badge-pill" data-stat="pkg-version">%PKG_VERSION%</span>`.
+- Added a headless browser test in `demo/tests/ui.test.ts` verifying both `[data-stat="pkg-version"]` pills render `v${pkg.version}` from `package.json` with zero leftover `%PKG_VERSION%`.
+- Removed the duplicate `htmlEntities: 'HTML Entities (Opt-in)'` key in `demo/modules-registry.ts` (`FRIENDLY_NAMES`), preserving `htmlEntities: 'HTML Entities (Full)'`.
+- Prepended a GitHub Security Policy header to `docs/SECURITY.md` (Supported Versions table, private Reporting a Vulnerability section via GitHub Security Advisories, Response & Disclosure Process, and Security Scope) while preserving all existing audit log sections intact below.
+
+## Steps to verify
+1. Run `npm run dev` (or `npm run test:ui`) and inspect the desktop sticky header (`#nav-meta-pills`) and mobile hero (`#hero-meta-pills`, viewport ≤ 768px): both `[data-stat="pkg-version"]` pills should display `v1.0.0` (matching `package.json`) with no `%PKG_VERSION%` placeholder.
+2. Run `npm run build:site` and inspect `dist-site/index.html`: confirm both `data-stat="pkg-version"` spans contain `v1.0.0` and `%PKG_VERSION%` does not appear anywhere in the file.
+3. Temporarily bump `version` in `package.json` (or inspect `scripts/vite-pkg-version.ts`) to confirm both dev and `build:site` pick up the new version automatically without editing `index.html`.
+4. Open `demo/modules-registry.ts` and confirm `FRIENDLY_NAMES` contains only one `htmlEntities` entry (`'HTML Entities (Full)'`).
+5. Review `docs/SECURITY.md` from top to bottom: confirm the GitHub Security Policy header appears first with the private advisories link (`https://github.com/SimonEast/TinyMarkdown/security/advisories`), and that `## Core Security Invariants`, `## Historical Findings & Fixes`, `## Mutation Ideas for Future Security Audits`, and `## Regression Test Suite` remain intact below.
+
 ## Verification brake
 - [ ] Fresh `/verify-simon` subagent returns `PASS`
+
+## Code improvement opportunities
+- Consider adding a lightweight unit test for `pkgVersionPlugin` (e.g., passing a temp `package.json` path) if more build-time HTML tokens are added later.
 
 ## Completion checklist (do not skip)
 - [ ] Implementation complete and tested
