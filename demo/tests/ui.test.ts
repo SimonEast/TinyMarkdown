@@ -204,6 +204,55 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(pageErrors).toEqual([]);
   });
 
+  test('applies computed visual styling to alerts and containers in light and dark themes', async () => {
+    const readCalloutStyles = () =>
+      page.evaluate(() => {
+        const alert = document.querySelector('#view-rendered .markdown-alert');
+        const alertTitle = document.querySelector('#view-rendered .markdown-alert-title');
+        const block = document.querySelector('#view-rendered .custom-block');
+        const blockTitle = document.querySelector('#view-rendered .custom-block-title');
+        if (!alert || !alertTitle || !block || !blockTitle) return null;
+        const as = getComputedStyle(alert);
+        const ats = getComputedStyle(alertTitle);
+        const bs = getComputedStyle(block);
+        const bts = getComputedStyle(blockTitle);
+        return {
+          alertBorderLeftWidth: as.borderLeftWidth,
+          alertBg: as.backgroundColor,
+          alertPaddingLeft: as.paddingLeft,
+          alertTitleWeight: Number(ats.fontWeight),
+          alertTitleColor: ats.color,
+          blockBorderWidth: bs.borderTopWidth,
+          blockBorderRadius: bs.borderTopLeftRadius,
+          blockBg: bs.backgroundColor,
+          blockTitleWeight: Number(bts.fontWeight),
+          blockTitleColor: bts.color,
+        };
+      });
+
+    const light = await readCalloutStyles();
+    expect(light).not.toBeNull();
+    expect(light!.alertBorderLeftWidth).toBe('4px');
+    expect(light!.alertBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(parseFloat(light!.alertPaddingLeft)).toBeGreaterThanOrEqual(12);
+    expect(light!.alertTitleWeight).toBeGreaterThanOrEqual(600);
+    expect(light!.blockBorderWidth).toBe('1px');
+    expect(parseFloat(light!.blockBorderRadius)).toBeGreaterThanOrEqual(6);
+    expect(light!.blockBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(light!.blockTitleWeight).toBeGreaterThanOrEqual(600);
+
+    // Toggle dark mode and verify themed callout styles update cleanly
+    await page.click('#btn-theme');
+    const dark = await readCalloutStyles();
+    expect(dark).not.toBeNull();
+    expect(dark!.alertBorderLeftWidth).toBe('4px');
+    expect(dark!.alertBg).not.toBe(light!.alertBg);
+    expect(dark!.blockBg).not.toBe(light!.blockBg);
+
+    // Restore light mode
+    await page.click('#btn-theme');
+  });
+
   test('renders a UI module card for every module file in src/modules', async () => {
     const expectedModuleIds = getExpectedModuleIds();
     const renderedModuleIds = await page.$$eval(
