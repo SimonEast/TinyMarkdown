@@ -270,11 +270,13 @@
           </article>
 
           <article class="feature-card">
-            <h3>Two-tier emphasis &amp; MultiMarkdown extras</h3>
+            <h3>Two-tier emphasis, MultiMarkdown &amp; LLM streaming</h3>
             <p>
               Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-size">440 bytes</span>
               combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-size">1,220 bytes</span>)
-              for nested CommonMark rules. Extras like headerless tables and footnotes follow MultiMarkdown syntax.
+              for nested CommonMark rules. Extras follow MultiMarkdown syntax, and opt-in
+              <code>tinymkdown/streaming</code> (<code>completePartialMarkdown</code>) cleans up partial or truncated
+              Markdown mid-stream — auto-closing open formatting and stripping incomplete trailing tokens for LLM UIs.
             </p>
           </article>
         </div>
@@ -328,7 +330,9 @@ const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt
             Also available: <code>tinyMarkdownStandard</code>, plus trusted-input presets (<code>tinyMarkdownGfm</code>,
             <code>tinyMarkdownCommonmark</code>, <code>tinyMarkdownCommonmarkWithFullEntities</code>).
             See <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer"><code>docs/PRESETS.md</code></a>
-            for the full module matrix and safety policies.
+            for the full module matrix and safety policies, and
+            <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/MODULES.md" target="_blank" rel="noopener noreferrer"><code>docs/MODULES.md</code></a>
+            for every module's syntax, HTML output, and options.
           </p>
         </div>
 
@@ -629,6 +633,7 @@ const md = tinyMarkdown(
         <a href="https://github.com/SimonEast/TinyMarkdown" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/issues" target="_blank" rel="noopener noreferrer">Issues</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/security/advisories/new" target="_blank" rel="noopener noreferrer">Security Advisories</a>
+        <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/MODULES.md" target="_blank" rel="noopener noreferrer">MODULES.md</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer">PRESETS.md</a>
         <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
       </div>
