@@ -288,5 +288,33 @@ describe('abbreviations module', () => {
       expect(html).toContain('<abbr title="Hyper Text Markup Language">HTML</abbr>');
       expect(elapsed).toBeLessThan(500);
     });
+
+    test.each([
+      [
+        '10 KB repeated punctuation long-key DoS vector',
+        `${'!'.repeat(5000)}c\n\n*[${'!'.repeat(5000)}b]: x`,
+      ],
+      [
+        '20 KB multi-word long-key DoS vector',
+        `${'a '.repeat(5000)}c\n\n*[${'a '.repeat(5000)}b]: x`,
+      ],
+    ])('%s completes in < 500 ms without quadratic scaling', (_, input) => {
+      const start = performance.now();
+      const html = md(input).html();
+      const elapsed = performance.now() - start;
+      expect(html).not.toContain('<abbr');
+      expect(elapsed).toBeLessThan(500);
+    });
+
+    test('enforces 128-char maximum abbreviation key length (<= 128 expands, > 128 ignored)', () => {
+      const maxKey = 'A'.repeat(128);
+      const overKey = 'B'.repeat(129);
+      expect(md(`Use ${maxKey}.\n\n*[${maxKey}]: Max Key`).html()).toBe(
+        `<p>Use <abbr title="Max Key">${maxKey}</abbr>.</p>`
+      );
+      expect(md(`Use ${overKey}.\n\n*[${overKey}]: Too Long`).html()).toBe(
+        `<p>Use ${overKey}.</p>\n<p>*[${overKey}]: Too Long</p>`
+      );
+    });
   });
 });

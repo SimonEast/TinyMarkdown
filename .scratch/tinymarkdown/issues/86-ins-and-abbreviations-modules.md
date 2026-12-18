@@ -29,7 +29,8 @@
   - `npm run typecheck` — PASS (0 errors)
   - `npm run build` — PASS (`dist/index.js` + `dist/index.cjs` + `.d.ts` built cleanly)
   - `npm run size:check` — PASS (Core Engine: `912 bytes` gzipped `<= 1,024 bytes`; `src/engine.ts` untouched)
-  - `npx vitest run --no-color` — PASS (`51` test files, `3,292` tests passed, including `demo/tests/ui.test.ts` and `src/tests/package-exports.test.ts`)
+  - `npx vitest run --no-color` — PASS (`51` test files, `3,295` tests passed, including `demo/tests/ui.test.ts` and `src/tests/package-exports.test.ts`)
+- **Pass 1 DoS fix (`src/modules/abbreviations.ts` & `src/modules/tests/abbreviations.test.ts`)**: Added `MAX_ABBR_KEY_LEN = 128` cap on abbreviation keys (documented in JSDoc `Not supported`) so worst-case Trie scanning is strictly bounded to $O(128 \cdot N) = O(N)$, plus long-key DoS regression tests (`'!'.repeat(5000)` and `'a '.repeat(5000)`) and 128/129-char boundary tests.
 
 ## Steps to verify
 1. Run `npm run typecheck && npm run build && npm run size:check && npx vitest run --no-color` in the worktree.
@@ -40,7 +41,9 @@
    - `*[HTML]: "><script>alert(1)</script>` → `title` attribute is safely escaped with zero XSS.
 
 ## Verification brake
-- [ ] Fresh `/verify-simon` subagent returns `PASS` *(deferred to parent Overseer — subagent spawning unavailable in this worker environment)*
+- Pass 1 (`c_1b230b17268f3db5`): FAIL
+  - [ ] `[security]` Quadratic $O(N \cdot L)$ algorithmic DoS in `src/modules/abbreviations.ts` on unbounded long multi-word/punctuation abbreviation keys
+- [ ] Fresh `/verify-simon` Pass 2 returns `PASS` *(deferred to parent Overseer — subagent spawning unavailable in this worker environment)*
 
 ## Code improvement opportunities
 - **`demo/modules-registry.ts` duplicate key**: Pre-existing duplicate `htmlEntities` key in `FRIENDLY_NAMES` (lines 74 and 77) should be deduplicated in a small cleanup pass.

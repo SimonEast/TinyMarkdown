@@ -14,6 +14,13 @@ import { escapeAttr, escapeHtml } from '../utils';
 const ABBR_DEF_REGEX = /^[ ]{0,3}\*\[([^\]]+)\]:[ \t]*(.*)$/;
 
 /**
+ * Maximum allowed abbreviation key length (in characters).
+ * Caps Trie depth so worst-case scanning stays strictly linear O(128 * N) = O(N),
+ * preventing quadratic O(N * L) algorithmic DoS on untrusted multi-word/punctuation keys.
+ */
+const MAX_ABBR_KEY_LEN = 128;
+
+/**
  * Matches a single Unicode letter, digit, or underscore to enforce whole-word boundaries
  * without relying on ASCII-only `\b` (which breaks on punctuation-ending keys like `C++` or `e.g.`).
  *
@@ -169,6 +176,7 @@ function replaceAbbreviations(text: string, root: TrieNode, context: ParseContex
  * - Works across paragraphs, headings, lists, blockquotes, tables, and footnotes while skipping code spans, code blocks, HTML tags/attributes, and entities
  *
  * **Not supported:**
+ * - Abbreviation keys longer than 128 characters (ignored to guarantee linear O(N) scanning)
  * - Case-insensitive or partial-word matching (`HTML` will not match `XHTML` or `HTML5`)
  * - Inline Markdown formatting inside the `title` expansion (titles are plain text, HTML- and attribute-escaped)
  * - Footnote definitions (`[^id]: note`) → use `footnotes`
@@ -203,7 +211,7 @@ export const abbreviations: Plugin = [
 
         for (const line of lines) {
           const match = line.match(ABBR_DEF_REGEX);
-          if (match && match[1].trim()) {
+          if (match && match[1].length <= MAX_ABBR_KEY_LEN && match[1].trim()) {
             // Escape term to match Phase-4 `escapeHtml()` body text (e.g. `R&D` -> `R&amp;D`),
             // and escape title with both `escapeHtml()` and `escapeAttr()` for safe double-quoted attributes.
             state.defs.set(escapeHtml(match[1]), escapeAttr(escapeHtml(match[2].trim())));
