@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../engine';
+import { attrs } from '../modules/attrs';
 import { autolink } from '../modules/autolink';
 import { blockquotes } from '../modules/blockquotes';
 import { bold } from '../modules/bold';
+import { codeBlocks } from '../modules/codeBlocks';
+import { emphasis } from '../modules/emphasis';
 import { footnotes } from '../modules/footnotes';
+import { frontmatter } from '../modules/frontmatter';
 import { headerlessTables } from '../modules/headerlessTables';
 import { htmlEntities } from '../modules/htmlEntities';
 import { htmlWhitelist } from '../modules/htmlWhitelist';
@@ -13,6 +17,7 @@ import { inlineCode } from '../modules/inlineCode';
 import { italics } from '../modules/italics';
 import { links } from '../modules/links';
 import { lists } from '../modules/lists';
+import { referenceLinks } from '../modules/referenceLinks';
 import { typography } from '../modules/typography';
 import {
   gfmSafePreset,
@@ -271,5 +276,148 @@ describe('ReDoS, Algorithmic Complexity & Stack-Overflow Regressions (RT-02, RT-
 
     expect(html).toContain('<ul>');
     expect(elapsed).toBeLessThan(500);
+  });
+});
+
+describe('Published Markdown Library CVE Regressions (2022–2026)', () => {
+  // Generous 500ms ceiling prevents flakes under parallel Vitest workers while still catching
+  // catastrophic exponential/quadratic ReDoS regressions (which stall for seconds or OOM).
+  const DOS_TIME_BUDGET_MS = 500;
+
+  //---- Algorithmic DoS / ReDoS / OOM CVE Regressions ----
+  const dosCveCases: [string, () => ReturnType<typeof tinyMarkdown>, string][] = [
+    // CVE-2026-41680 (GHSA-6v9c-7cg6-27q7): marked@18.0.0–18.0.1 infinite recursion / OOM on \x09\x0b\n
+    ['CVE-2026-41680 (marked): single \\x09\\x0b\\n control-whitespace sequence', () => tinyMarkdownGfmSafe, '\t\x0b\n'],
+    [
+      'CVE-2026-41680 (marked): repeated \\x09\\x0b\\n x1,000 avoids infinite recursion / OOM',
+      () => tinyMarkdownGfmSafe,
+      '\t\x0b\n'.repeat(1_000),
+    ],
+    // CVE-2026-2327 (GHSA-38c4-r59v-3vqw): markdown-it@13.0.0–14.1.0 linkify /*+$/ ReDoS on 50k '*'
+    [
+      'CVE-2026-2327 (markdown-it): autolink trailing 50k asterisks avoids ReDoS',
+      () => tinyMarkdown(autolink({ bareDomains: true, emails: true })),
+      'https://example.com/' + '*'.repeat(50_000) + 'a',
+    ],
+    // CVE-2022-21670 (GHSA-6vfc-qv3f-vr6c): markdown-it <12.3.2 ReDoS on 50k+ space runs
+    [
+      'CVE-2022-21670 (markdown-it): 150k contiguous spaces avoids ReDoS',
+      () => tinyMarkdownGfmSafe,
+      'x ' + ' '.repeat(150_000) + ' x \nx',
+    ],
+    // CVE-2022-21680 (GHSA-rrrm-qjm4-v8hf): marked <4.0.10 block.def ReDoS
+    [
+      'CVE-2022-21680 (marked): referenceLinks block.def 50k spaces avoids ReDoS',
+      () => tinyMarkdown(referenceLinks),
+      '[a]: ' + ' '.repeat(50_000) + 'x\n\n[a]',
+    ],
+    // CVE-2022-21681: marked <4.0.10 inline.reflinkSearch ReDoS
+    [
+      'CVE-2022-21681 (marked): referenceLinks unclosed reflinkSearch avoids ReDoS',
+      () => tinyMarkdown(referenceLinks),
+      '[a]: https://example.com\n\n' + '[a]['.repeat(10_000),
+    ],
+    // CVE-2021-21306: marked <2.0.0 emphasis/inline backtracking ReDoS
+    [
+      'CVE-2021-21306 (marked): repeated underscore emphasis delimiters avoid ReDoS',
+      () => tinyMarkdown(emphasis),
+      'a_'.repeat(5_000) + '!',
+    ],
+    // markdown-it <=14.1.1 smartquotes advisory (OpenCVE): quadratic O(n^2) DoS on unmatched quotes
+    [
+      'markdown-it <=14.1.1 smartquotes advisory: 25k unmatched quotes in typography avoids O(n^2) DoS',
+      () => tinyMarkdown(typography),
+      '" '.repeat(25_000),
+    ],
+    // commonmark.js upstream #129/#157/#172 (GHSA-c2pc-g5qf-rfrf): quadratic delimiter-stack DoS
+    [
+      'commonmark.js #129/#157/#172 (GHSA-c2pc-g5qf-rfrf): *a_ x10,000 emphasis watchpoint',
+      () => tinyMarkdown(emphasis),
+      '*a_ '.repeat(10_000),
+    ],
+  ];
+
+  test.each(dosCveCases)('%s completes within 500ms', (_label, createParser, input) => {
+    const parser = createParser();
+    parser('warmup').html();
+
+    const startTime = performance.now();
+    const html = parser(input).html();
+    const elapsedMs = performance.now() - startTime;
+
+    assertSafeHtml(html);
+    expect(elapsedMs).toBeLessThan(DOS_TIME_BUDGET_MS);
+  });
+
+  //---- XSS, Attribute Injection & Metadata Breakout CVE Regressions ----
+
+  // CVE-2025-66400 (GHSA-4fh9-h7wg-q85m): mdast-util-to-hast@13.0.0–13.2.0
+  // Fenced code info strings with HTML character references (e.g. `&#x20;`) could inject extra CSS classes.
+  test.each([
+    ['hex space entity &#x20;', '```js&#x20;xss\ncode\n```'],
+    ['decimal space entity &#32;', '```js&#32;xss\ncode\n```'],
+  ])('CVE-2025-66400 (mdast-util-to-hast): codeBlocks blocks class breakout via %s', (_label, payload) => {
+    const md = tinyMarkdown(codeBlocks);
+    const html = md(payload).html();
+
+    assertSafeHtml(html);
+    // Regex subpatterns:
+    //   class="  — start of class attribute value
+    //   [^"]*    — any non-quote characters inside the class attribute
+    //   \s+xss   — whitespace token separator followed by the injected second class name
+    expect(html).not.toMatch(/class="[^"]*\s+xss/);
+    expect(html).not.toContain('&');
+  });
+
+  // CVE-2026-104477: showdown <=2.1.0 unescaped double-quote attribute breakout in href / src
+  test.each([
+    ['link href double-quote breakout', '[click](https://example.com/?q="onclick="alert(1))'],
+    ['angle-bracket link href double-quote breakout', '[click](<https://example.com/?q="onclick="alert(1)>)'],
+    ['image src double-quote breakout', '![alt](https://example.com/a.png?"onerror="alert(1))'],
+    ['angle-bracket image src double-quote breakout', '![alt](<https://example.com/a.png?"onerror="alert(1)>)'],
+  ])('CVE-2026-104477 (showdown): escapes double quotes in %s', (_label, payload) => {
+    const md = tinyMarkdown(links, images);
+    const html = md(payload).html();
+
+    assertSafeHtml(html);
+    // Regex subpatterns:
+    //   <(?:a|img)[^>]*  — opening <a> or <img> tag up to any attribute
+    //   \s+on(?:click|error)\s*=  — unquoted/broken-out event handler attribute
+    expect(html).not.toMatch(/<(?:a|img)[^>]*\s+on(?:click|error)\s*=/i);
+    if (html.includes('href="') || html.includes('src="')) {
+      expect(html).toContain('&quot;');
+    }
+  });
+
+  // CVE-2026-59711 (GHSA-cr32-g25g-vxjj): showdown unescaped metadata <title> XSS
+  test.each([
+    ['YAML frontmatter title breakout', '---\ntitle: </title><script>alert(1)</script>\n---\n\nHello'],
+    ['TOML frontmatter title breakout', '+++\ntitle = "</title><script>alert(1)</script>"\n+++\n\nHello'],
+  ])('CVE-2026-59711 (showdown): frontmatter strips %s without emitting <title> or <script>', (_label, payload) => {
+    const md = tinyMarkdown(frontmatter());
+    const html = md(payload).html();
+
+    assertSafeHtml(html);
+    expect(html).not.toContain('<title');
+    expect(html).not.toContain('<script');
+    expect(html).toBe('<p>Hello</p>');
+  });
+
+  // CVE-2025-46734 (GHSA-3527-qv2q-pfvx): league/commonmark Attributes extension onerror / href XSS
+  test.each([
+    ['default attrs() on image onerror', attrs(), '![](){onerror=alert(1)}'],
+    ['default attrs() on link javascript: href', attrs(), '[x](https://example.com){href="javascript:alert(1)"}'],
+    [
+      'permissive attrs({ allowed }) still hard-blocks onerror and javascript: href',
+      attrs({ allowed: ['onerror', 'onclick', 'href', 'src', 'style', 'title'] }),
+      '![pic](https://example.com/a.png){onerror=alert(1) title="ok"} [x](https://example.com){href="javascript:alert(1)" onclick="alert(1)"}',
+    ],
+  ])('CVE-2025-46734 (league/commonmark): %s', (_label, attrsPlugin, payload) => {
+    const md = tinyMarkdown(images, links, attrsPlugin);
+    const html = md(payload).html();
+
+    assertSafeHtml(html);
+    expect(html).not.toMatch(/\bon(?:error|click)\s*=/i);
+    expect(html).not.toMatch(/javascript:/i);
   });
 });
