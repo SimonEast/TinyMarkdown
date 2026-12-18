@@ -213,6 +213,17 @@ describe('headingIds module', () => {
       const md = tinyMarkdown(headings, attrs(), headingIds({ prefix: 'doc-' }));
       expect(md.render('# Title {#custom}')).toBe('<h1 id="custom">Title</h1>');
     });
+
+    test('prefixExistingIds ignores data-id attributes and only prefixes real id attributes (V11-03)', () => {
+      const md = tinyMarkdown(
+        headings,
+        attrs({ allowDataAttributes: true }),
+        headingIds({ prefix: 'doc-', prefixExistingIds: true })
+      );
+      expect(md.render('# Title {data-id="foo" #location}')).toBe(
+        '<h1 data-id="foo" id="doc-location">Title</h1>'
+      );
+    });
   });
 
   describe('ReDoS & algorithmic DoS safety', () => {

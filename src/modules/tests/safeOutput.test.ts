@@ -5,6 +5,7 @@ import { links } from '../links';
 import { images } from '../images';
 import { autolink } from '../autolink';
 import { htmlWhitelist } from '../htmlWhitelist';
+import { htmlUnrestricted } from '../htmlUnrestricted';
 import { headings } from '../headings';
 import { headingIds } from '../headingIds';
 import { attrs } from '../attrs';
@@ -144,6 +145,67 @@ describe('safeOutput plugin', () => {
       expect(html).toBe('<h1 id="doc-onclickalert1-intro">Intro</h1>');
       expect(html).not.toContain('onclick="');
     });
+
+    test('escapes double quotes inside single-quoted rel values to prevent attribute breakout', () => {
+      const md = tinyMarkdown(htmlUnrestricted, safeOutput({}));
+      const html = md(`<a href="https://example.com" rel='foo" onmouseover="alert(1)'>x</a>`).html();
+      expect(html).not.toContain('onmouseover="alert(1)"');
+      expect(html).toContain('rel="foo&quot; onmouseover=&quot;alert(1)"');
+    });
+
+    test.each<[string, SafeOutputOptions, string, string]>([
+      [
+        'preserves title containing target=_blank without injecting target or rel',
+        {},
+        '[click](https://example.com "see target=_blank here")',
+        '<p><a href="https://example.com" title="see target=_blank here">click</a></p>',
+      ],
+      [
+        'preserves title containing rel=evil without injecting rel',
+        {},
+        '[click](https://example.com "see rel=evil here")',
+        '<p><a href="https://example.com" title="see rel=evil here">click</a></p>',
+      ],
+      [
+        'keeps internal link internal when title mentions href=https://evil.com',
+        { targetBlank: true, nofollow: true },
+        '[docs](/docs "see href=https://evil.com")',
+        '<p><a href="/docs" title="see href=https://evil.com">docs</a></p>',
+      ],
+      [
+        'adds loading="lazy" even when img alt contains loading=eager',
+        { lazyImages: true },
+        '![loading=eager](https://example.com/a.png)',
+        '<p><img src="https://example.com/a.png" alt="loading=eager" loading="lazy" /></p>',
+      ],
+    ])('tokenizer boundary safety: %s', (_desc, opts, input, expected) => {
+      const md = tinyMarkdown(links, images, safeOutput(opts));
+      expect(md(input).html()).toBe(expected);
+    });
+
+    test.each<[string, SafeOutputOptions, string, string]>([
+      [
+        'prefixes id="..." without touching data-id="..."',
+        { idPrefix: 'user-' },
+        '<div data-id="foo" id="location">x</div>',
+        '<div data-id="foo" id="user-location">x</div>',
+      ],
+      [
+        "prefixes single-quoted id='location'",
+        { idPrefix: 'user-' },
+        `<div id='location'>x</div>`,
+        '<div id="user-location">x</div>',
+      ],
+      [
+        'does not truncate tag on > inside quoted title attribute',
+        { referrerPolicy: 'no-referrer' },
+        '<a title="a>b" href="https://example.com" target="_blank">x</a>',
+        '<p><a title="a>b" href="https://example.com" target="_blank" rel="noopener" referrerpolicy="no-referrer">x</a></p>',
+      ],
+    ])('raw HTML tokenizer edge case: %s', (_desc, opts, input, expected) => {
+      const md = tinyMarkdown(htmlUnrestricted, safeOutput(opts));
+      expect(md(input).html()).toBe(expected);
+    });
   });
 
   describe('O(N) linear-time performance', () => {
@@ -170,6 +232,17 @@ describe('safeOutput plugin', () => {
       expect(html).toContain('rel="noopener noreferrer nofollow ugc"');
       expect(html).toContain('loading="lazy"');
       expect(elapsed).toBeLessThan(500);
+    });
+
+    test('handles 20,000 unclosed <a tags (with and without trailing >) in < 500ms', () => {
+      const md = tinyMarkdown(
+        htmlUnrestricted,
+        safeOutput({ targetBlank: true, referrerPolicy: 'no-referrer', idPrefix: 'u-' })
+      );
+      const start = performance.now();
+      md('<a '.repeat(20_000)).html();
+      md('<a '.repeat(20_000) + '>').html();
+      expect(performance.now() - start).toBeLessThan(500);
     });
   });
 });

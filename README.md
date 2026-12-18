@@ -259,7 +259,7 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES
 | [`codeBlocks`](docs/MODULES.md#codeblocks) | 761 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Fenced ```` ``` ```` and `~~~` code blocks |
 | [`alerts`](docs/MODULES.md#alerts) | 773 bytes | — | GitHub / Obsidian `> [!NOTE]` callout alerts |
 | [`tables`](docs/MODULES.md#tables) | 796 bytes | `qa`, `gfmSafe`, `gfm` | GFM pipe tables with column alignment |
-| [`safeOutput`](docs/MODULES.md#safeoutput) | 876 bytes | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
+| [`safeOutput`](docs/MODULES.md#safeoutput) | 1,478 bytes | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
 | [`links`](docs/MODULES.md#links) | 884 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `[text](url "title")` links |
 | [`footnotes`](docs/MODULES.md#footnotes) | 929 bytes | — | MultiMarkdown `[^id]` and `^[inline]` footnotes |
 | [`abbreviations`](docs/MODULES.md#abbreviations) | 936 bytes | — | MultiMarkdown `*[TERM]: Expansion` `<abbr>` definitions |

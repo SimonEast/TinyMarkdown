@@ -31,7 +31,7 @@ const HTML_TAG_REGEX = /<[^<>]*>/g;
 const BASIC_ENTITY_REGEX = /&(amp|lt|gt|quot|#39|apos);/g;
 
 /** Extracts an existing double-quoted `id` attribute from an opening heading tag. */
-const EXISTING_ID_REGEX = /\bid="([^"]*)"/i;
+const EXISTING_ID_REGEX = /(?:^|\s)id="([^"]*)"/i;
 
 /** Strips leading and trailing `-` characters in strict O(N) time. */
 function trimHyphens(str: string): string {

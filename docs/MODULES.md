@@ -1303,7 +1303,7 @@ const md = tinyMarkdown(headings, bold, attrs());
 
 Lightweight opt-in Phase-6b render hardening plugin (`0 bytes` when unused) that enforces uniform link `rel`, external `target="_blank"`, `referrerpolicy`, lazy image loading, and global `id` prefixing across all rendered HTML elements regardless of which plugins emitted them.
 
-- **Min + Gzip:** `876 bytes`
+- **Min + Gzip:** `1,478 bytes`
 - **Included in presets:** None *(opt-in)*
 - **Options:** Factory function `safeOutput(options?)`
 
