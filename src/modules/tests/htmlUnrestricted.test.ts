@@ -251,6 +251,31 @@ describe('htmlUnrestricted plugin — inline Raw HTML grammar (CommonMark §6.6)
       '<a href="\\"">',
       '<p>&lt;a href="&quot;"&gt;</p>',
     ],
+    [
+      'unclosed inline HTML comment with stray > rejected',
+      'foo <!-- unclosed >',
+      '<p>foo &lt;!-- unclosed &gt;</p>',
+    ],
+    [
+      'unclosed inline CDATA section with stray > rejected',
+      'foo <![CDATA[unclosed >',
+      '<p>foo &lt;![CDATA[unclosed &gt;</p>',
+    ],
+    [
+      'unclosed inline declaration rejected',
+      'foo <!DOCTYPE html',
+      '<p>foo &lt;!DOCTYPE html</p>',
+    ],
+    [
+      'unclosed inline processing instruction with stray > rejected',
+      'foo <?php echo 1 >',
+      '<p>foo &lt;?php echo 1 &gt;</p>',
+    ],
+    [
+      'bang followed by non-letter (<!123>) rejected',
+      'foo <!123>',
+      '<p>foo &lt;!123&gt;</p>',
+    ],
   ])('%s', (_label, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });

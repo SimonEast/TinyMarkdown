@@ -222,5 +222,19 @@ describe('headingIds module', () => {
       expect(html).toContain('id="repeat-499"');
       expect(elapsed).toBeLessThan(500);
     });
+
+    test('short-circuits repeated inline unclosed <h1 tags in O(N) time via noClose[level] guard', () => {
+      const mdInline = tinyMarkdown(headings, htmlUnrestricted, headingIds());
+      expect(mdInline.render('prefix <h1>first <h1>second')).toBe('<p>prefix <h1>first <h1>second</p>');
+
+      const mdWhitelist = tinyMarkdown(headings, htmlWhitelist(), headingIds());
+      const payload = '<h1>x '.repeat(5_000);
+      const t0 = performance.now();
+      const html = mdWhitelist.render(payload);
+      const elapsed = performance.now() - t0;
+
+      expect(html).not.toContain('id=');
+      expect(elapsed).toBeLessThan(500);
+    });
   });
 });

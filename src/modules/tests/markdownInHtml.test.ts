@@ -412,6 +412,38 @@ describe('markdownInHtml', () => {
       ).toBe('<custom-card>\n<p><strong>Card</strong></p>\n</custom-card>');
     });
 
+    test('strips &tab;, &newline;, and out-of-range numeric entity URL obfuscation on opted-in attributes', () => {
+      const md = fullSafeMd({
+        allowedTags: ['custom-card'],
+        allowedAttributes: ['href', 'src', 'cite'],
+      });
+      expect(
+        md.render(
+          '<custom-card href="java&tab;script:alert(1)" src="java&newline;script:alert(2)" cite="&#999999;javascript:alert(3)" markdown="1">\n**Card**\n</custom-card>'
+        )
+      ).toBe('<custom-card>\n<p><strong>Card</strong></p>\n</custom-card>');
+    });
+
+    test('ignores false markdown="1" embedded inside another attribute value', () => {
+      const html = fullSafeMd().render('<div title=\'markdown="1"\'>\n**Not parsed**\n</div>');
+      expect(html).toContain('&lt;div title=\'markdown="1"\'&gt;');
+    });
+
+    test('keeps unbalanced single-line inner <div> open until outer container closes', () => {
+      const input = '<div markdown="1"><div>inner</div>\n\n**Still inside**\n</div>';
+      const html = fullSafeMd().render(input);
+      expect(html).toBe(
+        '<div>\n<p>&lt;div&gt;inner&lt;/div&gt;</p>\n<p><strong>Still inside</strong></p>\n</div>'
+      );
+    });
+
+    test('renders multi-line <p markdown="span"> alongside sibling blocks without nested <p>', () => {
+      const input = '<p class="lead" markdown="span">\n**Bold** text\n</p>\n\nNormal paragraph.';
+      expect(fullSafeMd().render(input)).toBe(
+        '<p class="lead"><strong>Bold</strong> text</p>\n<p>Normal paragraph.</p>'
+      );
+    });
+
     test('escapes <, >, and " in attribute values and deduplicates repeated attributes (first wins)', () => {
       const input =
         `<div class="first" class="second" title='a " > <script>alert(1)</script>' markdown="1">\n**Hi**\n</div>`;

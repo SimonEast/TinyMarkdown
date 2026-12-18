@@ -148,11 +148,9 @@ function parseHtmlBlocks(blocks: IRTuple[], context?: ParseContext, useRaw = tru
   };
 
   const flushHtml = () => {
-    if (htmlLines.length > 0) {
-      const idx = store.push(htmlLines.join('\n')) - 1;
-      result.push([`\u001Ahb${idx}`, undefined, undefined, true]);
-      htmlLines = [];
-    }
+    const idx = store.push(htmlLines.join('\n')) - 1;
+    result.push([`\u001Ahb${idx}`, undefined, undefined, true]);
+    htmlLines = [];
     inHtmlBlock = false;
     endRegex = null;
   };
