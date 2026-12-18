@@ -1,7 +1,7 @@
 # 85 — Fix `markdown-it` Demo Parity Bugs & Existing-Module Gaps (`v1.1`)
 
 - **Type:** bug
-- **Status:** ready
+- **Status:** claimed
 - **Target:** v1.1
 - **Review:** auto
 
@@ -22,14 +22,44 @@
 5. **`src/modules/typography.ts`:** Add `(c)`/`(C)` → `©`, `(r)`/`(R)` → `®`, `(tm)`/`(TM)` → `™`, `+-` → `±`, dot-run normalization (`..` / `.....` → `…`, `?.....` → `?..`, `!....` → `!..`), and repeated punctuation collapsing (`!!!!!!` → `!!!`, `????` → `???`, `,,` → `,`), respecting code spans and escapes.
 
 ## Acceptance Criteria
-- [ ] All 5 module fixes/enhancements implemented with clean, minimal, XSS-safe, O(N) code and updated Module Syntax JSDoc.
-- [ ] Regression tests added for every fixed bug and new syntax case.
-- [ ] `npm run typecheck`, `npx vitest run --no-color`, and `npm run size:check` pass (Core `<= 1,024 bytes`).
+- [x] All 5 module fixes/enhancements implemented with clean, minimal, XSS-safe, O(N) code and updated Module Syntax JSDoc.
+- [x] Regression tests added for every fixed bug and new syntax case.
+- [x] `npm run typecheck`, `npx vitest run --no-color`, and `npm run size:check` pass (Core `<= 1,024 bytes`).
+
+## Changes made 2026-12-18
+- **`src/modules/frontmatter.ts`**: Added single-pass O(N) structural validation (`YAML_KEY_REGEX`, `TOML_ENTRY_REGEX`, `isCommentLine`) requiring non-empty, non-comment interior lines to contain at least one valid YAML (`key: value` / `key:`) or TOML (`key = value` / `[table]`) entry before stripping, preventing leading `---` Markdown banners (e.g. `markdown-it` Advertisement banner) from being swallowed. Updated Module Syntax JSDoc.
+- **`src/modules/footnotes.ts`**:
+  - Deduplicated repeated footnote reference IDs (`fnref-N`, `fnref-N-2`, `fnref-N-3`, ...) and emitted one `↩` backlink per occurrence in `<li id="fn-N">`.
+  - Emitted separate `<x-fn>` IR tuples per blank-line-separated paragraph and wrapped multi-paragraph footnote bodies in `<p>...</p>` (placing backlinks inside the final `<p>`), keeping single-paragraph footnotes backwards-compatible.
+  - Added inline footnote support (`^[inline text]`) numbered sequentially alongside named footnotes via collision-free `Symbol` keys, unstashing trusted Phase-3/5 sentinels in render phase, and excluding `^[^...]` so adjacent superscripts (`x^2^[^1]`) stay intact. Updated Module Syntax JSDoc.
+- **`src/modules/definitionLists.ts`**:
+  - Consumed blank-line-separated 4-space/tab indented continuation paragraphs and 8-space/double-tab indented code blocks inside the active `<dd>` (`['dd'] ... ['p'] / ['pre'] ... ['/dd']`) instead of closing `</dl>` early.
+  - Extended `DEF_MARKER_REGEX` to support compact `~ definition` alongside `: definition` while excluding `~~` strikethrough, `~~~` fences, and `~sub~`. Updated Module Syntax JSDoc.
+- **`src/modules/emojis.ts`**: Added `yum=😋` to `DEFAULT_EMOJI_TABLE` (now 110 emojis / 117 shortcodes) and updated JSDoc counts.
+- **`src/modules/typography.ts`**: Added `(c)`/`(C)` → `©`, `(r)`/`(R)` → `®`, `(tm)`/`(TM)` → `™`, `+-` → `±`, dot-run normalization (`..`/`.....` → `…`, `?.....` → `?..`, `!....` → `!..`), and repeated punctuation collapsing (`!!!!`+ → `!!!`, `????`+ → `???`, `,,`+ → `,`), generalizing the escaped-punctuation guard across `-`, `.`, `!`, `?`, and `,`. Updated Module Syntax JSDoc.
+- **Tests**: Updated and expanded `frontmatter.test.ts`, `footnotes.test.ts`, `definitionLists.test.ts`, `emojis.test.ts`, and `typography.test.ts` (+52 new tests covering all new behaviors, XSS/sentinel safety, and `< 500ms` O(N) ReDoS checks).
+- **Check results**:
+  - `npm run typecheck`: PASS
+  - `npx vitest run --no-color`: PASS (49 test files, 3,238 tests passed)
+  - `npm run size:check`: PASS (Core Engine `912 B` gzip `<= 1,024 B`, Full Library `32.87 KB` gzip, Presets `20.32 KB` gzip)
+
+## Steps to verify
+1. Run `npm run typecheck`, `npx vitest run --no-color`, and `npm run size:check` in the worktree.
+2. In the demo or a quick Node script with all 5 modules + `hr`, `lists`, `bold`, `italics`, `links`, `inlineCode`, `indentedCodeBlocks`, `subSup`:
+   - Verify a leading `---\n__Advertisement :)__\n---` banner renders `<hr>` + `<p><strong>Advertisement :)</strong></p>` + `<hr>` while `---\ntitle: Hello\n---` still strips cleanly.
+   - Verify repeated `[^second]` references emit unique `fnref-2` / `fnref-2-2` IDs with two `↩` backlinks, multi-paragraph footnotes wrap in `<p>...</p>`, and `Inline^[text with **bold** and \`code\`]` numbers sequentially without breaking `x^2^[^1]`.
+   - Verify `Term 2\n\n:   Def 2\n\n        { code }\n\n    Third para` keeps `<pre><code>` and `<p>` inside `<dd>`, and `Term 1\n  ~ Def 1` renders `<dl><dt><dd>` without affecting `~~del~~` or `H~2~O`.
+   - Verify `:wink: :cry: :laughing: :yum:` renders all 4 emojis (`😉 😢 😆 😋`).
+   - Verify `(c) (C) (r) (R) (tm) (TM) +-`, `test.. test... test..... test?..... test!....`, and `!!!!!! ???? ,,` transform cleanly while inline code and backslash escapes stay literal.
 
 ## Verification brake
-- [ ] Fresh `/verify-simon` subagent returns `PASS`
+- [ ] Fresh `/verify-simon` subagent returns `PASS` *(subagent spawning unavailable in this environment; handed back to parent Overseer after Step 7)*
+
+## Code improvement opportunities
+- Consider adding a dedicated integration test that parses the full `markdown-it` demo `sample.md` fixture end-to-end once Tickets #86 (`ins` / `abbreviations`) land, to guard against cross-module regressions.
+- In `definitionLists.ts`, two consecutive blank-line-separated 8-space indented code blocks inside the same `<dd>` currently emit two adjacent `<pre><code>` elements rather than merging them into one; low-priority edge case worth noting if full CommonMark list-item parity is ever desired.
 
 ## Completion checklist (do not skip)
-- [ ] Implementation complete and tested
+- [x] Implementation complete and tested
 - [ ] `/verify-simon` PASS recorded
 - [ ] Merged to `v1.1`

@@ -43,6 +43,30 @@ const LEADING_BLANK_LINES_REGEX = /^(?:[^\S\n]*\n)+/;
 const BLANK_LINE_SPLIT_REGEX = /\n(?:[^\S\n]*\n)+/;
 
 /**
+ * Matches a valid top-level YAML mapping key line (`key: value`, `key:`, `"key": value`, or `'key': value`)
+ * in strict linear O(N) time so Markdown banners wrapped in `--- ... ---` are not misparsed as frontmatter.
+ *
+ * Subpattern breakdown:
+ * - `^`: Anchors to column 0 (top-level key, rejecting indented prose or list items).
+ * - `(?:[A-Za-z0-9_.-]+|"[^"\n]+"|'[^'\n]+')`: Unquoted or quoted YAML key (mutually disjoint first chars).
+ * - `[ \t]*`: Optional horizontal whitespace before the colon.
+ * - `:(?:[ \t]|$)`: Colon followed by whitespace or end-of-line (rejects bare URLs like `https://...`).
+ */
+const YAML_KEY_REGEX = /^(?:[A-Za-z0-9_.-]+|"[^"\n]+"|'[^'\n]+')[ \t]*:(?:[ \t]|$)/;
+
+/**
+ * Matches a valid top-level TOML key-value assignment (`key = value`) or table header (`[table]` / `[[table]]`)
+ * in strict linear O(N) time.
+ *
+ * Subpattern breakdown:
+ * - `^`: Anchors to column 0.
+ * - `(?:[A-Za-z0-9_.-]+|"[^"\n]+"|'[^'\n]+')[ \t]*=`: Unquoted or quoted TOML key followed by `=`.
+ * - `\[{1,2}[A-Za-z0-9_."' \t-]+\]{1,2}[ \t]*(?:#.*)?$`: TOML table or array-of-tables header (rejects Markdown links `[a](url)`).
+ */
+const TOML_ENTRY_REGEX =
+  /^(?:(?:[A-Za-z0-9_.-]+|"[^"\n]+"|'[^'\n]+')[ \t]*=|\[{1,2}[A-Za-z0-9_."' \t-]+\]{1,2}[ \t]*(?:#.*)?$)/;
+
+/**
  * Returns true if `str[start..end)` consists solely of ASCII spaces (`' '`) or tabs (`'\t'`).
  * Pure O(k) scan with zero regex backtracking.
  */
@@ -52,6 +76,18 @@ function isHorizontalWhitespaceOnly(str: string, start: number, end: number): bo
     if (ch !== 32 && ch !== 9) return false;
   }
   return true;
+}
+
+/**
+ * Returns true if the first non-whitespace character in `str[start..end)` is `#` (YAML/TOML comment).
+ */
+function isCommentLine(str: string, start: number, end: number): boolean {
+  for (let i = start; i < end; i++) {
+    const ch = str.charCodeAt(i);
+    if (ch === 32 || ch === 9) continue;
+    return ch === 35; // '#'
+  }
+  return false;
 }
 
 /**
@@ -77,22 +113,26 @@ function isClosingDelimiter(
  * at the very start of a document before any other block parser runs (Phase 2, priority `5`),
  * ensuring frontmatter text never enters the HTML output.
  *
+ * Non-empty, non-comment blocks must contain at least one valid top-level YAML (`key: value` / `key:`)
+ * or TOML (`key = value` / `[table]`) line so leading horizontal-rule Markdown banners
+ * (`---\n__Advertisement :)__\n---`) render normally as `<hr>` + Markdown.
+ *
  * Strictly linear O(N) line scanning with zero `eval`, zero bundled YAML/TOML parsing, and
  * zero prototype-pollution or HTML-injection surface.
  *
  * **Supported syntax:**
- * - Leading YAML frontmatter delimited by `---` and closed by `---` or `...` (line 0 only)
- * - Leading TOML frontmatter delimited by `+++` and closed by `+++` (line 0 only)
+ * - Leading YAML frontmatter delimited by `---` and closed by `---` or `...` (line 0 only, empty/comment-only or containing at least one `key:` line)
+ * - Leading TOML frontmatter delimited by `+++` and closed by `+++` (line 0 only, empty/comment-only or containing at least one `key =` or `[table]` line)
  * - Optional leading UTF-8 BOM (`\uFEFF`), optional trailing spaces/tabs on delimiter lines,
- *   blank lines inside frontmatter, and `\r\n` / `\r` / `\n` line endings
+ *   blank lines and `#` comments inside frontmatter, and `\r\n` / `\r` / `\n` line endings
  * - Optional `onFrontmatter(raw, format)` callback and `formats` filter (`['yaml', 'toml']` by default)
  *
  * **Not supported:**
  * - Parsing YAML or TOML into JavaScript objects (use `onFrontmatter` with your own parser)
- * - JSON (`{ ... }`) or custom delimiters
+ * - JSON (`{ ... }`), bare-scalar YAML documents without any `key:` entry, or custom delimiters
  * - Indented opening delimiters (`   ---`), 4+ marker characters (`----`), or mid-document `---`
  *   (handled as thematic breaks by `hr` or setext `<h2>` headings by `headings`)
- * - Unclosed opening delimiters (left untouched so normal Markdown parsing handles them gracefully)
+ * - Unclosed opening delimiters or non-frontmatter horizontal-rule banners (left untouched so normal Markdown parsing handles them gracefully)
  * - Note: TinyMarkdown's core Phase 1 strips leading blank lines before Phase 2 hooks run
  *
  * Example:
@@ -153,13 +193,21 @@ export function frontmatter(options: FrontmatterOptions = {}): Plugin {
         }
 
         // Step 4: Scan line-by-line in O(N) time for the first matching closing delimiter
+        // while verifying that non-empty, non-comment interior lines contain a valid YAML/TOML entry.
+        const entryRegex = format === 'yaml' ? YAML_KEY_REGEX : TOML_ENTRY_REGEX;
         const bodyStart = firstNewline + 1;
         let pos = bodyStart;
+        let hasContentLine = false;
+        let hasValidEntry = false;
+
         while (pos <= source.length) {
           const nextNewline = source.indexOf('\n', pos);
           const lineEnd = nextNewline === -1 ? source.length : nextNewline;
 
           if (isClosingDelimiter(source, pos, lineEnd, format)) {
+            // Reject non-empty blocks with no valid YAML/TOML entry (e.g. `---\n__Advertisement :)__\n---`)
+            if (hasContentLine && !hasValidEntry) return blocks;
+
             const rawFrontmatter = pos > bodyStart ? source.slice(bodyStart, pos - 1) : '';
             onFrontmatter?.(rawFrontmatter, format);
 
@@ -172,6 +220,13 @@ export function frontmatter(options: FrontmatterOptions = {}): Plugin {
             return rest
               .split(BLANK_LINE_SPLIT_REGEX)
               .map((chunk): IRTuple => ['p', chunk, undefined]);
+          }
+
+          if (!isHorizontalWhitespaceOnly(source, pos, lineEnd) && !isCommentLine(source, pos, lineEnd)) {
+            hasContentLine = true;
+            if (!hasValidEntry && entryRegex.test(source.slice(pos, lineEnd))) {
+              hasValidEntry = true;
+            }
           }
 
           if (nextNewline === -1) break;

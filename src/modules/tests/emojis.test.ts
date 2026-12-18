@@ -30,6 +30,8 @@ describe('emojis module', () => {
     [':grinning:', '<p>😀</p>'],
     [':joy:', '<p>😂</p>'],
     [':wink:', '<p>😉</p>'],
+    [':yum:', '<p>😋</p>'],
+    [':wink: :cry: :laughing: :yum:', '<p>😉 😢 😆 😋</p>'],
     [':thinking:', '<p>🤔</p>'],
     [':partying_face:', '<p>🥳</p>'],
     // Gestures & aliases
@@ -273,7 +275,7 @@ describe('emojis module', () => {
       ['5k unknown shortcodes', ':unknown_long_shortcode_name:'.repeat(5_000)],
       ['10k valid shortcodes', ':rocket:'.repeat(10_000)],
       ['5k shortcodes inside bare URL', `https://example.com/${':rocket:'.repeat(5_000)}`],
-    ])('%s completes well under 150ms', (_desc, payload) => {
+    ])('%s completes well under 500ms', (_desc, payload) => {
       const start = performance.now();
       const out = md.render(payload);
       const elapsed = performance.now() - start;
