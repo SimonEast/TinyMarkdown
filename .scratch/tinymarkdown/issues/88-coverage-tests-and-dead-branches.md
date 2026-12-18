@@ -1,7 +1,7 @@
 # 88 — Add Substantial Missing Unit Tests & Prune Dead Branches (`v1.1`)
 
 - **Type:** chore
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -61,13 +61,14 @@
 5. Inspect `git diff src/modules/attrs.ts src/modules/htmlEntities.ts src/modules/htmlUnrestricted.ts` to verify only the 4 provably unreachable branches were pruned and no security guards were touched.
 
 ## Verification brake
-- [ ] Fresh `/verify-simon` subagent returns `PASS` *(deferred to parent Overseer — subagent spawning unavailable in this environment)*
+- [x] Pass 1 (`c_f9112a7683705ade`): **PASS** — fresh `/verify-simon` verified all 4 dead branches strictly unreachable, zero security downgrades, 33 substantial P0/P1 tests, `typecheck`, `3,219/3,219` tests, `96.20%` V8 branch coverage (`+1.39%`), and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
 - `src/modules/htmlUnrestricted.ts:317` (`if (end !== -1) matchEnd = end + 1;` inside the `<!` ASCII-alpha declaration branch): because the outer loop guarantees `pos < lastGt` and `text[pos + 2]` is an ASCII letter, `lastGt >= pos + 3`, so `findClose(2, '>', pos + 3)` can never return `-1`. Worth noting as a minor dead branch if `htmlUnrestricted.ts` is refactored in a future cleanup.
 - `src/modules/tests/headingIds.test.ts:207`: the existing `'<h1>'.repeat(10_000)` test with `htmlUnrestricted` hits Type 6 HTML block stashing (unstashed after `headingIds` runs), so only inline `<h1>` (or `htmlWhitelist`) actually exercises `headingSlug.ts`'s `noClose[level]` short-circuit.
+- `src/modules/tests/containers.test.ts:337`: splitting `tildeFence` and `nonClosingFence` into a `test.each()` table would make failures pinpoint the exact case.
 
 ## Completion checklist (do not skip)
 - [x] Implementation complete and tested
-- [ ] `/verify-simon` PASS recorded
-- [ ] Merged to `v1.1`
+- [x] `/verify-simon` PASS recorded
+- [x] Merged to `v1.1`

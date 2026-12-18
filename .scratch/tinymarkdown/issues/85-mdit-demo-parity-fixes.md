@@ -1,7 +1,7 @@
 # 85 — Fix `markdown-it` Demo Parity Bugs & Existing-Module Gaps (`v1.1`)
 
 - **Type:** bug
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -53,13 +53,15 @@
    - Verify `(c) (C) (r) (R) (tm) (TM) +-`, `test.. test... test..... test?..... test!....`, and `!!!!!! ???? ,,` transform cleanly while inline code and backslash escapes stay literal.
 
 ## Verification brake
-- [ ] Fresh `/verify-simon` subagent returns `PASS` *(subagent spawning unavailable in this environment; handed back to parent Overseer after Step 7)*
+- [x] Pass 1 (`c_849fd395b4f70fd3`): **PASS** — fresh `/verify-simon` verified all 5 modules (`2f4c94a`), XSS/sentinel/O(N) safety, Module Syntax JSDoc, `typecheck`, `3,238/3,238` tests, `build`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
 - Consider adding a dedicated integration test that parses the full `markdown-it` demo `sample.md` fixture end-to-end once Tickets #86 (`ins` / `abbreviations`) land, to guard against cross-module regressions.
 - In `definitionLists.ts`, two consecutive blank-line-separated 8-space indented code blocks inside the same `<dd>` currently emit two adjacent `<pre><code>` elements rather than merging them into one; low-priority edge case worth noting if full CommonMark list-item parity is ever desired.
+- Late-priority inline plugins (`subSup`, `typography`, `emojis`) run after `footnotes` (priority `85`), so inline `^[...]` footnotes don't get curly quotes/emojis transformed (unlike named `[^id]:` blocks); low-priority future polish.
+- An inline footnote inside an unreferenced named footnote block (`[^unused]: see ^[ghost]`) still registers in `state.refs`; low-risk edge case for a future pass.
 
 ## Completion checklist (do not skip)
 - [x] Implementation complete and tested
-- [ ] `/verify-simon` PASS recorded
-- [ ] Merged to `v1.1`
+- [x] `/verify-simon` PASS recorded
+- [x] Merged to `v1.1`

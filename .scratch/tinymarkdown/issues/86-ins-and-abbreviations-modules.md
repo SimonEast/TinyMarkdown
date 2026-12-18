@@ -1,7 +1,7 @@
 # 86 — Opt-in `ins` (`++inserted++`) & `abbreviations` (`*[HTML]: ...`) Modules (`v1.1`)
 
 - **Type:** feat
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -24,7 +24,7 @@
 - **`src/modules/abbreviations.ts`** (`928 bytes` gzipped): Added opt-in `abbreviations` (`Plugin`) with a Phase-2 block hook (priority `29`) stripping `*[TERM]: Expansion` definitions into per-render `context.data` state (HTML- and `escapeAttr()`-escaped) and a Phase-5 inline hook (priority `96`) using a `Map`-backed prefix Trie scanner for guaranteed O(N) whole-word, longest-match `<abbr title="...">` expansion. Zero dynamic regexes (immune to regex injection & prototype keys like `__proto__`/`constructor`), skips `<...>` HTML tags, `\u001A<id>\u001A` sentinels, and `&...;` HTML entities, and stashes emitted `<abbr>` elements. Includes mandatory Module Syntax JSDoc.
 - **`src/index.ts`**: Exported `ins` and `abbreviations`.
 - **`demo/modules-registry.ts`**: Registered `ins` (`Inserted Text`) and `abbreviations` (`Abbreviations`) in `FRIENDLY_NAMES` and `MODULE_DESCRIPTIONS` (auto-discovered as plain `Plugin` arrays).
-- **`src/modules/tests/ins.test.ts`** (65 tests) & **`src/modules/tests/abbreviations.test.ts`** (41 tests): Added unit, composition, opt-in, XSS/attribute-breakout, prototype-key, sentinel-isolation, and O(N) ReDoS stress tests (500ms ceilings).
+- **`src/modules/tests/ins.test.ts`** (65 tests) & **`src/modules/tests/abbreviations.test.ts`** (44 tests): Added unit, composition, opt-in, XSS/attribute-breakout, prototype-key, sentinel-isolation, and O(N) ReDoS stress tests (500ms ceilings).
 - **Checks passed**:
   - `npm run typecheck` — PASS (0 errors)
   - `npm run build` — PASS (`dist/index.js` + `dist/index.cjs` + `.d.ts` built cleanly)
@@ -42,14 +42,15 @@
 
 ## Verification brake
 - Pass 1 (`c_1b230b17268f3db5`): FAIL
-  - [ ] `[security]` Quadratic $O(N \cdot L)$ algorithmic DoS in `src/modules/abbreviations.ts` on unbounded long multi-word/punctuation abbreviation keys
-- [ ] Fresh `/verify-simon` Pass 2 returns `PASS` *(deferred to parent Overseer — subagent spawning unavailable in this worker environment)*
+  - [x] `[security]` Quadratic $O(N \cdot L)$ algorithmic DoS in `src/modules/abbreviations.ts` on unbounded long multi-word/punctuation abbreviation keys (fixed in `5b7bd47` with `MAX_ABBR_KEY_LEN = 128` + long-key DoS tests)
+- [x] Pass 2 (`c_b1fe92cd90c39980`): **PASS** — fresh `/verify-simon` verified `5b7bd47` (`0.15–0.17 ms` on 40 KB repros), XSS/escaping/sentinel safety, exports, demo registration, Module Syntax JSDoc, `typecheck`, `3,295/3,295` tests, `build`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
 - **`demo/modules-registry.ts` duplicate key**: Pre-existing duplicate `htmlEntities` key in `FRIENDLY_NAMES` (lines 74 and 77) should be deduplicated in a small cleanup pass.
-- **`README.md` & `demo/build-stats.json` sync**: Once verified and merged to `v1.1`, run `npm run size` and `npm run docs:stats` and add `ins` and `abbreviations` to the README module table and demo showcase presets.
+- **`README.md` & `demo/build-stats.json` sync**: Once verified and merged to `v1.1`, run `npm run size` and `npm run docs:stats` and add `ins` and `abbreviations` to the README module table and demo showcase presets (covered in Ticket `#84`).
+- **Check `MAX_ABBR_KEY_LEN` after `escapeHtml()`**: Checking `escapedTerm.length <= MAX_ABBR_KEY_LEN` would also cap contrived 128-char `&`-only keys (which expand 5× to 640 chars) to a 128-char post-escape Trie depth.
 
 ## Completion checklist (do not skip)
 - [x] Implementation complete and tested
-- [ ] `/verify-simon` PASS recorded
-- [ ] Merged to `v1.1`
+- [x] `/verify-simon` PASS recorded
+- [x] Merged to `v1.1`

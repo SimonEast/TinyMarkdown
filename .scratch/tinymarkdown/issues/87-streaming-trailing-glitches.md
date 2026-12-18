@@ -1,7 +1,7 @@
 # 87 — Fix Streaming v1 Trailing Glitches & Add Opt-In `stripTrailing` (`v1.1`)
 
 - **Type:** feat
-- **Status:** claimed
+- **Status:** resolved
 - **Target:** v1.1
 - **Review:** auto
 
@@ -63,14 +63,16 @@
 
 ## Verification brake
 - Pass 1 (`c_515198424f0b3650`): FAIL
-  - [ ] `[spec]` `mergeSkipSpans` dropped adjacent half-open spans (`curr[0] === prev[1]`), exposing closed/unclosed math immediately after inline code (`\`a\`$b *c$`, `\`a\`$x <y$`, `\`a\`$x <scr`) to emphasis healing and HTML stripping
-  - [ ] `[spec]` `scanAndHealMath` Step 1 did not guard against `codeSpans`, corrupting `$$` lines inside closed multi-line inline code spans (`\`foo\n$$\nbar\``)
-- [ ] Pass 2 fresh `/verify-simon` subagent returns `PASS` *(Pending: handed back to parent Overseer)*
+  - [x] `[spec]` `mergeSkipSpans` dropped adjacent half-open spans (`curr[0] === prev[1]`), exposing closed/unclosed math immediately after inline code (`\`a\`$b *c$`, `\`a\`$x <y$`, `\`a\`$x <scr`) to emphasis healing and HTML stripping (fixed in `2924fc3`)
+  - [x] `[spec]` `scanAndHealMath` Step 1 did not guard against `codeSpans`, corrupting `$$` lines inside closed multi-line inline code spans (`\`foo\n$$\nbar\``) (fixed in `2924fc3`)
+- [x] Pass 2 (`c_52a0a786133f9733`): **PASS** — fresh `/verify-simon` verified `2924fc3`, linear O(N) & XSS safety, `typecheck`, `3,334/3,334` tests, `build`, and `size:check` (Core `912 bytes` gzip).
 
 ## Code improvement opportunities
-- Consider adding a `stripTrailing` toggle to the streaming section of `README.md` / demo playground once Phase 2 (`createMarkdownStream`) lands in `v1.1` (deferred to keep Ticket #87 strictly scoped to `src/streaming/*`).
+- Consider adding a `stripTrailing` toggle to the streaming section of `README.md` / demo playground once Phase 2 (`createMarkdownStream`) lands in `v1.1` (brief LLM streaming mention queued in Ticket `#84`).
+- Allow `\r?` before `$` in `DISPLAY_MATH_FENCE_REGEX` and `PARTIAL_DISPLAY_MATH_CLOSE_REGEX` (`src/streaming/completePartialMarkdown.ts:124,134`) for Windows CRLF multi-line display math parity.
+- Extract small local helpers for the repeated `scanAndHealInlineCode` + `scanAndHealMath` + `mergeSkipSpans` block and trailing-whitespace trim loop in `completePartialMarkdown.ts` in a future cleanup.
 
 ## Completion checklist (do not skip)
 - [x] Implementation complete and tested
-- [ ] `/verify-simon` PASS recorded
-- [ ] Merged to `v1.1`
+- [x] `/verify-simon` PASS recorded
+- [x] Merged to `v1.1`
