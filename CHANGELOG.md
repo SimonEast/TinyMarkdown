@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-18
+
+### Fixed
+- **Package documentation & JSDoc alignment:** Updated `README.md`, showcase site (`index.html`), `docs/`, `demo/`, and module JSDoc examples to reference the published `tinymkdown` / `tinymkdown/presets` package name.
+- **Test stability:** Raised tight `50–200ms` ReDoS stress-test wall-clock ceilings to `500ms` across 17 test files to eliminate parallel-worker flakes on slower or busy machines.
+
 ## [1.0.0] - 2026-12-18
 
 ### Added
@@ -18,5 +24,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Safe-by-default rendering**: Raw HTML is escaped by default unless explicitly opted in via `htmlWhitelist()` (strict tag/attribute allowlist) or `htmlUnrestricted` (trusted input only).
 - **XSS & DoS hardening**: Strict URL protocol allowlists blocking `javascript:`, `vbscript:`, `data:`, and `file:` schemes across links, images, autolinks, and `htmlWhitelist()`; sentinel stash isolation; linear-time parsing with ReDoS guardrails; and an adversarial XSS/obfuscation regression suite (see `docs/SECURITY.md`).
 
-[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/SimonEast/TinyMarkdown/releases/tag/v1.0.0
