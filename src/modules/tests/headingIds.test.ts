@@ -1,3 +1,4 @@
+import { attrs } from '../attrs';
 import { describe, expect, test } from 'vitest';
 import {
   tinyMarkdown,
@@ -192,6 +193,36 @@ describe('headingIds module', () => {
       expect(html).not.toContain('onclick="alert(4)"');
       expect(html).toContain('class="a&quot; onclick=&quot;alert(4)"');
       expect(html).toContain('&lt;img src=x onerror=alert(3)&gt;');
+    });
+    test('prefixExistingIds: true prefixes explicit attrs() and raw HTML heading IDs (V11-03 / SEC-24)', () => {
+      const md = tinyMarkdown(
+        headings,
+        attrs(),
+        headingIds({ prefix: 'doc-', prefixExistingIds: true, anchor: true })
+      );
+      expect(md.render('# Title {#__proto__}\n\n## Second {#location}\n\n### Already {#doc-safe}')).toBe(
+        [
+          '<h1 id="doc-__proto__">Title <a class="header-anchor" href="#doc-__proto__" aria-hidden="true">#</a></h1>',
+          '<h2 id="doc-location">Second <a class="header-anchor" href="#doc-location" aria-hidden="true">#</a></h2>',
+          '<h3 id="doc-safe">Already <a class="header-anchor" href="#doc-safe" aria-hidden="true">#</a></h3>',
+        ].join('\n')
+      );
+    });
+
+    test('prefixExistingIds defaults to false, preserving explicit heading IDs', () => {
+      const md = tinyMarkdown(headings, attrs(), headingIds({ prefix: 'doc-' }));
+      expect(md.render('# Title {#custom}')).toBe('<h1 id="custom">Title</h1>');
+    });
+
+    test('prefixExistingIds ignores data-id attributes and only prefixes real id attributes (V11-03)', () => {
+      const md = tinyMarkdown(
+        headings,
+        attrs({ allowDataAttributes: true }),
+        headingIds({ prefix: 'doc-', prefixExistingIds: true })
+      );
+      expect(md.render('# Title {data-id="foo" #location}')).toBe(
+        '<h1 data-id="foo" id="doc-location">Title</h1>'
+      );
     });
   });
 

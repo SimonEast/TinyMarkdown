@@ -200,15 +200,19 @@ describe('Ticket #53 Audit: URL Sanitization, Autolink & HTML Whitelist', () => 
   describe('4. [AUD-03 & AUD-04 Medium] htmlWhitelist default allowlist hardening', () => {
     const md = tinyMarkdown(htmlWhitelist());
 
-    test('[AUD-03] target="_blank" enforces rel="noopener noreferrer"', () => {
+    test('[AUD-03] target="_blank" enforces rel="noopener" by default (with opt-in noreferrer)', () => {
       const html = md('<a href="https://example.com" target="_blank">Link</a>').html();
-      expect(html).toContain('rel="noopener noreferrer"');
+      expect(html).toContain('rel="noopener"');
+      const withNoreferrer = tinyMarkdown(htmlWhitelist({ noreferrer: true }))(
+        '<a href="https://example.com" target="_blank">Link</a>'
+      ).html();
+      expect(withNoreferrer).toContain('rel="noopener noreferrer"');
     });
 
-    test('[AUD-03] target="_blank" rel="opener" strips opener and enforces noopener noreferrer', () => {
+    test('[AUD-03] target="_blank" rel="opener" strips opener and enforces noopener by default', () => {
       const html = md('<a href="https://example.com" target="_blank" rel="opener">Link</a>').html();
       expect(html).not.toMatch(/\bopener\b/i);
-      expect(html).toContain('rel="noopener noreferrer"');
+      expect(html).toContain('rel="noopener"');
     });
 
     test('[AUD-03] strips non-_blank frame-targeting values like target="_top"', () => {

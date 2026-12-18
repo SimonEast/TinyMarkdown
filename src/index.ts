@@ -47,6 +47,7 @@ export { images } from './modules/images';
 export { typography } from './modules/typography';
 export { emojis, type EmojisOptions } from './modules/emojis';
 export { attrs, classes, type AttrsOptions } from './modules/attrs';
+export { safeOutput, type SafeOutputOptions } from './modules/safeOutput';
 export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   completePartialMarkdown,

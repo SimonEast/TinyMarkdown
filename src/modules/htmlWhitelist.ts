@@ -1,10 +1,11 @@
 import type { Plugin } from '../types';
 import { escapeAttr, isEscaped, isSafeUrl } from '../utils';
+import { enforceAnchorRel, isExternalHref, type LinkRelPolicyOptions } from '../internal/linkPolicy';
 
 /**
  * Options configuration for the htmlWhitelist plugin.
  */
-export interface HtmlWhitelistOptions {
+export interface HtmlWhitelistOptions extends LinkRelPolicyOptions {
   /**
    * List of permitted HTML tag names (e.g. `['kbd', 'b', 'details']`).
    * Defaults to 43 safe semantic formatting, layout, heading, list, table, and media tags
@@ -134,13 +135,13 @@ const toLowerSet = (arr: string[]): Set<string> => new Set(arr.map((s) => s.toLo
  * attributes (e.g. `href` on `<a>`, `src` on `<img>`), while enforcing strict safe URL protocol
  * validation (`https:`, `http:`, `mailto:`, `tel:`) on all URL-bearing attributes, `srcset`/`imagesrcset`,
  * and `ping`, stripping `srcdoc`/`style`/`on*`, deduplicating repeated attributes, and enforcing
- * `rel="noopener noreferrer"` on `target="_blank"` anchors.
+ * `rel="noopener"` on `target="_blank"` anchors (with opt-in `noreferrer`, `nofollow`, and `allowOpener`).
  *
  * **Supported syntax:**
  * - Opening, closing, and self-closing whitelisted tags: `<kbd>Ctrl</kbd>`, `<details open><summary>More</summary></details>`, `<br />`
  * - Double-quoted, single-quoted, unquoted, and boolean attributes permitted via `globalAttributes` / `tagAttributes`
  * - Safe URL validation (with entity decoding) on all URL-bearing attributes (`href`, `src`, `poster`, `action`, `formaction`, `data`, `cite`, `background`, `longdesc`, `xlink:href`, etc.), `srcset`/`imagesrcset`, and `ping`
- * - Tabnabbing protection on `<a>`: restricts `target` to `_blank`, strips `rel="opener"`, and enforces `rel="noopener noreferrer"`
+ * - Tabnabbing protection on `<a>`: restricts `target` to `_blank`, strips `rel="opener"` (unless `allowOpener: true`), enforces `rel="noopener"` by default, and supports opt-in `noreferrer` / `nofollow`
  * - Custom allowlists via `htmlWhitelist({ tags, globalAttributes, tagAttributes })` (including opt-in `id` / `class`)
  *
  * **Not supported:**
@@ -166,6 +167,11 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
   const allowedGlobalAttrs = toLowerSet(
     options.globalAttributes ?? options.attributes ?? DEFAULT_GLOBAL_ATTRIBUTES
   );
+  const relPolicy: LinkRelPolicyOptions = {
+    allowOpener: options.allowOpener,
+    noreferrer: options.noreferrer,
+    nofollow: options.nofollow,
+  };
 
   const tagAttrsMap = new Map<string, Set<string>>();
   for (const [tag, attrs] of Object.entries(options.tagAttributes ?? DEFAULT_TAG_ATTRIBUTES)) {
@@ -200,7 +206,8 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
             const seenAttrs = new Set<string>();
             const allowedForTag = tagAttrsMap.get(tagName);
             let hasTargetBlank = false;
-            let anchorRelTokens: string[] | null = null;
+            let anchorRelRaw: string | null = null;
+            let anchorHref: string | null = null;
             let attrMatch: RegExpExecArray | null;
             ATTR_REGEX.lastIndex = 0;
 
@@ -230,9 +237,7 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
               if (tagName === 'a' && attrName === 'rel') {
                 if (attrValue === undefined) continue;
-                anchorRelTokens = attrValue
-                  .split(WS)
-                  .filter((tok) => tok.length > 0 && tok.toLowerCase() !== 'opener');
+                anchorRelRaw = attrValue;
                 continue;
               }
 
@@ -245,20 +250,25 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
                 ) {
                   continue;
                 }
+                if (tagName === 'a' && attrName === 'href') {
+                  anchorHref = decodeUrlEntities(attrValue).trim();
+                }
                 safeAttrs.push(`${attrName}="${escapeWhitelistAttrVal(attrValue)}"`);
               } else {
                 safeAttrs.push(attrName);
               }
             }
 
-            // Emit sanitized `rel` on `<a>`, enforcing `noopener noreferrer` when `target="_blank"` (RT-07)
-            if (tagName === 'a' && (hasTargetBlank || anchorRelTokens !== null)) {
-              const tokens = anchorRelTokens ?? [];
-              if (hasTargetBlank) {
-                const lower = toLowerSet(tokens);
-                if (!lower.has('noopener')) tokens.push('noopener');
-                if (!lower.has('noreferrer')) tokens.push('noreferrer');
-              }
+            // Emit sanitized `rel` on `<a>` per link rel policy (RT-07 / SEC-23):
+            // enforces `noopener` on `target="_blank"` and strips `opener` unless `allowOpener: true`,
+            // with opt-in `noreferrer` and external `nofollow`.
+            if (tagName === 'a') {
+              const tokens = enforceAnchorRel(
+                anchorRelRaw,
+                hasTargetBlank,
+                isExternalHref(anchorHref),
+                relPolicy
+              );
               if (tokens.length > 0) {
                 safeAttrs.push(`rel="${escapeWhitelistAttrVal(tokens.join(' '))}"`);
               }

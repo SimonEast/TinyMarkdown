@@ -1,10 +1,11 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
 import { escapeAttr, escapeHtml, isEscaped } from '../utils';
+import { enforceAnchorRel, isExternalHref, type LinkRelPolicyOptions } from '../internal/linkPolicy';
 
 /**
  * Configuration options for the `attrs` plugin module.
  */
-export interface AttrsOptions {
+export interface AttrsOptions extends LinkRelPolicyOptions {
   /**
    * Permitted attribute names (case-insensitive).
    * Defaults to `['id', 'class']`.
@@ -306,12 +307,17 @@ const escapeInlineAttrVal = (val: string): string =>
  * Merges validated attributes into an existing HTML opening tag string (e.g. `<em class="a">`),
  * merging `class` tokens without duplicates and updating existing attributes in place.
  */
-function applyAttrsToOpeningTag(openTag: string, parsed: Map<string, string>): string {
+function applyAttrsToOpeningTag(
+  openTag: string,
+  parsed: Map<string, string>,
+  relPolicy: LinkRelPolicyOptions
+): string {
   if (parsed.size === 0) return openTag;
   const tagMatch = openTag.match(HTML_TAG_AT_START_REGEX);
   if (!tagMatch || tagMatch[1]) return openTag; // Not an opening tag
 
   const [, , tagName, rawAttrStr, selfClose] = tagMatch;
+  const isAnchor = tagName.toLowerCase() === 'a';
   const merged = new Map<string, string | null>();
 
   // Step 1: Parse existing attributes on the opening tag
@@ -326,8 +332,22 @@ function applyAttrsToOpeningTag(openTag: string, parsed: Map<string, string>): s
     if (!merged.has(key)) merged.set(key, val);
   }
 
-  // Step 2: Merge incoming attributes (appending class tokens, replacing other keys)
+  const existingRel = isAnchor ? merged.get('rel') : undefined;
+  let incomingRel: string | undefined;
+
+  // Step 2: Merge incoming attributes (appending class tokens, enforcing `<a>` target/rel policy per V11-01)
   for (const [k, v] of parsed) {
+    if (isAnchor && k === 'target') {
+      // Restrict `a[target]` to `_blank` only (consistent with `htmlWhitelist` RT-07)
+      if (v.toLowerCase() === '_blank') {
+        merged.set('target', '_blank');
+      }
+      continue;
+    }
+    if (isAnchor && k === 'rel') {
+      incomingRel = v;
+      continue;
+    }
     if (k === 'class' && merged.has('class')) {
       const existingClass = merged.get('class') ?? '';
       merged.set('class', mergeClassTokens(existingClass, v.split(ASCII_WS_REGEX)));
@@ -336,12 +356,40 @@ function applyAttrsToOpeningTag(openTag: string, parsed: Map<string, string>): s
     }
   }
 
+  // Step 2b: Enforce link `rel` policy on `<a>` tags (V11-01 / SEC-23):
+  // - Enforces `noopener` on `target="_blank"` and strips `opener` unless `allowOpener: true`
+  // - Never lets `{rel="..."}` strip an existing `noopener` (e.g. from `htmlWhitelist`) unless `allowOpener: true`
+  // - Appends opt-in `noreferrer` and external `nofollow` when configured
+  if (isAnchor) {
+    const hasTargetBlank = merged.get('target')?.toLowerCase() === '_blank';
+    const isExternal = isExternalHref(merged.get('href'));
+    const existingHasNoopener =
+      typeof existingRel === 'string' &&
+      existingRel.split(ASCII_WS_REGEX).some((tok) => tok.toLowerCase() === 'noopener');
+    const rawRel =
+      incomingRel !== undefined
+        ? relPolicy.allowOpener
+          ? incomingRel
+          : existingHasNoopener
+            ? `noopener ${incomingRel}`
+            : incomingRel
+        : existingRel;
+    const tokens = enforceAnchorRel(rawRel, hasTargetBlank, isExternal, relPolicy);
+    if (tokens.length > 0) {
+      merged.set('rel', escapeInlineAttrVal(tokens.join(' ')));
+    } else {
+      merged.delete('rel');
+    }
+  }
+
   // Step 3: Serialize updated opening tag
   const parts: string[] = [];
   for (const [k, v] of merged) {
     parts.push(v === null ? k : `${k}="${v}"`);
   }
-  return `<${tagName} ${parts.join(' ')}${selfClose ?? ''}>`;
+  return parts.length > 0
+    ? `<${tagName} ${parts.join(' ')}${selfClose ?? ''}>`
+    : `<${tagName}${selfClose ?? ''}>`;
 }
 
 /**
@@ -473,7 +521,8 @@ function transformInlineAttrs(
   text: string,
   context: ParseContext,
   allowedSet: Set<string>,
-  allowDataAttributes: boolean
+  allowDataAttributes: boolean,
+  relPolicy: LinkRelPolicyOptions
 ): string {
   // Fast path: skip blocks with no `{` or `}`
   const lastBrace = text.lastIndexOf('}');
@@ -505,7 +554,7 @@ function transformInlineAttrs(
             const resolved = context.unstash?.(parts[lastElPartIdx]) ?? parts[lastElPartIdx];
             const firstClose = resolved.indexOf('>');
             if (firstClose !== -1 && resolved.startsWith('<')) {
-              const updatedOpen = applyAttrsToOpeningTag(resolved.slice(0, firstClose + 1), parsed);
+              const updatedOpen = applyAttrsToOpeningTag(resolved.slice(0, firstClose + 1), parsed, relPolicy);
               parts[lastElPartIdx] = context.stash(updatedOpen + resolved.slice(firstClose + 1));
             }
           } else {
@@ -513,7 +562,7 @@ function transformInlineAttrs(
             // `escapeAndStashAttr`) before re-stashing so no nested `\u001A` sentinel leaks,
             // and stash the updated opening tag so `typography` (priority 90) cannot curl quotes.
             const resolvedOpen = context.unstash?.(parts[lastElPartIdx]) ?? parts[lastElPartIdx];
-            parts[lastElPartIdx] = context.stash(applyAttrsToOpeningTag(resolvedOpen, parsed));
+            parts[lastElPartIdx] = context.stash(applyAttrsToOpeningTag(resolvedOpen, parsed, relPolicy));
           }
           i = closeIdx + 1;
           lastElPartIdx = -1;
@@ -635,6 +684,13 @@ function transformInlineAttrs(
  * default) and unconditionally blocks dangerous attributes (`on*`, `style`, `srcdoc`,
  * `href`, `src`, `action`, `formaction`, `xlink:href`, `xmlns`, and prototype keys).
  *
+ * Security posture: because `id` and `class` are enabled by default when opting into `attrs()`,
+ * hosts rendering untrusted Markdown who want to prevent DOM clobbering (`{#location}`, `{#__proto__}`)
+ * or host-CSS class collisions should pair `attrs()` with `headingIds({ prefix, prefixExistingIds: true })`
+ * / `safeOutput({ idPrefix })`, or use the class-only `classes()` wrapper. When `target` or `rel` is
+ * enabled via `allowed`, `<a>` restricts `target` to `_blank`, enforces `rel="noopener"`, and strips
+ * `rel="opener"` unless `allowOpener: true` is explicitly passed.
+ *
  * **Supported syntax:**
  * - Shorthand classes (`.foo .bar`), shorthand IDs (`#my-id`), and `key=value` / `key="quoted"` / `key='single-quoted'` pairs inside `{...}`
  * - Inline elements immediately followed by `{...}`: `*em*{.lead}`, `**bold**{.hi #b1}`, `[link](https://example.com){.btn target="_blank"}`, `` `code`{.lang-js} ``, `![alt](url){.thumb}`
@@ -668,6 +724,11 @@ export function attrs(options: AttrsOptions = {}): Plugin {
       .map((name) => name.toLowerCase())
       .filter((name) => !isBlockedAttr(name))
   );
+  const relPolicy: LinkRelPolicyOptions = {
+    allowOpener: options.allowOpener,
+    noreferrer: options.noreferrer,
+    nofollow: options.nofollow,
+  };
 
   return [
     {
@@ -731,7 +792,7 @@ export function attrs(options: AttrsOptions = {}): Plugin {
       phase: 'inline',
       priority: 88, // Runs after inline tags (images, links, emphasis, bold, italics, footnotes) and before typography/brs (90)
       transform: (text, context) =>
-        transformInlineAttrs(text, context, allowedSet, allowDataAttributes),
+        transformInlineAttrs(text, context, allowedSet, allowDataAttributes, relPolicy),
     },
   ];
 }

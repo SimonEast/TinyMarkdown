@@ -201,7 +201,8 @@ export const abbreviations: Plugin = [
 
       for (const block of blocks) {
         const [tag, content] = block;
-        if (tag !== 'p' || typeof content !== 'string') {
+        // Skip non-paragraph blocks and raw `p` tuples (V11-04: preserves `alerts` titles with `isRaw: true` and `attrs`)
+        if (tag !== 'p' || block[3] || typeof content !== 'string') {
           result.push(block);
           continue;
         }
@@ -220,8 +221,10 @@ export const abbreviations: Plugin = [
           }
         }
 
-        if (keptLines.length > 0) {
-          result.push(['p', keptLines.join('\n')]);
+        if (keptLines.length === lines.length) {
+          result.push(block);
+        } else if (keptLines.length > 0) {
+          result.push(block[2] !== undefined ? ['p', keptLines.join('\n'), block[2]] : ['p', keptLines.join('\n')]);
         }
       }
 

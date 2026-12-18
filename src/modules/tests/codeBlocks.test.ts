@@ -54,6 +54,9 @@ describe('codeBlocks plugin', () => {
     ['```js;"onclick="alert(1)\nconsole.log(1);\n```', '<pre><code class="language-js;onclickalert1">console.log(1);\n</code></pre>'],
     // Sanitizes HTML angle brackets and single quotes in info string
     ['```<img/src=x>\ncode\n```', '<pre><code class="language-imgsrcx">code\n</code></pre>'],
+    // Truncates info string at `&` so entity payloads (CVE-2025-66400) yield clean language-js
+    ['```js&#x20;xss\nconst x = 1;\n```', '<pre><code class="language-js">const x = 1;\n</code></pre>'],
+    ['```js&quot;onclick=alert(1)\nconst x = 1;\n```', '<pre><code class="language-js">const x = 1;\n</code></pre>'],
     // Does not truncate backtick fence info string at tilde (sanitizes via safeLang)
     ['```js~2\nconst x = 1;\n```', '<pre><code class="language-js2">const x = 1;\n</code></pre>'],
     // Tilde fence info string may contain backticks (CommonMark §4.5)

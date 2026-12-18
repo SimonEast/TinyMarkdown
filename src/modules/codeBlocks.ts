@@ -35,7 +35,8 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
   };
 
   const flushCode = () => {
-    const safeLang = codeLang.replace(/[^a-zA-Z0-9_+#.;-]/g, '');
+    // Truncate at `&` before filtering so HTML entity payloads (e.g. `js&#x20;xss`, CVE-2025-66400) yield clean `language-js`
+    const safeLang = codeLang.split('&', 1)[0].replace(/[^a-zA-Z0-9_+#.;-]/g, '');
     const body =
       codeLines.length > 0
         ? (fenceIndent > 0

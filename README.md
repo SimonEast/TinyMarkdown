@@ -153,7 +153,7 @@ const md = tinyMarkdown(
 const html = md('- [x] Ship **v1** with <kbd>Ctrl+C</kbd> support — see https://example.com').html();
 ```
 
-In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<style>`) are escaped and appear as plain text (e.g., `&lt;script&gt;`), and `on*` event handlers (like `onmouseover`), `style` and `srcdoc` attributes, and unsafe URLs (`javascript:`, `data:`, protocol-relative `//`, etc. — including inside `srcset`, `ping`, and custom URL attributes) are always stripped. Links with `target="_blank"` automatically receive `rel="noopener noreferrer"`.
+In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<style>`) are escaped and appear as plain text (e.g., `&lt;script&gt;`), and `on*` event handlers (like `onmouseover`), `style` and `srcdoc` attributes, and unsafe URLs (`javascript:`, `data:`, protocol-relative `//`, etc. — including inside `srcset`, `ping`, and custom URL attributes) are always stripped. Links with `target="_blank"` automatically receive `rel="noopener"` (with `rel="opener"` stripped unless `allowOpener: true`, plus opt-in `noreferrer` and `nofollow` — or use [`safeOutput()`](docs/MODULES.md#safeoutput) to enforce policies globally across all plugins).
 
 ### CommonMark
 
@@ -259,6 +259,7 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES
 | [`codeBlocks`](docs/MODULES.md#codeblocks) | 761 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Fenced ```` ``` ```` and `~~~` code blocks |
 | [`alerts`](docs/MODULES.md#alerts) | 773 bytes | — | GitHub / Obsidian `> [!NOTE]` callout alerts |
 | [`tables`](docs/MODULES.md#tables) | 796 bytes | `qa`, `gfmSafe`, `gfm` | GFM pipe tables with column alignment |
+| [`safeOutput`](docs/MODULES.md#safeoutput) | 1,478 bytes | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
 | [`links`](docs/MODULES.md#links) | 884 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities` | Inline `[text](url "title")` links |
 | [`footnotes`](docs/MODULES.md#footnotes) | 929 bytes | — | MultiMarkdown `[^id]` and `^[inline]` footnotes |
 | [`abbreviations`](docs/MODULES.md#abbreviations) | 936 bytes | — | MultiMarkdown `*[TERM]: Expansion` `<abbr>` definitions |

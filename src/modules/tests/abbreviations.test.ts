@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import type { Plugin } from '../../types';
 import { tinyMarkdown } from '../../engine';
 import { tinyMarkdownBasic, tinyMarkdownStandard } from '../../presets';
 import { abbreviations } from '../abbreviations';
@@ -13,6 +14,7 @@ import { indentedCodeBlocks } from '../indentedCodeBlocks';
 import { headings } from '../headings';
 import { lists } from '../lists';
 import { blockquotes } from '../blockquotes';
+import { alerts } from '../alerts';
 import { footnotes } from '../footnotes';
 import { typography } from '../typography';
 import { htmlWhitelist } from '../htmlWhitelist';
@@ -211,6 +213,30 @@ describe('abbreviations module', () => {
         '<p><abbr title="Hyper Text Markup Language">HTML</abbr></p>'
       );
       expect(md('HTML').html()).toBe('<p>HTML</p>');
+    });
+
+    test('preserves alerts title attrs and isRaw flag (V11-04 / SEC-24)', () => {
+      const md = tinyMarkdown(blockquotes, alerts(), abbreviations);
+      const html = md('> [!NOTE] HTML Alert\n> About HTML.\n\n*[HTML]: Hyper Text Markup Language').html();
+      expect(html).toContain('<p class="markdown-alert-title">HTML Alert</p>');
+      expect(html).toContain('<p>About <abbr title="Hyper Text Markup Language">HTML</abbr>.</p>');
+    });
+
+    test('skips isRaw p tuples and preserves attrs on non-raw p tuples', () => {
+      const syntheticRaw: Plugin = [
+        {
+          phase: 'block',
+          priority: 28,
+          transform: () => [
+            ['p', '<strong>Raw</strong>', { class: 'safe-raw' }, true],
+            ['p', 'Body HTML\n*[HTML]: Hyper Text Markup Language', { class: 'keep-me' }],
+          ],
+        },
+      ];
+      const md = tinyMarkdown(syntheticRaw, abbreviations);
+      expect(md('ignored').html()).toBe(
+        '<p class="safe-raw"><strong>Raw</strong></p>\n<p class="keep-me">Body <abbr title="Hyper Text Markup Language">HTML</abbr></p>'
+      );
     });
   });
 

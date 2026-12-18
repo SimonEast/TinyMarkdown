@@ -16,7 +16,7 @@ describe('htmlWhitelist plugin - defaults', () => {
       '<details open><summary>Summary</summary>Details text</details>',
       '<p><details open><summary>Summary</summary>Details text</details></p>',
     ],
-    ['<a href="https://example.com" target="_blank" title="Site">Link</a>', '<p><a href="https://example.com" target="_blank" title="Site" rel="noopener noreferrer">Link</a></p>'],
+    ['<a href="https://example.com" target="_blank" title="Site">Link</a>', '<p><a href="https://example.com" target="_blank" title="Site" rel="noopener">Link</a></p>'],
     ['<img src="https://example.com/img.png" alt="Photo" width="100" height="50" />', '<p><img src="https://example.com/img.png" alt="Photo" width="100" height="50" /></p>'],
     ['<div dir="ltr" lang="en" title="Main"><span>Text</span></div>', '<p><div dir="ltr" lang="en" title="Main"><span>Text</span></div></p>'],
     ['<h1>Title</h1><p>Body</p><hr>', '<p><h1>Title</h1><p>Body</p><hr></p>'],
@@ -68,7 +68,7 @@ describe('htmlWhitelist plugin - defaults', () => {
     [
       'deduplicates pre-existing noopener on target="_blank"',
       '<a href="https://example.com" target="_blank" rel="noopener">Link</a>',
-      '<p><a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a></p>',
+      '<p><a href="https://example.com" target="_blank" rel="noopener">Link</a></p>',
     ],
     [
       'deduplicates pre-existing noreferrer on target="_blank"',
@@ -76,9 +76,9 @@ describe('htmlWhitelist plugin - defaults', () => {
       '<p><a href="https://example.com" target="_blank" rel="noreferrer noopener">Link</a></p>',
     ],
     [
-      'strips opener while preserving safe tokens and enforcing noopener noreferrer on target="_blank"',
+      'strips opener while preserving safe tokens and enforcing noopener on target="_blank"',
       '<a href="https://example.com" target="_blank" rel="opener nofollow">Link</a>',
-      '<p><a href="https://example.com" target="_blank" rel="nofollow noopener noreferrer">Link</a></p>',
+      '<p><a href="https://example.com" target="_blank" rel="nofollow noopener">Link</a></p>',
     ],
   ])('handles anchor rel hardening (%s)', (_desc, input, expected) => {
     expect(md(input).html()).toBe(expected);
@@ -147,6 +147,35 @@ describe('htmlWhitelist plugin - custom options', () => {
     expect(md('<button open>Button</button>').html()).toBe(
       '<p><button>Button</button></p>'
     );
+  });
+  test.each([
+    [
+      'allowOpener: true preserves rel="opener" and skips automatic noopener',
+      { allowOpener: true },
+      '<a href="https://example.com" target="_blank" rel="opener">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="opener">Link</a></p>',
+    ],
+    [
+      'noreferrer: true adds noreferrer alongside noopener on target="_blank"',
+      { noreferrer: true },
+      '<a href="https://example.com" target="_blank">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a></p>',
+    ],
+    [
+      'nofollow: true adds nofollow to external http(s) links only',
+      { nofollow: true },
+      '<a href="https://example.com">Ext</a> <a href="/docs">Int</a>',
+      '<p><a href="https://example.com" rel="nofollow">Ext</a> <a href="/docs">Int</a></p>',
+    ],
+    [
+      'noreferrer + nofollow combined on target="_blank"',
+      { noreferrer: true, nofollow: true },
+      '<a href="https://example.com" target="_blank">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="noopener noreferrer nofollow">Link</a></p>',
+    ],
+  ])('supports opt-in link rel policy (%s)', (_desc, opts, input, expected) => {
+    const customMd = tinyMarkdown(htmlWhitelist(opts));
+    expect(customMd(input).html()).toBe(expected);
   });
 });
 

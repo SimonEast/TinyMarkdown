@@ -13,7 +13,7 @@ For pre-bundled combinations, see **[`docs/PRESETS.md`](./PRESETS.md)**. For sec
 | **Block** | [`headings`](#headings), [`codeBlocks`](#codeblocks), [`indentedCodeBlocks`](#indentedcodeblocks), [`blockquotes`](#blockquotes), [`lists`](#lists), [`taskLists`](#tasklists), [`tables`](#tables), [`headerlessTables`](#headerlesstables), [`hr`](#hr) |
 | **Inline** | [`bold`](#bold), [`italics`](#italics), [`emphasis`](#emphasis), [`strikethrough`](#strikethrough), [`mark`](#mark), [`ins`](#ins), [`subSup`](#subsup), [`inlineCode`](#inlinecode), [`links`](#links), [`referenceLinks`](#referencelinks), [`autolink`](#autolink), [`images`](#images), [`brs`](#brs), [`typography`](#typography) |
 | **HTML & Entities** | [`htmlWhitelist`](#htmlwhitelist), [`htmlUnrestricted`](#htmlunrestricted), [`markdownInHtml`](#markdowninhtml), [`htmlEntities`](#htmlentities), [`htmlEntitiesLite`](#htmlentitieslite) |
-| **Extensions** | [`frontmatter`](#frontmatter), [`containers`](#containers), [`alerts`](#alerts), [`definitionLists`](#definitionlists), [`footnotes`](#footnotes), [`abbreviations`](#abbreviations), [`headingIds`](#headingids), [`toc`](#toc), [`math`](#math), [`emojis`](#emojis), [`attrs`](#attrs) *(incl. `classes`)* |
+| **Extensions** | [`frontmatter`](#frontmatter), [`containers`](#containers), [`alerts`](#alerts), [`definitionLists`](#definitionlists), [`footnotes`](#footnotes), [`abbreviations`](#abbreviations), [`headingIds`](#headingids), [`toc`](#toc), [`math`](#math), [`emojis`](#emojis), [`attrs`](#attrs) *(incl. `classes`)*, [`safeOutput`](#safeoutput) |
 | **Streaming** | [`completePartialMarkdown`](#completepartialmarkdown) *(`tinymkdown/streaming`)* |
 
 *Module sizes below are measured individually with Vite + `terser` (3 passes) + gzip. Sizes up to `1,536 bytes` are shown in `bytes`; larger modules are shown in `KB`.*
@@ -1297,7 +1297,48 @@ const md = tinyMarkdown(headings, bold, attrs());
 <p><strong class="badge">Note</strong></p>
 ```
 
-**Security notes:** Unconditionally blocks `on*` event handlers, `style`, `srcdoc`, URL attributes (`href`, `src`, `action`, `formaction`, `xlink:href`), `xmlns`, and prototype keys — even if passed in `allowed`. Prose curly braces (`{name}`) and code spans stay literal.
+**Security notes:** Unconditionally blocks `on*` event handlers, `style`, `srcdoc`, URL attributes (`href`, `src`, `action`, `formaction`, `xlink:href`), `xmlns`, and prototype keys — even if passed in `allowed`. When `target` or `rel` is allowed on `<a>`, `target` is restricted to `_blank`, `rel="noopener"` is enforced by default, and `rel="opener"` is stripped unless `allowOpener: true` (also supports opt-in `noreferrer` and `nofollow`). Prose curly braces (`{name}`) and code spans stay literal.
+
+### `safeOutput`
+
+Lightweight opt-in Phase-6b render hardening plugin (`0 bytes` when unused) that enforces uniform link `rel`, external `target="_blank"`, `referrerpolicy`, lazy image loading, and global `id` prefixing across all rendered HTML elements regardless of which plugins emitted them.
+
+- **Min + Gzip:** `1,478 bytes`
+- **Included in presets:** None *(opt-in)*
+- **Options:** Factory function `safeOutput(options?)`
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `noopener` | `boolean` | `true` | Enforce `rel="noopener"` on `a[target="_blank"]` links (ignored when `allowOpener: true`). |
+| `allowOpener` | `boolean` | `false` | Preserve `rel="opener"` and skip automatic `noopener` enforcement. |
+| `noreferrer` | `boolean` | `false` | Add `noreferrer` to `<a>` links. |
+| `nofollow` | `boolean` | `false` | Add `nofollow` to external `http(s):` `<a>` links. |
+| `ugc` | `boolean` | `false` | Add `ugc` to external `http(s):` `<a>` links. |
+| `targetBlank` | `boolean` | `false` | Add `target="_blank"` (and `rel="noopener"`) to external `http(s):` `<a>` links. |
+| `referrerPolicy` | `string` | `undefined` | Validated WHATWG `referrerpolicy` token applied to `<a>` and `<img>` (e.g. `'no-referrer'`, `'strict-origin-when-cross-origin'`). |
+| `lazyImages` | `boolean` | `false` | Add `loading="lazy"` to `<img>` tags without an existing `loading` attribute. |
+| `idPrefix` | `string` | `undefined` | Safe `[a-zA-Z0-9_-]` prefix prepended to all `id="..."` attributes to prevent DOM clobbering. |
+
+```js
+import { tinyMarkdown, links, images, safeOutput } from 'tinymkdown';
+const md = tinyMarkdown(
+  links,
+  images,
+  safeOutput({ targetBlank: true, nofollow: true, ugc: true, lazyImages: true, referrerPolicy: 'no-referrer' })
+);
+```
+
+**Markdown:**
+
+```markdown
+[Site](https://example.com) ![Pic](https://example.com/a.png)
+```
+
+**Rendered HTML:**
+
+```html
+<p><a href="https://example.com" target="_blank" rel="noopener nofollow ugc" referrerpolicy="no-referrer">Site</a> <img src="https://example.com/a.png" alt="Pic" loading="lazy" referrerpolicy="no-referrer" /></p>
+```
 
 ---
 

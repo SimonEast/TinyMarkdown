@@ -30,6 +30,12 @@ export interface HeadingAnchorOptions {
 export interface HeadingIdsOptions {
   /** Optional prefix prepended to every generated slug ID (sanitized to `[a-z0-9-]`, default: `''`) */
   prefix?: string;
+  /**
+   * When `true` and `prefix` is non-empty, also prepend `prefix` to existing explicit `id="..."`
+   * attributes (such as `{#__proto__}` or `{#location}` from `attrs()` or raw HTML headings)
+   * unless already prefixed, preventing DOM-clobbering bypasses (default: `false`).
+   */
+  prefixExistingIds?: boolean;
   /** Custom slug generator receiving plain heading text (output is sanitized to `[a-z0-9-]`) */
   slugify?: (text: string) => string;
   /** Inject permalink anchor links (`<a class="header-anchor" href="#slug" aria-hidden="true">#</a>`) into headings (default: `false`) */
@@ -47,7 +53,7 @@ export interface HeadingIdsOptions {
  * - Automatic unique deduplication with `-1`, `-2`, ... suffixes for repeated heading text
  * - Strips inline HTML/Markdown formatting (bold, italics, inline code, links) before slugifying
  * - Optional sanitized `prefix`, custom `slugify` callback, and permalink `anchor` links (`before` / `after`)
- * - Preserves existing `id="..."` attributes if already present on a heading element
+ * - Preserves existing `id="..."` attributes by default, or prefixes them when `prefixExistingIds: true` is paired with `prefix`
  *
  * **Not supported:**
  * - Manual custom heading ID syntax (`# Title {#custom-id}`)
@@ -67,6 +73,7 @@ export interface HeadingIdsOptions {
  */
 export function headingIds(options: HeadingIdsOptions = {}): Plugin {
   const safePrefix = sanitizePrefix(options.prefix);
+  const prefixExistingIds = Boolean(options.prefixExistingIds);
   const customSlugify = options.slugify;
   const anchorOpt = options.anchor;
   const anchorEnabled = Boolean(anchorOpt);
@@ -92,7 +99,12 @@ export function headingIds(options: HeadingIdsOptions = {}): Plugin {
           let nextAttrs = attrs;
 
           if (existingId !== undefined) {
-            id = existingId;
+            if (prefixExistingIds && safePrefix && !existingId.startsWith(safePrefix)) {
+              id = `${safePrefix}${existingId}`;
+              nextAttrs = attrs.replace(/(^|\s)id="[^"]*"/i, `$1id="${escapeAttr(id)}"`);
+            } else {
+              id = existingId;
+            }
             usedIds.add(id);
           } else {
             const rawSlug = customSlugify ? sanitizeSlug(customSlugify(plainText)) : defaultSlugify(plainText);
