@@ -47,6 +47,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   emphasis: 'Emphasis (CommonMark)',
   strikethrough: 'Strikethrough',
   mark: 'Highlight / Mark',
+  ins: 'Inserted Text',
   subSup: 'Subscript & Superscript',
   inlineCode: 'Inline Code',
   math: 'Math (TeX)',
@@ -69,6 +70,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   tables: 'Tables (GFM)',
   headerlessTables: 'Headerless Tables',
   footnotes: 'Footnotes',
+  abbreviations: 'Abbreviations',
   htmlWhitelist: 'HTML Whitelist',
   htmlUnrestricted: 'HTML Unrestricted',
   htmlEntities: 'HTML Entities (Full)',
@@ -93,6 +95,10 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Strictly opt-in GitHub-style :shortcode: emoji converter with a curated 116-shortcode default map and custom/map overrides.',
   mark:
     'Opt-in text highlight plugin converting ==highlighted text== into <mark>highlighted text</mark>.',
+  ins:
+    'Opt-in inserted-text plugin converting ++inserted text++ into <ins>inserted text</ins>.',
+  abbreviations:
+    'Opt-in MultiMarkdown / markdown-it abbreviation definitions (*[HTML]: Hyper Text Markup Language) expanded on whole-word matches into <abbr title="...">.',
   subSup:
     'Opt-in Pandoc/MultiMarkdown single-delimiter subscript (H~2~O) and superscript (x^2^) syntax.',
   markdownInHtml:
