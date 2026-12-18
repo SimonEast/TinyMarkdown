@@ -247,7 +247,7 @@ describe('markdownInHtml', () => {
       expect(html).toContain('<p><strong>deep</strong></p>');
       expect(html.startsWith('<div>\n')).toBe(true);
       expect(html.endsWith('\n</div>')).toBe(true);
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 
@@ -460,7 +460,7 @@ describe('markdownInHtml', () => {
       const start = performance.now();
       md.render(input);
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 });

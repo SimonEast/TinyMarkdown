@@ -444,8 +444,8 @@ function healEmphasisAndStrike(
  *
  * Example:
  * ```ts
- * import { tinyMarkdownGfmSafe } from 'tinymarkdown';
- * import { completePartialMarkdown } from 'tinymarkdown/streaming';
+ * import { tinyMarkdownGfmSafe } from 'tinymkdown';
+ * import { completePartialMarkdown } from 'tinymkdown/streaming';
  *
  * // While streaming:
  * const html = tinyMarkdownGfmSafe.render(completePartialMarkdown('Hello **world'));

@@ -7,9 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
-- **Core engine**: Zero-dependency, tree-shakable TypeScript Markdown-to-HTML parser (`sideEffects: false`) shipping dual ESM and CommonJS bundles with bundled `.d.ts` declarations (`tinymarkdown` and `tinymarkdown/presets`), keeping the core engine under the `1,024 bytes` gzip budget.
+- **Core engine**: Zero-dependency, tree-shakable TypeScript Markdown-to-HTML parser (`sideEffects: false`) shipping dual ESM and CommonJS bundles with bundled `.d.ts` declarations (`tinymkdown` and `tinymkdown/presets`), keeping the core engine under the `1,024 bytes` gzip budget.
 - **24 modular syntax plugins**: `headings`, `bold`, `italics`, `emphasis`, `strikethrough`, `inlineCode`, `codeBlocks`, `indentedCodeBlocks`, `links`, `referenceLinks`, `images`, `autolink`, `lists`, `taskLists`, `blockquotes`, `tables`, `headerlessTables`, `footnotes`, `hr`, `brs`, `typography`, `htmlWhitelist`, `htmlUnrestricted`, and opt-in `htmlEntities` (CommonMark §2.5 numeric and all 2,125 HTML5 named entities).
-- **7 tree-shakable presets** (`tinymarkdown/presets`): `basicPreset`, `standardPreset`, `qaPreset`, `gfmSafePreset`, `gfmPreset`, `commonmarkPreset`, and `commonmarkWithFullEntitiesPreset`, each paired with a ready-to-call `tinyMarkdown*` helper (see `docs/PRESETS.md`).
+- **7 tree-shakable presets** (`tinymkdown/presets`): `basicPreset`, `standardPreset`, `qaPreset`, `gfmSafePreset`, `gfmPreset`, `commonmarkPreset`, and `commonmarkWithFullEntitiesPreset`, each paired with a ready-to-call `tinyMarkdown*` helper (see `docs/PRESETS.md`).
 - **CommonMark 0.31.2 conformance & developer tooling**: Automated conformance harness tracking all 652 `commonmark-spec@0.31.2` examples across profiles (`npm run conformance`), bundle size verification (`npm run size` / `npm run size:check`), live docs stats dumper (`npm run docs:stats`), showcase website & interactive demo (`npm run build:site`), and release runbook (`docs/RELEASE.md`).
 
 ### Security

@@ -462,7 +462,7 @@ function setupCopyButtons() {
   const installBtn = document.getElementById('btn-copy-install');
   if (installBtn) {
     installBtn.addEventListener('click', async () => {
-      const cmd = installBtn.dataset.copy ?? 'npm install tinymarkdown';
+      const cmd = installBtn.dataset.copy ?? 'npm install tinymkdown';
       const ok = await copyText(cmd);
       const labelEl = installBtn.querySelector<HTMLElement>('.copy-label');
       if (ok && labelEl) {

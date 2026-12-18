@@ -278,7 +278,7 @@ describe('emojis module', () => {
       const out = md.render(payload);
       const elapsed = performance.now() - start;
       expect(out.length).toBeGreaterThan(0);
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 });

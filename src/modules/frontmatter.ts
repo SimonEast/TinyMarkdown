@@ -97,7 +97,7 @@ function isClosingDelimiter(
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, frontmatter, headings } from 'tinymarkdown';
+ * import { tinyMarkdown, frontmatter, headings } from 'tinymkdown';
  *
  * let meta = '';
  * const md = tinyMarkdown(

@@ -145,7 +145,7 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, definitionLists } from 'tinymarkdown';
+ * import { tinyMarkdown, definitionLists } from 'tinymkdown';
  * const md = tinyMarkdown(definitionLists);
  * md('Apple\n: Pomaceous fruit.').html();
  * // '<dl>\n<dt>Apple</dt>\n<dd>Pomaceous fruit.</dd>\n</dl>'

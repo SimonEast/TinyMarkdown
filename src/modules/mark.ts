@@ -42,7 +42,7 @@ const MARK_REGEX =
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, mark } from 'tinymarkdown';
+ * import { tinyMarkdown, mark } from 'tinymkdown';
  * const md = tinyMarkdown(mark);
  * md('This is ==highlighted==').html(); // '<p>This is <mark>highlighted</mark></p>'
  * ```

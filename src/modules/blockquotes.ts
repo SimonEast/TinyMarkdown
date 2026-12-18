@@ -119,7 +119,7 @@ type WorkItem = [boolean, IRTuple];
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, blockquotes } from 'tinymarkdown';
+ * import { tinyMarkdown, blockquotes } from 'tinymkdown';
  * const md = tinyMarkdown(blockquotes);
  * md('> Quoted text').html();
  * // '<blockquote>\n<p>Quoted text</p>\n</blockquote>'

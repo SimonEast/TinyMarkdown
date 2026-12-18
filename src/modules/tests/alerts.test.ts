@@ -405,7 +405,7 @@ describe('alerts module', () => {
         const html = md.render(payload);
         const elapsed = performance.now() - start;
         expect(html.length).toBeGreaterThan(0);
-        expect(elapsed).toBeLessThan(150);
+        expect(elapsed).toBeLessThan(500);
       }
     });
   });

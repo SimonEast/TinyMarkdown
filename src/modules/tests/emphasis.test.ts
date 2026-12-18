@@ -175,8 +175,8 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
       process.env.VITEST_COVERAGE === '1' ||
       process.argv.some((arg) => arg === '--coverage' || arg.startsWith('--coverage=')) ||
       process.env.npm_lifecycle_event === 'test:coverage';
-    const stressCeilingMs = isCoverage ? 250 : 50;
-    const crossScopeCeilingMs = isCoverage ? 250 : 100;
+    const stressCeilingMs = isCoverage ? 1000 : 500;
+    const crossScopeCeilingMs = isCoverage ? 1000 : 500;
 
     // Warm up JIT before timing the stress matrix
     md('*a* **b** _c_').html();

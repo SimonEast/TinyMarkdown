@@ -653,7 +653,7 @@ function transformInlineAttrs(
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, headings, bold, attrs } from 'tinymarkdown';
+ * import { tinyMarkdown, headings, bold, attrs } from 'tinymkdown';
  * const md = tinyMarkdown(headings, bold, attrs());
  * md('## Intro {.hero #top}\n\n**Note**{.badge}').html();
  * // '<h2 class="hero" id="top">Intro</h2>\n<p><strong class="badge">Note</strong></p>'
@@ -745,7 +745,7 @@ export function attrs(options: AttrsOptions = {}): Plugin {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, bold, classes } from 'tinymarkdown';
+ * import { tinyMarkdown, bold, classes } from 'tinymkdown';
  * const md = tinyMarkdown(bold, classes());
  * md('**Notice**{.alert #ignored}').html();
  * // '<p><strong class="alert">Notice</strong></p>'

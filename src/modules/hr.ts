@@ -53,7 +53,7 @@ function parseHrBlock(block: IRTuple): IRTuple[] {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, hr } from 'tinymarkdown';
+ * import { tinyMarkdown, hr } from 'tinymkdown';
  * const md = tinyMarkdown(hr);
  * md('---').html(); // '<hr>'
  * ```

@@ -62,7 +62,7 @@ export const DELIMITER_CELL_REGEX = /^\s*:?-+:?\s*$/;
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, tables } from 'tinymarkdown';
+ * import { tinyMarkdown, tables } from 'tinymkdown';
  * const md = tinyMarkdown(tables);
  * md('| A | B |\n| --- | --- |\n| 1 | 2 |').html();
  * ```

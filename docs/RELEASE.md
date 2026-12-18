@@ -1,6 +1,6 @@
 # Release Workflow Guide
 
-Repeatable checklist for cutting `v1.0.0` and all future releases of **TinyMarkdown** (`tinymarkdown`). Every command below is verified against `package.json`.
+Repeatable checklist for cutting `v1.0.0` and all future releases of **TinyMarkdown** (`tinymkdown`). Every command below is verified against `package.json`.
 
 ## Responsibility Split (90% Agent / 10% Maintainer)
 
@@ -94,8 +94,8 @@ Before handing off for publish, verify the real tarball contents:
 
 ```bash
 npm pack
-tar -tzf tinymarkdown-*.tgz
-rm tinymarkdown-*.tgz
+tar -tzf tinymkdown-*.tgz
+rm tinymkdown-*.tgz
 ```
 
 Verify that both entry points and their TypeScript declarations are present:
@@ -124,13 +124,13 @@ Once published, install the package into a clean temporary directory and verify 
 ```bash
 mkdir -p /tmp/tmd-smoke && cd /tmp/tmd-smoke
 npm init -y
-npm install tinymarkdown@latest
-node --input-type=module -e "import { tinyMarkdown, bold } from 'tinymarkdown'; import { tinyMarkdownBasic } from 'tinymarkdown/presets'; console.log(tinyMarkdown(bold)('**ok**').html(), tinyMarkdownBasic('*ok*').html());"
-node -e "const { tinyMarkdown, bold } = require('tinymarkdown'); const { tinyMarkdownBasic } = require('tinymarkdown/presets'); console.log(tinyMarkdown(bold)('**ok**').html(), tinyMarkdownBasic('*ok*').html());"
+npm install tinymkdown@latest
+node --input-type=module -e "import { tinyMarkdown, bold } from 'tinymkdown'; import { tinyMarkdownBasic } from 'tinymkdown/presets'; console.log(tinyMarkdown(bold)('**ok**').html(), tinyMarkdownBasic('*ok*').html());"
+node -e "const { tinyMarkdown, bold } = require('tinymkdown'); const { tinyMarkdownBasic } = require('tinymkdown/presets'); console.log(tinyMarkdown(bold)('**ok**').html(), tinyMarkdownBasic('*ok*').html());"
 rm -rf /tmp/tmd-smoke
 ```
 
-Confirm both commands print `<p><strong>ok</strong></p> <p><em>ok</em></p>` and spot-check `https://www.npmjs.com/package/tinymarkdown`.
+Confirm both commands print `<p><strong>ok</strong></p> <p><em>ok</em></p>` and spot-check `https://www.npmjs.com/package/tinymkdown`.
 
 ---
 

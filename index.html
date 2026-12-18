@@ -83,12 +83,12 @@
         <div class="hero-actions">
           <div class="install-box">
             <span class="install-prompt" aria-hidden="true">$</span>
-            <code id="install-cmd">npm install tinymarkdown</code>
+            <code id="install-cmd">npm install tinymkdown</code>
             <button
               type="button"
               class="copy-btn"
               id="btn-copy-install"
-              data-copy="npm install tinymarkdown"
+              data-copy="npm install tinymkdown"
               aria-label="Copy npm install command"
             >
               <span class="copy-label">Copy</span>
@@ -313,7 +313,7 @@
             <span class="qs-panel-title">7 tree-shakable presets â€” from chat comments to GitHub Issues &amp; PRs</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
-          <pre><code>import { tinyMarkdownBasic, tinyMarkdownQa, tinyMarkdownGfmSafe } from 'tinymarkdown/presets';
+          <pre><code>import { tinyMarkdownBasic, tinyMarkdownQa, tinyMarkdownGfmSafe } from 'tinymkdown/presets';
 
 // Basic preset (2.50 KB gzipped): headings, bold, italics, links, inlineCode
 const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
@@ -338,11 +338,11 @@ const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt
             <span class="qs-panel-title">Import only the plugins your UI needs</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
-          <pre><code>import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymarkdown';
+          <pre><code>import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymkdown';
 
 const md = tinyMarkdown(bold, italics, links, inlineCode);
-const html = md('Check **this** out: `npm i tinymarkdown`').html();
-// =&gt; &lt;p&gt;Check &lt;strong&gt;this&lt;/strong&gt; out: &lt;code&gt;npm i tinymarkdown&lt;/code&gt;&lt;/p&gt;</code></pre>
+const html = md('Check **this** out: `npm i tinymkdown`').html();
+// =&gt; &lt;p&gt;Check &lt;strong&gt;this&lt;/strong&gt; out: &lt;code&gt;npm i tinymkdown&lt;/code&gt;&lt;/p&gt;</code></pre>
           <p class="qs-note">
             With no plugins, <code>tinyMarkdown()</code> only renders paragraph (<code>&lt;p&gt;</code>) tags. Add only the syntax plugins your UI needs.
           </p>
@@ -364,7 +364,7 @@ const html = md('Check **this** out: `npm i tinymarkdown`').html();
   footnotes,
   autolink,
   htmlWhitelist,
-} from 'tinymarkdown';
+} from 'tinymkdown';
 
 const md = tinyMarkdown(
   ...standardPreset,
@@ -442,7 +442,7 @@ const html = md('- [x] Ship **v1** with &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; support â€
   emphasis,         // full CommonMark bold &amp; italic nesting (replaces bold + italics)
   autolink,
   htmlUnrestricted, // trusted input only
-} from 'tinymarkdown';
+} from 'tinymkdown';
 
 const md = tinyMarkdown(
   headings,

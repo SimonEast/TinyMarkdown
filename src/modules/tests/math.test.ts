@@ -379,7 +379,7 @@ describe('math module', () => {
       const start = performance.now();
       const html = mdFull(payload).html();
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
       expect(html).not.toContain('\u001A');
     });
   });

@@ -606,7 +606,7 @@ function transformMarkdownInHtml(
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, markdownInHtml, bold, lists } from 'tinymarkdown';
+ * import { tinyMarkdown, markdownInHtml, bold, lists } from 'tinymkdown';
  * const md = tinyMarkdown(markdownInHtml(), bold, lists);
  * md('<div class="callout" markdown="1">\n**Bold**\n\n- Item 1\n</div>').html();
  * // '<div class="callout">\n<p><strong>Bold</strong></p>\n<ul>\n<li>Item 1</li>\n</ul>\n</div>'

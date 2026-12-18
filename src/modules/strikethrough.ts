@@ -38,7 +38,7 @@ const STRIKETHROUGH_REGEX =
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, strikethrough } from 'tinymarkdown';
+ * import { tinyMarkdown, strikethrough } from 'tinymkdown';
  * const md = tinyMarkdown(strikethrough);
  * md('This is ~~deleted~~').html(); // '<p>This is <del>deleted</del></p>'
  * ```

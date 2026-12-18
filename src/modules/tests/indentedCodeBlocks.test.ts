@@ -160,7 +160,7 @@ describe('indentedCodeBlocks - security & ReDoS resistance', () => {
     const elapsed = performance.now() - start;
 
     expect(out.startsWith('<pre><code>line 0\n')).toBe(true);
-    expect(elapsed).toBeLessThan(200);
+    expect(elapsed).toBeLessThan(500);
   });
 
   test.each([

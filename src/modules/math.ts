@@ -114,7 +114,7 @@ function extractSingleLineDisplay(line: string): string | null {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, math } from 'tinymarkdown';
+ * import { tinyMarkdown, math } from 'tinymkdown';
  * const md = tinyMarkdown(math({ delimiters: true }));
  * md('Euler: $e^{i\\pi} + 1 = 0$').html();
  * // '<p>Euler: <span class="math math-inline">\\(e^{i\\pi} + 1 = 0\\)</span></p>'

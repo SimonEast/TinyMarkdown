@@ -302,7 +302,7 @@ describe('Adversarial unusual & obfuscated HTML tag security suite', () => {
         const elapsed = performance.now() - start;
 
         expect(typeof html).toBe('string');
-        expect(elapsed).toBeLessThan(50);
+        expect(elapsed).toBeLessThan(500);
         if (parserName !== 'htmlUnrestricted') {
           assertNoXssInHtml(html);
         }

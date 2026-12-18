@@ -115,7 +115,7 @@ const decodeEntitiesRaw = (text: string): string =>
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, htmlEntitiesLite } from 'tinymarkdown';
+ * import { tinyMarkdown, htmlEntitiesLite } from 'tinymkdown';
  * const md = tinyMarkdown(htmlEntitiesLite);
  * md('Copyright &copy; 2026 &mdash; caf&eacute; &#x1F600;').html();
  * // '<p>Copyright © 2026 — caf&eacute; 😀</p>'

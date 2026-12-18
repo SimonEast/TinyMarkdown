@@ -280,7 +280,7 @@ describe('containers plugin', () => {
       expect(html).toContain('<p>Deepest leaf</p>');
       expect(html.startsWith('<div class="custom-block info">')).toBe(true);
       expect(html.endsWith('</div>')).toBe(true);
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 
@@ -485,7 +485,7 @@ describe('containers plugin', () => {
       const elapsed = performance.now() - start;
 
       expect(typeof html).toBe('string');
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 });

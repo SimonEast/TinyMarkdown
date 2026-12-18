@@ -11,7 +11,7 @@ TinyMarkdown does not ship an AST adapter for `remark`, `markdown-it`, or `marke
 If you already use `unified`/`rehype` (for example in Node, Astro, or Next.js) and want to run synchronous `rehype` HTML transforms over TinyMarkdown's output, attach a Phase-6b `RenderHook`:
 
 ```ts
-import { tinyMarkdown, gfmSafePreset, type RenderHook } from 'tinymarkdown';
+import { tinyMarkdown, gfmSafePreset, type RenderHook } from 'tinymkdown';
 import { rehype } from 'rehype';
 import rehypeExternalLinks from 'rehype-external-links';
 
@@ -44,7 +44,7 @@ Full MDX compiles executable JavaScript expressions (`{expr}`) and ESM `import`/
 For interactive or styled components in the browser, pair TinyMarkdown's `markdownInHtml` and `htmlWhitelist` modules with native **Web Components** (Custom Elements like Lit, Shoelace, or vanilla `customElements.define()`):
 
 ```ts
-import { tinyMarkdown, markdownInHtml, htmlWhitelist, bold, lists } from 'tinymarkdown';
+import { tinyMarkdown, markdownInHtml, htmlWhitelist, bold, lists } from 'tinymkdown';
 
 const md = tinyMarkdown(
   // Allow Markdown-bearing custom element containers (requires `markdown="1"`)

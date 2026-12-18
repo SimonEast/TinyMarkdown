@@ -116,7 +116,7 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, indentedCodeBlocks } from 'tinymarkdown';
+ * import { tinyMarkdown, indentedCodeBlocks } from 'tinymkdown';
  * const md = tinyMarkdown(indentedCodeBlocks);
  * md('    const a = 1;').html();
  * // '<pre><code>const a = 1;\n</code></pre>'

@@ -19,7 +19,7 @@ import { extractPlainAlt, replaceInlineLinks } from '../internal/inlineLinkParse
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, images } from 'tinymarkdown';
+ * import { tinyMarkdown, images } from 'tinymkdown';
  * const md = tinyMarkdown(images);
  * md('![Cat](cat.png "Cute Cat")').html();
  * // '<p><img src="cat.png" alt="Cat" title="Cute Cat" /></p>'

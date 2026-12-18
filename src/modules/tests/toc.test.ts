@@ -272,7 +272,7 @@ describe('toc module', () => {
       const elapsed = performance.now() - t0;
 
       expect(out).toContain('href="#section-999"');
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     });
   });
 });

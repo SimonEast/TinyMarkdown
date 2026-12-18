@@ -101,7 +101,7 @@ async function loadEntry(mode: 'esm-file' | 'esm-pkg' | 'cjs-file' | 'cjs-pkg', 
 
 /**
  * Runs `tsc --noEmit` in an isolated temporary consumer directory with
- * `node_modules/tinymarkdown` symlinked to this built package.
+ * `node_modules/tinymkdown` symlinked to this built package.
  */
 function runConsumerTypecheck(opts: {
   packageType: 'module' | 'commonjs';
@@ -112,7 +112,7 @@ function runConsumerTypecheck(opts: {
   const dir = mkdtempSync(join(tmpdir(), 'tinymarkdown-tsc-'));
   try {
     mkdirSync(join(dir, 'node_modules'), { recursive: true });
-    symlinkSync(REPO_ROOT, join(dir, 'node_modules', 'tinymarkdown'), 'dir');
+    symlinkSync(REPO_ROOT, join(dir, 'node_modules', 'tinymkdown'), 'dir');
 
     writeFileSync(
       join(dir, 'package.json'),
@@ -166,7 +166,7 @@ describe('npm package metadata, exports, and declarations', () => {
   // -------- package.json metadata & publish hygiene --------
 
   test('package.json contains complete publish metadata and prepublishOnly guard', () => {
-    expect(pkg.name).toBe('tinymarkdown');
+    expect(pkg.name).toBe('tinymkdown');
     expect(pkg.description.length).toBeGreaterThan(20);
     expect(pkg.author).toBe('Simon East');
     expect(pkg.license).toBe('MIT');
@@ -363,15 +363,15 @@ describe('npm package metadata, exports, and declarations', () => {
           type ParserInstance,
           type Plugin,
           type PluginInput,
-        } from 'tinymarkdown';
+        } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
-        } from 'tinymarkdown/presets';
+        } from 'tinymkdown/presets';
         import {
           completePartialMarkdown as healStream,
           type CompletePartialMarkdownOptions as StreamOpts,
-        } from 'tinymarkdown/streaming';
+        } from 'tinymkdown/streaming';
 
         const p1: ParserInstance = tinyMarkdown([basicPreset, tables]);
         const p2: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
@@ -414,15 +414,15 @@ describe('npm package metadata, exports, and declarations', () => {
           tinyMarkdownGfmSafe,
           completePartialMarkdown,
           type ParserInstance,
-        } from 'tinymarkdown';
+        } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
-        } from 'tinymarkdown/presets';
+        } from 'tinymkdown/presets';
         import {
           completePartialMarkdown as healStream,
           type CompletePartialMarkdownOptions,
-        } from 'tinymarkdown/streaming';
+        } from 'tinymkdown/streaming';
 
         const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
         const opts: CompletePartialMarkdownOptions = { emphasis: true };
@@ -453,9 +453,9 @@ describe('npm package metadata, exports, and declarations', () => {
       },
       filename: 'consumer.ts',
       source: `
-        import tmd = require('tinymarkdown');
-        import presets = require('tinymarkdown/presets');
-        import streaming = require('tinymarkdown/streaming');
+        import tmd = require('tinymkdown');
+        import presets = require('tinymkdown/presets');
+        import streaming = require('tinymkdown/streaming');
 
         const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
         const out: string =
@@ -482,9 +482,9 @@ describe('npm package metadata, exports, and declarations', () => {
 
   test.each([
     ['ESM root (dist/index.js)', 'esm-file', './dist/index.js'],
-    ['ESM package self-reference (tinymarkdown)', 'esm-pkg', 'tinymarkdown'],
+    ['ESM package self-reference (tinymkdown)', 'esm-pkg', 'tinymkdown'],
     ['CJS root (dist/index.cjs)', 'cjs-file', './dist/index.cjs'],
-    ['CJS package self-reference (tinymarkdown)', 'cjs-pkg', 'tinymarkdown'],
+    ['CJS package self-reference (tinymkdown)', 'cjs-pkg', 'tinymkdown'],
   ] as const)('%s exports working core parser and modules', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
@@ -506,9 +506,9 @@ describe('npm package metadata, exports, and declarations', () => {
 
   test.each([
     ['ESM streaming (dist/streaming.js)', 'esm-file', './dist/streaming.js'],
-    ['ESM subpath self-reference (tinymarkdown/streaming)', 'esm-pkg', 'tinymarkdown/streaming'],
+    ['ESM subpath self-reference (tinymkdown/streaming)', 'esm-pkg', 'tinymkdown/streaming'],
     ['CJS streaming (dist/streaming.cjs)', 'cjs-file', './dist/streaming.cjs'],
-    ['CJS subpath self-reference (tinymarkdown/streaming)', 'cjs-pkg', 'tinymarkdown/streaming'],
+    ['CJS subpath self-reference (tinymkdown/streaming)', 'cjs-pkg', 'tinymkdown/streaming'],
   ] as const)('%s exports working completePartialMarkdown helper', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
@@ -520,9 +520,9 @@ describe('npm package metadata, exports, and declarations', () => {
 
   test.each([
     ['ESM presets (dist/presets.js)', 'esm-file', './dist/presets.js'],
-    ['ESM subpath self-reference (tinymarkdown/presets)', 'esm-pkg', 'tinymarkdown/presets'],
+    ['ESM subpath self-reference (tinymkdown/presets)', 'esm-pkg', 'tinymkdown/presets'],
     ['CJS presets (dist/presets.cjs)', 'cjs-file', './dist/presets.cjs'],
-    ['CJS subpath self-reference (tinymarkdown/presets)', 'cjs-pkg', 'tinymarkdown/presets'],
+    ['CJS subpath self-reference (tinymkdown/presets)', 'cjs-pkg', 'tinymkdown/presets'],
   ] as const)('%s exports working preset parsers', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 

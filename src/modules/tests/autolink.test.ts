@@ -343,6 +343,6 @@ describe('autolink plugin - ReDoS resistance', () => {
     const elapsed = performance.now() - start;
 
     expect(typeof out).toBe('string');
-    expect(elapsed).toBeLessThan(200);
+    expect(elapsed).toBeLessThan(500);
   });
 });

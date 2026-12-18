@@ -114,7 +114,7 @@ function buildEmojiMap({ map, custom }: EmojisOptions): Map<string, string> {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, emojis } from 'tinymarkdown';
+ * import { tinyMarkdown, emojis } from 'tinymkdown';
  * const md = tinyMarkdown(emojis({ custom: { party: '🎉' } }));
  * md('Ship it :rocket: :party:').html();
  * // '<p>Ship it 🚀 🎉</p>'

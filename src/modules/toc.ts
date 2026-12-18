@@ -129,7 +129,7 @@ function buildTocHtml(entries: HeadingEntry[], listTag: 'ul' | 'ol', navClassAtt
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, headings, toc } from 'tinymarkdown';
+ * import { tinyMarkdown, headings, toc } from 'tinymkdown';
  * const md = tinyMarkdown(headings, toc());
  * md('[[toc]]\n\n## Intro\n\n### Details').html();
  * ```

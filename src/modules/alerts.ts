@@ -74,7 +74,7 @@ export type AlertsOptions = {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, blockquotes, alerts } from 'tinymarkdown';
+ * import { tinyMarkdown, blockquotes, alerts } from 'tinymkdown';
  * const md = tinyMarkdown(blockquotes, alerts());
  * md('> [!NOTE]\n> Useful information.').html();
  * // '<div class="markdown-alert markdown-alert-note">\n<p class="markdown-alert-title">Note</p>\n<p>Useful information.</p>\n</div>'

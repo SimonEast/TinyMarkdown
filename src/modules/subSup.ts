@@ -56,7 +56,7 @@ const wrap = (htmlTag: 'sub' | 'sup') => (_: string, tag: string | undefined, co
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, subSup } from 'tinymarkdown';
+ * import { tinyMarkdown, subSup } from 'tinymkdown';
  * const md = tinyMarkdown(subSup);
  * md('H~2~O and x^2^').html(); // '<p>H<sub>2</sub>O and x<sup>2</sup></p>'
  * ```

@@ -56,7 +56,7 @@ export interface HeadingIdsOptions {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, headings, headingIds } from 'tinymarkdown';
+ * import { tinyMarkdown, headings, headingIds } from 'tinymkdown';
  * const md = tinyMarkdown(headings, headingIds({ anchor: true }));
  * md('## Getting Started').html();
  * // '<h2 id="getting-started">Getting Started <a class="header-anchor" href="#getting-started" aria-hidden="true">#</a></h2>'

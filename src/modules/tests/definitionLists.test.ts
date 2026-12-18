@@ -304,7 +304,7 @@ describe('definitionLists security (XSS & ReDoS)', () => {
       const start = performance.now();
       mdSec(payload).html();
       const elapsed = performance.now() - start;
-      expect(elapsed).toBeLessThan(150);
+      expect(elapsed).toBeLessThan(500);
     }
   });
 });

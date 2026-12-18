@@ -262,7 +262,7 @@ function parseContainers(
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, containers } from 'tinymarkdown';
+ * import { tinyMarkdown, containers } from 'tinymkdown';
  * const md = tinyMarkdown(containers());
  * md('::: tip Custom Title\nHello world!\n:::').html();
  * // '<div class="custom-block tip">\n<p class="custom-block-title">Custom Title</p>\n<p>Hello world!</p>\n</div>'
