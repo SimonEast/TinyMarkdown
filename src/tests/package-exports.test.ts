@@ -97,7 +97,7 @@ async function loadEntry(mode: 'esm-file' | 'esm-pkg' | 'cjs-file' | 'cjs-pkg', 
 
 /**
  * Runs `tsc --noEmit` in an isolated temporary consumer directory with
- * `node_modules/tmarkdown` symlinked to this built package.
+ * `node_modules/tinymkdown` symlinked to this built package.
  */
 function runConsumerTypecheck(opts: {
   packageType: 'module' | 'commonjs';
@@ -108,7 +108,7 @@ function runConsumerTypecheck(opts: {
   const dir = mkdtempSync(join(tmpdir(), 'tinymarkdown-tsc-'));
   try {
     mkdirSync(join(dir, 'node_modules'), { recursive: true });
-    symlinkSync(REPO_ROOT, join(dir, 'node_modules', 'tmarkdown'), 'dir');
+    symlinkSync(REPO_ROOT, join(dir, 'node_modules', 'tinymkdown'), 'dir');
 
     writeFileSync(
       join(dir, 'package.json'),
@@ -162,7 +162,7 @@ describe('npm package metadata, exports, and declarations', () => {
   // -------- package.json metadata & publish hygiene --------
 
   test('package.json contains complete publish metadata and prepublishOnly guard', () => {
-    expect(pkg.name).toBe('tmarkdown');
+    expect(pkg.name).toBe('tinymkdown');
     expect(pkg.description.length).toBeGreaterThan(20);
     expect(pkg.author).toBe('Simon East');
     expect(pkg.license).toBe('MIT');
@@ -332,11 +332,11 @@ describe('npm package metadata, exports, and declarations', () => {
           type ParserInstance,
           type Plugin,
           type PluginInput,
-        } from 'tmarkdown';
+        } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
-        } from 'tmarkdown/presets';
+        } from 'tinymkdown/presets';
 
         const p1: ParserInstance = tinyMarkdown([basicPreset, tables]);
         const p2: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
@@ -374,11 +374,11 @@ describe('npm package metadata, exports, and declarations', () => {
           tables,
           tinyMarkdownGfmSafe,
           type ParserInstance,
-        } from 'tmarkdown';
+        } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
-        } from 'tmarkdown/presets';
+        } from 'tinymkdown/presets';
 
         const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
         const out: string = md.render('hello') + tinyMarkdownGfmSafe('x').html() + tinyMarkdownBasic('y').html();
@@ -403,8 +403,8 @@ describe('npm package metadata, exports, and declarations', () => {
       },
       filename: 'consumer.ts',
       source: `
-        import tmd = require('tmarkdown');
-        import presets = require('tmarkdown/presets');
+        import tmd = require('tinymkdown');
+        import presets = require('tinymkdown/presets');
 
         const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
         const out: string = md.render('hello') + tmd.tinyMarkdownGfmSafe('x').html() + presets.tinyMarkdownBasic('y').html();
@@ -426,9 +426,9 @@ describe('npm package metadata, exports, and declarations', () => {
 
   test.each([
     ['ESM root (dist/index.js)', 'esm-file', './dist/index.js'],
-    ['ESM package self-reference (tmarkdown)', 'esm-pkg', 'tmarkdown'],
+    ['ESM package self-reference (tinymkdown)', 'esm-pkg', 'tinymkdown'],
     ['CJS root (dist/index.cjs)', 'cjs-file', './dist/index.cjs'],
-    ['CJS package self-reference (tmarkdown)', 'cjs-pkg', 'tmarkdown'],
+    ['CJS package self-reference (tinymkdown)', 'cjs-pkg', 'tinymkdown'],
   ] as const)('%s exports working core parser and modules', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
@@ -448,9 +448,9 @@ describe('npm package metadata, exports, and declarations', () => {
 
   test.each([
     ['ESM presets (dist/presets.js)', 'esm-file', './dist/presets.js'],
-    ['ESM subpath self-reference (tmarkdown/presets)', 'esm-pkg', 'tmarkdown/presets'],
+    ['ESM subpath self-reference (tinymkdown/presets)', 'esm-pkg', 'tinymkdown/presets'],
     ['CJS presets (dist/presets.cjs)', 'cjs-file', './dist/presets.cjs'],
-    ['CJS subpath self-reference (tmarkdown/presets)', 'cjs-pkg', 'tmarkdown/presets'],
+    ['CJS subpath self-reference (tinymkdown/presets)', 'cjs-pkg', 'tinymkdown/presets'],
   ] as const)('%s exports working preset parsers', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
