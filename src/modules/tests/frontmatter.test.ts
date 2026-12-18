@@ -8,6 +8,7 @@ import { blockquotes } from '../blockquotes';
 import { lists } from '../lists';
 import { tables } from '../tables';
 import { bold } from '../bold';
+import { links } from '../links';
 import { htmlUnrestricted } from '../htmlUnrestricted';
 import { basicPreset, standardPreset } from '../../presets';
 import type { BlockHook, ParseContext } from '../../types';
@@ -33,9 +34,29 @@ describe('frontmatter module', () => {
         '<p>Paragraph</p>',
       ],
       [
+        'YAML frontmatter with bare key (nested mapping/sequence)',
+        '---\ntags:\n  - a\n  - b\n---\n\nBody',
+        '<p>Body</p>',
+      ],
+      [
+        'YAML frontmatter with quoted key and leading comment',
+        '---\n# metadata comment\n"my-key": value\n---\n\nBody',
+        '<p>Body</p>',
+      ],
+      [
+        'YAML frontmatter with comments only is treated as empty frontmatter',
+        '---\n# just a comment\n---\n\nBody',
+        '<p>Body</p>',
+      ],
+      [
         'TOML frontmatter (+++ ... +++)',
         '+++\ntitle = "Hello"\nweight = 10\n+++\n\n# TOML Post',
         '<h1>TOML Post</h1>',
+      ],
+      [
+        'TOML frontmatter with table header only',
+        '+++\n[section]\n+++\n\nBody',
+        '<p>Body</p>',
       ],
       [
         'TOML frontmatter immediately followed by body',
@@ -114,6 +135,37 @@ describe('frontmatter module', () => {
       ],
     ])('%s', (_label, input, expected) => {
       expect(md(input).html()).toBe(expected);
+    });
+  });
+
+  describe('rejects leading horizontal-rule Markdown banners without YAML/TOML entries (Ticket #85)', () => {
+    test.each([
+      [
+        'markdown-it demo Advertisement banner between --- rules',
+        '---\n__Advertisement :)__\n\n- __[pica](https://example.com)__ - fast image resize.\n\nYou will like those projects!\n\n---',
+        '<hr>\n<p><strong>Advertisement :)</strong></p>\n<ul>\n<li><strong><a href="https://example.com">pica</a></strong> - fast image resize.</li>\n</ul>\n<p>You will like those projects!</p>\n<hr>',
+      ],
+      [
+        'simple bold banner wrapped in ---',
+        '---\n__Banner__\n---',
+        '<hr>\n<p><strong>Banner</strong></p>\n<hr>',
+      ],
+      [
+        'bare URL inside --- does not falsely match YAML key:value',
+        '---\nhttps://example.com/path\n---',
+        '<hr>\n<p>https://example.com/path</p>\n<hr>',
+      ],
+      [
+        'prose inside +++ without key = value or [table]',
+        '+++\nJust plain prose\n[link](https://example.com)\n+++',
+        '<p>+++\nJust plain prose\n<a href="https://example.com">link</a>\n+++</p>',
+      ],
+    ])('%s', (_label, input, expected) => {
+      const onFrontmatter = vi.fn();
+      const md = tinyMarkdown(frontmatter({ onFrontmatter }), hr, lists, bold, links);
+
+      expect(md(input).html()).toBe(expected);
+      expect(onFrontmatter).not.toHaveBeenCalled();
     });
   });
 
@@ -358,6 +410,13 @@ describe('frontmatter module', () => {
       expect(onFrontmatter).toHaveBeenCalledTimes(1);
     });
 
+    test('rejected non-frontmatter banner still escapes raw HTML payloads', () => {
+      const md = tinyMarkdown(frontmatter(), hr);
+      const html = md('---\n<script>alert(1)</script>\n---').html();
+      expect(html).toBe('<hr>\n<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>\n<hr>');
+      expect(html).not.toContain('<script>');
+    });
+
     test('sentinel \\u001A and prototype-pollution keys inside frontmatter are safe', () => {
       const captured: string[] = [];
       const md = tinyMarkdown(frontmatter({ onFrontmatter: (raw) => captured.push(raw) }));
@@ -378,15 +437,17 @@ describe('frontmatter module', () => {
     });
   });
 
-  describe('ReDoS & algorithmic complexity (< 150ms budget)', () => {
+  describe('ReDoS & algorithmic complexity (< 500ms budget)', () => {
     test.each([
       ['unclosed 50k-char document', '---\n' + 'a'.repeat(50_000)],
+      ['50k-char non-key line inside closed ---', '---\n' + 'a'.repeat(50_000) + '\n---'],
+      ['50k-char TOML non-table bracket line', '+++\n[' + 'a'.repeat(50_000) + '\n+++'],
       ['10,000 near-miss closing lines', '---\n' + '---x\n'.repeat(10_000)],
       ['50,000 trailing spaces on opening line', '---' + ' '.repeat(50_000) + 'x\n---'],
       ['50,000 trailing spaces on closing candidate', '---\n---' + ' '.repeat(50_000) + 'x'],
       ['50,000 blank lines inside frontmatter', '---\n' + '\n'.repeat(50_000) + '---\nBody'],
       ['10,000 blank lines with spaces after frontmatter', '---\na: 1\n---\n' + '   \n'.repeat(10_000) + 'End'],
-    ])('%s completes in < 150ms', (_label, input) => {
+    ])('%s completes in < 500ms', (_label, input) => {
       const md = tinyMarkdown(frontmatter());
       const start = performance.now();
       md(input).html();

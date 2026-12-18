@@ -1,19 +1,22 @@
 import type { IRTuple, Plugin } from '../types';
+import { escapeHtml } from '../utils';
 
 /**
- * Matches a MultiMarkdown / PHP Markdown Extra definition marker at the start of a line.
+ * Matches a MultiMarkdown / PHP Markdown Extra (`:`) or compact Pandoc / `markdown-it-deflist` (`~`)
+ * definition marker at the start of a line.
  *
  * Subpattern breakdown:
  * - ^ {0,3}: Optional 0–3 leading spaces (4+ spaces or a leading tab belong to indented code blocks).
- * - :: Literal colon marker.
- * - [ \t]+: At least one space or tab (avoids matching `:shortcode:` emojis, `::`, or bare `:`).
+ * - (?::|~(?!~)): Literal `:` or single `~` (negative lookahead excludes `~~` strikethrough and `~~~` code fences).
+ * - [ \t]+: At least one space or tab (avoids matching `:shortcode:` emojis, `::`, `~sub~`, or bare `:`/`~`).
  * - (.*)$: Group 1 — definition text on the marker line (may be empty if continued on the next line).
  */
-const DEF_MARKER_REGEX = /^ {0,3}:[ \t]+(.*)$/;
+const DEF_MARKER_REGEX = /^ {0,3}(?::|~(?!~))[ \t]+(.*)$/;
 
 /**
  * Matches a line indented by 4+ spaces or a leading tab (0–3 spaces + tab),
- * deferring to `indentedCodeBlocks` rather than treating it as a definition list term or marker.
+ * used both to defer top-level indented code blocks to `indentedCodeBlocks` and
+ * to recognize/dedent indented continuation blocks inside an active `<dd>`.
  *
  * Subpattern breakdown:
  * - ^: Start of line.
@@ -31,11 +34,16 @@ const INDENTED_CODE_LINE_REGEX = /^(?: {4}| {0,3}\t)/;
 const LEADING_WS_REGEX = /^[ \t]+/;
 
 /**
- * Transforms paragraph blocks containing MultiMarkdown / PHP Markdown Extra definition lists
+ * Transforms paragraph blocks containing MultiMarkdown (`:`) or compact (`~`) definition lists
  * into semantic `['dl']`, `['dt', term]`, `['dd', def]`, `['/dl']` IR tuples.
  *
- * All `<dt>` and `<dd>` tuples emit standard text-bearing IR tuples (`raw` unset) so their
- * contents flow through TinyMarkdown's normal Phase-3/4 HTML escaping and Phase-5 inline pipeline.
+ * Blank-line-separated indented continuation blocks (4-space/tab paragraphs and 8-space/double-tab
+ * indented code blocks) immediately following a `<dd>` stay inside that `<dd>` as `<p>` and
+ * `<pre><code>` children instead of closing `</dl>` early.
+ *
+ * All `<dt>`, `<dd>`, and `<p>` tuples emit standard text-bearing IR tuples (`raw` unset) so their
+ * contents flow through TinyMarkdown's normal Phase-3/4 HTML escaping and Phase-5 inline pipeline;
+ * nested `<pre><code>` blocks explicitly HTML-escape their text and set `isRaw = true`.
  */
 function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
   const result: IRTuple[] = [];
@@ -43,15 +51,57 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
   for (const block of blocks) {
     const [tag, content] = block;
 
-    // Step 1: Fast-skip non-paragraph blocks and paragraphs without any colon
-    if (tag !== 'p' || typeof content !== 'string' || !content.includes(':')) {
+    if (tag !== 'p' || typeof content !== 'string') {
+      result.push(block);
+      continue;
+    }
+
+    // Step 1: Consume blank-line-separated indented continuation blocks inside an active `<dd>`
+    if (result[result.length - 1]?.[0] === '/dl' && INDENTED_CODE_LINE_REGEX.test(content)) {
+      const indentedLines = content.split('\n');
+      if (indentedLines.every((l) => !l.trim() || INDENTED_CODE_LINE_REGEX.test(l))) {
+        result.pop(); // Reopen `</dl>`
+
+        const prev = result[result.length - 1];
+        if (prev?.[0] === '/dd') {
+          result.pop(); // Reopen already-expanded multi-block `<dd>`
+        } else if (prev?.[0] === 'dd' && typeof prev[1] === 'string') {
+          result.pop();
+          result.push(['dd']);
+          if (prev[1].length > 0) result.push(['p', prev[1]]);
+        } else {
+          result.push(['/dl'], block);
+          continue;
+        }
+
+        // Dedent one 4-column level; if all non-empty lines remain 4+ cols indented, emit `<pre><code>`
+        const dedented = indentedLines.map((l) => l.replace(INDENTED_CODE_LINE_REGEX, ''));
+        if (dedented.every((l) => !l.trim() || INDENTED_CODE_LINE_REGEX.test(l))) {
+          const codeLines = dedented.map((l) => l.replace(INDENTED_CODE_LINE_REGEX, ''));
+          result.push([
+            'pre',
+            `<code>${escapeHtml(codeLines.join('\n') + '\n')}</code>`,
+            undefined,
+            true,
+          ]);
+        } else {
+          result.push(['p', dedented.join('\n')]);
+        }
+
+        result.push(['/dd'], ['/dl']);
+        continue;
+      }
+    }
+
+    // Step 2: Fast-skip paragraphs without any `:` or `~` marker candidate
+    if (!content.includes(':') && !content.includes('~')) {
       result.push(block);
       continue;
     }
 
     const lines = content.split('\n');
 
-    // Step 2: Defer 4-space / tab-indented blocks to `indentedCodeBlocks`
+    // Step 3: Defer top-level 4-space / tab-indented blocks to `indentedCodeBlocks`
     if (INDENTED_CODE_LINE_REGEX.test(lines[0])) {
       result.push(block);
       continue;
@@ -63,7 +113,7 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
       continue;
     }
 
-    // Step 3: Resolve `<dt>` terms and whether to merge into an immediately preceding `<dl>`
+    // Step 4: Resolve `<dt>` terms and whether to merge into an immediately preceding `<dl>`
     let terms: string[] = [];
     let mergeWithPrevDl = false;
 
@@ -81,13 +131,13 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
         // Blank-line-separated continuation definition under the previous term
         mergeWithPrevDl = true;
       } else {
-        // Orphan `: Definition` with no preceding term — leave as a plain paragraph
+        // Orphan `: Definition` / `~ Definition` with no preceding term — leave as a plain paragraph
         result.push(block);
         continue;
       }
     }
 
-    // Step 4: Open a new `<dl>` or reopen the previous adjacent `<dl>` to merge them
+    // Step 5: Open a new `<dl>` or reopen the previous adjacent `<dl>` to merge them
     if (mergeWithPrevDl) {
       result.pop();
     } else {
@@ -98,7 +148,7 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
       result.push(['dt', term]);
     }
 
-    // Step 5: Parse `: ` definitions and their lazy or indented continuation lines in O(N)
+    // Step 6: Parse `: ` / `~ ` definitions and their lazy or indented continuation lines in O(N)
     let currentDd: string[] | null = null;
     const flushDd = () => {
       if (currentDd !== null) {
@@ -127,21 +177,23 @@ function parseDefinitionLists(blocks: IRTuple[]): IRTuple[] {
 
 /**
  * Definition Lists plugin module (strictly opt-in).
- * Implements MultiMarkdown / PHP Markdown Extra definition lists, converting term/definition
- * pairs into semantic `<dl>`, `<dt>`, and `<dd>` HTML elements.
+ * Implements MultiMarkdown / PHP Markdown Extra (`:`) and compact Pandoc / `markdown-it-deflist` (`~`)
+ * definition lists, converting term/definition pairs into semantic `<dl>`, `<dt>`, and `<dd>` HTML elements.
  *
  * **Supported syntax:**
- * - Single term & definition: `Apple\n: Pomaceous fruit of plants of the genus Malus.`
+ * - Single term & definition (`:` or compact `~`): `Apple\n: Pomaceous fruit.`, `Term\n  ~ Definition`
  * - Multiple definitions per term: `Apple\n: Definition 1\n: Definition 2` (tight or separated by a blank line)
  * - Multiple terms sharing definitions: `Term 1\nTerm 2\n: Shared definition`
  * - Lazy (unindented) and indented (spaces or tabs) continuation lines inside `<dd>`
+ * - Multi-paragraph definitions and nested 8-space/double-tab indented code blocks inside `<dd>`
  * - Merging adjacent `<dl>` blocks separated by a blank line, plus loose `Term\n\n: Definition` spacing
  * - Inline formatting (`bold`, `italics`, `inlineCode`, `links`, etc.) inside both `<dt>` and `<dd>`
  *
  * **Not supported:**
- * - Multi-paragraph (`<p>`-wrapped) definitions or nested block elements (lists, code blocks, blockquotes) inside `<dd>`
+ * - Nested lists, blockquotes, tables, or fenced code blocks inside `<dd>`
  * - Standard unordered/ordered lists (`- item`, `1. item`) → use `lists`
  * - Footnote definitions (`[^1]: note`) → use `footnotes`
+ * - Strikethrough (`~~text~~`) → use `strikethrough`; subscript (`~text~`) → use `subSup`
  *
  * Example:
  * ```javascript

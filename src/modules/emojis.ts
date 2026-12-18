@@ -39,11 +39,11 @@ const SKIP_REGEX = /(<[^>]+>|\u001A\d+\u001A|https?:\/\/[^\s<"']+)/g;
 const SHORTCODE_REGEX = /:([a-zA-Z0-9_+-]{1,32}):/g;
 
 /**
- * Compact curated table of the most common GitHub emoji shortcodes (109 emojis / 116 shortcodes with aliases).
+ * Compact curated table of the most common GitHub emoji shortcodes (110 emojis / 117 shortcodes with aliases).
  * Format: space-separated `alias1,alias2=emoji` entries lazily decoded into a prototype-safe `Map`.
  */
 const DEFAULT_EMOJI_TABLE =
-  'grinning=😀 smiley=😃 smile=😄 grin=😁 laughing=😆 joy=😂 rofl=🤣 wink=😉 blush=😊 heart_eyes=😍 sunglasses=😎 thinking=🤔 neutral_face=😐 sweat_smile=😅 cry=😢 sob=😭 scream=😱 angry=😠 rage=😡 exploding_head=🤯 partying_face=🥳 shrug=🤷 ' +
+  'grinning=😀 smiley=😃 smile=😄 grin=😁 laughing=😆 joy=😂 rofl=🤣 wink=😉 blush=😊 yum=😋 heart_eyes=😍 sunglasses=😎 thinking=🤔 neutral_face=😐 sweat_smile=😅 cry=😢 sob=😭 scream=😱 angry=😠 rage=😡 exploding_head=🤯 partying_face=🥳 shrug=🤷 ' +
   'thumbsup,+1=👍 thumbsdown,-1=👎 clap=👏 wave=👋 pray=🙏 ok_hand=👌 raised_hands=🙌 muscle=💪 handshake=🤝 point_right=👉 point_left=👈 point_up=☝️ point_down=👇 v=✌️ ' +
   'heart=❤️ orange_heart=🧡 yellow_heart=💛 green_heart=💚 blue_heart=💙 purple_heart=💜 broken_heart=💔 100=💯 eyes=👀 ' +
   'fire=🔥 rocket=🚀 sparkles=✨ tada=🎉 star=⭐ star2=🌟 zap=⚡ boom=💥 trophy=🏆 medal=🥇 crown=👑 sun,sunny=☀️ cloud=☁️ rainbow=🌈 ' +
@@ -91,8 +91,8 @@ function buildEmojiMap({ map, custom }: EmojisOptions): Map<string, string> {
 
 /**
  * Opt-in GitHub-style shortcode emoji plugin module.
- * Converts `:shortcode:` tokens (such as `:rocket:`, `:fire:`, `:+1:`, `:white_check_mark:`)
- * into Unicode emojis using a curated, compact default table (109 emojis / 116 shortcodes),
+ * Converts `:shortcode:` tokens (such as `:rocket:`, `:fire:`, `:+1:`, `:white_check_mark:`, `:yum:`)
+ * into Unicode emojis using a curated, compact default table (110 emojis / 117 shortcodes),
  * with optional `custom` extensions or full `map` replacement.
  *
  * Strictly opt-in and never bundled in Core Engine, `basicPreset`, or `standardPreset`.
@@ -101,7 +101,7 @@ function buildEmojiMap({ map, custom }: EmojisOptions): Map<string, string> {
  * while skipping existing HTML tags/attributes, stashed sentinels, and bare HTTP(S) URLs.
  *
  * **Supported syntax:**
- * - Curated GitHub shortcodes (109 emojis / 116 shortcodes incl. aliases): `:rocket:` → `🚀`, `:fire:` → `🔥`, `:+1:` / `:thumbsup:` → `👍`, `:white_check_mark:` / `:check:` → `✅`, `:warning:` → `⚠️`
+ * - Curated GitHub shortcodes (110 emojis / 117 shortcodes incl. aliases): `:rocket:` → `🚀`, `:fire:` → `🔥`, `:yum:` → `😋`, `:+1:` / `:thumbsup:` → `👍`, `:white_check_mark:` / `:check:` → `✅`, `:warning:` → `⚠️`
  * - Adjacent shortcodes & punctuation: `:fire::rocket:` → `🔥🚀`, `Ready? (:tada:)!` → `Ready? (🎉)!`
  * - Custom extensions & overrides via `emojis({ custom: { party: '🎉' } })` (HTML-escaped for XSS safety)
  * - Full table replacement via `emojis({ map: { hi: '👋' } })`

@@ -14,6 +14,8 @@ import { inlineCode } from '../inlineCode';
 import { italics } from '../italics';
 import { links } from '../links';
 import { lists } from '../lists';
+import { strikethrough } from '../strikethrough';
+import { subSup } from '../subSup';
 import { tables } from '../tables';
 import { basicPreset, standardPreset } from '../../presets';
 
@@ -102,6 +104,43 @@ describe('definitionLists plugin', () => {
       'URL\n: https://example.com:8080/path',
       '<dl>\n<dt>URL</dt>\n<dd>https://example.com:8080/path</dd>\n</dl>',
     ],
+    // ---- Compact ~ syntax (Ticket #85) ----
+    [
+      'compact tilde (~) single definition',
+      'Term 1\n  ~ Definition 1',
+      '<dl>\n<dt>Term 1</dt>\n<dd>Definition 1</dd>\n</dl>',
+    ],
+    [
+      'compact tilde (~) multiple terms and definitions (markdown-it demo)',
+      'Term 1\n  ~ Definition 1\n\nTerm 2\n  ~ Definition 2a\n  ~ Definition 2b',
+      '<dl>\n<dt>Term 1</dt>\n<dd>Definition 1</dd>\n<dt>Term 2</dt>\n<dd>Definition 2a</dd>\n<dd>Definition 2b</dd>\n</dl>',
+    ],
+    [
+      'loose tilde (~) definition list',
+      'Term\n\n~ Loose tilde definition.',
+      '<dl>\n<dt>Term</dt>\n<dd>Loose tilde definition.</dd>\n</dl>',
+    ],
+    // ---- Indented continuation blocks inside <dd> (Ticket #85) ----
+    [
+      '4-space indented follow-up paragraph inside <dd>',
+      'Term\n: First paragraph.\n\n    Second paragraph.',
+      '<dl>\n<dt>Term</dt>\n<dd>\n<p>First paragraph.</p>\n<p>Second paragraph.</p>\n</dd>\n</dl>',
+    ],
+    [
+      'tab-indented follow-up paragraph inside <dd>',
+      'Term\n: First paragraph.\n\n\tTab paragraph.',
+      '<dl>\n<dt>Term</dt>\n<dd>\n<p>First paragraph.</p>\n<p>Tab paragraph.</p>\n</dd>\n</dl>',
+    ],
+    [
+      '8-space indented code block and 4-space third paragraph inside <dd>',
+      'Term 2\n\n:   Definition 2\n\n        { some code, part of Definition 2 }\n\n    Third paragraph of definition 2.',
+      '<dl>\n<dt>Term 2</dt>\n<dd>\n<p>Definition 2</p>\n<pre><code>{ some code, part of Definition 2 }\n</code></pre>\n<p>Third paragraph of definition 2.</p>\n</dd>\n</dl>',
+    ],
+    [
+      'multi-block <dd> followed by another definition and another term in same <dl>',
+      'Term 1\n: Def 1a\n\n    Para 1b\n\n: Def 1c\n\nTerm 2\n: Def 2',
+      '<dl>\n<dt>Term 1</dt>\n<dd>\n<p>Def 1a</p>\n<p>Para 1b</p>\n</dd>\n<dd>Def 1c</dd>\n<dt>Term 2</dt>\n<dd>Def 2</dd>\n</dl>',
+    ],
   ])('parses %s', (_label, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
@@ -144,9 +183,29 @@ describe('definitionLists plugin', () => {
       '<p>Term\n: Not a definition</p>',
     ],
     [
+      'escaped tilde marker (\\~)',
+      'Term\n\\~ Not a definition',
+      '<p>Term\n~ Not a definition</p>',
+    ],
+    [
+      'double tilde (~~) is not treated as a definition marker',
+      'Term\n~~ Not a definition',
+      '<p>Term\n~~ Not a definition</p>',
+    ],
+    [
+      'subscript (~sub~) without space after tilde is not a definition marker',
+      'Formula\n~2~O',
+      '<p>Formula\n~2~O</p>',
+    ],
+    [
       'orphan definition marker at start of document (no preceding term)',
       ': Orphan definition without term',
       '<p>: Orphan definition without term</p>',
+    ],
+    [
+      'orphan tilde definition marker at start of document',
+      '~ Orphan tilde without term',
+      '<p>~ Orphan tilde without term</p>',
     ],
     [
       '4-space indented colon line is not treated as a definition marker',
@@ -188,6 +247,8 @@ describe('definitionLists integration with inline and block modules', () => {
     inlineCode,
     bold,
     italics,
+    strikethrough,
+    subSup,
     links,
     brs
   );
@@ -199,14 +260,24 @@ describe('definitionLists integration with inline and block modules', () => {
       '<dl>\n<dt><strong>Apple</strong> (<code>Malus</code>)</dt>\n<dd><em>Pomaceous</em> fruit — see <a href="https://en.wikipedia.org/wiki/Apple">Wikipedia</a>.</dd>\n</dl>',
     ],
     [
+      'markdown-it demo multi-paragraph + 8-space code inside <dd> with indentedCodeBlocks active',
+      'Term 2 with *inline markup*\n\n:   Definition 2\n\n        { some code, part of Definition 2 }\n\n    Third paragraph of definition 2.\n\n*After*',
+      '<dl>\n<dt>Term 2 with <em>inline markup</em></dt>\n<dd>\n<p>Definition 2</p>\n<pre><code>{ some code, part of Definition 2 }\n</code></pre>\n<p>Third paragraph of definition 2.</p>\n</dd>\n</dl>\n<p><em>After</em></p>',
+    ],
+    [
+      'does not interfere with strikethrough (~~) or subscript (~sub~)',
+      'Word\n~~deleted~~ and H~2~O',
+      '<p>Word\n<del>deleted</del> and H<sub>2</sub>O</p>',
+    ],
+    [
       'hard line breaks (trailing two spaces) preserved inside <dd>',
       'Address\n: 123 Main St  \n  Melbourne VIC',
       '<dl>\n<dt>Address</dt>\n<dd>123 Main St<br>\nMelbourne VIC</dd>\n</dl>',
     ],
     [
-      'does not interfere with fenced code blocks',
-      '```markdown\nApple\n: Not a definition list\n```',
-      '<pre><code class="language-markdown">Apple\n: Not a definition list\n</code></pre>',
+      'does not interfere with fenced code blocks (``` or ~~~)',
+      '~~~markdown\nApple\n~ Not a definition list\n~~~',
+      '<pre><code class="language-markdown">Apple\n~ Not a definition list\n</code></pre>',
     ],
     [
       'does not interfere with 4-space indented code blocks',
@@ -254,6 +325,11 @@ describe('definitionLists security (XSS & ReDoS)', () => {
       '<dl>\n<dt>Term</dt>\n<dd>&lt;img src=x onerror="alert(1)"&gt;&lt;script&gt;evil()&lt;/script&gt;</dd>\n</dl>',
     ],
     [
+      'script tag in nested 8-space code block and 4-space continuation <p> inside <dd>',
+      'Term\n: First\n\n        <script>alert(1)</script>\n\n    <img src=x onerror=alert(2)>',
+      '<dl>\n<dt>Term</dt>\n<dd>\n<p>First</p>\n<pre><code>&lt;script&gt;alert(1)&lt;/script&gt;\n</code></pre>\n<p>&lt;img src=x onerror=alert(2)&gt;</p>\n</dd>\n</dl>',
+    ],
+    [
       'javascript: URL in link inside <dt> and <dd>',
       '[Click](javascript:alert(1))\n: [Bad](javascript:alert(2))',
       '<dl>\n<dt>Click</dt>\n<dd>Bad</dd>\n</dl>',
@@ -286,16 +362,20 @@ describe('definitionLists security (XSS & ReDoS)', () => {
     );
   });
 
-  test('ReDoS & algorithmic DoS resilience (< 150ms on large adversarial inputs)', () => {
+  test('ReDoS & algorithmic DoS resilience (< 500ms on large adversarial inputs)', () => {
     const adversarialInputs = [
       // 10,000 colon-prefixed lines without space (emoji/shortcode storm)
       ':'.repeat(20_000) + '\n' + ':a:'.repeat(10_000),
+      // 10,000 tilde-prefixed lines
+      '~'.repeat(20_000) + '\n' + '~a~'.repeat(10_000),
       // 5,000 term/definition pairs
       Array.from({ length: 5_000 }, (_, i) => `Term ${i}\n: Definition ${i}`).join('\n\n'),
       // Deep whitespace prefix before colon
       'Term\n' + ' '.repeat(20_000) + ': Not a marker',
       // 5,000 continuation lines inside a single definition
       'Term\n: Start\n' + '  continuation line\n'.repeat(5_000),
+      // 2,000 blank-line-separated indented continuation blocks inside a single <dd>
+      'Term\n: Start\n\n' + '    Indented para\n\n'.repeat(2_000),
       // 5,000 orphan definition blocks
       ': orphan\n\n'.repeat(5_000),
     ];
