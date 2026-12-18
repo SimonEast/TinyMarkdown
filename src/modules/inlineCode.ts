@@ -31,7 +31,7 @@ function runEnd(s: string, i: number): number {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, inlineCode } from 'tinymarkdown';
+ * import { tinyMarkdown, inlineCode } from 'tmarkdown';
  * const md = tinyMarkdown(inlineCode);
  * md('Use `const x = 1;`').html(); // '<p>Use <code>const x = 1;</code></p>'
  * ```

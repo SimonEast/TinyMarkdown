@@ -47,7 +47,7 @@ function transformLineBreaks(text: string): string {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, brs } from 'tinymarkdown';
+ * import { tinyMarkdown, brs } from 'tmarkdown';
  * const md = tinyMarkdown(brs);
  * md('First line  \nSecond line').html(); // '<p>First line<br>\nSecond line</p>'
  * ```

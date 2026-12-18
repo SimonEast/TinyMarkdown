@@ -35,7 +35,7 @@ const wrapBold = (match: string, inner?: string) =>
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, bold } from 'tinymarkdown';
+ * import { tinyMarkdown, bold } from 'tmarkdown';
  * const md = tinyMarkdown(bold);
  * md('This is **bold**').html(); // '<p>This is <strong>bold</strong></p>'
  * ```

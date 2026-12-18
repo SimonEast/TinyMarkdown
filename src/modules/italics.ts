@@ -25,7 +25,7 @@ const wrapItalic = (match: string, inner?: string) =>
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, italics } from 'tinymarkdown';
+ * import { tinyMarkdown, italics } from 'tmarkdown';
  * const md = tinyMarkdown(italics);
  * md('This is *italic*').html(); // '<p>This is <em>italic</em></p>'
  * ```

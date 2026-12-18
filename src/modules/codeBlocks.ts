@@ -136,7 +136,7 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, codeBlocks } from 'tinymarkdown';
+ * import { tinyMarkdown, codeBlocks } from 'tmarkdown';
  * const md = tinyMarkdown(codeBlocks);
  * md('```js\nconst x = 1;\n```').html();
  * // '<pre><code class="language-js">const x = 1;\n</code></pre>'

@@ -149,7 +149,7 @@ function decodeEntitiesRaw(text: string): string {
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, htmlEntities } from 'tinymarkdown';
+ * import { tinyMarkdown, htmlEntities } from 'tmarkdown';
  * const md = tinyMarkdown(htmlEntities);
  * md('Copyright &copy; 2026 &#x2014; TinyMarkdown').html();
  * // '<p>Copyright © 2026 — TinyMarkdown</p>'

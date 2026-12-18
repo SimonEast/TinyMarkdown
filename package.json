@@ -1,5 +1,5 @@
 {
-  "name": "tinymarkdown",
+  "name": "tmarkdown",
   "version": "1.0.0",
   "description": "A tiny, safe, zero-dependency, tree-shakable Markdown-to-HTML parser for JavaScript and TypeScript.",
   "author": "Simon East",

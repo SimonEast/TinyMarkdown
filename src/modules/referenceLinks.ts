@@ -413,7 +413,7 @@ function replaceRefLinks(
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, referenceLinks } from 'tinymarkdown';
+ * import { tinyMarkdown, referenceLinks } from 'tmarkdown';
  * const md = tinyMarkdown(referenceLinks);
  * md('[Tiny][t]\n\n[t]: https://example.com "Home"').html();
  * // '<p><a href="https://example.com" title="Home">Tiny</a></p>'
