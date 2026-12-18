@@ -202,7 +202,7 @@ function parseAttrBlock(
     const valid = tokens.filter((t) => SAFE_TOKEN_REGEX.test(t));
     if (valid.length === 0) return;
     const merged = mergeClassTokens(parsed.get('class') ?? '', valid);
-    if (merged) parsed.set('class', merged);
+    parsed.set('class', merged);
   };
 
   while (i < len) {
@@ -341,8 +341,7 @@ function applyAttrsToOpeningTag(openTag: string, parsed: Map<string, string>): s
   for (const [k, v] of merged) {
     parts.push(v === null ? k : `${k}="${v}"`);
   }
-  const attrOut = parts.length > 0 ? ' ' + parts.join(' ') : '';
-  return `<${tagName}${attrOut}${selfClose ?? ''}>`;
+  return `<${tagName} ${parts.join(' ')}${selfClose ?? ''}>`;
 }
 
 /**

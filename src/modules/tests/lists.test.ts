@@ -342,6 +342,21 @@ describe('lists plugin', () => {
       '* foo\n  * bar\n\n  baz',
       '<ul>\n<li><p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n<p>baz</p>\n</li>\n</ul>',
     ],
+    [
+      '5+ spaces after list marker caps content indent at marker + 1 (CommonMark §5.2)',
+      '-     code',
+      '<ul>\n<li>code</li>\n</ul>',
+    ],
+    [
+      'Indented continuation line immediately after empty list item',
+      '-\n  continued',
+      '<ul>\n<li>continued</li>\n</ul>',
+    ],
+    [
+      'Multi-line indented continuation attached to p tuple inside mixed block',
+      '- a\n\n  b\n  c\n- d',
+      '<ul>\n<li><p>a</p>\n<p>b\nc</p></li>\n<li><p>d</p></li>\n</ul>',
+    ],
   ])('%s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });

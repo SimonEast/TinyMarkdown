@@ -502,6 +502,36 @@ describe('referenceLinks plugin', () => {
         '```\n[a]: https://ignored.example\n```\n\n[a]\n\n[a]: https://used.example',
         '<pre><code>[a]: https://ignored.example\n</code></pre>\n<p><a href="https://used.example">a</a></p>',
       ],
+      [
+        'rejects whitespace-only reference definition label',
+        '[   ]: https://example.com',
+        '<p>[   ]: https://example.com</p>',
+      ],
+      [
+        'rejects reference definition with missing destination',
+        '[foo]:\n\nbar',
+        '<p>[foo]:</p>\n<p>bar</p>',
+      ],
+      [
+        'rejects unclosed angle-bracket destination at EOF',
+        '[foo]: <https://example.com',
+        '<p>[foo]: &lt;https://example.com</p>',
+      ],
+      [
+        'rejects bare destination with unbalanced opening parenthesis',
+        '[foo]: https://example.com/(a',
+        '<p>[foo]: https://example.com/(a</p>',
+      ],
+      [
+        'handles trailing whitespace-only line after destination at EOF',
+        '[foo]\n\n[foo]: https://example.com\n   ',
+        '<p><a href="https://example.com">foo</a></p>',
+      ],
+      [
+        'leaves whitespace-only reference link literal when definitions exist',
+        '[   ]\n\n[a]: https://example.com',
+        '<p>[   ]</p>',
+      ],
     ])('%s', (_, input, expected) => {
       expect(mdEdge(input).html()).toBe(expected);
     });

@@ -333,6 +333,19 @@ describe('containers plugin', () => {
         '<div class="custom-block info">\n<p class="custom-block-title">INFO</p>\n<p>```\n:::\n```\nStill inside</p>\n</div>'
       );
     });
+
+    test('handles tilde fences, non-closing fence lines, and inline backticks/tildes without codeBlocks', () => {
+      const tildeFence = '~~~\n::: info\nLiteral\n:::\n~~~';
+      expect(md.render(tildeFence)).not.toContain('custom-block');
+
+      const nonClosingFence = '````\n```js\n::: info\nStill literal\n:::\n````';
+      expect(md.render(nonClosingFence)).not.toContain('custom-block');
+
+      const inlineMarkers = '::: info\n`inline`\n~~strike~~\n:::';
+      expect(md.render(inlineMarkers)).toBe(
+        '<div class="custom-block info">\n<p class="custom-block-title">INFO</p>\n<p>`inline`\n~~strike~~</p>\n</div>'
+      );
+    });
   });
 
   // ---- Composition with block & inline modules ----

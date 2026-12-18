@@ -166,6 +166,15 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);
     });
+
+    test.each([
+      ['Astral-plane emoji inside asterisk emphasis', '*😀*', '<p><em>😀</em></p>'],
+      ['Astral-plane emoji before emphasis span', '😀 *text*', '<p>😀 <em>text</em></p>'],
+      ['Astral-plane emoji inside underscore emphasis', '_😀_', '<p><em>😀</em></p>'],
+      ['Repeated unmatched closers short-circuit via openersBottom', '_a b* c*', '<p>_a b* c*</p>'],
+    ])('%s', (_, input, expected) => {
+      expect(md(input).html()).toBe(expected);
+    });
   });
 
   describe('O(N) ReDoS stress tests', () => {
@@ -188,6 +197,7 @@ describe('emphasis module (CommonMark §6.2 O(N) delimiter stack)', () => {
       ['25,000 unmatched a* runs', 'a*'.repeat(25000)],
       ['16,667 repeated _a_ runs', '_a_'.repeat(16667)],
       ['10,000 unclosed ***a runs', '***a '.repeat(10000)],
+      ['10,000 unmatched openers + closers triggering openersBottom', '_a '.repeat(10000) + 'b* '.repeat(10000)],
     ])('completes in linear time: %s', (_, payload) => {
       const start = performance.now();
       md(payload).html();

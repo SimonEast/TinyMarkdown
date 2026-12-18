@@ -48,6 +48,41 @@ describe('htmlWhitelist plugin - defaults', () => {
   ])('strips disallowed attributes and event handlers: %s', (input, expected) => {
     expect(md(input).html()).toBe(expected);
   });
+
+  test.each([
+    [
+      'preserves safe rel attribute without target="_blank"',
+      '<a href="https://example.com" rel="nofollow">Link</a>',
+      '<p><a href="https://example.com" rel="nofollow">Link</a></p>',
+    ],
+    [
+      'ignores valueless boolean rel attribute',
+      '<a href="https://example.com" rel>Link</a>',
+      '<p><a href="https://example.com">Link</a></p>',
+    ],
+    [
+      'strips rel="opener" without emitting empty rel="" (RT-07)',
+      '<a href="https://example.com" rel="opener">Link</a>',
+      '<p><a href="https://example.com">Link</a></p>',
+    ],
+    [
+      'deduplicates pre-existing noopener on target="_blank"',
+      '<a href="https://example.com" target="_blank" rel="noopener">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="noopener noreferrer">Link</a></p>',
+    ],
+    [
+      'deduplicates pre-existing noreferrer on target="_blank"',
+      '<a href="https://example.com" target="_blank" rel="noreferrer">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="noreferrer noopener">Link</a></p>',
+    ],
+    [
+      'strips opener while preserving safe tokens and enforcing noopener noreferrer on target="_blank"',
+      '<a href="https://example.com" target="_blank" rel="opener nofollow">Link</a>',
+      '<p><a href="https://example.com" target="_blank" rel="nofollow noopener noreferrer">Link</a></p>',
+    ],
+  ])('handles anchor rel hardening (%s)', (_desc, input, expected) => {
+    expect(md(input).html()).toBe(expected);
+  });
 });
 
 describe('htmlWhitelist plugin - custom options', () => {
