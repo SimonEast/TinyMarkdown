@@ -21,7 +21,7 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 - `src/` — Core parser engine (`engine.ts`, `types.ts`, `utils.ts`, `index.ts`), modular plugins (`src/modules/*.ts` + `src/modules/tests/*.test.ts`), and presets (`src/presets/`).
 - `demo/` — Interactive web demo, module registry, IR inspector, and headless UI tests (`demo/tests/ui.test.ts`).
 - `scripts/` — Build/verification helpers (e.g. `verify-size.mjs`).
-- `docs/agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
+- `.agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
 - `.scratch/tinymarkdown/` — Local issue tracker (`issues/`), specs (`spec.md`), wayfinder maps, prototypes, and research docs.
 - `.agents/overseer/` — Persistent Overseer state (`goals.md`, `state.md`, `friction.md`).
 
@@ -73,12 +73,12 @@ When designing or implementing markdown extensions or plugins that stray outside
 
 ### Issue tracker
 
-Local markdown issue tracker. See `docs/agents/issue-tracker.md`.
+Local markdown issue tracker. See `.agents/issue-tracker.md`.
 
 ### Triage labels
 
-Canonical triage roles and ticket states. See `docs/agents/triage-labels.md`.
+Canonical triage roles and ticket states. See `.agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context layout. See `docs/agents/domain.md`.
+Single-context layout. See `.agents/domain.md`.

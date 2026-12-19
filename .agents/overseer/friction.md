@@ -11,7 +11,7 @@ Track recurring subagent hurdles, `/verify-simon` failure patterns, missing docs
 
 ## Skills / Docs / `AGENTS.md`
 - **Pre-Overseer tickets (`#22`–`#30`) lacked `Review:` tiers and `## Verification brake` sections**; all `#31`–`#38` tickets now enforce fresh `/verify-simon` brakes.
-- **Issue tracker path**: Lives under `.scratch/tinymarkdown/issues/` (via `docs/agents/issue-tracker.md`) rather than `.agents/tracks/` — always pass the explicit `.scratch/tinymarkdown/issues/` path to subagents.
+- **Issue tracker path**: Lives under `.scratch/tinymarkdown/issues/` (via `.agents/issue-tracker.md`) rather than `.agents/tracks/` — always pass the explicit `.scratch/tinymarkdown/issues/` path to subagents.
 - **Depth-1 subagent verification handoff works smoothly**: Cloud subagents cannot spawn nested subagents, so the Overseer Verification Handoff Rule (implementer stops after Step 7, Overseer spawns fresh `/verify-simon` against the worktree) worked cleanly across all 8 tickets with zero self-verification shortcuts.
 
 ## Codebase Refactors
