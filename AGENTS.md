@@ -22,7 +22,7 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 - `demo/` — Interactive web demo, module registry, IR inspector, and headless UI tests (`demo/tests/ui.test.ts`).
 - `scripts/` — Build/verification helpers (e.g. `verify-size.mjs`).
 - `.agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
-- `.scratch/tinymarkdown/` — Local issue tracker (`issues/`), specs (`spec.md`), wayfinder maps, prototypes, and research docs.
+- `.agents/tracks/` — Local issue tracker (`tinymarkdown/<NN>-<slug>.md`, `spec.md`, `map.md`, `prototypes/`, `research/`; standalone tasks in `general/`).
 - `.agents/overseer/` — Persistent Overseer state (`goals.md`, `state.md`, `friction.md`).
 
 ## Coding style

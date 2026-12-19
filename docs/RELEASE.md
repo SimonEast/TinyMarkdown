@@ -43,7 +43,7 @@ npm run build:site         # Showcase site + interactive demo → dist-site/
 npm pack --dry-run         # Preview exact files included in the npm tarball
 ```
 
-All commands must exit `0`. Confirm `npm pack --dry-run` includes only `package.json`, `README.md`, `LICENSE`, and `dist/` (per `"files"` in `package.json`) — never `tests/`, `demo/`, `dist-site/`, or `.scratch/`.
+All commands must exit `0`. Confirm `npm pack --dry-run` includes only `package.json`, `README.md`, `LICENSE`, and `dist/` (per `"files"` in `package.json`) — never `tests/`, `demo/`, `dist-site/`, or `.agents/`.
 
 ---
 

@@ -7,7 +7,7 @@
 - **Review:** batch
 - **Blocked by:** #66
 - **Created:** 2026-12-17
-- **Research Report:** [`.scratch/tinymarkdown/research/streaming-markdown.md`](../research/streaming-markdown.md)
+- **Research Report:** [`.agents/tracks/tinymarkdown/research/streaming-markdown.md`](research/streaming-markdown.md)
 
 ---
 

@@ -21,7 +21,7 @@
 - Codify the private security-audit reporting workflow into `skills/security-audit-simon/SKILL.md` (and `docs/RELEASE.md` / `docs/SECURITY.md`) once Simon picks his preferred private storage option.
 
 ## Pending CEO Decisions
-- Pick preferred private location for unfixed security audit reports (e.g., private GitHub Security Advisory draft vs. local-only `.scratch/` / Google Drive / private repo) so we can codify it in `security-audit-simon`.
+- Pick preferred private location for unfixed security audit reports (e.g., private GitHub Security Advisory draft vs. private `SimonEast/.agents` repo / Google Drive / private repo) so we can codify it in `security-audit-simon`.
 - Optional: decide whether to publish a GitHub Security Advisory (GHSA) or `npm deprecate` on `tinymkdown@<=1.0.1` for the `v1.1.0` link `rel` / `data-id` fixes.
 
 ## Deferred Cleanup Queue
