@@ -6,6 +6,16 @@
 export { tinyMarkdown } from './engine';
 export { frontmatter, type FrontmatterOptions } from './modules/frontmatter';
 export { codeBlocks } from './modules/codeBlocks';
+export {
+  codeHighlight,
+  shikiHighlighter,
+  prismHighlighter,
+  type CodeHighlightFn,
+  type CodeHighlightOptions,
+  type ShikiHighlighterLike,
+  type ShikiAdapterOptions,
+  type PrismLike,
+} from './modules/codeHighlight';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
 export { containers, type ContainersOptions } from './modules/containers';
