@@ -6,6 +6,7 @@
 export { tinyMarkdown } from './engine';
 export { frontmatter, type FrontmatterOptions } from './modules/frontmatter';
 export { codeBlocks } from './modules/codeBlocks';
+export { codeGroups, type CodeGroupsOptions } from './modules/codeGroups';
 export { indentedCodeBlocks } from './modules/indentedCodeBlocks';
 export { blockquotes } from './modules/blockquotes';
 export { containers, type ContainersOptions } from './modules/containers';

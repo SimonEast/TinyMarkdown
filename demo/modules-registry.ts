@@ -35,7 +35,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math', 'safeOutput']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'codeGroups', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math', 'safeOutput']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -52,6 +52,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   inlineCode: 'Inline Code',
   math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
+  codeGroups: 'Code Groups (Zero-JS Tabs)',
   blockquotes: 'Blockquotes',
   containers: 'Containers (VitePress)',
   alerts: 'Alerts (Callouts)',
@@ -81,6 +82,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  codeGroups:
+    'Opt-in VitePress-style zero-JS tabbed code groups (::: code-group ... :::) using accessible CSS radio tabs.',
   containers:
     'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
   alerts:
