@@ -16,6 +16,7 @@
 ## Active Queue (Multi-Request Checklist)
 - `#1 [Task]` `[x]` Implement, verify & merge Wave 1 VitePress parity modules (`#92`, `#93`, `#94`, `#95`).
 - `#2 [Task]` `[x]` Implement, verify & merge Wave 2 (`#96` Option 1 preset naming, `vitepress` preset, demo/UI tests, docs & stats sync).
+- `#3 [Task]` `[x]` Run deferred cleanup queue (29 worktrees, 39 merged local branches, 2 merged remote branches, 5 temporary smoke-test folders).
 
 ## Queued Next
 - Check in with CEO on cutting **`v1.2.0`** (or tackling `#67` `createMarkdownStream` first, plus optional minor docs cleanup of pre-existing older module sizes in `docs/MODULES.md`).
@@ -24,7 +25,7 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Delete merged remote branch `agent/t53-red-team-fixes` (and `v1.1` once confirmed), merged local `agent/*` branches (`agent/t92-*`..`agent/t96-*`), old worktrees (`TinyMarkdown-t85-*`..`TinyMarkdown-t96-*`), and `$HOME/work/tmd-smoke-v110-*` folders in one future batch cleanup.
+- None. (4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep` — delete only if explicitly requested.)
 
 ## Rolling Handoff Note
-- 2026-12-22: Merged `#92`–`#96` onto `main` after independent `/verify-simon` `PASS` on all 5 tickets (`56/56` test files, `3,718/3,718` tests, `957 bytes` Core Engine gzipped, `16/16` headless Chromium UI tests). Ready for CEO check-in on `v1.2.0` vs `#67`.
+- 2026-12-22: Merged `#92`–`#96` onto `main` after independent `/verify-simon` `PASS` on all 5 tickets (`56/56` test files, `3,718/3,718` tests, `957 bytes` Core Engine gzipped, `16/16` headless Chromium UI tests). Completed full deferred cleanup queue. Ready for CEO check-in on `v1.2.0` vs `#67`.
