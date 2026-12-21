@@ -35,7 +35,7 @@ const EXCLUDED_KEYS = new Set([
   'isSafeUrl',
 ]);
 
-const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math', 'safeOutput']);
+const FACTORY_MODULES = new Set(['htmlWhitelist', 'autolink', 'containers', 'emojis', 'headingIds', 'toc', 'alerts', 'frontmatter', 'attrs', 'markdownInHtml', 'math', 'safeOutput', 'codeAnnotations']);
 
 const FRIENDLY_NAMES: Record<string, string> = {
   frontmatter: 'Frontmatter (YAML/TOML)',
@@ -52,6 +52,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   inlineCode: 'Inline Code',
   math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
+  codeAnnotations: 'Code Annotations (VitePress)',
   blockquotes: 'Blockquotes',
   containers: 'Containers (VitePress)',
   alerts: 'Alerts (Callouts)',
@@ -117,6 +118,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Opt-in TeX math delimiter & protection plugin ($...$ inline and $$...$$ display blocks) with currency-safe rules and optional KaTeX/MathJax render hook.',
   safeOutput:
     'Opt-in Phase-6b HTML hardening plugin enforcing link rel policy (noopener/noreferrer/nofollow/ugc), external targetBlank, referrerpolicy, lazyImages, and global idPrefix.',
+  codeAnnotations:
+    'Opt-in VitePress fenced code annotations: line highlighting ({1,4-6}), :line-numbers/:no-line-numbers/:line-numbers=N, bracketed [title], and magic comments (highlight, focus, focus:N, ++, --, warning, error).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {
