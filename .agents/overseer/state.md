@@ -2,30 +2,31 @@
 
 - **Budget mode**: `plenty`
 - **Budget telemetry command**: `none`
-- **Last updated**: 2026-12-18
+- **Last updated**: 2026-12-22
 
 ## Current Strategic Focus
-- **`v1.1.0` published to npm (`tinymkdown@1.1.0`) & pushed to `main` (`12d5975`)**:
-  - All `docs/RELEASE.md` verification gates passed (`53/53` files, `3,596/3,596` tests, `99.06%` line / `95.96%` branch / `99.39%` function coverage, `912 bytes` core gzipped, `603/652` CommonMark).
-  - Step 4.2 (`npm publish --access public`) completed by Simon (npm async processing queue active); Step 4.3 smoke check queued to re-verify once npm finishes indexing `1.1.0`.
-  - Step 5 GitHub Release (`v1.1.0`) ready via GitHub Web UI (`gh` CLI unauthenticated in VM).
-  - `#67` (`createMarkdownStream`) remains deferred to `Target: v1.2`.
+- **VitePress Parity & Highlighter Connector Wave (`#92`–`#96`) on `main`**:
+  - **Wave 1 (parallel in isolated worktrees)**:
+    - `#92`: `containers` VitePress 2.0 polish (`titles`, `{open}`, `{no-title}`, `::: raw`)
+    - `#93`: New opt-in `codeAnnotations` module (line highlights, line numbers, titles, magic comments)
+    - `#94`: New opt-in `codeGroups` module (`::: code-group` zero-JS CSS tabs)
+    - `#95`: New opt-in `codeHighlight` module (zero-dep Shiki & Prism connector)
+  - **Wave 2 (sequential after Wave 1 merges)**:
+    - `#96`: `vitepressPreset` / `tinyMarkdownVitepress` + demo registry/UI/CSS + `docs/MODULES.md`, `docs/PRESETS.md`, `README.md`, `index.html`, `demo/build-stats.json`.
+  - `#67` (`createMarkdownStream`) remains `Status: ready` (`Target: v1.2`).
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[x]` Cut `v1.1.0` release on `main` (stats sync, pre-release gates, `CHANGELOG.md`, `npm version minor`, tarball verification, push `main` + tag, published to npm).
-- `#2 [Q]` `[x]` Clarify security audit reporting process so unfixed vulnerability reports stay private until fixes ship.
-- `#3 [Q]` `[x]` Clarify how to flag discovered vulnerabilities to npm (GitHub Security Advisories → GHSA/CVE → `npm audit`, plus `npm deprecate`) so downstream users are prompted to update.
+- `#1 [Task]` `[/]` Implement & verify Wave 1 VitePress parity modules (`#92` containers polish, `#93` `codeAnnotations`, `#94` `codeGroups`, `#95` `codeHighlight` Shiki/Prism connector).
+- `#2 [Task]` `[ ]` Implement & verify Wave 2 (`#96` `vitepressPreset` / `tinyMarkdownVitepress`, demo registry/UI, docs & stats sync).
 
 ## Queued Next
-- Re-run `docs/RELEASE.md` Step 4.3 (`tinymkdown@1.1.0` ESM/CJS smoke check) once npm finishes processing `1.1.0`.
-- Codify the private security-audit reporting workflow into `skills/security-audit-simon/SKILL.md` (and `docs/RELEASE.md` / `docs/SECURITY.md`) once Simon picks his preferred private storage option.
+- Once `#92`–`#96` are verified and merged on `main`, check in with CEO on cutting `v1.2.0` (or tackling `#67` first).
 
 ## Pending CEO Decisions
-- Pick preferred private location for unfixed security audit reports (e.g., private GitHub Security Advisory draft vs. private `SimonEast/.agents` repo / Google Drive / private repo) so we can codify it in `security-audit-simon`.
-- Optional: decide whether to publish a GitHub Security Advisory (GHSA) or `npm deprecate` on `tinymkdown@<=1.0.1` for the `v1.1.0` link `rel` / `data-id` fixes.
+- None (all 3 directives green-lit: recommended VitePress items, VitePress preset, and opt-in Shiki/Prism connector).
 
 ## Deferred Cleanup Queue
-- Delete merged remote branch `agent/t53-red-team-fixes` (and `v1.1` once confirmed), merged local `agent/*` branches, old worktrees (`TinyMarkdown-t85-*`..`t82-*`), and `$HOME/work/tmd-smoke-v110-*` folders in one future batch cleanup.
+- Delete merged remote branch `agent/t53-red-team-fixes` (and `v1.1` once confirmed), merged local `agent/*` branches, old worktrees (`TinyMarkdown-t85-*`..`t96-*`), and `$HOME/work/tmd-smoke-v110-*` folders in one future batch cleanup.
 
 ## Rolling Handoff Note
-- `tinymkdown@1.1.0` published to npm and pushed to `main` (`12d5975`, tag `v1.1.0`). Ready to codify private security-audit workflow + npm advisory/deprecation guidance once Simon chooses his preferred approach.
+- Created Tickets `#92`–`#96` and dispatching Wave 1 (`#92`, `#93`, `#94`, `#95`) in 4 parallel isolated worktrees.
