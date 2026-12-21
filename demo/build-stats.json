@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-18T09:07:19.192Z",
+  "updatedAt": "2026-12-21T19:56:23.041Z",
   "bundles": {
     "core": {
-      "rawBytes": 1648,
-      "gzipBytes": 912
+      "rawBytes": 1747,
+      "gzipBytes": 957
     },
     "full": {
-      "rawBytes": 97162,
-      "gzipBytes": 37021
+      "rawBytes": 107644,
+      "gzipBytes": 40465
     },
     "presets": {
-      "rawBytes": 51485,
-      "gzipBytes": 20952
+      "rawBytes": 82979,
+      "gzipBytes": 32460
     }
   },
   "modules": {
@@ -43,13 +43,25 @@
       "rawBytes": 356,
       "gzipBytes": 256
     },
+    "codeAnnotations": {
+      "rawBytes": 5645,
+      "gzipBytes": 2409
+    },
     "codeBlocks": {
       "rawBytes": 1317,
       "gzipBytes": 769
     },
+    "codeGroups": {
+      "rawBytes": 2540,
+      "gzipBytes": 1151
+    },
+    "codeHighlight": {
+      "rawBytes": 1697,
+      "gzipBytes": 943
+    },
     "containers": {
-      "rawBytes": 1956,
-      "gzipBytes": 951
+      "rawBytes": 2365,
+      "gzipBytes": 1147
     },
     "definitionLists": {
       "rawBytes": 1586,

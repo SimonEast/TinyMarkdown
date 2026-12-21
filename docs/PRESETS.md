@@ -1,11 +1,13 @@
 # TinyMarkdown Presets Reference
 
-TinyMarkdown ships **7 tree-shakable presets** from `tinymkdown/presets` (also re-exported from `tinymkdown`). Each preset is available both as:
+TinyMarkdown ships **8 tree-shakable presets** from `tinymkdown/presets` (also re-exported from `tinymkdown`). Under the unified single-name API, **every preset is both callable and composable**:
 
-- A **plugin array** (e.g. `gfmSafePreset`) that you can spread into `tinyMarkdown(...gfmSafePreset, footnotes)` to customize.
-- A **pre-configured parser instance** (e.g. `tinyMarkdownGfmSafe`) ready to call directly.
+- **Call directly:** `gfmSafe('# Hello').html()`
+- **Compose with extra plugins:** `tinyMarkdown(gfmSafe, footnotes, math())` *(unpacks `.plugins` automatically)*
 
 Because the package sets `"sideEffects": false` and marks preset initializers as `/*#__PURE__*/`, modern bundlers (Vite, Rollup, esbuild, webpack) drop every preset and module you don't import.
+
+> **Backward compatibility:** All 14 legacy v1.1 names (`basicPreset`..`commonmarkWithFullEntitiesPreset`, `tinyMarkdownBasic`..`tinyMarkdownCommonmarkWithFullEntities`) remain exported as `@deprecated` aliases.
 
 For syntax examples, rendered HTML output, options, and bundle sizes for every individual module (including opt-in extensions and `tinymkdown/streaming`), see **[`docs/MODULES.md`](./MODULES.md)**.
 
@@ -13,17 +15,18 @@ For syntax examples, rendered HTML output, options, and bundle sizes for every i
 
 ## Quick Comparison
 
-| Preset array | Ready-to-use parser | Best for | HTML policy | Min + Gzip *(tree-shaken)* |
-| :--- | :--- | :--- | :--- | :--- |
-| `basicPreset` | `tinyMarkdownBasic` | Chat, comments, notifications | Escaped (safe) | **2.50 KB** |
-| `standardPreset` | `tinyMarkdownStandard` | Articles, docs, blogs | Escaped (safe) | **6.07 KB** |
-| `qaPreset` | `tinyMarkdownQa` | Stack Overflow / Q&A / forums | [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) (safe) | **8.62 KB** |
-| `gfmSafePreset` | `tinyMarkdownGfmSafe` | **GitHub Issues & Pull Requests**, untrusted user docs | [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) (safe) | **9.23 KB** |
-| `gfmPreset` | `tinyMarkdownGfm` | Trusted GitHub READMEs & static sites | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* | **9.67 KB** |
-| `commonmarkPreset` | `tinyMarkdownCommonmark` | Spec-aligned CommonMark (without full HTML5 entity table) | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* | **9.06 KB** |
-| `commonmarkWithFullEntitiesPreset` | `tinyMarkdownCommonmarkWithFullEntities` | Full CommonMark parity incl. §2.5 HTML5 entities | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* | **20.30 KB** |
+| Preset | Best for | HTML policy |
+| :--- | :--- | :--- |
+| `basic` | Chat, comments, notifications | Escaped (safe) |
+| `standard` | Articles, docs, blogs | Escaped (safe) |
+| `qa` | Stack Overflow / Q&A / forums | [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) (safe) |
+| `gfmSafe` | **GitHub Issues & Pull Requests**, untrusted user docs | [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) (safe) |
+| `gfm` | Trusted GitHub READMEs & static sites | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
+| `commonmark` | Spec-aligned CommonMark (without full HTML5 entity table) | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
+| `commonmarkFull` | Full CommonMark parity incl. §2.5 HTML5 entities | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
+| `vitepress` | VitePress-compatible technical docs & guides | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
 
-*Measured by bundling each single preset export with Vite + `terser` (3 passes) + gzip. Only `commonmarkWithFullEntitiesPreset` includes the full `htmlEntities` table.*
+*Only `commonmarkFull` includes the full `htmlEntities` table.*
 
 ---
 
@@ -31,7 +34,7 @@ For syntax examples, rendered HTML output, options, and bundle sizes for every i
 
 All four presets below are safe for untrusted user-authored Markdown: dangerous tags (`<script>`, `<iframe>`, `<svg>`, `<style>`), `on*` event handlers, and unsafe URL schemes (`javascript:`, `vbscript:`, `data:`, `file:`) are neutralized.
 
-### `basicPreset` / `tinyMarkdownBasic`
+### `basic`
 
 Minimal formatting for chat messages, short comments, and notifications where you want the smallest possible bundle with basic inline styling and links.
 
@@ -39,48 +42,48 @@ Minimal formatting for chat messages, short comments, and notifications where yo
 - **HTML policy:** Raw HTML is escaped as plain text.
 
 ```js
-import { tinyMarkdownBasic } from 'tinymkdown/presets';
+import { basic } from 'tinymkdown/presets';
 
-const html = tinyMarkdownBasic('Hello **world**! See [docs](https://example.com).').html();
+const html = basic('Hello **world**! See [docs](https://example.com).').html();
 ```
 
-### `standardPreset` / `tinyMarkdownStandard`
+### `standard`
 
 Balanced Markdown for articles, documentation, blogs, and general user-authored content without raw HTML.
 
-- **Modules:** all `basicPreset` modules ([`headings`](./MODULES.md#headings), [`bold`](./MODULES.md#bold), [`italics`](./MODULES.md#italics), [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode)) plus [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs)
+- **Modules:** all `basic` modules plus [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs)
 - **HTML policy:** Raw HTML is escaped as plain text.
 
 ```js
-import { tinyMarkdownStandard } from 'tinymkdown/presets';
+import { standard } from 'tinymkdown/presets';
 
-const html = tinyMarkdownStandard('# Title\n\n- Item 1\n- Item 2').html();
+const html = standard('# Title\n\n- Item 1\n- Item 2').html();
 ```
 
-### `qaPreset` / `tinyMarkdownQa`
+### `qa`
 
 Stack Overflow / Q&A / forum style Markdown for technical communities, support portals, and discussion boards that benefit from tables, autolinks, smart typography, and safe inline HTML like `<kbd>` or `<details>`.
 
-- **Modules:** all `standardPreset` modules ([`headings`](./MODULES.md#headings), [`bold`](./MODULES.md#bold), [`italics`](./MODULES.md#italics), [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode), [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs)) plus [`tables`](./MODULES.md#tables), [`strikethrough`](./MODULES.md#strikethrough), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`autolink()`](./MODULES.md#autolink), [`typography`](./MODULES.md#typography), [`htmlWhitelist()`](./MODULES.md#htmlwhitelist)
+- **Modules:** all `standard` modules plus [`tables`](./MODULES.md#tables), [`strikethrough`](./MODULES.md#strikethrough), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`autolink()`](./MODULES.md#autolink), [`typography`](./MODULES.md#typography), [`htmlWhitelist()`](./MODULES.md#htmlwhitelist)
 - **HTML policy:** [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) — allows safe formatting tags (`<kbd>`, `<details>`, `<summary>`, `<sub>`, `<sup>`, `<mark>`, etc.) while escaping unlisted tags and stripping `on*` handlers and unsafe URLs.
 
 ```js
-import { tinyMarkdownQa } from 'tinymkdown/presets';
+import { qa } from 'tinymkdown/presets';
 
-const html = tinyMarkdownQa('Press <kbd>Ctrl+C</kbd> --- see https://example.com').html();
+const html = qa('Press <kbd>Ctrl+C</kbd> --- see https://example.com').html();
 ```
 
-### `gfmSafePreset` / `tinyMarkdownGfmSafe`
+### `gfmSafe`
 
-Built specifically for **GitHub Issues & Pull Requests**, user comments, wikis, and untrusted user-authored documentation. Gives developers the familiar GitHub Issues/PRs trust model: tables, task list checklists, strikethrough, autolinks, indented & fenced code blocks, full CommonMark nested emphasis, and a safe HTML allowlist — never arbitrary raw HTML.
+Built specifically for **GitHub Issues & Pull Requests**, user comments, wikis, and untrusted user-authored documentation: tables, task list checklists, strikethrough, autolinks, indented & fenced code blocks, full CommonMark nested emphasis, and a safe HTML allowlist — never arbitrary raw HTML.
 
 - **Modules:** [`headings`](./MODULES.md#headings), [`emphasis`](./MODULES.md#emphasis) *(replaces [`bold`](./MODULES.md#bold) + [`italics`](./MODULES.md#italics))*, [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode), [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs), [`tables`](./MODULES.md#tables), [`strikethrough`](./MODULES.md#strikethrough), [`taskLists`](./MODULES.md#tasklists), [`autolink()`](./MODULES.md#autolink), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`htmlWhitelist()`](./MODULES.md#htmlwhitelist)
 - **HTML policy:** [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) — safe for untrusted user input.
 
 ```js
-import { tinyMarkdownGfmSafe } from 'tinymkdown/presets';
+import { gfmSafe } from 'tinymkdown/presets';
 
-const html = tinyMarkdownGfmSafe([
+const html = gfmSafe([
   '- [x] Fix ***nested emphasis*** in PR #42',
   '- [ ] Add <details><summary>Details</summary>Logs here</details>',
 ].join('\n')).html();
@@ -90,84 +93,117 @@ const html = tinyMarkdownGfmSafe([
 
 ## Trusted-Input Presets (`htmlUnrestricted`)
 
-> ⚠️ **Security Warning:** `gfmPreset`, `commonmarkPreset`, and `commonmarkWithFullEntitiesPreset` include [`htmlUnrestricted`](./MODULES.md#htmlunrestricted), which passes raw HTML (including `<script>` tags and event handlers) through verbatim. **Only use these presets with trusted input** (such as your own repository READMEs or static site Markdown files). For untrusted user input (such as GitHub Issues & Pull Requests, comments, or forums), use `gfmSafePreset`, `qaPreset`, or `standardPreset` instead.
+> ⚠️ **Security Warning:** `gfm`, `commonmark`, `commonmarkFull`, and `vitepress` include [`htmlUnrestricted`](./MODULES.md#htmlunrestricted), which passes raw HTML (including `<script>` tags and event handlers) through verbatim. **Only use these presets with trusted input** (such as your own repository READMEs or static site Markdown files). For untrusted user input, use `gfmSafe`, `qa`, or `standard` instead (or swap `htmlUnrestricted` for `htmlWhitelist()`).
 
-### `gfmPreset` / `tinyMarkdownGfm`
+### `gfm`
 
-Full GitHub Flavored Markdown for trusted GitHub READMEs, static sites, and developer-authored documentation. Same modules as `gfmSafePreset`, swapping [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) for [`htmlUnrestricted`](./MODULES.md#htmlunrestricted).
-
-- **Modules:** [`headings`](./MODULES.md#headings), [`emphasis`](./MODULES.md#emphasis), [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode), [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs), [`tables`](./MODULES.md#tables), [`strikethrough`](./MODULES.md#strikethrough), [`taskLists`](./MODULES.md#tasklists), [`autolink()`](./MODULES.md#autolink), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`htmlUnrestricted`](./MODULES.md#htmlunrestricted)
-- **HTML policy:** [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted input only)*.
+Full GitHub Flavored Markdown for trusted GitHub READMEs, static sites, and developer-authored documentation. Same modules as `gfmSafe`, swapping [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) for [`htmlUnrestricted`](./MODULES.md#htmlunrestricted).
 
 ```js
-import { tinyMarkdownGfm } from 'tinymkdown/presets';
+import { gfm } from 'tinymkdown/presets';
 
-const html = tinyMarkdownGfm('<div align="center"><h1>My Project</h1></div>').html();
+const html = gfm('<div align="center"><h1>My Project</h1></div>').html();
 ```
 
-### `commonmarkPreset` / `tinyMarkdownCommonmark`
+### `commonmark`
 
 Spec-aligned CommonMark 0.31.2 preset without the full HTML5 named entity lookup table. Omits GFM extensions ([`tables`](./MODULES.md#tables), [`strikethrough`](./MODULES.md#strikethrough), [`taskLists`](./MODULES.md#tasklists)).
 
-- **Modules:** [`headings`](./MODULES.md#headings), [`emphasis`](./MODULES.md#emphasis), [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode), [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`autolink()`](./MODULES.md#autolink), [`htmlUnrestricted`](./MODULES.md#htmlunrestricted)
-- **HTML policy:** [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted input only)*.
-
 ```js
-import { tinyMarkdownCommonmark } from 'tinymkdown/presets';
+import { commonmark } from 'tinymkdown/presets';
 
-const html = tinyMarkdownCommonmark('***Nested emphasis*** and <https://example.com>').html();
+const html = commonmark('***Nested emphasis*** and <https://example.com>').html();
 ```
 
-### `commonmarkWithFullEntitiesPreset` / `tinyMarkdownCommonmarkWithFullEntities`
+### `commonmarkFull`
 
-Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML5 named entity decoding ([`htmlEntities`](./MODULES.md#htmlentities), 2,125 named entities). Ideal for spec conformance comparisons and benchmarks; for production apps that don't need full HTML5 named entity decoding, prefer `commonmarkPreset` (or pair with [`htmlEntitiesLite`](./MODULES.md#htmlentitieslite)).
-
-- **Modules:** all `commonmarkPreset` modules ([`headings`](./MODULES.md#headings), [`emphasis`](./MODULES.md#emphasis), [`links`](./MODULES.md#links), [`inlineCode`](./MODULES.md#inlinecode), [`lists`](./MODULES.md#lists), [`codeBlocks`](./MODULES.md#codeblocks), [`blockquotes`](./MODULES.md#blockquotes), [`images`](./MODULES.md#images), [`referenceLinks`](./MODULES.md#referencelinks), [`hr`](./MODULES.md#hr), [`brs`](./MODULES.md#brs), [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks), [`autolink()`](./MODULES.md#autolink), [`htmlUnrestricted`](./MODULES.md#htmlunrestricted)) plus [`htmlEntities`](./MODULES.md#htmlentities)
-- **HTML policy:** [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted input only)*.
+Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML5 named entity decoding ([`htmlEntities`](./MODULES.md#htmlentities), 2,125 named entities).
 
 ```js
-import { tinyMarkdownCommonmarkWithFullEntities } from 'tinymkdown/presets';
+import { commonmarkFull } from 'tinymkdown/presets';
 
-const html = tinyMarkdownCommonmarkWithFullEntities('&copy; 2026 &mdash; TinyMarkdown').html();
+const html = commonmarkFull('&copy; 2026 &mdash; TinyMarkdown').html();
+```
+
+### `vitepress`
+
+VitePress-compatible documentation preset enabling everything VitePress includes by default:
+
+- **Core / GFM:** `headings`, `emphasis`, `links`, `referenceLinks`, `images`, `lists`, `taskLists`, `blockquotes`, `tables`, `strikethrough`, `hr`, `brs`, `inlineCode`, `codeBlocks`, `indentedCodeBlocks`, `autolink()`, `htmlUnrestricted`
+- **VitePress Extensions:** `frontmatter()`, `footnotes`, `emojis()`, `headingIds({ anchor: { position: 'after' } })`, `toc()`, `containers()`, `alerts()`, `attrs()`, `codeAnnotations()`, `codeGroups()`, `safeOutput({ targetBlank: true, noreferrer: true })`
+
+```js
+import { tinyMarkdown, vitepress, math, codeHighlight } from 'tinymkdown';
+
+// Direct usage
+const html = vitepress('::: tip\nHello VitePress!\n:::').html();
+
+// Composed with opt-in math() or syntax highlighting
+const docs = tinyMarkdown(vitepress, math(), codeHighlight({ highlight: myFn }));
 ```
 
 ---
 
 ## Module Membership Matrix
 
-| Module | `basic` | `standard` | `qa` | `gfmSafe` | `gfm` | `commonmark` | `commonmarkWithFullEntities` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [`headings`](./MODULES.md#headings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`links`](./MODULES.md#links) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`inlineCode`](./MODULES.md#inlinecode) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`bold`](./MODULES.md#bold) + [`italics`](./MODULES.md#italics) | ✓ | ✓ | ✓ | — | — | — | — |
-| [`emphasis`](./MODULES.md#emphasis) *(CommonMark)* | — | — | — | ✓ | ✓ | ✓ | ✓ |
-| [`lists`](./MODULES.md#lists) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`codeBlocks`](./MODULES.md#codeblocks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`blockquotes`](./MODULES.md#blockquotes) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`images`](./MODULES.md#images) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`referenceLinks`](./MODULES.md#referencelinks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`hr`](./MODULES.md#hr) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`brs`](./MODULES.md#brs) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`tables`](./MODULES.md#tables) | — | — | ✓ | ✓ | ✓ | — | — |
-| [`strikethrough`](./MODULES.md#strikethrough) | — | — | ✓ | ✓ | ✓ | — | — |
-| [`taskLists`](./MODULES.md#tasklists) | — | — | — | ✓ | ✓ | — | — |
-| [`typography`](./MODULES.md#typography) | — | — | ✓ | — | — | — | — |
-| [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) | — | — | ✓ | ✓ | — | — | — |
-| [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) | — | — | — | — | ✓ | ✓ | ✓ |
-| [`htmlEntities`](./MODULES.md#htmlentities) | — | — | — | — | — | — | ✓ |
+| Module | `basic` | `standard` | `qa` | `gfmSafe` | `gfm` | `commonmark` | `commonmarkFull` | `vitepress` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [`headings`](./MODULES.md#headings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`links`](./MODULES.md#links) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`inlineCode`](./MODULES.md#inlinecode) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`bold`](./MODULES.md#bold) + [`italics`](./MODULES.md#italics) | ✓ | ✓ | ✓ | — | — | — | — | — |
+| [`emphasis`](./MODULES.md#emphasis) *(CommonMark)* | — | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`lists`](./MODULES.md#lists) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`codeBlocks`](./MODULES.md#codeblocks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`blockquotes`](./MODULES.md#blockquotes) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`images`](./MODULES.md#images) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`referenceLinks`](./MODULES.md#referencelinks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`hr`](./MODULES.md#hr) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`brs`](./MODULES.md#brs) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`tables`](./MODULES.md#tables) | — | — | ✓ | ✓ | ✓ | — | — | ✓ |
+| [`strikethrough`](./MODULES.md#strikethrough) | — | — | ✓ | ✓ | ✓ | — | — | ✓ |
+| [`taskLists`](./MODULES.md#tasklists) | — | — | — | ✓ | ✓ | — | — | ✓ |
+| [`typography`](./MODULES.md#typography) | — | — | ✓ | — | — | — | — | — |
+| [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) | — | — | ✓ | ✓ | — | — | — | — |
+| [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
+| [`htmlEntities`](./MODULES.md#htmlentities) | — | — | — | — | — | — | ✓ | — |
+| [`frontmatter()`](./MODULES.md#frontmatter) | — | — | — | — | — | — | — | ✓ |
+| [`footnotes`](./MODULES.md#footnotes) | — | — | — | — | — | — | — | ✓ |
+| [`emojis()`](./MODULES.md#emojis) | — | — | — | — | — | — | — | ✓ |
+| [`headingIds()`](./MODULES.md#headingids) | — | — | — | — | — | — | — | ✓ |
+| [`toc()`](./MODULES.md#toc) | — | — | — | — | — | — | — | ✓ |
+| [`containers()`](./MODULES.md#containers) | — | — | — | — | — | — | — | ✓ |
+| [`alerts()`](./MODULES.md#alerts) | — | — | — | — | — | — | — | ✓ |
+| [`attrs()`](./MODULES.md#attrs) | — | — | — | — | — | — | — | ✓ |
+| [`codeAnnotations()`](./MODULES.md#codeannotations) | — | — | — | — | — | — | — | ✓ |
+| [`codeGroups()`](./MODULES.md#codegroups) | — | — | — | — | — | — | — | ✓ |
+| [`safeOutput()`](./MODULES.md#safeoutput) | — | — | — | — | — | — | — | ✓ |
 
 ---
 
 ## Extending a Preset
 
-Every preset array can be spread into `tinyMarkdown(...)` to add extra opt-in modules (such as [`footnotes`](./MODULES.md#footnotes), [`headerlessTables`](./MODULES.md#headerlesstables), [`alerts`](./MODULES.md#alerts), [`math`](./MODULES.md#math), [`ins`](./MODULES.md#ins), or [`abbreviations`](./MODULES.md#abbreviations) — see [`docs/MODULES.md`](./MODULES.md) for the complete list):
+Pass any preset directly into `tinyMarkdown(...)` alongside extra opt-in modules — no spreading required:
 
 ```js
-import { tinyMarkdown, gfmSafePreset, footnotes, headerlessTables } from 'tinymkdown';
+import { tinyMarkdown, gfmSafe, footnotes, headerlessTables } from 'tinymkdown';
 
-const md = tinyMarkdown(...gfmSafePreset, footnotes, headerlessTables);
-const html = md('Shipped in v1.1[^1].\n\n[^1]: Safe for untrusted user docs.').html();
+const md = tinyMarkdown(gfmSafe, footnotes, headerlessTables);
+const html = md('Shipped in v1.2[^1].\n\n[^1]: Safe for untrusted user docs.').html();
 ```
+
+---
+
+## Deprecated v1.1 Aliases
+
+| Legacy Name | Replacement |
+| :--- | :--- |
+| `basicPreset`, `tinyMarkdownBasic` | `basic` |
+| `standardPreset`, `tinyMarkdownStandard` | `standard` |
+| `qaPreset`, `tinyMarkdownQa` | `qa` |
+| `gfmSafePreset`, `tinyMarkdownGfmSafe` | `gfmSafe` |
+| `gfmPreset`, `tinyMarkdownGfm` | `gfm` |
+| `commonmarkPreset`, `tinyMarkdownCommonmark` | `commonmark` |
+| `commonmarkWithFullEntitiesPreset`, `tinyMarkdownCommonmarkWithFullEntities` | `commonmarkFull` |

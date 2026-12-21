@@ -28,17 +28,18 @@ const KB_THRESHOLD_BYTES = 1536; // 1.5 KB
 // ============================================================================
 
 /**
- * Canonical ordering of all 7 tree-shakable presets exported from
- * `src/presets/index.ts`, mapping short display keys to exported constant names.
+ * Canonical ordering of all 8 tree-shakable presets exported from
+ * `src/presets/index.ts`, mapping short display keys to their internal plugin array names.
  */
 const PRESET_DEFINITIONS = [
-  { key: 'basic', constName: 'basicPreset' },
-  { key: 'standard', constName: 'standardPreset' },
-  { key: 'qa', constName: 'qaPreset' },
-  { key: 'gfmSafe', constName: 'gfmSafePreset' },
-  { key: 'gfm', constName: 'gfmPreset' },
-  { key: 'commonmark', constName: 'commonmarkPreset' },
-  { key: 'commonmarkWithFullEntities', constName: 'commonmarkWithFullEntitiesPreset' },
+  { key: 'basic', constName: '_basicPlugins' },
+  { key: 'standard', constName: '_standardPlugins' },
+  { key: 'qa', constName: '_qaPlugins' },
+  { key: 'gfmSafe', constName: '_gfmSafePlugins' },
+  { key: 'gfm', constName: '_gfmPlugins' },
+  { key: 'commonmark', constName: '_commonmarkPlugins' },
+  { key: 'commonmarkFull', constName: '_commonmarkFullPlugins' },
+  { key: 'vitepress', constName: '_vitepressPlugins' },
 ];
 
 /**

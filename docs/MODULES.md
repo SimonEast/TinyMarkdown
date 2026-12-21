@@ -1,6 +1,6 @@
 # TinyMarkdown Modules Reference
 
-TinyMarkdown starts with a **912 bytes** (minified + gzipped) core engine that intentionally renders only `<p>` paragraphs out of the box. Every other piece of Markdown syntax is an opt-in, tree-shakable module — anything you don't import is dropped by your bundler (`"sideEffects": false`).
+TinyMarkdown starts with a **957 bytes** (minified + gzipped) core engine that intentionally renders only `<p>` paragraphs out of the box. Every other piece of Markdown syntax is an opt-in, tree-shakable module — anything you don't import is dropped by your bundler (`"sideEffects": false`).
 
 All modules are exported from `'tinymkdown'`. The streaming helper is available from both `'tinymkdown/streaming'` (recommended for tree-shaking) and `'tinymkdown'`.
 
@@ -13,7 +13,7 @@ For pre-bundled combinations, see **[`docs/PRESETS.md`](./PRESETS.md)**. For sec
 | **Block** | [`headings`](#headings), [`codeBlocks`](#codeblocks), [`indentedCodeBlocks`](#indentedcodeblocks), [`blockquotes`](#blockquotes), [`lists`](#lists), [`taskLists`](#tasklists), [`tables`](#tables), [`headerlessTables`](#headerlesstables), [`hr`](#hr) |
 | **Inline** | [`bold`](#bold), [`italics`](#italics), [`emphasis`](#emphasis), [`strikethrough`](#strikethrough), [`mark`](#mark), [`ins`](#ins), [`subSup`](#subsup), [`inlineCode`](#inlinecode), [`links`](#links), [`referenceLinks`](#referencelinks), [`autolink`](#autolink), [`images`](#images), [`brs`](#brs), [`typography`](#typography) |
 | **HTML & Entities** | [`htmlWhitelist`](#htmlwhitelist), [`htmlUnrestricted`](#htmlunrestricted), [`markdownInHtml`](#markdowninhtml), [`htmlEntities`](#htmlentities), [`htmlEntitiesLite`](#htmlentitieslite) |
-| **Extensions** | [`frontmatter`](#frontmatter), [`containers`](#containers), [`alerts`](#alerts), [`definitionLists`](#definitionlists), [`footnotes`](#footnotes), [`abbreviations`](#abbreviations), [`headingIds`](#headingids), [`toc`](#toc), [`math`](#math), [`emojis`](#emojis), [`attrs`](#attrs) *(incl. `classes`)*, [`safeOutput`](#safeoutput) |
+| **Extensions** | [`frontmatter`](#frontmatter), [`containers`](#containers), [`alerts`](#alerts), [`definitionLists`](#definitionlists), [`footnotes`](#footnotes), [`abbreviations`](#abbreviations), [`headingIds`](#headingids), [`toc`](#toc), [`math`](#math), [`emojis`](#emojis), [`attrs`](#attrs) *(incl. `classes`)*, [`safeOutput`](#safeoutput), [`codeAnnotations`](#codeannotations), [`codeGroups`](#codegroups), [`codeHighlight`](#codehighlight) |
 | **Streaming** | [`completePartialMarkdown`](#completepartialmarkdown) *(`tinymkdown/streaming`)* |
 
 *Module sizes below are measured individually with Vite + `terser` (3 passes) + gzip. Sizes up to `1,536 bytes` are shown in `bytes`; larger modules are shown in `KB`.*
@@ -27,7 +27,7 @@ For pre-bundled combinations, see **[`docs/PRESETS.md`](./PRESETS.md)**. For sec
 Parses ATX-style headings (`#`–`######`) and Setext-style underlined headings (`===` / `---`) into `<h1>`–`<h6>`.
 
 - **Min + Gzip:** `750 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -64,7 +64,7 @@ Setext H2
 Parses fenced code blocks (` ``` ` or `~~~`, 3+ fence characters) into `<pre><code>...</code></pre>` with optional `class="language-*"`.
 
 - **Min + Gzip:** `761 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -94,7 +94,7 @@ const sum = (a: number, b: number) => a + b;
 Parses 4-space or tab-indented code blocks (CommonMark §4.4) into `<pre><code>...</code></pre>`.
 
 - **Min + Gzip:** `706 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -124,7 +124,7 @@ console.log(a);
 Parses `>`-prefixed lines into `<blockquote>...</blockquote>`, including arbitrary nesting and CommonMark §5.1 lazy continuation lines.
 
 - **Min + Gzip:** `1,347 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -158,7 +158,7 @@ const md = tinyMarkdown(blockquotes);
 Parses unordered (`-`, `*`, `+`) and ordered (`1.`, `1)`) lists into `<ul>`/`<ol>` and `<li>`, supporting CommonMark §5.2–5.3 nesting, custom `start="N"`, marker-change splitting, and tight vs. loose `<p>` wrapping.
 
 - **Min + Gzip:** `1.58 KB`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -201,7 +201,7 @@ const md = tinyMarkdown(lists);
 Converts leading `[ ] `, `[x] `, and `[X] ` inside list items into disabled `<input type="checkbox">` elements. Requires [`lists`](#lists).
 
 - **Min + Gzip:** `265 bytes`
-- **Included in presets:** `gfmSafe`, `gfm`
+- **Included in presets:** `gfmSafe`, `gfm`, `vitepress`
 - **Options:** None
 
 ```js
@@ -232,7 +232,7 @@ const md = tinyMarkdown(lists, taskLists);
 Parses GitHub-Flavored Markdown (GFM) pipe tables with header rows, optional outer pipes, escaped pipes (`\|`), and `:---` / `:---:` / `---:` column alignment.
 
 - **Min + Gzip:** `796 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `vitepress`
 - **Options:** None
 
 ```js
@@ -316,7 +316,7 @@ const md = tinyMarkdown(tables, headerlessTables);
 Parses thematic break dividers (`---`, `***`, `___`, with optional spaces/tabs between markers) into `<hr>`.
 
 - **Min + Gzip:** `285 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -407,7 +407,7 @@ This is *italic* and _also italic_.
 Full CommonMark §6.2 linear-time delimiter-stack emphasis and strong-emphasis parser. Drop-in replacement for [`bold`](#bold) + [`italics`](#italics).
 
 - **Min + Gzip:** `1,143 bytes`
-- **Included in presets:** `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -434,7 +434,7 @@ const md = tinyMarkdown(emphasis);
 Converts GFM double-tilde `~~text~~` into `<del>text</del>`.
 
 - **Min + Gzip:** `174 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `vitepress`
 - **Options:** None
 
 ```js
@@ -542,7 +542,7 @@ Water is H~2~O and area is r^2^ (or foo~a\ b~).
 Parses single- and multi-backtick code spans (`` `code` ``, ``` ``code with `tick` `` ```) into `<code>...</code>`, shielding contents from HTML and inline Markdown hooks.
 
 - **Min + Gzip:** `472 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -569,7 +569,7 @@ Run `npm install tinymkdown` or ``use `backticks` safely``.
 Parses inline Markdown links (`[text](url)` and `[text](url "title")`) into `<a href="...">text</a>` with built-in URL protocol validation.
 
 - **Min + Gzip:** `884 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -596,7 +596,7 @@ See [TinyMarkdown](https://simoneast.github.io/TinyMarkdown/ "Live Demo").
 Parses CommonMark §4.7 / §6.5 reference-style links and images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`, `![id][]`, `![id]`) using `[id]: url "title"` definitions.
 
 - **Min + Gzip:** `2.44 KB`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -626,7 +626,7 @@ Read the [Docs][docs] or view ![Logo][logo].
 Converts CommonMark §6.5 angle-bracket autolinks (`<https://...>`) and optional bare URLs, emails, and common-TLD domains into clickable `<a>` links.
 
 - **Min + Gzip:** `1,171 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** Factory function `autolink(options?)`
 
 | Option | Type | Default | Description |
@@ -659,7 +659,7 @@ Visit https://example.com or email hi@example.com.
 Parses inline image syntax (`![alt](src)` and `![alt](src "title")`) into `<img src="..." alt="..." />` with URL protocol allowlisting and plain-text `alt` extraction.
 
 - **Min + Gzip:** `1,001 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -686,7 +686,7 @@ const md = tinyMarkdown(images);
 Converts two trailing ASCII spaces or a trailing backslash before a newline into `<br>\n` (CommonMark §6.7–6.8) and normalizes leading/trailing paragraph line spaces.
 
 - **Min + Gzip:** `256 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -781,7 +781,7 @@ Passes arbitrary CommonMark §4.6 HTML blocks (Types 1–7) and §6.6 inline raw
 > **Security Warning — Trusted Input Only:** `htmlUnrestricted` allows `<script>`, `<iframe>`, `<style>`, and event handlers verbatim. Never use it on untrusted user input — use [`htmlWhitelist`](#htmlwhitelist) instead.
 
 - **Min + Gzip:** `1.92 KB`
-- **Included in presets:** `gfm`, `commonmark`, `commonmarkWithFullEntities`
+- **Included in presets:** `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
 - **Options:** None
 
 ```js
@@ -853,7 +853,7 @@ const md = tinyMarkdown(markdownInHtml(), bold, lists);
 Full CommonMark §2.5 decoder for decimal (`&#35;`), hexadecimal (`&#x1F600;`), and all 2,125 WHATWG HTML5 named character references (`&copy;`, `&mdash;`, `&AElig;`, etc.).
 
 - **Min + Gzip:** `7.63 KB`
-- **Included in presets:** `commonmarkWithFullEntities`
+- **Included in presets:** `commonmarkFull`
 - **Options:** None
 
 ```js
@@ -911,7 +911,7 @@ Copyright &copy; 2026 &mdash; caf&eacute; &#x1F600;
 Strips leading YAML (`---` ... `---` / `...`) or TOML (`+++` ... `+++`) frontmatter blocks at line 0 so metadata never appears in HTML output, with an optional callback to receive the raw metadata text.
 
 - **Min + Gzip:** `612 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `frontmatter(options?)`
 
 | Option | Type | Default | Description |
@@ -952,14 +952,15 @@ author: Simon
 
 Parses VitePress / `markdown-it-container` fenced callout blocks (`::: type [Optional Title] ... :::`) into `<div class="custom-block <type>">` or `<details class="custom-block details">`.
 
-- **Min + Gzip:** `951 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Min + Gzip:** `1,147 bytes`
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `containers(options?)`
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `types` | `readonly string[]` | `['info', 'tip', 'warning', 'danger', 'details']` | Allowed container types (case-insensitive on input, normalized to lowercase; must match `/^[a-z0-9-]+$/`). |
-| `classPrefix` | `string` | `'custom-block'` | CSS class prefix for the container wrapper and title element (must match `/^[a-zA-Z0-9_-]+$/`). |
+| `types` | `readonly string[]` | `['info', 'tip', 'warning', 'danger', 'details', 'raw']` | Allowed container types (case-insensitive on input, normalized to lowercase; must match `/^[a-z0-9-]+$/`). |
+| `classPrefix` | `string` | `'custom-block'` | CSS class prefix for the container wrapper and title element (ignored by `::: raw`, which always uses `vp-raw`; must match `/^[a-zA-Z0-9_-]+$/`). |
+| `titles` | `Readonly<Record<string, string>>` | — | Custom default titles keyed by container type (case-insensitive, stored in a prototype-safe `Map`; overridden by inline fence titles; falls back to `'Details'` for `details` or uppercase type name). |
 
 ```js
 import { tinyMarkdown, containers } from 'tinymkdown';
@@ -983,14 +984,14 @@ You can nest inner **Markdown** blocks here.
 </div>
 ```
 
-**Notes & companion modules:** Supports iterative nesting via longer fence runs (`::::` around `:::`) and `::: details` rendering as `<details><summary>...</summary>...</details>`. For GitHub-style `> [!NOTE]` callouts, use [`alerts`](#alerts).
+**Notes & companion modules:** Supports iterative nesting via longer fence runs (`::::` around `:::`), `::: details` rendering as `<details><summary>...</summary>...</details>` (with `{open}` modifier to emit the `open` attribute), `{no-title}` to omit the title element, and `::: raw` rendering `<div class="vp-raw">...</div>` with no title element. For GitHub-style `> [!NOTE]` callouts, use [`alerts`](#alerts).
 
 ### `alerts`
 
 Transforms GitHub / Obsidian callout blockquotes (`> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`) into `<div class="markdown-alert markdown-alert-<type>">` while leaving ordinary blockquotes untouched. Requires [`blockquotes`](#blockquotes).
 
 - **Min + Gzip:** `773 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `alerts(options?)`
 
 | Option | Type | Default | Description |
@@ -1060,7 +1061,7 @@ Apple
 Parses MultiMarkdown named footnotes (`[^id]` + `[^id]: definition`) and inline footnotes (`^[text]`), numbering them sequentially by appearance and appending a `<section class="footnotes">` with `↩` backlinks.
 
 - **Min + Gzip:** `929 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** None
 
 ```js
@@ -1125,7 +1126,7 @@ The HTML specification works well with Node.js.
 Assigns unique, URL-safe GitHub-style `id="..."` slug attributes to `<h1>`–`<h6>` headings, with optional permalink anchor links. Requires [`headings`](#headings).
 
 - **Min + Gzip:** `1,195 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `headingIds(options?)`
 
 | Option | Type | Default | Description |
@@ -1158,7 +1159,7 @@ const md = tinyMarkdown(headings, headingIds({ anchor: true }));
 Replaces standalone `[[toc]]` or `[TOC]` markers with a nested `<nav class="table-of-contents">` table of contents built from document headings. Requires [`headings`](#headings).
 
 - **Min + Gzip:** `1.60 KB`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `toc(options?)`
 
 | Option | Type | Default | Description |
@@ -1236,7 +1237,7 @@ $$
 Converts GitHub-style `:shortcode:` tokens into Unicode emojis using a compact curated default map (110 emojis / 117 shortcodes), with optional `custom` extensions or full `map` replacement.
 
 - **Min + Gzip:** `1,372 bytes`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `emojis(options?)`
 
 | Option | Type | Default | Description |
@@ -1268,7 +1269,7 @@ Ship it :rocket: :+1: :party:
 Applies `{.class #id key=value}` attribute blocks (`markdown-it-attrs` / Pandoc / Kramdown syntax) to inline and block Markdown elements with strict allowlisting and automatic `class` merging. Also exports the class-only shorthand `classes(options?)`.
 
 - **Min + Gzip:** `2.52 KB`
-- **Included in presets:** None *(opt-in)*
+- **Included in presets:** `vitepress`
 - **Options:** Factory function `attrs(options?)` or `classes(options?)`
 
 | Option | Type | Default | Description |
@@ -1391,3 +1392,47 @@ Here is **streaming** and `const x = 1`
 ```
 
 **Notes:** Always closes open fenced code blocks (```` ``` ```` / `~~~`) automatically. Runs in linear `O(N)` time on the trailing block and never auto-closes `)` on partial URLs or `>` on partial HTML tags.
+
+---
+
+### `codeAnnotations`
+
+Opt-in VitePress fenced code annotations: line highlighting (`{1,4-6}`), line numbers (`:line-numbers`, `:no-line-numbers`, `:line-numbers=N`), bracketed titles (`[file.ts]`), and inline magic comments (`[!code highlight]`, `[!code focus]`, `[!code focus:N]`, `[!code ++]`, `[!code --]`, `[!code warning]`, `[!code error]`).
+
+- **Min + Gzip:** `2.35 KB`
+- **Included in presets:** `vitepress`
+- **Options:** `lineNumbers`, `classPrefix`
+
+```js
+import { tinyMarkdown, codeBlocks, codeAnnotations } from 'tinymkdown';
+const md = tinyMarkdown(codeBlocks, codeAnnotations());
+```
+
+### `codeGroups`
+
+Opt-in VitePress-style zero-JS tabbed code groups (`::: code-group ... :::`) using accessible CSS radio inputs and `<label>` tabs.
+
+- **Min + Gzip:** `1,151 bytes`
+- **Included in presets:** `vitepress`
+- **Options:** `idPrefix`, `className`
+
+```js
+import { tinyMarkdown, codeBlocks, codeGroups } from 'tinymkdown';
+const md = tinyMarkdown(codeBlocks, codeGroups());
+```
+
+### `codeHighlight`
+
+Opt-in zero-dependency connector plugin for Shiki (`shikiHighlighter`), Prism (`prismHighlighter`), or custom synchronous syntax highlighters. TinyMarkdown never bundles `shiki` or `prismjs`.
+
+- **Min + Gzip:** `943 bytes`
+- **Included in presets:** none (opt-in; compose via `tinyMarkdown(vitepress, codeHighlight({ highlight }))`)
+- **Options:** `highlight`, `aliases`, `fallbackLang`, `onError`
+
+```js
+import { tinyMarkdown, codeBlocks, codeHighlight, shikiHighlighter } from 'tinymkdown';
+const md = tinyMarkdown(
+  codeBlocks,
+  codeHighlight({ highlight: shikiHighlighter(highlighter, { theme: 'github-dark' }) })
+);
+```

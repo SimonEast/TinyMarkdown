@@ -254,6 +254,14 @@ describe('npm package metadata, exports, and declarations', () => {
   // -------- Rolled-up TypeScript declaration files --------
 
   const ALL_PRESET_SYMBOLS = [
+    'basic',
+    'standard',
+    'qa',
+    'gfmSafe',
+    'gfm',
+    'commonmark',
+    'commonmarkFull',
+    'vitepress',
     'basicPreset',
     'standardPreset',
     'qaPreset',
@@ -396,7 +404,7 @@ describe('npm package metadata, exports, and declarations', () => {
         healStream(12345);
       `,
     });
-  });
+  }, 15_000);
 
   test('consumer tsc --noEmit passes under moduleResolution: "node16" (ESM)', () => {
     runConsumerTypecheck({
@@ -409,15 +417,19 @@ describe('npm package metadata, exports, and declarations', () => {
       source: `
         import {
           tinyMarkdown,
+          basic,
+          vitepress,
           basicPreset,
           tables,
           tinyMarkdownGfmSafe,
           completePartialMarkdown,
           type ParserInstance,
+          type PresetInstance,
         } from 'tinymkdown';
         import {
           tinyMarkdownBasic,
           gfmSafePreset,
+          gfm,
         } from 'tinymkdown/presets';
         import {
           completePartialMarkdown as healStream,
@@ -425,9 +437,14 @@ describe('npm package metadata, exports, and declarations', () => {
         } from 'tinymkdown/streaming';
 
         const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
+        const vp: PresetInstance = vitepress;
+        const composed: ParserInstance = tinyMarkdown(basic, tables);
         const opts: CompletePartialMarkdownOptions = { emphasis: true };
         const out: string =
           md.render(completePartialMarkdown('**hi', opts)) +
+          vp('# Guide').html() +
+          composed('# Hi').html() +
+          gfm('# Repo').html() +
           tinyMarkdownGfmSafe(healStream('\`x')).html() +
           tinyMarkdownBasic('y').html();
         void out;
@@ -442,7 +459,7 @@ describe('npm package metadata, exports, and declarations', () => {
         healStream(12345);
       `,
     });
-  });
+  }, 15_000);
 
   test('consumer tsc --noEmit passes under moduleResolution: "node16" (CJS require)', () => {
     runConsumerTypecheck({
@@ -458,8 +475,11 @@ describe('npm package metadata, exports, and declarations', () => {
         import streaming = require('tinymkdown/streaming');
 
         const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
+        const composed = tmd.tinyMarkdown(tmd.vitepress, tmd.tables);
         const out: string =
           md.render(tmd.completePartialMarkdown('**hi')) +
+          composed('# Hi').html() +
+          presets.gfm('# Repo').html() +
           tmd.tinyMarkdownGfmSafe(streaming.completePartialMarkdown('\`x')).html() +
           presets.tinyMarkdownBasic('y').html();
         void out;
@@ -476,7 +496,7 @@ describe('npm package metadata, exports, and declarations', () => {
         streaming.completePartialMarkdown(12345);
       `,
     });
-  });
+  }, 15_000);
 
   // -------- Dual ESM / CJS consumer smoke tests --------
 

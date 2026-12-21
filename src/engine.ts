@@ -66,8 +66,13 @@ function serializeIR(blocks: IRTuple[]): string {
  * @returns Callable parser function with attached `.render()` method
  */
 export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
-  // Step 1: Flatten plugin inputs, sort once by priority, and partition in a single pass
-  const flattened = ((plugins as unknown[]).flat(Infinity) as Hook[]).filter(
+  // Step 1: Flatten plugin inputs (arrays and `.plugins`-carrying presets), sort once by priority, and partition
+  const unpack = (items: readonly unknown[]): Hook[] =>
+    items.flatMap((x) => {
+      const p = x && (x as { plugins?: unknown }).plugins;
+      return Array.isArray(x) ? unpack(x) : Array.isArray(p) ? unpack(p) : [x as Hook];
+    });
+  const flattened = unpack(plugins).filter(
     (h): h is Hook => Boolean(h) && typeof h === 'object' && 'phase' in h
   );
 

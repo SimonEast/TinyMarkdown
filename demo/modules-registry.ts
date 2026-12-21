@@ -15,6 +15,16 @@ export interface DiscoveredModule {
 
 const EXCLUDED_KEYS = new Set([
   'tinyMarkdown',
+  'basic',
+  'standard',
+  'qa',
+  'gfmSafe',
+  'gfm',
+  'commonmark',
+  'commonmarkFull',
+  'vitepress',
+  'shikiHighlighter',
+  'prismHighlighter',
   'tinyMarkdownBasic',
   'tinyMarkdownStandard',
   'tinyMarkdownQa',
