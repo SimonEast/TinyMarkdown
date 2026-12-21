@@ -39,7 +39,7 @@ function serializeIR(blocks: IRTuple[]): string {
       const attrStr = attrs
         ? ' ' +
           Object.entries(attrs)
-            .map(([k, v]) => `${k}="${escapeAttr(String(v))}"`)
+            .map(([k, v]) => (v === true ? k : `${k}="${escapeAttr(String(v))}"`))
             .join(' ')
         : '';
 
