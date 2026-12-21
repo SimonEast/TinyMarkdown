@@ -39,6 +39,7 @@ const FACTORY_MODULES = new Set([
   'htmlWhitelist',
   'autolink',
   'containers',
+  'codeGroups',
   'emojis',
   'headingIds',
   'toc',
@@ -68,6 +69,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   math: 'Math (TeX)',
   codeBlocks: 'Fenced Code Blocks',
   codeAnnotations: 'Code Annotations (VitePress)',
+  codeGroups: 'Code Groups (Zero-JS Tabs)',
   codeHighlight: 'Code Highlight (Connector)',
   blockquotes: 'Blockquotes',
   containers: 'Containers (VitePress)',
@@ -98,6 +100,8 @@ const FRIENDLY_NAMES: Record<string, string> = {
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
+  codeGroups:
+    'Opt-in VitePress-style zero-JS tabbed code groups (::: code-group ... :::) using accessible CSS radio tabs.',
   containers:
     'VitePress-style custom callout containers (::: info, tip, warning, danger, details) with custom titles and iterative nesting.',
   alerts:

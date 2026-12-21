@@ -7,6 +7,7 @@ export { tinyMarkdown } from './engine';
 export { frontmatter, type FrontmatterOptions } from './modules/frontmatter';
 export { codeBlocks } from './modules/codeBlocks';
 export { codeAnnotations, type CodeAnnotationsOptions } from './modules/codeAnnotations';
+export { codeGroups, type CodeGroupsOptions } from './modules/codeGroups';
 export {
   codeHighlight,
   shikiHighlighter,
