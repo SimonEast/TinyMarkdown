@@ -446,7 +446,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
 
     const bundleSummaryText = await page.$eval('#bundle-summary-body', (el) => el.textContent ?? '');
     expect(bundleSummaryText).toContain(`${buildStats.bundles.core.gzipBytes} bytes`);
-    expect(bundleSummaryText).toContain('all 7 presets combined, pre-tree-shaking');
+    expect(bundleSummaryText).toContain('all 8 presets combined, pre-tree-shaking');
     expect(bundleSummaryText).toContain(`${(buildStats.bundles.full.gzipBytes / 1024).toFixed(2)} KB`);
     expect(bundleSummaryText).not.toMatch(/\d\s+B\b/);
 
@@ -655,5 +655,79 @@ describe('Demo Playground UI (Headless Browser)', () => {
 
     const bodyText = await page.evaluate(() => document.body.textContent ?? '');
     expect(bodyText).not.toContain('%PKG_VERSION%');
+  });
+
+  test('renders VitePress preset with interactive .vp-code-group tabs and .vp-code-block line highlights/diffs in Light & Dark modes', async () => {
+    pageErrors = [];
+
+    // Ensure Light mode first
+    const currentTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    if (currentTheme === 'dark') {
+      await page.click('#btn-theme');
+    }
+
+    // Activate VitePress preset
+    await page.click('#btn-modules');
+    await page.click('#preset-vitepress');
+    await page.click('#btn-modules');
+
+    // Load VitePress sample
+    await page.click('#btn-samples');
+    await page.click('.sample-item[data-sample="vitepress"]');
+
+    await page.waitForFunction(
+      () =>
+        Boolean(document.querySelector('#view-rendered .vp-code-group')) &&
+        Boolean(document.querySelector('#view-rendered .vp-code-block')),
+      { timeout: 3000 }
+    );
+
+    // 1. Verify .vp-code-group zero-JS radio tab clicking toggles display: block / none
+    const getCodeGroupDisplays = () =>
+      page.$$eval('#view-rendered .vp-code-group-panel', (panels) =>
+        panels.map((p) => getComputedStyle(p).display)
+      );
+
+    expect(await getCodeGroupDisplays()).toEqual(['block', 'none', 'none']);
+
+    await page.click('#view-rendered .vp-code-group .tabs label:nth-of-type(2)');
+    expect(await getCodeGroupDisplays()).toEqual(['none', 'block', 'none']);
+
+    await page.click('#view-rendered .vp-code-group .tabs label:nth-of-type(3)');
+    expect(await getCodeGroupDisplays()).toEqual(['none', 'none', 'block']);
+
+    // 2. Verify .vp-code-block computed background colors for highlighted/diff lines in Light & Dark modes
+    const readCodeBlockStyles = () =>
+      page.evaluate(() => {
+        const hl = document.querySelector('#view-rendered .vp-code-block .line.highlighted');
+        const add = document.querySelector('#view-rendered .vp-code-block .line.diff.add');
+        const rem = document.querySelector('#view-rendered .vp-code-block .line.diff.remove');
+        if (!hl || !add || !rem) return null;
+        return {
+          hlBg: getComputedStyle(hl).backgroundColor,
+          addBg: getComputedStyle(add).backgroundColor,
+          remBg: getComputedStyle(rem).backgroundColor,
+        };
+      });
+
+    const lightStyles = await readCodeBlockStyles();
+    expect(lightStyles).not.toBeNull();
+    expect(lightStyles!.hlBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(lightStyles!.addBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(lightStyles!.remBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(lightStyles!.addBg).not.toBe(lightStyles!.remBg);
+
+    // Switch to Dark mode and verify real computed styles update / remain non-transparent
+    await page.click('#btn-theme');
+    const darkStyles = await readCodeBlockStyles();
+    expect(darkStyles).not.toBeNull();
+    expect(darkStyles!.hlBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(darkStyles!.addBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(darkStyles!.remBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(darkStyles!.addBg).not.toBe(darkStyles!.remBg);
+
+    // Restore Light mode
+    await page.click('#btn-theme');
+    expect(pageErrors).toEqual([]);
   });
 });

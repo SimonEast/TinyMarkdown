@@ -66,6 +66,14 @@ export {
   type CompletePartialMarkdownOptions,
 } from './streaming';
 export {
+  basic,
+  standard,
+  qa,
+  gfmSafe,
+  gfm,
+  commonmark,
+  commonmarkFull,
+  vitepress,
   basicPreset,
   standardPreset,
   qaPreset,
@@ -95,5 +103,6 @@ export type {
   PluginInput,
   ParserResult,
   ParserInstance,
+  PresetInstance,
   ParseContext,
 } from './types';

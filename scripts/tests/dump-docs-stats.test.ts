@@ -75,7 +75,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatSize(buildStats.bundles.core.rawBytes)} | **${formatSize(buildStats.bundles.core.gzipBytes)}** |`,
     );
     expect(output).toContain(
-      `| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | ${formatSize(buildStats.bundles.presets.rawBytes)} | **${formatSize(buildStats.bundles.presets.gzipBytes)}** |`,
+      `| **Presets Bundle** (all 8 presets combined, pre-tree-shaking) | ${formatSize(buildStats.bundles.presets.rawBytes)} | **${formatSize(buildStats.bundles.presets.gzipBytes)}** |`,
     );
     expect(output).toContain(
       `| **Full Library** (all ${moduleIds.length} modules, incl. opt-in \`htmlEntities\`) | ${formatSize(buildStats.bundles.full.rawBytes)} | **${formatSize(buildStats.bundles.full.gzipBytes)}** |`,
@@ -95,14 +95,14 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       lastIndex = idx;
     }
 
-    // 7-preset membership spot-checks
+    // 8-preset membership spot-checks
     expect(output).toContain(`| \`bold\` | ${formatSize(buildStats.modules.bold.gzipBytes)} | \`basic\`, \`standard\`, \`qa\` |`);
     expect(output).toContain(
-      `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`commonmarkWithFullEntities\` |`,
+      `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`commonmarkFull\`, \`vitepress\` |`,
     );
-    expect(output).toContain(`| \`strikethrough\` | ${formatSize(buildStats.modules.strikethrough.gzipBytes)} | \`qa\`, \`gfmSafe\`, \`gfm\` |`);
-    expect(output).toContain(`| \`htmlEntities\` | ${formatSize(buildStats.modules.htmlEntities.gzipBytes)} | \`commonmarkWithFullEntities\` |`);
-    expect(output).toContain(`| \`footnotes\` | ${formatSize(buildStats.modules.footnotes.gzipBytes)} | — |`);
+    expect(output).toContain(`| \`strikethrough\` | ${formatSize(buildStats.modules.strikethrough.gzipBytes)} | \`qa\`, \`gfmSafe\`, \`gfm\`, \`vitepress\` |`);
+    expect(output).toContain(`| \`htmlEntities\` | ${formatSize(buildStats.modules.htmlEntities.gzipBytes)} | \`commonmarkFull\` |`);
+    expect(output).toContain(`| \`footnotes\` | ${formatSize(buildStats.modules.footnotes.gzipBytes)} | \`vitepress\` |`);
 
     // CommonMark 0.31.2 coverage table
     expect(output).toContain(`## CommonMark ${baseline.version} test coverage`);
@@ -168,16 +168,17 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       'gfmSafe',
       'gfm',
       'commonmark',
-      'commonmarkWithFullEntities',
+      'commonmarkFull',
+      'vitepress',
     ]);
     const strikeMod = data.modules.find((m: { id: string }) => m.id === 'strikethrough');
-    expect(strikeMod.presets).toEqual(['qa', 'gfmSafe', 'gfm']);
+    expect(strikeMod.presets).toEqual(['qa', 'gfmSafe', 'gfm', 'vitepress']);
     const taskMod = data.modules.find((m: { id: string }) => m.id === 'taskLists');
-    expect(taskMod.presets).toEqual(['gfmSafe', 'gfm']);
+    expect(taskMod.presets).toEqual(['gfmSafe', 'gfm', 'vitepress']);
     const entitiesMod = data.modules.find((m: { id: string }) => m.id === 'htmlEntities');
-    expect(entitiesMod.presets).toEqual(['commonmarkWithFullEntities']);
+    expect(entitiesMod.presets).toEqual(['commonmarkFull']);
     const footnotesMod = data.modules.find((m: { id: string }) => m.id === 'footnotes');
-    expect(footnotesMod.presets).toEqual([]);
+    expect(footnotesMod.presets).toEqual(['vitepress']);
 
     // Conformance
     expect(data.conformance.version).toBe(baseline.version);
@@ -253,19 +254,19 @@ describe('parseArgs()', () => {
 });
 
 describe('parsePresetMemberships()', () => {
-  test('parses all 7 presets, expands nested/internal spreads, and strips factory calls and comments', () => {
+  test('parses all 8 presets, expands nested/internal spreads, and strips factory calls and comments', () => {
     const sample = `
-      export const basicPreset: Plugin[] = [
+      const _basicPlugins: Plugin[] = [
         headings, // ATX & Setext
         bold,
       ];
-      export const standardPreset: Plugin[] = [
-        ...basicPreset,
+      const _standardPlugins: Plugin[] = [
+        ..._basicPlugins,
         /* block plugins */
         lists,
       ];
-      export const qaPreset: Plugin[] = [
-        ...standardPreset,
+      const _qaPlugins: Plugin[] = [
+        ..._standardPlugins,
         tables,
         /*#__PURE__*/ autolink(),
         /*#__PURE__*/ htmlWhitelist(),
@@ -275,28 +276,33 @@ describe('parsePresetMemberships()', () => {
         emphasis,
         lists,
       ];
-      export const gfmSafePreset: Plugin[] = [
+      const _gfmSafePlugins: Plugin[] = [
         ...standardWithEmphasis,
         tables,
         taskLists,
         /*#__PURE__*/ autolink(),
         /*#__PURE__*/ htmlWhitelist(),
       ];
-      export const gfmPreset: Plugin[] = [
+      const _gfmPlugins: Plugin[] = [
         ...standardWithEmphasis,
         tables,
         taskLists,
         /*#__PURE__*/ autolink(),
         htmlUnrestricted,
       ];
-      export const commonmarkPreset: Plugin[] = [
+      const _commonmarkPlugins: Plugin[] = [
         ...standardWithEmphasis,
         /*#__PURE__*/ autolink(),
         htmlUnrestricted,
       ];
-      export const commonmarkWithFullEntitiesPreset: Plugin[] = [
-        ...commonmarkPreset,
+      const _commonmarkFullPlugins: Plugin[] = [
+        ..._commonmarkPlugins,
         htmlEntities,
+      ];
+      const _vitepressPlugins: Plugin[] = [
+        ..._gfmPlugins,
+        /*#__PURE__*/ codeAnnotations(),
+        /*#__PURE__*/ codeGroups(),
       ];
     `;
     const result = parsePresetMemberships(sample);
@@ -328,13 +334,24 @@ describe('parsePresetMemberships()', () => {
       'autolink',
       'htmlUnrestricted',
     ]);
-    expect([...result.commonmarkWithFullEntities]).toEqual([
+    expect([...result.commonmarkFull]).toEqual([
       'headings',
       'emphasis',
       'lists',
       'autolink',
       'htmlUnrestricted',
       'htmlEntities',
+    ]);
+    expect([...result.vitepress]).toEqual([
+      'headings',
+      'emphasis',
+      'lists',
+      'tables',
+      'taskLists',
+      'autolink',
+      'htmlUnrestricted',
+      'codeAnnotations',
+      'codeGroups',
     ]);
   });
 });

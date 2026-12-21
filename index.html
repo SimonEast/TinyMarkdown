@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser &amp; Interactive Playground</title>
-  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 912 bytes gzipped core with 40 tree-shakable plugins and 7 presets.">
+  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 957 bytes gzipped core with 43 tree-shakable plugins and 8 presets.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./demo/styles.css">
 </head>
@@ -19,7 +19,7 @@
         </a>
         <div class="nav-meta-pills" id="nav-meta-pills">
           <span class="badge-pill" data-stat="pkg-version">%PKG_VERSION%</span>
-          <span class="badge-pill badge-success" id="core-size-badge" data-stat="core-size-badge">Core: 912 bytes gzipped</span>
+          <span class="badge-pill badge-success" id="core-size-badge" data-stat="core-size-badge">Core: 957 bytes gzipped</span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@
       <div class="site-container hero-inner">
         <div class="hero-meta-pills" id="hero-meta-pills">
           <span class="badge-pill" data-stat="pkg-version">%PKG_VERSION%</span>
-          <span class="badge-pill badge-success" id="hero-core-size-badge" data-stat="core-size-badge">Core: 912 bytes gzipped</span>
+          <span class="badge-pill badge-success" id="hero-core-size-badge" data-stat="core-size-badge">Core: 957 bytes gzipped</span>
         </div>
 
         <div class="hero-eyebrow">
@@ -73,10 +73,10 @@
         <h1 class="hero-title">A tiny, safe Markdown parser — import only the syntax you need.</h1>
 
         <p class="hero-subtitle">
-          TinyMarkdown starts with a <strong data-stat="core-size">912 bytes</strong> (minified + gzipped) core that
+          TinyMarkdown starts with a <strong data-stat="core-size">957 bytes</strong> (minified + gzipped) core that
           intentionally only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box — opt in to everything else
-          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">40</strong>
-          tree-shakable plugins across 7 presets. Raw HTML is escaped by default, dangerous URLs are blocked, and
+          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">43</strong>
+          tree-shakable plugins across 8 presets. Raw HTML is escaped by default, dangerous URLs are blocked, and
           anything you don't import is dropped by your bundler.
         </p>
 
@@ -107,11 +107,11 @@
 
         <div class="hero-stats" aria-label="Key metrics">
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="core-size">912 bytes</span>
+            <span class="hero-stat-value" data-stat="core-size">957 bytes</span>
             <span class="hero-stat-label">Core gzipped</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="module-count">40</span>
+            <span class="hero-stat-value" data-stat="module-count">43</span>
             <span class="hero-stat-label">Tree-shakable plugins</span>
           </div>
           <div class="hero-stat">
@@ -143,6 +143,7 @@
               </button>
               <div class="dropdown-menu" id="menu-samples">
                 <div class="menu-item sample-item" data-sample="standard">Standard Demo</div>
+                <div class="menu-item sample-item" data-sample="vitepress">VitePress Docs &amp; Code Groups</div>
                 <div class="menu-item sample-item" data-sample="tables">GFM Tables</div>
                 <div class="menu-item sample-item" data-sample="footnotes">Footnotes</div>
                 <div class="menu-item sample-item" data-sample="lists">Nested Lists &amp; Mixed</div>
@@ -154,7 +155,7 @@
             <!-- Enabled Modules Dropdown -->
             <div class="dropdown" id="dropdown-modules">
               <button type="button" class="dropdown-btn" id="btn-modules">
-                <span id="modules-btn-label">Modules (12/40)</span>
+                <span id="modules-btn-label">Modules (12/43)</span>
                 <span style="font-size: 0.7rem;">▾</span>
               </button>
               <div class="dropdown-menu modules-popover" id="menu-modules">
@@ -170,6 +171,7 @@
                     <button type="button" class="preset-btn" id="preset-gfm-safe" title="GitHub Issues &amp; Pull Requests (XSS-safe)">GFM Safe</button>
                     <button type="button" class="preset-btn" id="preset-gfm" title="Trusted GitHub READMEs (htmlUnrestricted)">GFM</button>
                     <button type="button" class="preset-btn" id="preset-commonmark" title="CommonMark without htmlEntities">CommonMark</button>
+                    <button type="button" class="preset-btn" id="preset-vitepress" title="VitePress-compatible docs preset (htmlUnrestricted)">VitePress</button>
                     <button type="button" class="preset-btn" id="preset-all">All</button>
                   </div>
                   <div class="popover-summary">
@@ -244,7 +246,7 @@
 
         <div class="features-grid">
           <article class="feature-card">
-            <h3><span data-stat="core-size">912 bytes</span> gzipped core</h3>
+            <h3><span data-stat="core-size">957 bytes</span> gzipped core</h3>
             <p>
               Intentionally minimal: out of the box, the core only gives you paragraph (<code>&lt;p&gt;</code>) tags, so
               you opt in to headings, bold/italics, links, lists, tables, and more via plugins. Zero dependencies,
@@ -253,11 +255,12 @@
           </article>
 
           <article class="feature-card">
-            <h3><span data-stat="module-count">40</span> modular plugins</h3>
+            <h3><span data-stat="module-count">43</span> modular plugins</h3>
             <p>
-              Pick from 7 tree-shakable presets (<code>basicPreset</code>, <code>standardPreset</code>, <code>qaPreset</code>,
-              <code>gfmSafePreset</code> for GitHub Issues &amp; PRs, <code>gfmPreset</code>, <code>commonmarkPreset</code>,
-              <code>commonmarkWithFullEntitiesPreset</code>) or compose individual plugins.
+              Pick from 8 tree-shakable presets (<code>basic</code>, <code>standard</code>, <code>qa</code>,
+              <code>gfmSafe</code> for GitHub Issues &amp; PRs, <code>gfm</code>, <code>commonmark</code>,
+              <code>commonmarkFull</code>, <code>vitepress</code>) or compose individual plugins — every preset is both
+              callable and composable via <code>tinyMarkdown(preset, ...)</code>.
             </p>
           </article>
 
@@ -312,23 +315,27 @@
         <!-- Tab 1: Presets -->
         <div class="qs-panel active" id="qs-panel-presets" role="tabpanel">
           <div class="qs-panel-header">
-            <span class="qs-panel-title">7 tree-shakable presets — from chat comments to GitHub Issues &amp; PRs</span>
+            <span class="qs-panel-title">8 tree-shakable presets — callable directly &amp; composable with extra plugins</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
-          <pre><code>import { tinyMarkdownBasic, tinyMarkdownQa, tinyMarkdownGfmSafe } from 'tinymkdown/presets';
+          <pre><code>import { tinyMarkdown, basic, qa, gfmSafe, vitepress, math } from 'tinymkdown';
 
-// Basic preset (2.50 KB gzipped): headings, bold, italics, links, inlineCode
-const commentHtml = tinyMarkdownBasic('Hello **world**! [Docs](https://example.com)').html();
+// Basic preset: headings, bold, italics, links, inlineCode
+const commentHtml = basic('Hello **world**! [Docs](https://example.com)').html();
 
-// Q&amp;A / forum preset (8.62 KB gzipped): tables, strikethrough, autolinks, typography, htmlWhitelist()
-const forumHtml = tinyMarkdownQa('Press &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; --- see https://example.com').html();
+// Q&amp;A / forum preset: tables, strikethrough, autolinks, typography, htmlWhitelist()
+const forumHtml = qa('Press &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; --- see https://example.com').html();
 
-// GitHub Issues &amp; Pull Requests preset (9.23 KB gzipped): CommonMark emphasis, tables, task lists,
-// strikethrough, autolinks, indented code, and safe htmlWhitelist() — blocks &lt;script&gt; &amp; unsafe URLs
-const issueHtml = tinyMarkdownGfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt;summary&gt;Logs&lt;/summary&gt;OK&lt;/details&gt;').html();</code></pre>
+// GitHub Issues &amp; PRs preset: CommonMark emphasis, tables, task lists, safe htmlWhitelist()
+const issueHtml = gfmSafe('- [x] Ship PR #42 with &lt;details&gt;&lt;summary&gt;Logs&lt;/summary&gt;OK&lt;/details&gt;').html();
+
+// VitePress preset composed with opt-in math()
+const docs = tinyMarkdown(vitepress, math());
+const docsHtml = docs('::: tip\n$E = mc^2$\n:::').html();</code></pre>
           <p class="qs-note">
-            Also available: <code>tinyMarkdownStandard</code>, plus trusted-input presets (<code>tinyMarkdownGfm</code>,
-            <code>tinyMarkdownCommonmark</code>, <code>tinyMarkdownCommonmarkWithFullEntities</code>).
+            Also available: <code>standard</code>, plus trusted-input presets (<code>gfm</code>,
+            <code>commonmark</code>, <code>commonmarkFull</code>). All 14 legacy v1.1 names remain exported as
+            <code>@deprecated</code> aliases.
             See <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer"><code>docs/PRESETS.md</code></a>
             for the full module matrix and safety policies, and
             <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/MODULES.md" target="_blank" rel="noopener noreferrer"><code>docs/MODULES.md</code></a>
@@ -494,9 +501,9 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>Size (min + gzip)</strong></td>
                 <td class="col-tinymd">
-                  <strong data-stat="core-size">912 bytes</strong> core &middot;
-                  <strong data-stat="presets-size">20.46 KB</strong> all 7 presets &middot;
-                  <strong data-stat="full-size">36.15 KB</strong> full
+                  <strong data-stat="core-size">957 bytes</strong> core &middot;
+                  <strong data-stat="presets-size">31.70 KB</strong> all 8 presets &middot;
+                  <strong data-stat="full-size">39.52 KB</strong> full
                 </td>
                 <td>~14–15 KB core &middot; ~22 KB w/ GFM</td>
                 <td>~12–14 KB</td>
@@ -505,7 +512,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>Only bundle what you use</strong></td>
                 <td class="col-tinymd">
-                  <strong>Yes</strong> (<span data-stat="module-count">40</span> individual plugins)
+                  <strong>Yes</strong> (<span data-stat="module-count">43</span> individual plugins)
                 </td>
                 <td>Partial (monolithic CM core; separate GFM/MDX extensions)</td>
                 <td>No (all-in-one core + extensions)</td>
@@ -566,8 +573,8 @@ const md = tinyMarkdown(
           <div class="section-kicker">Verified Numbers</div>
           <h2 class="section-title" id="stats-title">Bundle sizes &amp; CommonMark parity</h2>
           <p class="section-lead">
-            Backed by <strong>3,596 automated tests</strong> (99.06% line, 95.96% branch, and 99.39% function coverage across <code>src/</code>)
-            and <strong>92.5%</strong> CommonMark 0.31.2 parity (<strong>603 / 652</strong> examples, 17 sections at 100%) across 7 tree-shakable presets and 40 modules.
+            Backed by <strong>3,718 automated tests</strong> (99.06% line, 95.96% branch, and 99.39% function coverage across <code>src/</code>)
+            and <strong>92.5%</strong> CommonMark 0.31.2 parity (<strong>603 / 652</strong> examples, 17 sections at 100%) across 8 tree-shakable presets and 43 modules.
           </p>
         </div>
 

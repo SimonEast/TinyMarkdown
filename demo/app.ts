@@ -214,6 +214,54 @@ Unmatched markers without definitions remain literal: [^missing].
 [^1]: This is the first footnote text with a backlink ↩.
 [^details]: Named footnotes can contain **bold text**, \`code\`, and [links](https://github.com/SimonEast/TinyMarkdown).
     Indented multi-line continuation is also fully supported.`,
+
+  vitepress: `---
+title: VitePress Preset Demo
+---
+
+# VitePress Documentation Preset
+
+Frontmatter is stripped automatically, headings get \`id\` + permalink anchors, and GitHub/VitePress extensions work out of the box.
+
+[[toc]]
+
+## Callouts & Containers
+
+> [!TIP]
+> GitHub-style alert callouts work alongside VitePress containers.
+
+::: details {open} Expanded by default
+Supports \`{open}\` for expanded details blocks and \`{no-title}\` to omit default titles.
+:::
+
+::: info {no-title}
+A clean callout block without a heading row.
+:::
+
+## Annotated Code Blocks
+
+\`\`\`ts {2} [example.ts]
+export function greet(name: string) {
+  return \`Hello, \${name}!\`; // [!code ++]
+  // old line // [!code --]
+}
+\`\`\`
+
+## Zero-JS Code Groups
+
+::: code-group
+\`\`\`sh [npm]
+npm install tinymkdown
+\`\`\`
+
+\`\`\`sh [pnpm]
+pnpm add tinymkdown
+\`\`\`
+
+\`\`\`sh [yarn]
+yarn add tinymkdown
+\`\`\`
+:::`,
 };
 
 const BASIC_MODULE_IDS = new Set(['headings', 'bold', 'italics', 'inlineCode', 'links']);
@@ -277,6 +325,20 @@ const COMMONMARK_MODULE_IDS = new Set([
   'autolink',
   'htmlUnrestricted',
 ]);
+const VITEPRESS_MODULE_IDS = new Set([
+  ...GFM_MODULE_IDS,
+  'frontmatter',
+  'footnotes',
+  'emojis',
+  'headingIds',
+  'toc',
+  'containers',
+  'alerts',
+  'attrs',
+  'codeAnnotations',
+  'codeGroups',
+  'safeOutput',
+]);
 
 /**
  * Default modules enabled on first load (when no cookie is saved) so the
@@ -316,6 +378,7 @@ const DEMO_PRESETS: Array<{ buttonId: string; moduleIds: Set<string> }> = [
   { buttonId: 'preset-gfm-safe', moduleIds: GFM_SAFE_MODULE_IDS },
   { buttonId: 'preset-gfm', moduleIds: GFM_MODULE_IDS },
   { buttonId: 'preset-commonmark', moduleIds: COMMONMARK_MODULE_IDS },
+  { buttonId: 'preset-vitepress', moduleIds: VITEPRESS_MODULE_IDS },
 ];
 
 // Dynamic modules discovered from src/index

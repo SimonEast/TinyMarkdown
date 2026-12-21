@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import {
+  basic,
+  standard,
+  qa,
+  gfmSafe,
+  gfm,
+  commonmark,
+  commonmarkFull,
+  vitepress,
   basicPreset,
   standardPreset,
   qaPreset,
@@ -21,6 +29,9 @@ import { italics } from '../../modules/italics';
 import { emphasis } from '../../modules/emphasis';
 import { htmlEntities } from '../../modules/htmlEntities';
 import { htmlUnrestricted } from '../../modules/htmlUnrestricted';
+import { tables } from '../../modules/tables';
+import { math } from '../../modules/math';
+import { codeHighlight } from '../../modules/codeHighlight';
 
 // ============================================================================
 // Shared XSS & Composition Helpers
@@ -290,4 +301,84 @@ describe('XSS safety across safe presets (basic, standard, qa, gfmSafe)', () => 
       });
     });
   }
+});
+
+// ============================================================================
+// 5. Option 1 Unified Preset Naming, Alias Parity & Composition
+// ============================================================================
+
+describe('Option 1 unified presets (callable & composable via .plugins)', () => {
+  test.each([
+    ['basic', basic, basicPreset, tinyMarkdownBasic],
+    ['standard', standard, standardPreset, tinyMarkdownStandard],
+    ['qa', qa, qaPreset, tinyMarkdownQa],
+    ['gfmSafe', gfmSafe, gfmSafePreset, tinyMarkdownGfmSafe],
+    ['gfm', gfm, gfmPreset, tinyMarkdownGfm],
+    ['commonmark', commonmark, commonmarkPreset, tinyMarkdownCommonmark],
+    ['commonmarkFull', commonmarkFull, commonmarkWithFullEntitiesPreset, tinyMarkdownCommonmarkWithFullEntities],
+  ])('%s matches legacy array and deprecated parser instance aliases', (_name, preset, legacyArr, legacyParser) => {
+    expect(typeof preset).toBe('function');
+    expect(typeof preset.render).toBe('function');
+    expect(preset.plugins).toBe(legacyArr);
+    expect(legacyParser).toBe(preset);
+    expect(preset('# Hello **world**').html()).toBe(legacyParser('# Hello **world**').html());
+  });
+
+  test('tinyMarkdown() unpacks .plugins-carrying presets directly and inside nested arrays', () => {
+    const custom = tinyMarkdown(basic, tables);
+    expect(custom('| A |\n| --- |\n| 1 |').html()).toContain('<table>');
+    expect(custom('# Heading').html()).toBe('<h1>Heading</h1>');
+
+    const nested = tinyMarkdown([basic, [tables]] as const);
+    expect(nested('| A |\n| --- |\n| 1 |').html()).toContain('<table>');
+  });
+
+  test('vitepress is callable, composable, and does not include htmlEntities', () => {
+    expect(typeof vitepress).toBe('function');
+    expect(Array.isArray(vitepress.plugins)).toBe(true);
+    expect(vitepress.plugins).not.toContain(htmlEntities);
+    expect(vitepress.plugins).toContain(htmlUnrestricted);
+
+    const extended = tinyMarkdown(
+      vitepress,
+      math(),
+      codeHighlight({ highlight: (code) => `<span class="hl">${code}</span>` })
+    );
+    expect(extended('$E = mc^2$').html()).toContain('math-inline');
+    expect(extended('```js\nconst x = 1;\n```').html()).toContain('class="hl"');
+  });
+});
+
+// ============================================================================
+// 6. VitePress Preset Feature Coverage
+// ============================================================================
+
+describe('vitepress preset (VitePress-compatible documentation defaults)', () => {
+  test.each([
+    ['frontmatter stripping', '---\ntitle: Guide\n---\n\n# Hello', '<h1 id="hello">Hello'],
+    ['GFM table', '| A | B |\n| --- | --- |\n| 1 | 2 |', '<table>'],
+    ['task lists', '- [x] Done\n- [ ] Todo', 'type="checkbox"'],
+    ['strikethrough', '~~old~~', '<del>old</del>'],
+    ['emojis', 'Ship it :rocket:', '🚀'],
+    ['headingIds with after anchor', '# Getting Started', 'id="getting-started"'],
+    ['toc marker', '[[toc]]\n\n## Intro', '<nav'],
+    ['containers', '::: tip Custom\nHelpful note.\n:::', 'custom-block'],
+    ['details container with {open}', '::: details {open} Expand\nHidden.\n:::', '<details'],
+    ['alerts', '> [!NOTE]\n> Callout body.', 'markdown-alert'],
+    ['attrs', '# Title {#custom-id .hero}', 'custom-id'],
+    ['footnotes', 'Text[^1]\n\n[^1]: Note body.', 'class="footnotes"'],
+    ['codeAnnotations', '```ts {1}\nconst a = 1;\n```', 'vp-code-block'],
+    ['codeGroups', '::: code-group\n```sh [npm]\nnpm i\n```\n```sh [pnpm]\npnpm i\n```\n:::', 'vp-code-group'],
+    ['safeOutput external link rel/target', '[Docs](https://example.com)', 'rel="noopener noreferrer"'],
+    ['raw unrestricted HTML', '<div class="custom">HTML</div>', '<div class="custom">HTML</div>'],
+  ])('supports %s', (_label, input, expectedSnippet) => {
+    const html = vitepress(input).html();
+    expect(html).toContain(expectedSnippet);
+  });
+
+  test('frontmatter is stripped from output', () => {
+    const html = vitepress('---\ntitle: Secret\n---\n\nBody text').html();
+    expect(html).not.toContain('title: Secret');
+    expect(html).toContain('<p>Body text</p>');
+  });
 });

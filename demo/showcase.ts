@@ -245,7 +245,7 @@ function renderBundleSummaryTable() {
     },
     {
       name: 'Presets Bundle',
-      detail: 'all 7 presets combined, pre-tree-shaking',
+      detail: 'all 8 presets combined, pre-tree-shaking',
       metric: buildStats.bundles.presets,
     },
     {

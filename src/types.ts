@@ -114,9 +114,10 @@ export type Plugin = Hook[];
 
 /**
  * Accepted plugin argument for `tinyMarkdown(...)`: a plugin module,
- * a single hook, or a (possibly nested, readonly) array of plugins/hooks.
+ * a single hook, a preset instance carrying `.plugins`, or a
+ * (possibly nested, readonly) array of plugins/hooks/presets.
  */
-export type PluginInput = Plugin | Hook | readonly PluginInput[];
+export type PluginInput = Plugin | Hook | PresetInstance | readonly PluginInput[];
 
 /**
  * Result returned by executing the configured parser on markdown input.
@@ -138,4 +139,13 @@ export interface ParserInstance {
   (markdown: string): ParserResult;
   /** Convenience method returning serialized HTML string directly. */
   render(markdown: string): string;
+}
+
+/**
+ * Pre-configured callable parser instance that also exposes its underlying
+ * `.plugins` array so it can be composed directly inside `tinyMarkdown(preset, ...)`.
+ */
+export interface PresetInstance extends ParserInstance {
+  /** Underlying plugin list used to build this preset. */
+  readonly plugins: readonly PluginInput[];
 }
