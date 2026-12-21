@@ -7,20 +7,27 @@ export interface ContainersOptions {
   /**
    * Allowed container type names (case-insensitive on input, normalized to lowercase).
    * Each type must match `/^[a-z0-9-]+$/`; invalid entries are ignored.
-   * Defaults to `['info', 'tip', 'warning', 'danger', 'details']`.
+   * Defaults to `['info', 'tip', 'warning', 'danger', 'details', 'raw']`.
    */
   types?: readonly string[];
   /**
    * CSS class prefix applied to the container wrapper (`class="${classPrefix} ${type}"`)
-   * and title paragraph (`class="${classPrefix}-title"`).
+   * and title paragraph (`class="${classPrefix}-title"`). Ignored by `::: raw` (always `vp-raw`).
    * Must match `/^[a-zA-Z0-9_-]+$/`; falls back to `'custom-block'` if invalid.
    * Defaults to `'custom-block'`.
    */
   classPrefix?: string;
+  /**
+   * Custom default titles keyed by container type (case-insensitive lookup, stored in a prototype-safe `Map`).
+   * Keys must match `/^[a-z0-9-]+$/`; invalid entries are ignored.
+   * Overridden by an inline custom title on the opening fence.
+   * Falls back to `'Details'` for `details` or the uppercase type name for other types.
+   */
+  titles?: Readonly<Record<string, string>>;
 }
 
 /** Default VitePress container types permitted when `options.types` is omitted. */
-const DEFAULT_TYPES = ['info', 'tip', 'warning', 'danger', 'details'];
+const DEFAULT_TYPES = ['info', 'tip', 'warning', 'danger', 'details', 'raw'];
 
 /** Strict allowlist pattern for container type names emitted into HTML `class` attributes. */
 const SAFE_TYPE_REGEX = /^[a-z0-9-]+$/;
@@ -79,6 +86,22 @@ const CODE_FENCE_OPEN_REGEX = /^ {0,3}(?:(`{3,})[^`]*|(~{3,}).*)$/;
  */
 const CODE_FENCE_CLOSE_REGEX = /^ {0,3}(`{3,}|~{3,})[ \t]*$/;
 
+/**
+ * Matches a standalone `{open}` flag on `details` container opening fences.
+ *
+ * Subpattern breakdown:
+ * - (?:^|[ \t]): Start of title or horizontal whitespace separator.
+ * - \{open\}: Exact literal `{open}` token (no arbitrary attributes accepted).
+ * - (?=[ \t]|$): Followed by horizontal whitespace or end of title.
+ */
+const OPEN_FLAG_REGEX = /(?:^|[ \t])\{open\}(?=[ \t]|$)/g;
+
+/**
+ * Matches a standalone `{no-title}` flag on non-`details` container opening fences.
+ * Stateless (no `/g` flag) and strictly linear-time O(N).
+ */
+const NO_TITLE_FLAG_REGEX = /(?:^|[ \t])\{no-title\}(?=[ \t]|$)/;
+
 interface OpenContainer {
   fenceLen: number;
   closeTag: '/div' | '/details';
@@ -94,7 +117,8 @@ interface OpenContainer {
 function parseContainers(
   blocks: IRTuple[],
   allowedTypes: Set<string>,
-  prefix: string
+  prefix: string,
+  customTitles: Map<string, string>
 ): IRTuple[] {
   if (allowedTypes.size === 0) return blocks;
 
@@ -194,19 +218,37 @@ function parseContainers(
           const type = openMatch[2].toLowerCase();
           if (allowedTypes.has(type)) {
             flushP();
-            const customTitle = openMatch[3]?.trim() ?? '';
+            const rawTitle = openMatch[3]?.trim() ?? '';
             const isDetails = type === 'details';
 
-            if (isDetails) {
-              out.push(['details', undefined, { class: `${prefix} ${type}` }]);
-              out.push(['summary', customTitle || 'Details']);
+            if (type === 'raw') {
+              // VitePress spec: `::: raw` always emits `<div class="vp-raw">` with no title paragraph
+              out.push(['div', undefined, { class: 'vp-raw' }]);
+            } else if (isDetails) {
+              let isOpen = false;
+              const customTitle = rawTitle
+                .replace(OPEN_FLAG_REGEX, () => {
+                  isOpen = true;
+                  return '';
+                })
+                .trim();
+              const defaultTitle = customTitles.get(type) || 'Details';
+              out.push([
+                'details',
+                undefined,
+                isOpen ? { class: `${prefix} ${type}`, open: true } : { class: `${prefix} ${type}` },
+              ]);
+              out.push(['summary', customTitle || defaultTitle]);
             } else {
               out.push(['div', undefined, { class: `${prefix} ${type}` }]);
-              out.push([
-                TITLE_PLACEHOLDER_TAG,
-                customTitle || type.toUpperCase(),
-                { class: `${prefix}-title` },
-              ]);
+              if (!NO_TITLE_FLAG_REGEX.test(rawTitle)) {
+                const defaultTitle = customTitles.get(type) || type.toUpperCase();
+                out.push([
+                  TITLE_PLACEHOLDER_TAG,
+                  rawTitle || defaultTitle,
+                  { class: `${prefix}-title` },
+                ]);
+              }
             }
 
             stack.push({
@@ -245,19 +287,22 @@ function parseContainers(
  * renders normally), with a post-blockquote pass at priority 28.5 and title finalization at priority 99.
  *
  * **Supported syntax:**
- * - Default VitePress callout types: `::: info`, `::: tip`, `::: warning`, `::: danger`, `::: details`
+ * - Default VitePress callout types: `::: info`, `::: tip`, `::: warning`, `::: danger`, `::: details`, `::: raw`
+ * - `::: raw` wraps its body in `<div class="vp-raw">` with no title paragraph (ignores `classPrefix` and `titles`)
  * - Optional custom titles with safe inline Markdown & HTML escaping: `::: tip Pro **Tip**`
- * - Default titles when omitted: uppercase type name (`INFO`, `TIP`, `WARNING`, `DANGER`) or `Details` for `details`
+ * - Default titles when omitted: uppercase type name (`INFO`, `TIP`, `WARNING`, `DANGER`) or `Details` for `details`, overridable globally via `titles`
+ * - `{open}` flag on `details` fences: `::: details Click me {open}` or `::: details {open}` emits `<details class="custom-block details" open>` and strips `{open}` from `<summary>`
+ * - `{no-title}` flag on non-`details` fences: `::: tip {no-title}` omits `<p class="custom-block-title">` (no effect on `details`)
  * - Compact opening syntax without space after colons (`:::tip`) and up to 3 leading ASCII spaces
  * - Arbitrary iterative nesting using longer outer fence runs (`::::` wrapping `:::`)
  * - Full inner block and inline Markdown (paragraphs, lists, headings, tables, blockquotes, fenced code blocks)
  * - Containers nested inside `blockquotes` (`> ::: info ...`) and unclosed containers auto-closed at EOF/boundary
- * - Configurable allowed `types` (validated against `/^[a-z0-9-]+$/`) and CSS `classPrefix` (validated against `/^[a-zA-Z0-9_-]+$/`)
+ * - Configurable allowed `types` (validated against `/^[a-z0-9-]+$/`), CSS `classPrefix` (validated against `/^[a-zA-Z0-9_-]+$/`), and `titles` (prototype-safe `Map`, HTML-escaped)
  *
  * **Not supported:**
  * - Unlisted container types (ignored and rendered as plain text unless added via `containers({ types: [...] })`)
- * - GitHub-style blockquote alerts (`> [!NOTE]`, `> [!WARNING]`) — standard blockquotes are handled by `blockquotes`
- * - Custom attributes or directives on container fences (e.g. `::: info {.my-class #id}`) — intentionally rejected for XSS safety
+ * - GitHub-style blockquote alerts (`> [!NOTE]`, `> [!WARNING]` → use `alerts` with `blockquotes`)
+ * - Arbitrary custom attributes or directives on container fences (e.g. `::: info {.my-class #id}`) — only literal `{open}` (on `details`) and `{no-title}` (on non-`details`) are accepted; all other `{...}` text is escaped for XSS safety
  * - 4+ space or tab-indented `:::` fences (indented code blocks → use `indentedCodeBlocks`)
  *
  * Example:
@@ -268,7 +313,7 @@ function parseContainers(
  * // '<div class="custom-block tip">\n<p class="custom-block-title">Custom Title</p>\n<p>Hello world!</p>\n</div>'
  * ```
  *
- * @param options - Optional container configuration (`types`, `classPrefix`)
+ * @param options - Optional container configuration (`types`, `classPrefix`, `titles`)
  * @returns Configured TinyMarkdown plugin
  */
 export function containers(options: ContainersOptions = {}): Plugin {
@@ -281,18 +326,29 @@ export function containers(options: ContainersOptions = {}): Plugin {
       ? options.classPrefix
       : 'custom-block';
 
+  // Build prototype-safe Map for custom default titles (case-insensitive keys validated by SAFE_TYPE_REGEX)
+  const customTitles = new Map<string, string>();
+  if (options.titles) {
+    for (const [key, val] of Object.entries(options.titles)) {
+      const normalized = key.toLowerCase();
+      if (SAFE_TYPE_REGEX.test(normalized)) {
+        customTitles.set(normalized, String(val));
+      }
+    }
+  }
+
   return [
     {
       phase: 'block',
       priority: 22,
-      transform: (blocks) => parseContainers(blocks, allowedTypes, prefix),
+      transform: (blocks) => parseContainers(blocks, allowedTypes, prefix, customTitles),
     },
     {
       phase: 'block',
       priority: 28.5,
       transform: (blocks) =>
         blocks.some(([tag]) => tag === 'blockquote')
-          ? parseContainers(blocks, allowedTypes, prefix)
+          ? parseContainers(blocks, allowedTypes, prefix, customTitles)
           : blocks,
     },
     {

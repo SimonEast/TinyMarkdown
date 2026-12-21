@@ -500,5 +500,240 @@ describe('containers plugin', () => {
       expect(typeof html).toBe('string');
       expect(elapsed).toBeLessThan(500);
     });
+
+    test('completes quickly on repeated {open} and {no-title} attribute tokens', () => {
+      const openInput = `::: details ${'{open} '.repeat(5_000)}title\nBody\n:::`;
+      const noTitleInput = `::: tip ${'{no-title} '.repeat(5_000)}title\nBody\n:::`;
+
+      const start = performance.now();
+      md.render(openInput);
+      md.render(noTitleInput);
+      expect(performance.now() - start).toBeLessThan(500);
+    });
+  });
+
+  // ---- VitePress 2.0 Polish (Ticket #92) ----
+  describe('VitePress 2.0 polish', () => {
+    describe('titles option', () => {
+      test('overrides default titles case-insensitively with inline override precedence', () => {
+        const i18nMd = tinyMarkdown(
+          containers({
+            types: ['info', 'tip', 'warning', 'danger', 'details', 'success'],
+            titles: {
+              TIP: '提示',
+              Details: '详细信息',
+              success: 'SUCCESS',
+            },
+          })
+        );
+
+        expect(i18nMd.render('::: tip\n内容\n:::')).toBe(
+          '<div class="custom-block tip">\n<p class="custom-block-title">提示</p>\n<p>内容</p>\n</div>'
+        );
+        expect(i18nMd.render('::: details\n隐藏\n:::')).toBe(
+          '<details class="custom-block details">\n<summary>详细信息</summary>\n<p>隐藏</p>\n</details>'
+        );
+        expect(i18nMd.render('::: success\nDone!\n:::')).toBe(
+          '<div class="custom-block success">\n<p class="custom-block-title">SUCCESS</p>\n<p>Done!</p>\n</div>'
+        );
+        // Inline custom title overrides configured default title
+        expect(i18nMd.render('::: tip Custom\nBody\n:::')).toBe(
+          '<div class="custom-block tip">\n<p class="custom-block-title">Custom</p>\n<p>Body</p>\n</div>'
+        );
+        // Unconfigured type falls back to standard default
+        expect(i18nMd.render('::: info\nBody\n:::')).toBe(
+          '<div class="custom-block info">\n<p class="custom-block-title">INFO</p>\n<p>Body</p>\n</div>'
+        );
+      });
+
+      test('falls back to default title when configured title is empty string', () => {
+        const emptyTitleMd = tinyMarkdown(containers({ titles: { tip: '', details: '' } }));
+        expect(emptyTitleMd.render('::: tip\nBody\n:::')).toBe(
+          '<div class="custom-block tip">\n<p class="custom-block-title">TIP</p>\n<p>Body</p>\n</div>'
+        );
+        expect(emptyTitleMd.render('::: details\nBody\n:::')).toBe(
+          '<details class="custom-block details">\n<summary>Details</summary>\n<p>Body</p>\n</details>'
+        );
+      });
+
+      test('escapes HTML in configured titles and ignores prototype/invalid keys', () => {
+        const safeTitlesMd = tinyMarkdown(
+          containers({
+            titles: {
+              info: '<script>alert(1)</script>',
+              details: '<img src=x onerror=alert(1)>',
+              __proto__: 'POLLUTED',
+              constructor: 'EVIL',
+              toString: 'EVIL',
+              'bad key': 'NOPE',
+            },
+          })
+        );
+
+        expect(safeTitlesMd.render('::: info\nHi\n:::')).toBe(
+          '<div class="custom-block info">\n<p class="custom-block-title">&lt;script&gt;alert(1)&lt;/script&gt;</p>\n<p>Hi</p>\n</div>'
+        );
+        expect(safeTitlesMd.render('::: details\nHi\n:::')).toBe(
+          '<details class="custom-block details">\n<summary>&lt;img src=x onerror=alert(1)&gt;</summary>\n<p>Hi</p>\n</details>'
+        );
+      });
+    });
+
+    describe('{open} attribute on details', () => {
+      test.each([
+        [
+          'trailing {open} with custom title',
+          '::: details Click me {open}\nHidden text.\n:::',
+          '<details class="custom-block details" open>\n<summary>Click me</summary>\n<p>Hidden text.</p>\n</details>',
+        ],
+        [
+          '{open} only falls back to default Details title',
+          '::: details {open}\nHidden text.\n:::',
+          '<details class="custom-block details" open>\n<summary>Details</summary>\n<p>Hidden text.</p>\n</details>',
+        ],
+        [
+          'leading {open} with custom title',
+          '::: details {open} Click me\nHidden text.\n:::',
+          '<details class="custom-block details" open>\n<summary>Click me</summary>\n<p>Hidden text.</p>\n</details>',
+        ],
+        [
+          'middle {open} with custom title',
+          '::: details Click {open} me\nHidden text.\n:::',
+          '<details class="custom-block details" open>\n<summary>Click me</summary>\n<p>Hidden text.</p>\n</details>',
+        ],
+        [
+          'duplicate {open} emits single open attribute',
+          '::: details {open} {open}\nHidden text.\n:::',
+          '<details class="custom-block details" open>\n<summary>Details</summary>\n<p>Hidden text.</p>\n</details>',
+        ],
+        [
+          'attached {open} without whitespace is not treated as a flag',
+          '::: details Click{open}\nBody.\n:::',
+          '<details class="custom-block details">\n<summary>Click{open}</summary>\n<p>Body.</p>\n</details>',
+        ],
+        [
+          '{open} on non-details container is ignored',
+          '::: info {open}\nBody.\n:::',
+          '<div class="custom-block info">\n<p class="custom-block-title">{open}</p>\n<p>Body.</p>\n</div>',
+        ],
+        [
+          'attribute injection inside braces is rejected and escaped',
+          '::: details Click {open onmouseover=alert(1)}\nBody.\n:::',
+          '<details class="custom-block details">\n<summary>Click {open onmouseover=alert(1)}</summary>\n<p>Body.</p>\n</details>',
+        ],
+        [
+          'arbitrary {class="..."} is rejected and emits no attribute',
+          '::: details Click {class="evil" #id}\nBody.\n:::',
+          '<details class="custom-block details">\n<summary>Click {class="evil" #id}</summary>\n<p>Body.</p>\n</details>',
+        ],
+      ])('%s', (_label, input, expected) => {
+        expect(md.render(input)).toBe(expected);
+      });
+
+      test('::: details {open} uses configured titles.details when no other title remains', () => {
+        const customMd = tinyMarkdown(containers({ titles: { details: 'Expandable' } }));
+        expect(customMd.render('::: details {open}\nBody.\n:::')).toBe(
+          '<details class="custom-block details" open>\n<summary>Expandable</summary>\n<p>Body.</p>\n</details>'
+        );
+      });
+    });
+
+    describe('{no-title} attribute', () => {
+      test.each([
+        [
+          'tip with {no-title} omits title paragraph',
+          '::: tip {no-title}\nJust content.\n:::',
+          '<div class="custom-block tip">\n<p>Just content.</p>\n</div>',
+        ],
+        [
+          'info with custom title and {no-title} omits title paragraph',
+          '::: info Custom Title {no-title}\nJust content.\n:::',
+          '<div class="custom-block info">\n<p>Just content.</p>\n</div>',
+        ],
+        [
+          'empty tip with {no-title}',
+          '::: tip {no-title}\n:::',
+          '<div class="custom-block tip">\n</div>',
+        ],
+        [
+          'details with {no-title} still renders summary',
+          '::: details {no-title}\nBody.\n:::',
+          '<details class="custom-block details">\n<summary>{no-title}</summary>\n<p>Body.</p>\n</details>',
+        ],
+        [
+          'attached {no-title} without whitespace is not treated as a flag',
+          '::: tip Title{no-title}\nBody.\n:::',
+          '<div class="custom-block tip">\n<p class="custom-block-title">Title{no-title}</p>\n<p>Body.</p>\n</div>',
+        ],
+        [
+          'malicious {no-title onmouseover=alert(1)} is rejected',
+          '::: tip {no-title onmouseover=alert(1)}\nBody.\n:::',
+          '<div class="custom-block tip">\n<p class="custom-block-title">{no-title onmouseover=alert(1)}</p>\n<p>Body.</p>\n</div>',
+        ],
+      ])('%s', (_label, input, expected) => {
+        expect(md.render(input)).toBe(expected);
+      });
+    });
+
+    describe('::: raw container', () => {
+      test('emits <div class="vp-raw"> without a title paragraph', () => {
+        expect(md.render('::: raw\nRaw component block.\n:::')).toBe(
+          '<div class="vp-raw">\n<p>Raw component block.</p>\n</div>'
+        );
+        expect(md.render('::: raw Ignored Title\nBody.\n:::')).toBe(
+          '<div class="vp-raw">\n<p>Body.</p>\n</div>'
+        );
+      });
+
+      test('ignores classPrefix and titles option for raw container', () => {
+        const prefixedMd = tinyMarkdown(
+          containers({ classPrefix: 'callout', titles: { raw: 'RAW TITLE' } })
+        );
+        expect(prefixedMd.render('::: raw\nBody.\n:::')).toBe(
+          '<div class="vp-raw">\n<p>Body.</p>\n</div>'
+        );
+      });
+
+      test('respects custom types allowlist for raw container', () => {
+        const withoutRaw = tinyMarkdown(containers({ types: ['info', 'tip'] }));
+        expect(withoutRaw.render('::: raw\nBody.\n:::')).toBe('<p>::: raw\nBody.\n:::</p>');
+
+        const withRaw = tinyMarkdown(containers({ types: ['raw'] }));
+        expect(withRaw.render('::: raw\nBody.\n:::')).toBe(
+          '<div class="vp-raw">\n<p>Body.</p>\n</div>'
+        );
+      });
+
+      test('works with nesting, code blocks, blockquotes, and escapes XSS in body', () => {
+        const nested = [
+          ':::: info Outer',
+          '::: raw',
+          '```md',
+          '::: tip',
+          'Literal',
+          ':::',
+          '```',
+          '<script>alert(1)</script>',
+          ':::',
+          '::::',
+        ].join('\n');
+
+        expect(mdFull.render(nested)).toBe(
+          [
+            '<div class="custom-block info">',
+            '<p class="custom-block-title">Outer</p>',
+            '<div class="vp-raw">',
+            '<pre><code class="language-md">::: tip\nLiteral\n:::\n</code></pre>',
+            '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>',
+            '</div>',
+            '</div>',
+          ].join('\n')
+        );
+
+        expect(mdFull.render('> ::: raw\n> Quoted raw\n> :::')).toBe(
+          '<blockquote>\n<div class="vp-raw">\n<p>Quoted raw</p>\n</div>\n</blockquote>'
+        );
+      });
+    });
   });
 });
