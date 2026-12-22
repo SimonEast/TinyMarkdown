@@ -4,9 +4,9 @@
   "totalExamples": 652,
   "profiles": {
     "standard": {
-      "passed": 439,
-      "failed": 213,
-      "passRate": "67.3%",
+      "passed": 447,
+      "failed": 205,
+      "passRate": "68.6%",
       "sections": {
         "Tabs": {
           "passed": 4,
@@ -59,9 +59,9 @@
           "passRate": "0.0%"
         },
         "Link reference definitions": {
-          "passed": 23,
+          "passed": 25,
           "total": 27,
-          "passRate": "85.2%"
+          "passRate": "92.6%"
         },
         "Paragraphs": {
           "passed": 7,
@@ -104,9 +104,9 @@
           "passRate": "65.9%"
         },
         "Links": {
-          "passed": 66,
+          "passed": 72,
           "total": 90,
-          "passRate": "73.3%"
+          "passRate": "80.0%"
         },
         "Images": {
           "passed": 22,
@@ -223,8 +223,6 @@
         190,
         191,
         201,
-        202,
-        206,
         211,
         225,
         231,
@@ -306,13 +304,8 @@
         491,
         494,
         500,
-        502,
         503,
-        504,
-        505,
         506,
-        507,
-        512,
         518,
         519,
         520,
@@ -325,7 +318,6 @@
         536,
         538,
         540,
-        545,
         564,
         594,
         595,
@@ -356,9 +348,9 @@
       ]
     },
     "fullSafe": {
-      "passed": 490,
-      "failed": 162,
-      "passRate": "75.2%",
+      "passed": 498,
+      "failed": 154,
+      "passRate": "76.4%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -411,9 +403,9 @@
           "passRate": "6.8%"
         },
         "Link reference definitions": {
-          "passed": 24,
+          "passed": 26,
           "total": 27,
-          "passRate": "88.9%"
+          "passRate": "96.3%"
         },
         "Paragraphs": {
           "passed": 8,
@@ -456,9 +448,9 @@
           "passRate": "68.9%"
         },
         "Links": {
-          "passed": 68,
+          "passed": 74,
           "total": 90,
-          "passRate": "75.6%"
+          "passRate": "82.2%"
         },
         "Images": {
           "passed": 22,
@@ -551,8 +543,6 @@
         190,
         191,
         201,
-        202,
-        206,
         254,
         263,
         264,
@@ -620,13 +610,8 @@
         491,
         494,
         500,
-        502,
         503,
-        504,
-        505,
         506,
-        507,
-        512,
         518,
         519,
         520,
@@ -637,7 +622,6 @@
         535,
         536,
         540,
-        545,
         564,
         596,
         598,
@@ -657,9 +641,9 @@
       ]
     },
     "fullCommonMark": {
-      "passed": 603,
-      "failed": 49,
-      "passRate": "92.5%",
+      "passed": 614,
+      "failed": 38,
+      "passRate": "94.2%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -672,9 +656,9 @@
           "passRate": "100.0%"
         },
         "Entity and numeric character references": {
-          "passed": 14,
+          "passed": 16,
           "total": 17,
-          "passRate": "82.4%"
+          "passRate": "94.1%"
         },
         "Precedence": {
           "passed": 1,
@@ -712,9 +696,9 @@
           "passRate": "100.0%"
         },
         "Link reference definitions": {
-          "passed": 25,
+          "passed": 27,
           "total": 27,
-          "passRate": "92.6%"
+          "passRate": "100.0%"
         },
         "Paragraphs": {
           "passed": 8,
@@ -757,9 +741,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 75,
+          "passed": 82,
           "total": 90,
-          "passRate": "83.3%"
+          "passRate": "91.1%"
         },
         "Images": {
           "passed": 22,
@@ -796,12 +780,8 @@
         5,
         6,
         7,
-        32,
-        33,
         34,
         61,
-        202,
-        206,
         254,
         263,
         264,
@@ -826,18 +806,11 @@
         491,
         494,
         500,
-        502,
-        503,
-        504,
-        505,
-        507,
-        512,
         518,
         519,
         520,
         533,
         540,
-        545,
         596,
         598,
         599,
@@ -845,9 +818,9 @@
       ]
     },
     "commonmark": {
-      "passed": 594,
-      "failed": 58,
-      "passRate": "91.1%",
+      "passed": 602,
+      "failed": 50,
+      "passRate": "92.3%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -900,9 +873,9 @@
           "passRate": "100.0%"
         },
         "Link reference definitions": {
-          "passed": 25,
+          "passed": 27,
           "total": 27,
-          "passRate": "92.6%"
+          "passRate": "100.0%"
         },
         "Paragraphs": {
           "passed": 8,
@@ -945,9 +918,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 74,
+          "passed": 80,
           "total": 90,
-          "passRate": "82.2%"
+          "passRate": "88.9%"
         },
         "Images": {
           "passed": 22,
@@ -996,8 +969,6 @@
         40,
         41,
         61,
-        202,
-        206,
         254,
         263,
         264,
@@ -1022,19 +993,13 @@
         491,
         494,
         500,
-        502,
         503,
-        504,
-        505,
         506,
-        507,
-        512,
         518,
         519,
         520,
         533,
         540,
-        545,
         596,
         598,
         599,
@@ -1042,9 +1007,9 @@
       ]
     },
     "commonmarkWithFullEntities": {
-      "passed": 603,
-      "failed": 49,
-      "passRate": "92.5%",
+      "passed": 614,
+      "failed": 38,
+      "passRate": "94.2%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -1057,9 +1022,9 @@
           "passRate": "100.0%"
         },
         "Entity and numeric character references": {
-          "passed": 14,
+          "passed": 16,
           "total": 17,
-          "passRate": "82.4%"
+          "passRate": "94.1%"
         },
         "Precedence": {
           "passed": 1,
@@ -1097,9 +1062,9 @@
           "passRate": "100.0%"
         },
         "Link reference definitions": {
-          "passed": 25,
+          "passed": 27,
           "total": 27,
-          "passRate": "92.6%"
+          "passRate": "100.0%"
         },
         "Paragraphs": {
           "passed": 8,
@@ -1142,9 +1107,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 75,
+          "passed": 82,
           "total": 90,
-          "passRate": "83.3%"
+          "passRate": "91.1%"
         },
         "Images": {
           "passed": 22,
@@ -1181,12 +1146,8 @@
         5,
         6,
         7,
-        32,
-        33,
         34,
         61,
-        202,
-        206,
         254,
         263,
         264,
@@ -1211,18 +1172,11 @@
         491,
         494,
         500,
-        502,
-        503,
-        504,
-        505,
-        507,
-        512,
         518,
         519,
         520,
         533,
         540,
-        545,
         596,
         598,
         599,
