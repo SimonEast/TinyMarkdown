@@ -845,9 +845,9 @@
       ]
     },
     "commonmark": {
-      "passed": 588,
-      "failed": 64,
-      "passRate": "90.2%",
+      "passed": 594,
+      "failed": 58,
+      "passRate": "91.1%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -955,9 +955,9 @@
           "passRate": "100.0%"
         },
         "Autolinks": {
-          "passed": 9,
+          "passed": 15,
           "total": 19,
-          "passRate": "47.4%"
+          "passRate": "78.9%"
         },
         "Raw HTML": {
           "passed": 20,
@@ -1036,21 +1036,15 @@
         540,
         545,
         596,
-        597,
         598,
         599,
-        601,
-        602,
-        604,
-        605,
-        608,
-        611
+        601
       ]
     },
     "commonmarkWithFullEntities": {
-      "passed": 597,
-      "failed": 55,
-      "passRate": "91.6%",
+      "passed": 603,
+      "failed": 49,
+      "passRate": "92.5%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -1158,9 +1152,9 @@
           "passRate": "100.0%"
         },
         "Autolinks": {
-          "passed": 9,
+          "passed": 15,
           "total": 19,
-          "passRate": "47.4%"
+          "passRate": "78.9%"
         },
         "Raw HTML": {
           "passed": 20,
@@ -1230,15 +1224,9 @@
         540,
         545,
         596,
-        597,
         598,
         599,
-        601,
-        602,
-        604,
-        605,
-        608,
-        611
+        601
       ]
     }
   }

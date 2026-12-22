@@ -115,7 +115,7 @@ const _gfmPlugins: readonly Plugin[] = [
 const _commonmarkPlugins: readonly Plugin[] = [
   ...standardWithEmphasis,
   indentedCodeBlocks,
-  /*#__PURE__*/ autolink(),
+  /*#__PURE__*/ autolink({ emails: true, bareUrls: false }),
   htmlUnrestricted,
 ];
 
@@ -218,7 +218,7 @@ export const gfm: PresetInstance = /*#__PURE__*/ makePreset(_gfmPlugins);
  * Spec-aligned CommonMark preset without the ~7.6 KB HTML5 named entity table.
  *
  * Includes `standard` (swapping `bold` + `italics` for full CommonMark `emphasis`)
- * plus: `indentedCodeBlocks`, `autolink()`, and `htmlUnrestricted`.
+ * plus: `indentedCodeBlocks`, `autolink({ emails: true, bareUrls: false })`, and `htmlUnrestricted`.
  *
  * Works both directly (`commonmark('***hi***').html()`) and composably (`tinyMarkdown(commonmark, tables)`).
  *
