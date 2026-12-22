@@ -333,7 +333,7 @@ describe('htmlUnrestricted integration, security & isolation', () => {
     ['Angle-bracket link URL with title', '[foo](<url> "title")', '<p><a href="url" title="title">foo</a></p>'],
     ['Unsafe angle-bracket image URL remains neutralized', '![foo](<javascript:alert(1)>)', '<p>foo</p>'],
     ['Inline HTML inside regular parentheses stays raw HTML', 'foo (<span>hi</span>)', '<p>foo (<span>hi</span>)</p>'],
-    ['Inline HTML inside bare link destination stays SEC-10 attribute-escaped', '[foo](<span>hi</span>)', '<p><a href="&lt;span&gt;hi&lt;/span&gt;">foo</a></p>'],
+    ['Inline HTML inside bare link destination stays SEC-10 attribute-escaped', '[foo](<span>hi</span>)', '<p><a href="%3Cspan%3Ehi%3C/span%3E">foo</a></p>'],
   ])('angle-bracket destinations with htmlUnrestricted: %s', (_label, input, expected) => {
     const mdWithLinks = tinyMarkdown(images, links, htmlUnrestricted);
     expect(mdWithLinks(input).html()).toBe(expected);

@@ -58,7 +58,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'inlineCode sentinel in image src',
         '![pic](https://x.com/`"onerror="alert(1)`)',
-        '<p><img src="https://x.com/&lt;code&gt;&quot;onerror=&quot;alert(1)&lt;/code&gt;" alt="pic" /></p>',
+        '<p><img src="https://x.com/%3Ccode%3E%22onerror=%22alert(1)%3C/code%3E" alt="pic" /></p>',
       ],
       [
         'inlineCode sentinel in image title',
@@ -68,12 +68,12 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'inlineCode sentinel in bare link href',
         '[click](https://x.com/`"onclick="alert(1)`)',
-        '<p><a href="https://x.com/&lt;code&gt;&quot;onclick=&quot;alert(1)&lt;/code&gt;">click</a></p>',
+        '<p><a href="https://x.com/%3Ccode%3E%22onclick=%22alert(1)%3C/code%3E">click</a></p>',
       ],
       [
         'inlineCode sentinel in angle-bracket link href',
         '[click](<https://x.com/`"onclick="alert(1)`>)',
-        '<p><a href="https://x.com/&lt;code&gt;&quot;onclick=&quot;alert(1)&lt;/code&gt;">click</a></p>',
+        '<p><a href="https://x.com/%3Ccode%3E%22onclick=%22alert(1)%3C/code%3E">click</a></p>',
       ],
       [
         'inlineCode sentinel in link title',
@@ -83,7 +83,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'htmlWhitelist sentinel in link href',
         '[click](https://x.com/<a title="foo">)',
-        '<p><a href="https://x.com/&lt;a title=&quot;foo&quot;&gt;">click</a></p>',
+        '<p><a href="https://x.com/%3Ca%20title=%22foo%22%3E">click</a></p>',
       ],
       [
         'htmlWhitelist sentinel in image alt',
@@ -93,7 +93,7 @@ describe('Security regression suite (XSS & ReDoS)', () => {
       [
         'htmlWhitelist sentinels in image src and title',
         '![pic](https://x.com/<a title="foo"> \'<b title="bar">t</b>\')',
-        '<p><img src="https://x.com/&lt;a title=&quot;foo&quot;&gt;" alt="pic" title="&lt;b title=&quot;bar&quot;&gt;t&lt;/b&gt;" /></p>',
+        '<p><img src="https://x.com/%3Ca%20title=%22foo%22%3E" alt="pic" title="&lt;b title=&quot;bar&quot;&gt;t&lt;/b&gt;" /></p>',
       ],
     ])('resolves and escapes %s without attribute breakout', (_label, input, expected) => {
       const html = md(input).html();

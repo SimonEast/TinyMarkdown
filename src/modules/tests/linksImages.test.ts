@@ -255,9 +255,9 @@ describe('combined links and images integration', () => {
       '<p>[deep](https://example.com/' + '('.repeat(33) + 'x' + ')'.repeat(33) + ')</p>',
     ],
     [
-      'rejects > 1 level of nested brackets in link label',
+      'supports multi-level nested brackets in link label (CommonMark #512)',
       '[a [b [c]]](https://example.com)',
-      '<p>[a [b [c]]](https://example.com)</p>',
+      '<p><a href="https://example.com">a [b [c]]</a></p>',
     ],
     [
       'rejects unclosed or invalid angle-bracket destination',
@@ -273,6 +273,36 @@ describe('combined links and images integration', () => {
       'rejects unclosed title quote or trailing text after title',
       '[a](https://example.com "unclosed) [b](https://example.com "ok" extra)',
       '<p>[a](https://example.com "unclosed) [b](https://example.com "ok" extra)</p>',
+    ],
+    [
+      'supports parenthesized link title (CommonMark #505)',
+      '[link](/url (title))',
+      '<p><a href="/url" title="title">link</a></p>',
+    ],
+    [
+      'rejects unescaped nested ( inside parenthesized link title',
+      '[link](/url (foo (bar)))',
+      '<p>[link](/url (foo (bar)))</p>',
+    ],
+    [
+      'escapes quotes inside parenthesized link title',
+      '[link](/url (a "quoted" title))',
+      '<p><a href="/url" title="a &quot;quoted&quot; title">link</a></p>',
+    ],
+    [
+      'percent-encodes backslash, quotes, NBSP, and non-ASCII in link destination (#502, #503, #504, #507)',
+      '[a](foo\\bar) [b](foo%20bä) [c]("title") [d](/url\u00A0"title")',
+      '<p><a href="foo%5Cbar">a</a> <a href="foo%20b%C3%A4">b</a> <a href="%22title%22">c</a> <a href="/url%C2%A0%22title%22">d</a></p>',
+    ],
+    [
+      'percent-encodes bare % while preserving valid %XX escapes',
+      '[a](/100%done) [b](/a%20b%2520c)',
+      '<p><a href="/100%25done">a</a> <a href="/a%20b%2520c">b</a></p>',
+    ],
+    [
+      'enforces isSafeUrl() before percent-encoding (no bypass)',
+      '[x](javascript:alert(1)) [y](<java\tscript:alert(1)>) [z](data:text/html,hi)',
+      '<p>x y z</p>',
     ],
   ])('inlineLinkParser edge case: %s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);

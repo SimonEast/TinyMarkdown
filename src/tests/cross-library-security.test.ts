@@ -385,7 +385,7 @@ describe('Published Markdown Library CVE Regressions (2022–2026)', () => {
     //   \s+on(?:click|error)\s*=  — unquoted/broken-out event handler attribute
     expect(html).not.toMatch(/<(?:a|img)[^>]*\s+on(?:click|error)\s*=/i);
     if (html.includes('href="') || html.includes('src="')) {
-      expect(html).toContain('&quot;');
+      expect(html).toMatch(/%22|&quot;/);
     }
   });
 

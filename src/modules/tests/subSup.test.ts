@@ -103,7 +103,7 @@ describe('subSup module', () => {
       [
         'Link URL containing ~user~ and ^2^ is not corrupted',
         '[profile](https://example.com/~user~/x^2^)',
-        '<p><a href="https://example.com/~user~/x^2^">profile</a></p>',
+        '<p><a href="https://example.com/~user~/x%5E2%5E">profile</a></p>',
       ],
       [
         'Subscript inside link text works',
@@ -113,7 +113,7 @@ describe('subSup module', () => {
       [
         'Image src and alt containing ~ and ^ are not corrupted',
         '![H~2~O x^2^](https://example.com/~img~/a^2^.png)',
-        '<p><img src="https://example.com/~img~/a^2^.png" alt="H~2~O x^2^" /></p>',
+        '<p><img src="https://example.com/~img~/a%5E2%5E.png" alt="H~2~O x^2^" /></p>',
       ],
       [
         'Whitelisted HTML anchor href with ~user~ is not corrupted',
