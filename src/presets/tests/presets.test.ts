@@ -250,9 +250,15 @@ describe('tinyMarkdownCommonmark (Spec-aligned CommonMark without htmlEntities)'
     ['nested CommonMark emphasis', '***bold italic***', '<em><strong>bold italic</strong></em>'],
     ['indented code block', '    foo()', '<pre><code>foo()\n</code></pre>'],
     ['angle-bracket autolink', '<https://example.com>', '<a href="https://example.com">https://example.com</a>'],
+    ['angle-bracket email autolink', '<foo@bar.example.com>', '<a href="mailto:foo@bar.example.com">foo@bar.example.com</a>'],
     ['raw unrestricted HTML', '<section data-id="1">Hi</section>', '<section data-id="1">Hi</section>'],
   ])('supports %s', (_label, input, expectedSnippet) => {
     expect(tinyMarkdownCommonmark(input).html()).toContain(expectedSnippet);
+  });
+
+  test('does not autolink bare URLs (CommonMark 0.31.2)', () => {
+    expect(tinyMarkdownCommonmark('https://example.com').html()).toBe('<p>https://example.com</p>');
+    expect(tinyMarkdownCommonmark('www.example.com').html()).toBe('<p>www.example.com</p>');
   });
 
   test('omits GFM extensions (tables, strikethrough, taskLists) and htmlEntities', () => {
@@ -270,9 +276,14 @@ describe('tinyMarkdownCommonmarkWithFullEntities (Full CommonMark parity + §2.5
     ['numeric hex entity (&#x2603;)', '&#x2603;', '☃'],
     ['nested CommonMark emphasis', '***nested***', '<em><strong>nested</strong></em>'],
     ['indented code block', '    x = 1', '<pre><code>x = 1\n</code></pre>'],
+    ['angle-bracket email autolink', '<foo@bar.example.com>', '<a href="mailto:foo@bar.example.com">foo@bar.example.com</a>'],
     ['raw unrestricted HTML', '<article>Trusted</article>', '<article>Trusted</article>'],
   ])('supports %s', (_label, input, expectedSnippet) => {
     expect(tinyMarkdownCommonmarkWithFullEntities(input).html()).toContain(expectedSnippet);
+  });
+
+  test('does not autolink bare URLs (CommonMark 0.31.2)', () => {
+    expect(tinyMarkdownCommonmarkWithFullEntities('https://example.com').html()).toBe('<p>https://example.com</p>');
   });
 });
 
