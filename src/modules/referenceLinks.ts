@@ -6,7 +6,7 @@ import {
   isSafeUrl,
   updateAnchorDepth,
 } from '../utils';
-import { extractPlainAlt } from '../internal/inlineLinkParser';
+import { encodeLinkDestination, extractPlainAlt } from '../internal/inlineLinkParser';
 
 /**
  * Maximum link reference label length per CommonMark §4.7.
@@ -56,20 +56,46 @@ const unescapeBackslashes = (str: string): string =>
   str.replace(ESCAPED_PUNCT_REGEX, '$1');
 
 /**
+ * Matches a single ASCII punctuation character (used to distinguish `BACKSLASH_ESCAPE_HOOK`
+ * sentinels from HTML/code sentinels in Phase 5).
+ */
+const SINGLE_ASCII_PUNCT = /^[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]$/;
+
+/**
  * Normalizes a Phase-2 definition label per CommonMark §4.7:
- * unescapes backslash punctuation, trims, collapses internal whitespace, and lowercases.
+ * trims, collapses internal whitespace, and lowercases (intentionally does NOT unescape
+ * backslash-escaped punctuation, so `[foo\!]` and `[foo!]` remain distinct keys).
  */
 const normalizeDefLabel = (raw: string): string =>
-  unescapeBackslashes(raw).trim().replace(/\s+/g, ' ').toLowerCase();
+  raw.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * Normalizes a Phase-5 inline label so it matches Phase-2 normalized definition keys:
- * unstashes Phase-3 sentinels, reverses Phase-4 HTML escaping, trims, collapses whitespace,
+ * restores `\` before single-punctuation sentinels from `BACKSLASH_ESCAPE_HOOK` (priority 20),
+ * unstashes other Phase-3 sentinels, reverses Phase-4 HTML escaping, trims, collapses whitespace,
  * and lowercases.
  */
 function normalizeInlineLabel(raw: string, context: ParseContext): string {
-  const unstashed = context.unstash ? context.unstash(raw) : raw;
-  const decoded = unstashed
+  const unstash = context.unstash;
+  const resolved = unstash
+    ? raw.replace(/\u001A(\d+)\u001A/g, (token) => {
+        const val = unstash(token);
+        const decodedVal =
+          val === '&lt;'
+            ? '<'
+            : val === '&gt;'
+              ? '>'
+              : val === '&quot;'
+                ? '"'
+                : val === '&amp;'
+                  ? '&'
+                  : val;
+        return decodedVal.length === 1 && SINGLE_ASCII_PUNCT.test(decodedVal)
+          ? '\\' + decodedVal
+          : val;
+      })
+    : raw;
+  const decoded = resolved
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
@@ -373,7 +399,7 @@ function replaceRefLinks(
     if (!isSafeUrl(def.url)) {
       out += labelText;
     } else {
-      const safeUrl = sanitizeDefAttr(def.url, context);
+      const safeUrl = sanitizeDefAttr(encodeLinkDestination(def.url), context);
       const titleAttr = def.title ? ` title="${sanitizeDefAttr(def.title, context)}"` : '';
       if (isImage) {
         const safeAlt = extractPlainAlt(labelText, context);
@@ -394,12 +420,16 @@ function replaceRefLinks(
  * Collects `[label]: destination "title"` definitions in Phase 2 (block priority 29,
  * per-parse isolated on `context.data`) and resolves full (`[text][id]`, `![alt][id]`),
  * collapsed (`[id][]`, `![id][]`), and shortcut (`[id]`, `![id]`) references in Phase 5.
- * Enforces `isSafeUrl()` protocol validation and full HTML/attribute escaping (`docs/SECURITY.md`).
+ * Enforces `isSafeUrl()` protocol validation (strictly before RFC 3986 percent-encoding)
+ * and full HTML/attribute escaping (`docs/SECURITY.md`).
  *
  * **Supported syntax:**
  * - Definitions: `[id]: https://example.com`, `[id]: <https://example.com/a b> "Title"`,
  *   single-quoted `'Title'`, parenthesized `(Title)`, next-line destination/title, multi-line
- *   titles, case-insensitive whitespace-collapsed labels, and first-definition-wins
+ *   titles, case-insensitive whitespace-collapsed labels (preserving backslash escapes during
+ *   matching per CommonMark §4.7 / §6.5), and first-definition-wins
+ * - RFC 3986 percent-encoding of link destinations (spaces, backslashes, quotes, non-ASCII,
+ *   and NBSP) while preserving existing valid `%XX` escapes
  * - Reference links: `[text][id]` (full), `[id][]` (collapsed), `[id]` (shortcut)
  * - Reference images: `![alt][id]` (full), `![id][]` (collapsed), `![id]` (shortcut) with plain-text `alt`
  *
@@ -408,8 +438,7 @@ function replaceRefLinks(
  *   bare/angle-bracket autolinks (`https://...`, `<https://...>`) → use `autolink`
  * - Footnote syntax (`[^id]` / `[^id]: ...`) → use `footnotes`
  * - Definitions interrupting a paragraph (`Foo\n[id]: /url`) or indented 4+ spaces
- * - Percent-encoding of literal backslashes or non-ASCII characters in URLs, or labels
- *   containing inline code spans (`` [`code`] ``)
+ * - Labels containing inline code spans (`` [`code`] ``)
  *
  * Example:
  * ```javascript

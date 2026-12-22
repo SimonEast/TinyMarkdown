@@ -120,8 +120,8 @@ describe('htmlEntities module', () => {
       ['Decoded newlines stay literal in paragraph (CommonMark #39)', 'foo&#10;&#10;bar', '<p>foo\n\nbar</p>'],
       ['Decoded tab stays literal (CommonMark #40)', '&#9;foo', '<p>\tfoo</p>'],
       ['Decoded &quot; does not delimit link title (CommonMark #41)', '[a](url &quot;tit&quot;)', '<p>[a](url &quot;tit&quot;)</p>'],
-      ['Inline link URL and title decode entities', '[foo](/f&ouml;&ouml; "f&ouml;&ouml;")', '<p><a href="/föö" title="föö">foo</a></p>'],
-      ['Reference link URL and title decode entities', '[foo]\n\n[foo]: /f&ouml;&ouml; "f&ouml;&ouml;"', '<p><a href="/föö" title="föö">foo</a></p>'],
+      ['Inline link URL and title decode entities', '[foo](/f&ouml;&ouml; "f&ouml;&ouml;")', '<p><a href="/f%C3%B6%C3%B6" title="föö">foo</a></p>'],
+      ['Reference link URL and title decode entities', '[foo]\n\n[foo]: /f&ouml;&ouml; "f&ouml;&ouml;"', '<p><a href="/f%C3%B6%C3%B6" title="föö">foo</a></p>'],
       ['Image alt and title decode entities', '![&copy; logo](/img.png "f&ouml;&ouml;")', '<p><img src="/img.png" alt="© logo" title="föö" /></p>'],
     ])('%s', (_, input, expected) => {
       expect(md(input).html()).toBe(expected);

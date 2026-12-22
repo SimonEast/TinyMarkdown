@@ -341,7 +341,7 @@ describe('referenceLinks plugin', () => {
       [
         'double quote breakout in URL',
         '[Click][x]\n\n[x]: https://example.com"onclick="alert(1)',
-        '<p><a href="https://example.com&quot;onclick=&quot;alert(1)">Click</a></p>',
+        '<p><a href="https://example.com%22onclick=%22alert(1)">Click</a></p>',
       ],
       [
         'double quote breakout in title',
@@ -455,7 +455,7 @@ describe('referenceLinks plugin', () => {
       [
         'supports backslash-escaped > inside angle-bracket destination',
         '[go][a]\n\n[a]: <https://example.com/\\>x>',
-        '<p><a href="https://example.com/&gt;x">go</a></p>',
+        '<p><a href="https://example.com/%3Ex">go</a></p>',
       ],
       [
         'rejects unclosed or nested < in angle-bracket destination',
@@ -531,6 +531,31 @@ describe('referenceLinks plugin', () => {
         'leaves whitespace-only reference link literal when definitions exist',
         '[   ]\n\n[a]: https://example.com',
         '<p>[   ]</p>',
+      ],
+      [
+        'percent-encodes backslash in reference definition destination (CommonMark #202)',
+        '[foo]: /url\\bar\\*baz "foo\\"bar\\baz"\n\n[foo]',
+        '<p><a href="/url%5Cbar*baz" title="foo&quot;bar\\baz">foo</a></p>',
+      ],
+      [
+        'percent-encodes non-ASCII UTF-8 characters in reference destination (CommonMark #206)',
+        '[ΑΓΩ]: /φου\n\n[αγω]',
+        '<p><a href="/%CF%86%CE%BF%CF%85">αγω</a></p>',
+      ],
+      [
+        'does not match backslash-escaped reference label against unescaped definition (CommonMark #545)',
+        '[bar][foo\\!]\n\n[foo!]: /url',
+        '<p>[bar][foo!]</p>',
+      ],
+      [
+        'matches backslash-escaped reference label against matching backslash-escaped definition',
+        '[bar][foo\\!]\n\n[foo\\!]: /url',
+        '<p><a href="/url">bar</a></p>',
+      ],
+      [
+        'does not match unescaped reference label against backslash-escaped definition',
+        '[bar][foo!]\n\n[foo\\!]: /url',
+        '<p>[bar][foo!]</p>',
       ],
     ])('%s', (_, input, expected) => {
       expect(mdEdge(input).html()).toBe(expected);

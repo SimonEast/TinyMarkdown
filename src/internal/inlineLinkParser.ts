@@ -19,6 +19,23 @@ const ALT_ITALIC = /\*([^*\n]+)\*|(?<!\w)_([^_\n]+)_(?!\w)/g;
 const HTML_TAG_STRIP = /<[^>]*>/g;
 
 /**
+ * Percent-encodes a validated link/image destination per CommonMark §6.3 / RFC 3986
+ * while preserving existing valid `%XX` escapes and URI reserved/unreserved characters.
+ *
+ * Security: callers MUST run `isSafeUrl()` BEFORE calling this helper so dangerous
+ * schemes (`javascript:`, `vbscript:`, `data:`, `file:`, etc.) can never be masked by
+ * percent-encoding.
+ */
+export function encodeLinkDestination(url: string): string {
+  try {
+    return encodeURI(url).replace(/%25([0-9a-fA-F]{2})/g, '%$1');
+  } catch {
+    // Lone surrogates cause encodeURI to throw URIError; return unmodified for escaping.
+    return url;
+  }
+}
+
+/**
  * Resolves Phase-3 stash sentinels (`inlineCode`, `htmlWhitelist`, backslash escapes)
  * inside an HTML attribute value, then escapes raw `"`, `<`, and `>` (SEC-10) and
  * re-stashes if needed (SEC-12).
@@ -78,21 +95,20 @@ export function replaceInlineLinks(
 
     const hasBang = openBracket > 0 && text[openBracket - 1] === '!';
     if (isImage === hasBang) {
-      // Step 2: Match `[label]` with up to one level of nested brackets
+      // Step 2: Match `[label]` with balanced nested brackets (capped at MAX_PAREN_DEPTH)
       let closeBracket = -1;
-      let nested = false;
+      let depth = 0;
       for (let j = openBracket + 1; j < lastParen; j++) {
         const ch = text[j];
         if (ch === '[') {
-          if (nested) break; // Reject > 1 level of nesting
-          nested = true;
+          depth++;
+          if (depth > MAX_PAREN_DEPTH) break;
         } else if (ch === ']') {
-          if (nested) {
-            nested = false;
-          } else {
+          if (depth === 0) {
             closeBracket = j;
             break;
           }
+          depth--;
         }
       }
 
@@ -144,7 +160,7 @@ export function replaceInlineLinks(
           p = q;
         }
 
-        // Step 4: Parse optional title `"..."` or `'...'` and closing `)`
+        // Step 4: Parse optional title `"..."`, `'...'`, or `(...)` and closing `)`
         if (validDest && endParen === -1) {
           const wsStart = p;
           while (p < len && isSpace(text[p])) p++;
@@ -152,9 +168,21 @@ export function replaceInlineLinks(
 
           if (p < len && text[p] === ')') {
             endParen = p;
-          } else if (hasWs && p < len && (text[p] === '"' || text[p] === "'")) {
-            const quote = text[p++];
-            const quoteEnd = text.indexOf(quote, p);
+          } else if (hasWs && p < len && (text[p] === '"' || text[p] === "'" || text[p] === '(')) {
+            const openQuote = text[p++];
+            const closeQuote = openQuote === '(' ? ')' : openQuote;
+            let quoteEnd = -1;
+            if (openQuote === '(') {
+              for (let q = p; q < len; q++) {
+                if (text[q] === '(') break; // Reject unescaped nested `(` per CommonMark §6.3
+                if (text[q] === ')') {
+                  quoteEnd = q;
+                  break;
+                }
+              }
+            } else {
+              quoteEnd = text.indexOf(closeQuote, p);
+            }
             if (quoteEnd !== -1) {
               title = text.slice(p, quoteEnd);
               p = quoteEnd + 1;
@@ -173,7 +201,9 @@ export function replaceInlineLinks(
           // Resolve Phase-3 stash sentinels once before protocol allowlist validation & escaping
           const resolvedUrl = context.unstash ? context.unstash(rawUrl) : rawUrl;
           const safe = isSafeUrl(resolvedUrl);
-          const safeUrl = safe ? escapeAndStashAttr(resolvedUrl, context) : '';
+          const safeUrl = safe
+            ? escapeAndStashAttr(encodeLinkDestination(resolvedUrl), context)
+            : '';
           const titleAttr =
             safe && title ? ` title="${sanitizeLinkAttr(title, context)}"` : '';
 
