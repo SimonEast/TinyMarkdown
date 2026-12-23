@@ -85,16 +85,29 @@ Result:
 
 ### 4. Streaming & partial Markdown (LLM UIs)
 
-When rendering token-by-token LLM responses, `completePartialMarkdown` from `tinymkdown/streaming` cleans up partial or truncated Markdown before parsing — auto-closing open formatting/fences, neutralizing half-streamed links/images, and (with `stripTrailing: true`) stripping incomplete trailing tokens so raw syntax never flashes on screen:
+When rendering token-by-token LLM responses, `createMarkdownStream` and `completePartialMarkdown` from `tinymkdown/streaming` incrementally buffer committed blocks and heal partial Markdown before parsing — auto-closing open formatting/fences, neutralizing half-streamed links/images, and (with `stripTrailing: true`) stripping incomplete trailing tokens so raw syntax never flashes on screen:
 
 ```js
 import { tinyMarkdownGfmSafe } from 'tinymkdown/presets';
-import { completePartialMarkdown } from 'tinymkdown/streaming';
+import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';
 
-const html = tinyMarkdownGfmSafe(completePartialMarkdown(partialChunk, { stripTrailing: true })).html();
+const stream = createMarkdownStream(tinyMarkdownGfmSafe, {
+  heal: (md) => completePartialMarkdown(md, { stripTrailing: true }),
+});
+stream.append('# Hello\n\nStreaming **bol');
+const html = stream.html();
+const finalHtml = stream.flush();
 ```
 
-See **[`docs/MODULES.md#completepartialmarkdown`](docs/MODULES.md#completepartialmarkdown)** for all streaming options (including opt-in `mark` and `math`).
+Each trailing-syntax pass can also be tuned individually on `completePartialMarkdown`:
+- `incompleteLinks?: 'text' | 'strip' | 'keep'` (falls back to `links`: `true` → `'text'`, `false` → `'keep'`; `'strip'` holds back the entire `[label](url` until `)` closes)
+- `incompleteTables?: 'strip' | 'keep'` (holds pipe-table headers until a complete separator row arrives)
+- `incompleteHeadings?: 'strip' | 'keep'` (strips bare trailing `#` / `##` markers with no text yet)
+- `incompleteTaskLists?: 'strip' | 'keep'` (strips partial `- [` / `- [x` prefixes until `]` closes)
+- `incompleteAlerts?: 'strip' | 'keep'` (strips partial `> [!` alerts and `:::` container openers/closers)
+- `incompleteSetext?: 'strip' | 'keep'` (strips trailing `-`/`--`/`=`/`==` directly under a paragraph to prevent mid-line heading flips)
+
+All five block-level options default to `'strip'` when `stripTrailing: true` and `'keep'` otherwise. See **[`docs/MODULES.md#completepartialmarkdown`](docs/MODULES.md#completepartialmarkdown)** for all streaming options (including opt-in `mark` and `math`).
 
 ### Add tables, footnotes, autolinks, and safe HTML
 

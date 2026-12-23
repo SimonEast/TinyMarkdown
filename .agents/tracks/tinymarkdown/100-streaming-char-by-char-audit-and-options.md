@@ -25,6 +25,28 @@ Audit `completePartialMarkdown` + `createMarkdownStream` by simulating realistic
 - [ ] `README.md` streaming section updated with the new options.
 - [ ] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `src/tests/package-exports.test.ts` all pass.
 
+## Changes made 2026-12-23
+- **Why**: Character-by-character LLM streaming simulation surfaced 6 block-level and link-mode visual quirks (`<h1></h1>`, raw pipe table headers, `<li>[x</li>`, partial `> [!NO` alerts / `:::` containers, Setext `<h2>` flips mid-line, and link-text pop) even under `stripTrailing: true`.
+- **Special things to note**:
+  - Zero lines changed in `src/engine.ts`, `src/modules/*`, or `tests/conformance/*`.
+  - All 6 new options (`incompleteLinks`, `incompleteTables`, `incompleteHeadings`, `incompleteTaskLists`, `incompleteAlerts`, `incompleteSetext`) are 100% backwards-compatible; block-level options default to `'strip'` when `stripTrailing: true` and `'keep'` otherwise.
+  - Applied Ticket #67 verifier polish in `src/streaming/createMarkdownStream.ts` (moved `if (!clean) return;` above `if (pendingCR)`).
+- **Change outline**:
+  - `src/streaming/completePartialMarkdown.ts` — added `incomplete*` options to `CompletePartialMarkdownOptions`, linear-time block strippers, and `linkMode: 'text' | 'strip' | 'keep'` handling.
+  - `src/streaming/createMarkdownStream.ts` — `pendingCR` empty-clean guard polish.
+  - `src/streaming/tests/charByCharSimulation.test.ts` — 17-payload character-by-character simulation suite + individual option tests + `#67` regression test.
+  - `.agents/tracks/tinymarkdown/research/streaming-char-by-char-quirk-audit.md` — durable before/after audit report & options reference.
+  - `README.md` — updated streaming section with `createMarkdownStream` and new `incomplete*` options.
+
+## Steps to verify
+1. Run `npm run build && npx vitest run --no-color && node scripts/verify-size.mjs --check`.
+2. Verify `Core Engine` stays `957 B (0.93 KB) <= 1024 B` and `Streaming (createMarkdownStream)` stays `<= 1024 B`.
+3. Verify `git diff --stat` shows zero modifications to `src/engine.ts`, `src/modules/*`, or `tests/conformance/*`.
+
+## Code improvement opportunities
+- Standalone `---` (not under a paragraph) still flashes `<ul><li></li></ul>` on `-` and `<p>--</p>` on `--` because `incompleteSetext` intentionally avoids hiding genuine bullet lists.
+- A follow-up could update `docs/MODULES.md#completepartialmarkdown` with the full options table from the research report.
+
 ## Verification brake
 *(To be completed by a fresh `/verify-simon` subagent)*
 
