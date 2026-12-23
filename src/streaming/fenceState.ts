@@ -32,6 +32,54 @@ export function skipBlockquoteAndIndent(markdown: string, pos: number, end: numb
   return i;
 }
 
+export interface FenceState {
+  /** Active fence delimiter character, or `''` when outside a fence. */
+  char: '`' | '~' | '';
+  /** Opening fence run length (`>= 3`), or `0` when outside a fence. */
+  len: number;
+}
+
+/**
+ * Advances a mutable {@link FenceState} across a single line `[pos, end)`
+ * (excluding any trailing `\r` or `\n`).
+ */
+export function stepFenceState(
+  markdown: string,
+  pos: number,
+  end: number,
+  state: FenceState
+): void {
+  // Step 1: Skip optional blockquote prefixes (`>`) and up to 3 leading spaces
+  const i = skipBlockquoteAndIndent(markdown, pos, end);
+  if (i >= end) return;
+
+  // Step 2: Match a fence opener or a valid closing fence of at least `state.len`
+  const ch = markdown[i];
+  if (!state.char) {
+    if (ch !== '`' && ch !== '~') return;
+    let run = 0;
+    while (i + run < end && markdown[i + run] === ch) run++;
+    if (run < 3) return;
+    // CommonMark §4.5: backtick fence info strings cannot contain backticks
+    if (ch === '`') {
+      for (let j = i + run; j < end; j++) {
+        if (markdown[j] === '`') return;
+      }
+    }
+    state.char = ch;
+    state.len = run;
+  } else if (ch === state.char) {
+    let run = 0;
+    while (i + run < end && markdown[i + run] === ch) run++;
+    if (run < state.len) return;
+    for (let j = i + run; j < end; j++) {
+      if (markdown[j] !== ' ' && markdown[j] !== '\t') return;
+    }
+    state.char = '';
+    state.len = 0;
+  }
+}
+
 /**
  * Returns the active {@link OpenFence} descriptor if `markdown` ends inside an
  * unclosed CommonMark fenced code block (```` ``` ```` or `~~~`, including fences
@@ -41,8 +89,7 @@ export function skipBlockquoteAndIndent(markdown: string, pos: number, end: numb
  * @returns Active open fence info, or `null` when outside fenced code blocks
  */
 export function getOpenFence(markdown: string): OpenFence | null {
-  let fenceChar: '`' | '~' | '' = '';
-  let fenceLen = 0;
+  const state: FenceState = { char: '', len: 0 };
   let pos = 0;
   const len = markdown.length;
 
@@ -50,57 +97,11 @@ export function getOpenFence(markdown: string): OpenFence | null {
     let lineEnd = markdown.indexOf('\n', pos);
     if (lineEnd === -1) lineEnd = len;
     const end = lineEnd > pos && markdown[lineEnd - 1] === '\r' ? lineEnd - 1 : lineEnd;
-
-    // Step 1: Skip optional blockquote prefixes (`>`) and up to 3 leading spaces
-    const i = skipBlockquoteAndIndent(markdown, pos, end);
-
-    // Step 2: Match a fence opener or a valid closing fence of at least `fenceLen`
-    if (i < end) {
-      const ch = markdown[i];
-      if (!fenceChar) {
-        if (ch === '`' || ch === '~') {
-          let run = 0;
-          while (i + run < end && markdown[i + run] === ch) run++;
-          if (run >= 3) {
-            // CommonMark §4.5: backtick fence info strings cannot contain backticks
-            let valid = true;
-            if (ch === '`') {
-              for (let j = i + run; j < end; j++) {
-                if (markdown[j] === '`') {
-                  valid = false;
-                  break;
-                }
-              }
-            }
-            if (valid) {
-              fenceChar = ch;
-              fenceLen = run;
-            }
-          }
-        }
-      } else if (ch === fenceChar) {
-        let run = 0;
-        while (i + run < end && markdown[i + run] === ch) run++;
-        if (run >= fenceLen) {
-          let onlyWs = true;
-          for (let j = i + run; j < end; j++) {
-            if (markdown[j] !== ' ' && markdown[j] !== '\t') {
-              onlyWs = false;
-              break;
-            }
-          }
-          if (onlyWs) {
-            fenceChar = '';
-            fenceLen = 0;
-          }
-        }
-      }
-    }
-
+    stepFenceState(markdown, pos, end, state);
     pos = lineEnd + 1;
   }
 
-  return fenceChar ? { char: fenceChar, len: fenceLen } : null;
+  return state.char ? { char: state.char, len: state.len } : null;
 }
 
 /**

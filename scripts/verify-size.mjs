@@ -13,6 +13,18 @@ const BUNDLE_TARGETS = [
   { entry: 'src/engine.ts', name: 'Core Engine', key: 'core', maxGzipBytes: 1024 },
   { entry: 'src/index.ts', name: 'Full Library (all modules)', key: 'full', maxGzipBytes: null },
   { entry: 'src/presets/index.ts', name: 'Presets Bundle', key: 'presets', maxGzipBytes: null },
+  {
+    entry: 'src/streaming/createMarkdownStream.ts',
+    name: 'Streaming (createMarkdownStream)',
+    key: 'createMarkdownStream',
+    maxGzipBytes: 1024,
+  },
+  {
+    entry: 'src/streaming/index.ts',
+    name: 'Streaming Bundle (combined)',
+    key: 'streaming',
+    maxGzipBytes: null,
+  },
 ];
 
 async function measureBundle(entry, name) {

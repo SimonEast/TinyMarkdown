@@ -7,3 +7,10 @@ export {
   completePartialMarkdown,
   type CompletePartialMarkdownOptions,
 } from './completePartialMarkdown';
+
+export {
+  createMarkdownStream,
+  type MarkdownStream,
+  type MarkdownStreamOptions,
+  type MarkdownStreamBlocks,
+} from './createMarkdownStream';
