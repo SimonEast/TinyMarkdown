@@ -203,3 +203,28 @@ describe('commonmarkSpec — tricky CommonMark 0.31.2 constructs', () => {
     expect(mdFull.render(input)).toBe(expected);
   });
 });
+
+describe('commonmarkSpec — DoS & stack safety', () => {
+  const md = tinyMarkdown(commonmarkSpec());
+
+  test('handles long unclosed backslash runs inside link labels in linear time (no ReDoS)', () => {
+    const input = '[' + '\\'.repeat(5000);
+    const start = performance.now();
+    const html = md.render(input);
+    const elapsed = performance.now() - start;
+    expect(html.startsWith('<p>[')).toBe(true);
+    expect(elapsed).toBeLessThan(150);
+  });
+
+  test('handles 5,000 nested list items without throwing RangeError', () => {
+    const input = '* '.repeat(5000) + 'x';
+    const html = md.render(input);
+    expect(html).toContain('<li>x</li>');
+  });
+
+  test('handles 5,000 nested blockquotes without throwing RangeError', () => {
+    const input = '> '.repeat(5000) + 'hi';
+    const html = md.render(input);
+    expect(html).toContain('<p>hi</p>');
+  });
+});

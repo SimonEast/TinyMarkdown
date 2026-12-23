@@ -38,7 +38,6 @@ const REGEX_ENTITY_HERE = new RegExp(`^${ENTITY_SRC}`, 'i');
 const REGEX_SPNL = /^ *(?:\n *)?/;
 const REGEX_LINK_TITLE =
   /^(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\((?:\\[\s\S]|[^()\\])*\))/;
-const REGEX_LINK_LABEL = /^\[(?:[^\\[\]]|\\[\s\S]|\\)*\]/;
 const REGEX_MAIN = /^[^\n`[\]\\!<&*_'"]+/;
 
 interface Delimiter {
@@ -180,11 +179,24 @@ export function parseLinkTitle(
  */
 export function parseLinkLabel(subject: string, pos: number): number {
   if (subject[pos] !== '[') return 0;
-  const m = REGEX_LINK_LABEL.exec(subject.slice(pos));
-  if (!m) return 0;
-  // Content between brackets cannot exceed 999 characters
-  if (m[0].length > 1001) return 0;
-  return m[0].length;
+  // CommonMark §4.7: maximum 999 characters between brackets (total length <= 1001)
+  const limit = Math.min(subject.length, pos + 1001);
+  let i = pos + 1;
+  while (i < limit) {
+    const ch = subject[i];
+    if (ch === '\\') {
+      i += 2;
+      continue;
+    }
+    if (ch === '[') {
+      return 0;
+    }
+    if (ch === ']') {
+      return i - pos + 1;
+    }
+    i++;
+  }
+  return 0;
 }
 
 class InlineParser {
@@ -723,20 +735,21 @@ class InlineParser {
  * Recursively parses inlines inside all `paragraph` and `heading` blocks in the AST.
  */
 export function parseInlines(root: AstNode, refmap: Map<string, LinkRefDef>): void {
-  const walk = (node: AstNode) => {
+  const stack: AstNode[] = [root];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
     if (node.type === 'paragraph' || node.type === 'heading') {
       const parser = new InlineParser(node.stringContent, refmap);
       parser.parseInto(node);
       node.stringContent = '';
-      return;
+      continue;
     }
-    let child = node.firstChild;
+    let child = node.lastChild;
     while (child) {
-      walk(child);
-      child = child.next;
+      stack.push(child);
+      child = child.prev;
     }
-  };
-  walk(root);
+  }
 }
 
 // Re-export BACKSLASH_OR_AMP check for tests/consumers if needed
