@@ -174,6 +174,7 @@ export function createMarkdownStream(
       if (!chunk) return;
       // Step 1: Strip \u001A sentinels (SEC-02) and normalize split CRLF
       let clean = chunk.includes('\u001A') ? chunk.replace(/\u001A/g, '') : chunk;
+      if (!clean) return;
       if (pendingCR) {
         pendingCR = false;
         if (clean[0] === '\n') clean = clean.slice(1);

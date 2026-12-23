@@ -25,12 +25,24 @@ export interface CompletePartialMarkdownOptions {
    * Neutralize incomplete trailing links (`[label](url` -> `label`) and strip
    * incomplete trailing images (`![alt](url` / `![alt` / `![alt][ref` -> `""`)
    * without ever auto-closing `)` on partial URLs.
+   * Overridden when {@link incompleteLinks} is explicitly specified.
    * @default true
    */
   links?: boolean;
   /**
-   * Strip an incomplete trailing raw HTML tag fragment (`<scr`, `<a href="..."`)
-   * instead of auto-closing it with `>`.
+   * Controls how incomplete trailing links (`[label](url` and, when
+   * `stripTrailing: true`, `[label][ref`) are handled:
+   * - `'text'` — unwrap to plain `label` (default when `links` is `true` / omitted).
+   * - `'strip'` — hold back the entire half-complete link until `)` (or `]`) closes.
+   * - `'keep'` — leave partial links untouched (equivalent to `links: false`).
+   *
+   * Images (`![alt](url`, `![alt`, `![alt][ref`) are always stripped unless `'keep'`.
+   * When omitted, falls back to `links` (`true` -> `'text'`, `false` -> `'keep'`).
+   */
+  incompleteLinks?: 'text' | 'strip' | 'keep';
+  /**
+   * Strip an incomplete trailing raw HTML tag fragment (`<scr`, `<a href="..."`,
+   * `</div`, `<https://...`) instead of auto-closing it with `>`.
    * @default true
    */
   incompleteHtml?: boolean;
@@ -42,9 +54,41 @@ export interface CompletePartialMarkdownOptions {
    * bare empty inline openers (`*`, `**`, `***`, `_`, `__`, `~~`, `==`, `` ` ``,
    * `` `` ``), unclosed `[text][ref` reference-link tails, and partial closing
    * fence lines (`\n`` `) inside open code blocks.
+   *
+   * Also sets the default for `incompleteTables`, `incompleteHeadings`,
+   * `incompleteTaskLists`, `incompleteAlerts`, and `incompleteSetext` to `'strip'`
+   * when those options are omitted.
    * @default false
    */
   stripTrailing?: boolean;
+  /**
+   * Strip an incomplete trailing GFM pipe table header + partial separator row
+   * (`| Col A | Col B |`, `| Col A | Col B |\n| -`) until a complete separator row arrives.
+   * Defaults to `'strip'` when `stripTrailing: true`, otherwise `'keep'`.
+   */
+  incompleteTables?: 'strip' | 'keep';
+  /**
+   * Strip bare trailing ATX heading markers (`#`, `##`, `###`, ...) with no heading text yet.
+   * Defaults to `'strip'` when `stripTrailing: true`, otherwise `'keep'`.
+   */
+  incompleteHeadings?: 'strip' | 'keep';
+  /**
+   * Strip incomplete trailing GFM task-list checkbox prefixes (`- [`, `- [ `, `- [x`, `- [X`)
+   * until `]` closes. Defaults to `'strip'` when `stripTrailing: true`, otherwise `'keep'`.
+   */
+  incompleteTaskLists?: 'strip' | 'keep';
+  /**
+   * Strip partial GitHub alert markers (`> [!`, `> [!NO`, `> [!NOTE`) and partial
+   * VitePress container openers/closers (`:::`, `::: ti`, `\n:`, `\n::` inside an open
+   * container). Defaults to `'strip'` when `stripTrailing: true`, otherwise `'keep'`.
+   */
+  incompleteAlerts?: 'strip' | 'keep';
+  /**
+   * Strip trailing `-` / `--` / `=` / `==` lines directly under a paragraph so the
+   * paragraph does not flip into `<h2>`/`<h1>` mid-line before a Setext underline or
+   * thematic break completes. Defaults to `'strip'` when `stripTrailing: true`, otherwise `'keep'`.
+   */
+  incompleteSetext?: 'strip' | 'keep';
   /**
    * Auto-close unclosed `==mark` highlights (including partial closer `==mark=` -> `==mark==`).
    * @default false
@@ -132,6 +176,143 @@ const DISPLAY_MATH_FENCE_REGEX = /^ {0,3}\$\$[ \t]*$/;
  * - [ \t]*$: Optional trailing horizontal whitespace.
  */
 const PARTIAL_DISPLAY_MATH_CLOSE_REGEX = /^ {0,3}\$[ \t]*$/;
+
+/** Bare ATX heading marker with no heading text yet (`#`, `##`, `### `). */
+const BARE_HEADING_LINE_REGEX = /^ {0,3}#{1,6}[ \t]*$/;
+
+/** Partial GFM task-list checkbox prefix (`- [`, `- [ `, `- [x`, `  * [X`). */
+const PARTIAL_TASK_LIST_LINE_REGEX = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]+\[[ xX]?$/;
+
+/** Partial GitHub alert opener (`> [!`, `> [!NO`, `> [!NOTE`). */
+const PARTIAL_ALERT_LINE_REGEX = /^ {0,3}>[ \t]*\[![A-Za-z]*$/;
+
+/** Partial VitePress container opener (`:::`, `::: t`, `::: tip`). */
+const PARTIAL_CONTAINER_OPENER_REGEX = /^ {0,3}:{3,}[ \t]*[A-Za-z]*$/;
+
+/** Completed VitePress container opener line (`::: tip`, `::: tip Title`). */
+const CONTAINER_OPENER_START_REGEX = /^ {0,3}:{3,}[ \t]+[A-Za-z]/;
+
+/** Partial VitePress container closing fence line (`:`, `::`). */
+const PARTIAL_CONTAINER_CLOSE_REGEX = /^ {0,3}:{1,2}[ \t]*$/;
+
+/** Partial Setext underline (`-`, `--`, `=`, `==`) under a paragraph line. */
+const PARTIAL_SETEXT_LINE_REGEX = /^ {0,3}(?:-{1,2}|={1,2})[ \t]*$/;
+
+/** Block-start prefixes that prevent the previous line from being a Setext paragraph. */
+const NON_PARAGRAPH_START_REGEX = /^ {0,3}(?:>|#{1,6}[ \t]|[-*+][ \t]|\d{1,9}[.)][ \t]|```|~~~|\|)/;
+
+/** Starts a GFM pipe table header line (`| Col A | Col B |`). */
+const PIPE_LINE_START_REGEX = /^ {0,3}\|/;
+
+/** Partial GFM table separator line containing only pipes, colons, hyphens, and spaces. */
+const TABLE_SEP_CHARS_REGEX = /^ {0,3}\|?[ \t:\-|]*$/;
+
+/** Single valid GFM table separator cell (`---`, `:---`, `---:`, `:---:`). */
+const TABLE_SEP_CELL_REGEX = /^[ \t]*:?-{1,}:?[ \t]*$/;
+
+/** Strips the final line of `text` (including its preceding `\r?\n` if present). */
+function stripLastLine(text: string, lastNl: number): string {
+  if (lastNl === -1) return '';
+  const stripAt = lastNl > 0 && text[lastNl - 1] === '\r' ? lastNl - 1 : lastNl;
+  return text.slice(0, stripAt);
+}
+
+/** Counts cells in a pipe-delimited table line (ignoring optional outer pipes). */
+function countTableCells(line: string): number {
+  let s = line.trim();
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|')) s = s.slice(0, -1);
+  if (!s) return 0;
+  return s.split('|').length;
+}
+
+/** Returns `true` when `line` is a complete GFM table separator row matching `headerCols`. */
+function isCompleteTableSeparator(line: string, headerCols: number): boolean {
+  if (headerCols <= 0) return false;
+  let s = line.trim();
+  if (!s.includes('-')) return false;
+  if (s.startsWith('|')) s = s.slice(1);
+  if (s.endsWith('|')) s = s.slice(0, -1);
+  const cells = s.split('|');
+  return cells.length === headerCols && cells.every((c) => TABLE_SEP_CELL_REGEX.test(c));
+}
+
+/**
+ * Strips an incomplete trailing GFM pipe table header and partial separator row
+ * until a complete separator row matching the header column count arrives.
+ */
+function stripIncompleteTable(tail: string): string {
+  if (!PIPE_LINE_START_REGEX.test(tail)) return tail;
+  const firstNl = tail.indexOf('\n');
+  // Single header line with no separator row yet
+  if (firstNl === -1) return '';
+
+  const secondNl = tail.indexOf('\n', firstNl + 1);
+  // Two lines: header + potential partial separator row
+  if (secondNl === -1) {
+    const header = tail.slice(0, firstNl);
+    const sep = tail.slice(firstNl + 1);
+    if (!TABLE_SEP_CHARS_REGEX.test(sep)) return tail;
+    return isCompleteTableSeparator(sep, countTableCells(header)) ? tail : '';
+  }
+
+  return tail;
+}
+
+/** Strips a bare trailing ATX heading marker line (`#`, `##`, `### `). */
+function stripIncompleteHeading(tail: string): string {
+  const lastNl = tail.lastIndexOf('\n');
+  const lastLine = lastNl === -1 ? tail : tail.slice(lastNl + 1);
+  return BARE_HEADING_LINE_REGEX.test(lastLine) ? stripLastLine(tail, lastNl) : tail;
+}
+
+/** Strips a trailing incomplete GFM task-list prefix line (`- [`, `- [ `, `- [x`). */
+function stripIncompleteTaskList(tail: string): string {
+  const lastNl = tail.lastIndexOf('\n');
+  const lastLine = lastNl === -1 ? tail : tail.slice(lastNl + 1);
+  return PARTIAL_TASK_LIST_LINE_REGEX.test(lastLine) ? stripLastLine(tail, lastNl) : tail;
+}
+
+/**
+ * Strips a trailing partial GitHub alert marker (`> [!`, `> [!NO`, `> [!NOTE`) or a
+ * partial VitePress container opener (`:::`, `::: ti`, `::: tip`) / closer (`\n:`, `\n::`).
+ */
+function stripIncompleteAlertOrContainer(tail: string): string {
+  const lastNl = tail.lastIndexOf('\n');
+  const lastLine = lastNl === -1 ? tail : tail.slice(lastNl + 1);
+
+  if (PARTIAL_ALERT_LINE_REGEX.test(lastLine)) {
+    return stripLastLine(tail, lastNl);
+  }
+  if (lastNl === -1 && PARTIAL_CONTAINER_OPENER_REGEX.test(lastLine)) {
+    return '';
+  }
+  if (
+    lastNl !== -1 &&
+    CONTAINER_OPENER_START_REGEX.test(tail) &&
+    PARTIAL_CONTAINER_CLOSE_REGEX.test(lastLine)
+  ) {
+    return stripLastLine(tail, lastNl);
+  }
+  return tail;
+}
+
+/**
+ * Strips a trailing `-` / `--` / `=` / `==` line directly under a paragraph so it
+ * does not flip the paragraph into `<h2>`/`<h1>` mid-line before `---` / `===` finishes.
+ */
+function stripIncompleteSetext(tail: string): string {
+  const lastNl = tail.lastIndexOf('\n');
+  if (lastNl === -1) return tail;
+  const lastLine = tail.slice(lastNl + 1);
+  if (!PARTIAL_SETEXT_LINE_REGEX.test(lastLine)) return tail;
+
+  const prevNl = tail.lastIndexOf('\n', lastNl - 1);
+  const prevLine = tail.slice(prevNl + 1, lastNl);
+  if (!prevLine.trim() || NON_PARAGRAPH_START_REGEX.test(prevLine)) return tail;
+
+  return stripLastLine(tail, lastNl);
+}
 
 /** Returns `true` when `ch` is empty (string edge) or ASCII whitespace. */
 function isSpaceOrEdge(ch: string): boolean {
@@ -459,9 +640,11 @@ function scanAndHealMath(
 function scanAndNeutralizeLinks(
   tail: string,
   protectedSpans: Span[],
-  neutralize: boolean,
+  linkMode: 'text' | 'strip' | 'keep',
   stripTrailing: boolean
 ): { tail: string; mutated: boolean; destSpans: Span[] } {
+  const neutralize = linkMode !== 'keep';
+  const stripLinks = linkMode === 'strip';
   const bracketStack: Array<{ start: number; labelStart: number; isImage: boolean }> = [];
   const destSpans: Span[] = [];
   let activeLink: {
@@ -561,9 +744,10 @@ function scanAndNeutralizeLinks(
 
   if (neutralize) {
     if (activeLink) {
-      const replacement = activeLink.isImage
-        ? ''
-        : tail.slice(activeLink.labelStart, activeLink.labelEnd);
+      const replacement =
+        activeLink.isImage || stripLinks
+          ? ''
+          : tail.slice(activeLink.labelStart, activeLink.labelEnd);
       return {
         tail: tail.slice(0, activeLink.start) + replacement,
         mutated: true,
@@ -572,10 +756,11 @@ function scanAndNeutralizeLinks(
     }
 
     // Bug fix (always on for images): strip `![alt][ref`; opt-in for `[text][ref`
-    if (activeRef && (activeRef.isImage || stripTrailing)) {
-      const replacement = activeRef.isImage
-        ? ''
-        : tail.slice(activeRef.labelStart, activeRef.labelEnd);
+    if (activeRef && (activeRef.isImage || stripTrailing || stripLinks)) {
+      const replacement =
+        activeRef.isImage || stripLinks
+          ? ''
+          : tail.slice(activeRef.labelStart, activeRef.labelEnd);
       return {
         tail: tail.slice(0, activeRef.start) + replacement,
         mutated: true,
@@ -943,11 +1128,25 @@ export function completePartialMarkdown(
     emphasis = true,
     strikethrough = true,
     links = true,
+    incompleteLinks,
     incompleteHtml = true,
     stripTrailing = false,
+    incompleteTables,
+    incompleteHeadings,
+    incompleteTaskLists,
+    incompleteAlerts,
+    incompleteSetext,
     mark = false,
     math = false,
   } = options;
+
+  const linkMode: 'text' | 'strip' | 'keep' = incompleteLinks ?? (links ? 'text' : 'keep');
+  const defaultBlockMode = stripTrailing ? 'strip' : 'keep';
+  const stripTables = (incompleteTables ?? defaultBlockMode) === 'strip';
+  const stripHeadings = (incompleteHeadings ?? defaultBlockMode) === 'strip';
+  const stripTaskLists = (incompleteTaskLists ?? defaultBlockMode) === 'strip';
+  const stripAlerts = (incompleteAlerts ?? defaultBlockMode) === 'strip';
+  const stripSetext = (incompleteSetext ?? defaultBlockMode) === 'strip';
 
   // Step 1: Never mutate content inside an open fenced code block (except stripping a
   // partial closing fence line like `\n`` ` when `stripTrailing` is enabled)
@@ -962,6 +1161,28 @@ export function completePartialMarkdown(
   let tail = tailStart > 0 ? markdown.slice(tailStart) : markdown;
   if (!tail) return markdown;
 
+  // Step 2b: Apply opt-in block-level incomplete syntax strippers on the trailing block
+  if (stripAlerts) {
+    tail = stripIncompleteAlertOrContainer(tail);
+    if (!tail) return prefix;
+  }
+  if (stripHeadings) {
+    tail = stripIncompleteHeading(tail);
+    if (!tail) return prefix;
+  }
+  if (stripTaskLists) {
+    tail = stripIncompleteTaskList(tail);
+    if (!tail) return prefix;
+  }
+  if (stripSetext) {
+    tail = stripIncompleteSetext(tail);
+    if (!tail) return prefix;
+  }
+  if (stripTables) {
+    tail = stripIncompleteTable(tail);
+    if (!tail) return prefix;
+  }
+
   // Step 3: Scan and optionally close unclosed inline code spans (and opt-in math) first
   let { tail: codeHealedTail, codeSpans } = scanAndHealInlineCode(tail, inlineCode, stripTrailing);
   tail = codeHealedTail;
@@ -974,7 +1195,7 @@ export function completePartialMarkdown(
   }
 
   // Step 4: Neutralize incomplete trailing links/images and collect completed link destinations
-  const linkResult = scanAndNeutralizeLinks(tail, protectedSpans, links, stripTrailing);
+  const linkResult = scanAndNeutralizeLinks(tail, protectedSpans, linkMode, stripTrailing);
   tail = linkResult.tail;
   if (linkResult.mutated) {
     // Re-index protected spans on the shortened tail (label shifted left by 1 when `[` was removed)
