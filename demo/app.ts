@@ -725,7 +725,7 @@ function setupPresets() {
     document.getElementById(buttonId)?.addEventListener('click', () => applyModules(moduleIds));
   }
   document.getElementById('preset-all')?.addEventListener('click', () =>
-    applyModules(modules.map((m) => m.id))
+    applyModules(modules.map((m) => m.id).filter((id) => id !== 'commonmarkSpec'))
   );
 }
 

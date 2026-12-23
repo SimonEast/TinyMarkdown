@@ -9,6 +9,8 @@ describe('Check all samples and modules with inspector', () => {
     plugin: mod.plugin,
   }));
 
+  const composableModules = allModules.filter((mod) => mod.name !== 'commonmarkSpec');
+
   test('covers every module file in src/modules', () => {
     const expectedModuleIds = getExpectedModuleIds();
     const discoveredIds = allModules.map((mod) => mod.name).sort();
@@ -18,7 +20,7 @@ describe('Check all samples and modules with inspector', () => {
   });
 
   test('inspector works on empty string', () => {
-    const inspector = createInspectorParser(allModules);
+    const inspector = createInspectorParser(composableModules);
     const res = inspector.parse('');
     expect(res.html).toBe('');
     expect(res.ir).toEqual([]);
@@ -26,7 +28,7 @@ describe('Check all samples and modules with inspector', () => {
   });
 
   test('inspector works with standard demo', () => {
-    const inspector = createInspectorParser(allModules);
+    const inspector = createInspectorParser(composableModules);
     const sample = `# Heading\n\n- List 1\n  - List 2\n\n\`\`\`js\nconst x = 1;\n\`\`\`\n\n> Quote`;
     const res = inspector.parse(sample);
     expect(res.html).toContain('<h1 id="heading">Heading</h1>');
@@ -34,7 +36,7 @@ describe('Check all samples and modules with inspector', () => {
   });
 
   test('inspector works with tables, headerless tables, and footnotes', () => {
-    const inspector = createInspectorParser(allModules);
+    const inspector = createInspectorParser(composableModules);
     const sample = [
       '| Name | Value |',
       '| --- | --- |',

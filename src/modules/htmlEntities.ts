@@ -111,7 +111,7 @@ function resolveEntity(
  * Used only on Phase-2 `referenceLinks` definitions, which are subsequently validated by
  * `isSafeUrl()` and escaped via `escapeAttr(escapeHtml(...))` before HTML serialization.
  */
-function decodeEntitiesRaw(text: string): string {
+export function decodeEntitiesRaw(text: string): string {
   if (!text.includes('&')) return text;
   return text.replace(ENTITY_REGEX, (match, dec, hex, named) => {
     const decoded = resolveEntity(dec, hex, named);
