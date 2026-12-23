@@ -1,7 +1,7 @@
 # Ticket #99: Opt-In CommonMark 0.31.2 100% Parity Module (`commonmarkSpec`)
 
 - **Type**: feature
-- **Status**: ready
+- **Status**: resolved
 - **Priority**: high
 - **Review**: auto
 - **Target**: v1.2
@@ -57,13 +57,13 @@ export function commonmarkSpec(options?: CommonMarkSpecOptions): Plugin;
   - **CRITICAL security invariant**: Strip `\u001A` (already done by `engine.ts` Phase 1) and never leak unescaped raw HTML or unsafe URLs when the corresponding opt-in flag is `false`.
 
 ## Acceptance Criteria
-- [ ] `src/engine.ts` has **0 lines changed** (`Core Engine` stays `957 bytes <= 1,024 bytes` gzipped).
-- [ ] `tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }))` passes **`652 / 652` (100.0%)** on `node tests/conformance/run.mjs`.
-- [ ] `tinyMarkdown(commonmarkSpec({ allowRawHtml: true }))` passes **`646 / 652` (99.1%)** (blocking all 6 security-gated tests: `#34, #500, #596, #598, #599, #601`).
-- [ ] `tinyMarkdown(commonmarkSpec())` (default, zero args) escapes raw HTML (`<script>`, `<img onerror=...>`), enforces `isSafeUrl()` (`javascript:`, `vbscript:`, `data:`, `irc://`), and enforces CVE-2025-66400 `&` truncation.
-- [ ] Exported cleanly from `src/index.ts` (tree-shakable: users who don't import `commonmarkSpec` pay `0 bytes`).
-- [ ] Module JSDoc includes `Supported syntax` / `Not supported` per `AGENTS.md` and `@security **TRUSTED INPUT ONLY**` warnings on insecure options.
-- [ ] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `node tests/conformance/run.mjs` all pass.
+- [x] `src/engine.ts` has **0 lines changed** (`Core Engine` stays `957 bytes <= 1,024 bytes` gzipped).
+- [x] `tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }))` passes **`652 / 652` (100.0%)** on `node tests/conformance/run.mjs`.
+- [x] `tinyMarkdown(commonmarkSpec({ allowRawHtml: true }))` passes **`646 / 652` (99.1%)** (blocking all 6 security-gated tests: `#34, #500, #596, #598, #599, #601`).
+- [x] `tinyMarkdown(commonmarkSpec())` (default, zero args) escapes raw HTML (`<script>`, `<img onerror=...>`), enforces `isSafeUrl()` (`javascript:`, `vbscript:`, `data:`, `irc://`), and enforces CVE-2025-66400 `&` truncation.
+- [x] Exported cleanly from `src/index.ts` (tree-shakable: users who don't import `commonmarkSpec` pay `0 bytes`).
+- [x] Module JSDoc includes `Supported syntax` / `Not supported` per `AGENTS.md` and `@security **TRUSTED INPUT ONLY**` warnings on insecure options.
+- [x] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `node tests/conformance/run.mjs` all pass.
 
 ## Changes made 2026-12-23
 - **Why**: Provide an opt-in zero-dependency module achieving 100.0% CommonMark 0.31.2 conformance (`652 / 652`) with `0 bytes` added to `src/engine.ts` and secure-by-default flags.
@@ -91,7 +91,8 @@ export function commonmarkSpec(options?: CommonMarkSpecOptions): Plugin;
 4. Confirm `git diff BASE_SHA -- src/engine.ts src/streaming` is empty.
 
 ## Verification brake
-*(Handed back to parent Overseer to spawn a fresh-context `/verify-simon` subagent)*
+- **Pass 1 `/verify-simon` (`049b767..a03873c`)**: `FAIL` — caught Critical ReDoS in `REGEX_LINK_LABEL` (`'[' + '\\'.repeat(5000)`) and High stack overflow on deeply nested lists (`'* '.repeat(5000) + 'x'`). Both fixed in `1f6cf94` (bounded linear `parseLinkLabel` + iterative stacks across `parseInlines`, `renderAltText`, `renderInlines`, `renderBlock`) with 3 DoS regression tests.
+- **Pass 2 `/verify-simon` (`049b767..1f6cf94`)**: **`PASS`** (0 Critical, 0 Major). Live fuzz confirmed `'[' + '\\'.repeat(50000)` = `30.0 ms`, `'* '.repeat(5000) + 'x'` = `178.5 ms`, `'> '.repeat(5000) + 'hi'` = `7.3 ms`; `commonmarkSpecFull` = `652/652 (100.0%)`, `commonmarkSpecSafe` = `646/652 (99.1%)`; `Core Engine` = `957 B <= 1024 B`; `57/57` files / `3,780/3,780` tests.
 
 ## Code improvement opportunities
 - Follow-up size optimization pass: `commonmarkSpec` standalone is currently `15.21 KB` min+gzip (including the ~7.6 KB `htmlEntities` table). Splitting out or lazy-loading the entity table or minifying AST property names could reduce standalone size if needed.
@@ -99,7 +100,7 @@ export function commonmarkSpec(options?: CommonMarkSpecOptions): Plugin;
 - In `demo/app.ts`, consider updating `updatePresetButtonsState()` for `#preset-all` active state to compare against composable modules count (`modules.length - 1`) and showing a tooltip/badge on `commonmarkSpec` noting it overrides other plugins.
 
 ## Completion checklist (do not skip)
-- [ ] Code changes reviewed against `AGENTS.md` and `docs/SECURITY.md`
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Ticket status updated and committed on branch
-- [ ] Merged `--no-ff` to `main` and pushed
+- [x] Code changes reviewed against `AGENTS.md` and `docs/SECURITY.md`
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Ticket status updated and committed on branch
+- [x] Merged `--no-ff` to `main` and pushed

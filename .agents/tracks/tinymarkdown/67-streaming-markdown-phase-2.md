@@ -1,6 +1,6 @@
 # Ticket #67: Streaming Markdown Phase 2 — Stateful Block-Buffered Stream (`createMarkdownStream`)
 
-- **Status:** ready
+- **Status:** ready-for-review
 - **Type:** feature
 - **Target:** v1.2
 - **Priority:** medium
@@ -328,3 +328,8 @@ Write failing tests at the public API seam (`createMarkdownStream`) before writi
 
 ## Overseer Note [2026-12-18]
 - Deferred to `v1.2` per CEO directive.
+
+## Verification brake (2026-12-23)
+- **Fresh `/verify-simon` (`049b767..2ac87a3`)**: **`PASS`** (0 Critical, 0 Major). Verified `src/engine.ts` untouched (`957 B <= 1024 B`), `createMarkdownStream` standalone `1,007 B <= 1024 B` (`1,010 B` after `#100` `pendingCR` polish), strict O(N) `scanPos`, zero XSS/sentinel leakage, `57/57` files / `3,774/3,774` tests.
+- **Ruling**: Combined streaming bundle (`4.38 KB` gz) reflects pre-existing `completePartialMarkdown.ts` (`3.24 KB` gz from `#66`), which predated this ticket's `<= 1,600 B` combined estimate; `createMarkdownStream` itself stays `<= 1,024 B` gz.
+- **Minor follow-up applied in `#100`**: Moved `if (!clean) return;` above `if (pendingCR)` and documented `createMarkdownStream` in `README.md`.

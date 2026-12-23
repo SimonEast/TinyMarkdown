@@ -1,7 +1,7 @@
 # Ticket #100: LLM Character-by-Character Streaming Quirk Audit & Trailing-Tag Stripping Options
 
 - **Type**: enhancement
-- **Status**: ready
+- **Status**: resolved
 - **Priority**: high
 - **Review**: auto
 - **Target**: v1.2
@@ -18,12 +18,12 @@ Audit `completePartialMarkdown` + `createMarkdownStream` by simulating realistic
 5. Verify `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `src/tests/package-exports.test.ts` all pass with `0 bytes` added to `src/engine.ts`.
 
 ## Acceptance Criteria
-- [ ] `src/engine.ts` has **0 lines changed** (`Core Engine` stays `957 bytes <= 1,024 bytes` gzipped).
-- [ ] Character-by-character simulation suite tests 15+ realistic LLM Markdown scenarios and asserts zero jarring intermediate frames (zero raw tag leakage, zero broken partial URLs, zero mid-stream XSS/sentinel leakage, exact byte-for-byte parity with `parser.render(fullDoc)` on `flush()`).
-- [ ] Developers have clean, typed options to control whether half-complete trailing syntax is stripped/held until closed vs. auto-completed vs. left raw.
-- [ ] Durable Markdown report written to `.agents/tracks/tinymarkdown/research/streaming-char-by-char-quirk-audit.md`.
-- [ ] `README.md` streaming section updated with the new options.
-- [ ] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `src/tests/package-exports.test.ts` all pass.
+- [x] `src/engine.ts` has **0 lines changed** (`Core Engine` stays `957 bytes <= 1,024 bytes` gzipped).
+- [x] Character-by-character simulation suite tests 15+ realistic LLM Markdown scenarios and asserts zero jarring intermediate frames (zero raw tag leakage, zero broken partial URLs, zero mid-stream XSS/sentinel leakage, exact byte-for-byte parity with `parser.render(fullDoc)` on `flush()`).
+- [x] Developers have clean, typed options to control whether half-complete trailing syntax is stripped/held until closed vs. auto-completed vs. left raw.
+- [x] Durable Markdown report written to `.agents/tracks/tinymarkdown/research/streaming-char-by-char-quirk-audit.md`.
+- [x] `README.md` streaming section updated with the new options.
+- [x] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `src/tests/package-exports.test.ts` all pass.
 
 ## Changes made 2026-12-23
 - **Why**: Character-by-character LLM streaming simulation surfaced 6 block-level and link-mode visual quirks (`<h1></h1>`, raw pipe table headers, `<li>[x</li>`, partial `> [!NO` alerts / `:::` containers, Setext `<h2>` flips mid-line, and link-text pop) even under `stripTrailing: true`.
@@ -48,10 +48,10 @@ Audit `completePartialMarkdown` + `createMarkdownStream` by simulating realistic
 - A follow-up could update `docs/MODULES.md#completepartialmarkdown` with the full options table from the research report.
 
 ## Verification brake
-*(To be completed by a fresh `/verify-simon` subagent)*
+- **Fresh `/verify-simon` (`55028d8..62313af`)**: **`PASS`** (0 Critical, 0 Major). Verified 10 KB ReDoS probes all `<= 18.0 ms`, zero XSS/sentinel leakage across all 17 char-by-char payloads, 100% backwards compatibility, `Core Engine: 957 B <= 1024 B`, `createMarkdownStream: 1,010 B <= 1024 B`, `58/58` files / `3,799/3,799` tests.
 
 ## Completion checklist (do not skip)
-- [ ] Code changes reviewed against `AGENTS.md` and `docs/SECURITY.md`
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Ticket status updated and committed on branch
-- [ ] Merged `--no-ff` to `main` and pushed
+- [x] Code changes reviewed against `AGENTS.md` and `docs/SECURITY.md`
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Ticket status updated and committed on branch
+- [x] Merged `--no-ff` to `main` and pushed
