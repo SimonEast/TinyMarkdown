@@ -64,6 +64,10 @@ export { escapeHtml, escapeAttr, isSafeUrl } from './utils';
 export {
   completePartialMarkdown,
   type CompletePartialMarkdownOptions,
+  createMarkdownStream,
+  type MarkdownStream,
+  type MarkdownStreamOptions,
+  type MarkdownStreamBlocks,
 } from './streaming';
 export {
   basic,

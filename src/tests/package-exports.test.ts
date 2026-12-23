@@ -281,6 +281,10 @@ describe('npm package metadata, exports, and declarations', () => {
   const ALL_STREAMING_SYMBOLS = [
     'completePartialMarkdown',
     'CompletePartialMarkdownOptions',
+    'createMarkdownStream',
+    'MarkdownStream',
+    'MarkdownStreamOptions',
+    'MarkdownStreamBlocks',
   ];
 
   test.each([
@@ -367,7 +371,11 @@ describe('npm package metadata, exports, and declarations', () => {
           htmlWhitelist,
           tinyMarkdownGfmSafe,
           completePartialMarkdown,
+          createMarkdownStream,
           type CompletePartialMarkdownOptions,
+          type MarkdownStream,
+          type MarkdownStreamOptions,
+          type MarkdownStreamBlocks,
           type ParserInstance,
           type Plugin,
           type PluginInput,
@@ -378,7 +386,11 @@ describe('npm package metadata, exports, and declarations', () => {
         } from 'tinymkdown/presets';
         import {
           completePartialMarkdown as healStream,
+          createMarkdownStream as createStream,
           type CompletePartialMarkdownOptions as StreamOpts,
+          type MarkdownStream as StreamHandle,
+          type MarkdownStreamOptions as MdStreamOpts,
+          type MarkdownStreamBlocks as MdStreamBlocks,
         } from 'tinymkdown/streaming';
 
         const p1: ParserInstance = tinyMarkdown([basicPreset, tables]);
@@ -387,7 +399,12 @@ describe('npm package metadata, exports, and declarations', () => {
         const readonlyPresets: readonly Plugin[] = basicPreset;
         const nestedInput: PluginInput = [readonlyPresets, [tables]] as const;
         const opts: CompletePartialMarkdownOptions & StreamOpts = { links: true, incompleteHtml: true };
-        const healed: string = completePartialMarkdown('**hi', opts) + healStream('\`code');
+        const streamOpts: MarkdownStreamOptions & MdStreamOpts = { heal: healStream };
+        const s1: MarkdownStream = createMarkdownStream(p1, streamOpts);
+        const s2: StreamHandle = createStream(tinyMarkdownGfmSafe);
+        s1.append('# Hi\\n\\n**bo');
+        const b1: MarkdownStreamBlocks & MdStreamBlocks = s1.blocks();
+        const healed: string = completePartialMarkdown('**hi', opts) + healStream('\`code') + b1.active + s2.flush();
         const html: string = p1.render(healed) + p2('hi').html() + p3.render('hi') + tinyMarkdownGfmSafe('hi').html() + tinyMarkdownBasic('hi').html();
         void nestedInput;
         void html;
@@ -402,6 +419,8 @@ describe('npm package metadata, exports, and declarations', () => {
         gfmSafePreset.push(tables);
         // @ts-expect-error streaming helper requires string input
         healStream(12345);
+        // @ts-expect-error createMarkdownStream append requires string input
+        s1.append(12345);
       `,
     });
   }, 15_000);
@@ -423,6 +442,8 @@ describe('npm package metadata, exports, and declarations', () => {
           tables,
           tinyMarkdownGfmSafe,
           completePartialMarkdown,
+          createMarkdownStream,
+          type MarkdownStream,
           type ParserInstance,
           type PresetInstance,
         } from 'tinymkdown';
@@ -433,20 +454,28 @@ describe('npm package metadata, exports, and declarations', () => {
         } from 'tinymkdown/presets';
         import {
           completePartialMarkdown as healStream,
+          createMarkdownStream as createStream,
           type CompletePartialMarkdownOptions,
+          type MarkdownStreamOptions,
         } from 'tinymkdown/streaming';
 
         const md: ParserInstance = tinyMarkdown([basicPreset, tables] as const);
         const vp: PresetInstance = vitepress;
         const composed: ParserInstance = tinyMarkdown(basic, tables);
         const opts: CompletePartialMarkdownOptions = { emphasis: true };
+        const streamOpts: MarkdownStreamOptions = { heal: healStream };
+        const stream: MarkdownStream = createMarkdownStream(md, streamOpts);
+        const stream2 = createStream(tinyMarkdownGfmSafe);
+        stream.append('Hi');
         const out: string =
           md.render(completePartialMarkdown('**hi', opts)) +
           vp('# Guide').html() +
           composed('# Hi').html() +
           gfm('# Repo').html() +
           tinyMarkdownGfmSafe(healStream('\`x')).html() +
-          tinyMarkdownBasic('y').html();
+          tinyMarkdownBasic('y').html() +
+          stream.flush() +
+          stream2.html();
         void out;
 
         // @ts-expect-error strictly typed root preset
@@ -457,6 +486,8 @@ describe('npm package metadata, exports, and declarations', () => {
         gfmSafePreset.push(tables);
         // @ts-expect-error strictly typed streaming subpath
         healStream(12345);
+        // @ts-expect-error strictly typed stream append
+        stream2.append(12345);
       `,
     });
   }, 15_000);
@@ -476,12 +507,18 @@ describe('npm package metadata, exports, and declarations', () => {
 
         const md = tmd.tinyMarkdown([tmd.basicPreset, tmd.tables] as const);
         const composed = tmd.tinyMarkdown(tmd.vitepress, tmd.tables);
+        const s = streaming.createMarkdownStream(tmd.tinyMarkdownGfmSafe, {
+          heal: streaming.completePartialMarkdown,
+        });
+        s.append('Hi');
         const out: string =
           md.render(tmd.completePartialMarkdown('**hi')) +
           composed('# Hi').html() +
           presets.gfm('# Repo').html() +
           tmd.tinyMarkdownGfmSafe(streaming.completePartialMarkdown('\`x')).html() +
-          presets.tinyMarkdownBasic('y').html();
+          presets.tinyMarkdownBasic('y').html() +
+          s.flush() +
+          tmd.createMarkdownStream(md).html();
         void out;
 
         // @ts-expect-error strictly typed CJS root preset
@@ -494,6 +531,8 @@ describe('npm package metadata, exports, and declarations', () => {
         presets.gfmSafePreset.push(tmd.tables);
         // @ts-expect-error strictly typed CJS streaming helper
         streaming.completePartialMarkdown(12345);
+        // @ts-expect-error strictly typed CJS stream append
+        s.append(12345);
       `,
     });
   }, 15_000);
@@ -515,6 +554,7 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(typeof mod.escapeHtml).toBe('function');
     expect(typeof mod.isSafeUrl).toBe('function');
     expect(typeof mod.completePartialMarkdown).toBe('function');
+    expect(typeof mod.createMarkdownStream).toBe('function');
     expect(mod.TABLES_ACTIVE).toBeUndefined();
 
     const md = mod.tinyMarkdown(mod.bold, mod.italics, mod.links);
@@ -522,6 +562,15 @@ describe('npm package metadata, exports, and declarations', () => {
       '<p>Hello <strong>world</strong> and <em>friend</em> <a href="https://example.com">site</a></p>'
     );
     expect(mod.completePartialMarkdown('Hello **world')).toBe('Hello **world**');
+    const stream = mod.createMarkdownStream(md, { heal: mod.completePartialMarkdown });
+    stream.append('First\n\n\n');
+    stream.append('Next\n');
+    expect(stream.blocks().committed).toEqual(['<p>First</p>']);
+    stream.append('**sec');
+    expect(stream.blocks()).toEqual({
+      committed: ['<p>First</p>'],
+      active: '<p>Next\n<strong>sec</strong></p>',
+    });
   });
 
   test.each([
@@ -529,11 +578,13 @@ describe('npm package metadata, exports, and declarations', () => {
     ['ESM subpath self-reference (tinymkdown/streaming)', 'esm-pkg', 'tinymkdown/streaming'],
     ['CJS streaming (dist/streaming.cjs)', 'cjs-file', './dist/streaming.cjs'],
     ['CJS subpath self-reference (tinymkdown/streaming)', 'cjs-pkg', 'tinymkdown/streaming'],
-  ] as const)('%s exports working completePartialMarkdown helper', async (_label, mode, specifier) => {
+  ] as const)('%s exports working streaming helpers', async (_label, mode, specifier) => {
     const mod = await loadEntry(mode, specifier);
 
     expect(typeof mod.completePartialMarkdown).toBe('function');
+    expect(typeof mod.createMarkdownStream).toBe('function');
     expect(mod.isFenceOpen).toBeUndefined();
+    expect(mod.stepFenceState).toBeUndefined();
     expect(mod.completePartialMarkdown('Hello **bold*')).toBe('Hello **bold**');
     expect(mod.completePartialMarkdown('Click [here](javascript:alert(1)')).toBe('Click here');
   });
