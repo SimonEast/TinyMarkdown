@@ -65,8 +65,38 @@ export function commonmarkSpec(options?: CommonMarkSpecOptions): Plugin;
 - [ ] Module JSDoc includes `Supported syntax` / `Not supported` per `AGENTS.md` and `@security **TRUSTED INPUT ONLY**` warnings on insecure options.
 - [ ] `npm run build`, `npx vitest run --no-color`, `node scripts/verify-size.mjs --check`, and `node tests/conformance/run.mjs` all pass.
 
+## Changes made 2026-12-23
+- **Why**: Provide an opt-in zero-dependency module achieving 100.0% CommonMark 0.31.2 conformance (`652 / 652`) with `0 bytes` added to `src/engine.ts` and secure-by-default flags.
+- **Special things to note**:
+  - `src/engine.ts` has **0 lines changed** (`Core Engine` remains `957 bytes` gzipped).
+  - Reuses `decodeEntitiesRaw` (exported from `src/modules/htmlEntities.ts`) and `escapeHtml`, `escapeAttr`, `isSafeUrl` from `src/utils.ts` — no duplicated HTML5 entity table.
+  - Because `commonmarkSpec` replaces Phase 2–6 output via a collision-proof `\u001Acm` placeholder tuple (`isRaw: true`) + Phase-6b `render` hook, it is excluded from the demo playground's composable `#preset-all` action and composable inspector sample tests so it does not swallow `tables`/`footnotes`/`headingIds`.
+- **Change outline**:
+  - `src/internal/commonmark/types.ts` — AST node types, `ListData`, `LinkRefDef`, tree helpers
+  - `src/internal/commonmark/syntax.ts` — CommonMark §2.1/§2.5/§4.6/§4.7/§6.6 helpers, Unicode case folding (`ẞ`/`ß` → `ss`), URI encoding
+  - `src/internal/commonmark/blocks.ts` — Line-by-line block parser (exact 4-column tab stops, containers, ref defs, CVE-2025-66400 `&` truncation)
+  - `src/internal/commonmark/inlines.ts` — Delimiter/bracket stack inline parser (code spans, Rule-of-3 emphasis, nested link suppression, autolinks, raw HTML, entities)
+  - `src/internal/commonmark/render.ts` — HTML renderer enforcing `allowRawHtml` and `allowAnyScheme`
+  - `src/modules/commonmarkSpec.ts` — Public `commonmarkSpec(options?)` plugin and `CommonMarkSpecOptions` with full `AGENTS.md` JSDoc
+  - `src/modules/htmlEntities.ts` — Exported existing `decodeEntitiesRaw` helper
+  - `src/index.ts` — Exported `commonmarkSpec` and `type CommonMarkSpecOptions`
+  - `tests/conformance/profiles.mjs`, `tests/conformance/baseline.json` — Added `commonmarkSpecSafe` (`646/652`, 99.1%) and `commonmarkSpecFull` (`652/652`, 100.0%)
+  - `src/modules/tests/commonmarkSpec.test.ts` — 44 unit & XSS security regression tests
+  - `demo/modules-registry.ts`, `demo/app.ts`, `demo/tests/app-check.test.ts` — Registered factory module and excluded standalone replacement parser from composable `#preset-all`
+
+## Steps to verify
+1. Run `npm run build && node scripts/verify-size.mjs --check` → confirm Core Engine is `957 B (0.93 KB) <= 1024 B`.
+2. Run `node tests/conformance/run.mjs` → confirm `commonmarkSpecSafe` is `646/652 (99.1%)` (exact 6 failures: `#34, #500, #596, #598, #599, #601`) and `commonmarkSpecFull` is `652/652 (100.0%)`.
+3. Run `npx vitest run --no-color` → confirm `57/57` test files (`3,777/3,777` tests) pass.
+4. Confirm `git diff BASE_SHA -- src/engine.ts src/streaming` is empty.
+
 ## Verification brake
-*(To be completed by a fresh `/verify-simon` subagent)*
+*(Handed back to parent Overseer to spawn a fresh-context `/verify-simon` subagent)*
+
+## Code improvement opportunities
+- Follow-up size optimization pass: `commonmarkSpec` standalone is currently `15.21 KB` min+gzip (including the ~7.6 KB `htmlEntities` table). Splitting out or lazy-loading the entity table or minifying AST property names could reduce standalone size if needed.
+- Replace `HTMLCOMMENT = '<!-->|<!--->|<!--[\\s\\S]*?-->'` in `src/internal/commonmark/syntax.ts` with an explicit `indexOf('-->', pos + 4)` scan in `handleHtmlTag` (like `htmlUnrestricted.ts`) to guarantee strictly linear `O(N)` worst-case time on inputs with thousands of unclosed `<!--` sequences.
+- In `demo/app.ts`, consider updating `updatePresetButtonsState()` for `#preset-all` active state to compare against composable modules count (`modules.length - 1`) and showing a tooltip/badge on `commonmarkSpec` noting it overrides other plugins.
 
 ## Completion checklist (do not skip)
 - [ ] Code changes reviewed against `AGENTS.md` and `docs/SECURITY.md`

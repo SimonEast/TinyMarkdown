@@ -61,6 +61,7 @@ const FACTORY_MODULES = new Set([
   'safeOutput',
   'codeAnnotations',
   'codeHighlight',
+  'commonmarkSpec',
 ]);
 
 const FRIENDLY_NAMES: Record<string, string> = {
@@ -107,6 +108,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   markdownInHtml: 'Markdown in HTML',
   attrs: 'Attributes & Classes',
   safeOutput: 'Safe Output (Hardening)',
+  commonmarkSpec: 'CommonMark 0.31.2 (100% Spec)',
 };
 
 const MODULE_DESCRIPTIONS: Record<string, string> = {
@@ -152,6 +154,8 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
     'Opt-in VitePress fenced code annotations: line highlighting ({1,4-6}), :line-numbers/:no-line-numbers/:line-numbers=N, bracketed [title], and magic comments (highlight, focus, focus:N, ++, --, warning, error).',
   codeHighlight:
     'Opt-in zero-dependency connector plugin for Shiki, Prism, or custom synchronous syntax highlighters (never bundles shiki or prismjs).',
+  commonmarkSpec:
+    'Opt-in standalone CommonMark 0.31.2 parser achieving 652/652 (100%) parity with secure-by-default options (allowRawHtml, allowAnyScheme, and allowEntityInfoString all default false).',
 };
 
 export function getDiscoveredModules(): DiscoveredModule[] {

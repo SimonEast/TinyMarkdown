@@ -44,6 +44,7 @@ export { htmlUnrestricted } from './modules/htmlUnrestricted';
 export { markdownInHtml, type MarkdownInHtmlOptions } from './modules/markdownInHtml';
 export { htmlEntities } from './modules/htmlEntities';
 export { htmlEntitiesLite } from './modules/htmlEntitiesLite';
+export { commonmarkSpec, type CommonMarkSpecOptions } from './modules/commonmarkSpec';
 export { bold } from './modules/bold';
 export { italics } from './modules/italics';
 export { emphasis } from './modules/emphasis';

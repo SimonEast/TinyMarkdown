@@ -1182,6 +1182,289 @@
         599,
         601
       ]
+    },
+    "commonmarkSpecSafe": {
+      "passed": 646,
+      "failed": 6,
+      "passRate": "99.1%",
+      "sections": {
+        "Tabs": {
+          "passed": 11,
+          "total": 11,
+          "passRate": "100.0%"
+        },
+        "Backslash escapes": {
+          "passed": 13,
+          "total": 13,
+          "passRate": "100.0%"
+        },
+        "Entity and numeric character references": {
+          "passed": 16,
+          "total": 17,
+          "passRate": "94.1%"
+        },
+        "Precedence": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Thematic breaks": {
+          "passed": 19,
+          "total": 19,
+          "passRate": "100.0%"
+        },
+        "ATX headings": {
+          "passed": 18,
+          "total": 18,
+          "passRate": "100.0%"
+        },
+        "Setext headings": {
+          "passed": 27,
+          "total": 27,
+          "passRate": "100.0%"
+        },
+        "Indented code blocks": {
+          "passed": 12,
+          "total": 12,
+          "passRate": "100.0%"
+        },
+        "Fenced code blocks": {
+          "passed": 29,
+          "total": 29,
+          "passRate": "100.0%"
+        },
+        "HTML blocks": {
+          "passed": 44,
+          "total": 44,
+          "passRate": "100.0%"
+        },
+        "Link reference definitions": {
+          "passed": 27,
+          "total": 27,
+          "passRate": "100.0%"
+        },
+        "Paragraphs": {
+          "passed": 8,
+          "total": 8,
+          "passRate": "100.0%"
+        },
+        "Blank lines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Block quotes": {
+          "passed": 25,
+          "total": 25,
+          "passRate": "100.0%"
+        },
+        "List items": {
+          "passed": 48,
+          "total": 48,
+          "passRate": "100.0%"
+        },
+        "Lists": {
+          "passed": 26,
+          "total": 26,
+          "passRate": "100.0%"
+        },
+        "Inlines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Code spans": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 132,
+          "total": 132,
+          "passRate": "100.0%"
+        },
+        "Links": {
+          "passed": 89,
+          "total": 90,
+          "passRate": "98.9%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Autolinks": {
+          "passed": 15,
+          "total": 19,
+          "passRate": "78.9%"
+        },
+        "Raw HTML": {
+          "passed": 20,
+          "total": 20,
+          "passRate": "100.0%"
+        },
+        "Hard line breaks": {
+          "passed": 15,
+          "total": 15,
+          "passRate": "100.0%"
+        },
+        "Soft line breaks": {
+          "passed": 2,
+          "total": 2,
+          "passRate": "100.0%"
+        },
+        "Textual content": {
+          "passed": 3,
+          "total": 3,
+          "passRate": "100.0%"
+        }
+      },
+      "failedExamples": [
+        34,
+        500,
+        596,
+        598,
+        599,
+        601
+      ]
+    },
+    "commonmarkSpecFull": {
+      "passed": 652,
+      "failed": 0,
+      "passRate": "100.0%",
+      "sections": {
+        "Tabs": {
+          "passed": 11,
+          "total": 11,
+          "passRate": "100.0%"
+        },
+        "Backslash escapes": {
+          "passed": 13,
+          "total": 13,
+          "passRate": "100.0%"
+        },
+        "Entity and numeric character references": {
+          "passed": 17,
+          "total": 17,
+          "passRate": "100.0%"
+        },
+        "Precedence": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Thematic breaks": {
+          "passed": 19,
+          "total": 19,
+          "passRate": "100.0%"
+        },
+        "ATX headings": {
+          "passed": 18,
+          "total": 18,
+          "passRate": "100.0%"
+        },
+        "Setext headings": {
+          "passed": 27,
+          "total": 27,
+          "passRate": "100.0%"
+        },
+        "Indented code blocks": {
+          "passed": 12,
+          "total": 12,
+          "passRate": "100.0%"
+        },
+        "Fenced code blocks": {
+          "passed": 29,
+          "total": 29,
+          "passRate": "100.0%"
+        },
+        "HTML blocks": {
+          "passed": 44,
+          "total": 44,
+          "passRate": "100.0%"
+        },
+        "Link reference definitions": {
+          "passed": 27,
+          "total": 27,
+          "passRate": "100.0%"
+        },
+        "Paragraphs": {
+          "passed": 8,
+          "total": 8,
+          "passRate": "100.0%"
+        },
+        "Blank lines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Block quotes": {
+          "passed": 25,
+          "total": 25,
+          "passRate": "100.0%"
+        },
+        "List items": {
+          "passed": 48,
+          "total": 48,
+          "passRate": "100.0%"
+        },
+        "Lists": {
+          "passed": 26,
+          "total": 26,
+          "passRate": "100.0%"
+        },
+        "Inlines": {
+          "passed": 1,
+          "total": 1,
+          "passRate": "100.0%"
+        },
+        "Code spans": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Emphasis and strong emphasis": {
+          "passed": 132,
+          "total": 132,
+          "passRate": "100.0%"
+        },
+        "Links": {
+          "passed": 90,
+          "total": 90,
+          "passRate": "100.0%"
+        },
+        "Images": {
+          "passed": 22,
+          "total": 22,
+          "passRate": "100.0%"
+        },
+        "Autolinks": {
+          "passed": 19,
+          "total": 19,
+          "passRate": "100.0%"
+        },
+        "Raw HTML": {
+          "passed": 20,
+          "total": 20,
+          "passRate": "100.0%"
+        },
+        "Hard line breaks": {
+          "passed": 15,
+          "total": 15,
+          "passRate": "100.0%"
+        },
+        "Soft line breaks": {
+          "passed": 2,
+          "total": 2,
+          "passRate": "100.0%"
+        },
+        "Textual content": {
+          "passed": 3,
+          "total": 3,
+          "passRate": "100.0%"
+        }
+      },
+      "failedExamples": []
     }
   }
 }
