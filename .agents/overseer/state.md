@@ -5,6 +5,7 @@
 - **Last updated**: 2026-12-30
 
 ## Current Strategic Focus
+- **Full Security Audit & Autonomous Patch Wave (2026-12-30)**: Completed 3-stage read-only audit (`10` confirmed findings `VULN-001`–`VULN-010`, `0` default-config XSS, `1` dev-only `vite` CVE `D-01`, `13` defense-in-depth items). Private report saved in `SimonEast/.agents/security-audits/tinymarkdown/2026-12-30-full-security-audit.md`. Now executing 3 parallel `Review: auto` fix tickets (`#107`, `#108`, `#109`) before updating `docs/SECURITY.md` (`SEC-26`) and prepping `v1.2.1`.
 - **`v1.2.0` live on npm & GitHub Releases**: Published at `tinymkdown@1.2.0`, post-publish ESM+CJS smoke check passed in a clean temp project, and GitHub Release `v1.2.0` created.
 - **Completed on `main`**:
   - `#106`: Demo-only KaTeX math rendering (`trust: false`), Light & Dark `<dl>`/`<dt>`/`<dd>` styling, and editable `#stream-raw-input` streaming textarea for live auto-heal testing — **resolved**
@@ -19,9 +20,14 @@
   - `#92`–`#96`: VitePress parity & Option 1 preset naming — **resolved**
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[x]` Ticket `#106`: Add dev-only KaTeX math rendering to Playground, style `<dl>`/`<dt>`/`<dd>`, and make the streaming demo input box editable for live auto-heal testing.
+- `#1 [Task]` `[x]` Full read-only `/security-audit-simon --full` across TinyMarkdown (report saved privately in `SimonEast/.agents/security-audits/tinymarkdown/2026-12-30-full-security-audit.md`).
+- `#2 [Task]` `[/]` Ticket `#107`: Streaming DoS (`VULN-001`) & CommonMark Spec hardening (`VULN-002`–`VULN-004`, `VULN-009`, `B-03`).
+- `#3 [Task]` `[/]` Ticket `#108`: Plugin URL validation (`VULN-005`), link policy (`VULN-006`), heading IDs (`VULN-007`), reference links (`VULN-008`), plus `C-05` & `D-05`.
+- `#4 [Task]` `[/]` Ticket `#109`: Demo cookie safety (`VULN-010`), pipeline DOM hardening (`D-04`), KaTeX `maxSize` (`D-07a`), & dev `vite` upgrade (`D-01`).
+- `#5 [Task]` `[ ]` Post-merge closeout: Update `docs/SECURITY.md` (`SEC-26`), update `Fix note`s in private audit report, run full gates, push `TinyMarkdown` & `.agents`, and report to CEO with `v1.2.1` release readiness.
 
 ## Queued Next (Reminders for CEO)
+- **Patch Release (`v1.2.1`)**: Cut prompt npm patch release once `#107`–`#109` land on `main` so npm users receive the streaming DoS & opt-in security fixes.
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
 
 ## Pending CEO Decisions
@@ -32,4 +38,4 @@
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-30: `tinymkdown@1.2.0` is live on npm (ESM+CJS smoke check passed) with GitHub Release `v1.2.0` published. Tickets `#103`–`#106` (prepublish build order, website streaming showcase & polish, dev-only KaTeX math rendering, `<dl>` styles, editable streaming input) all passed fresh `/verify-simon` and full post-merge gates (`60/60` files, `3,878/3,878` tests, `17/17` UI tests, Core `957 bytes`, `createMarkdownStream` `1,010 bytes`) and are pushed to `main` (triggering GitHub Pages deploy). Next queued item is Backlog `#101` (`sourcepos` on `commonmarkSpec`).
+- 2026-12-30: Completed full read-only security audit (`10` confirmed findings, `0` default-config XSS, `1` dev-only `vite` CVE). Created non-overlapping `Review: auto` fix tickets `#107`, `#108`, `#109` and dispatching parallel implementers in isolated worktrees.
