@@ -17,9 +17,7 @@
   - `#92`–`#96`: VitePress parity & Option 1 preset naming — **resolved**
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[x]` Post-publish smoke check (`tinymkdown@1.2.0` ESM + CJS) and GitHub Release `v1.2.0`.
-- `#2 [Task]` `[x]` Ticket `#103`: Permanent `prepublishOnly` build order + stale `dist/` auto-rebuild.
-- `#3 [Task]` `[x]` Ticket `#104`: Website LLM/chat streaming showcase (hero, comparison table, animated live demo, headless UI tests).
+- `#1 [Task]` `[/]` Ticket `#105`: Polish streaming demo (~10% slower, 30% taller, auto-scroll), minimise jargon per `/docs` tone, and ensure all Playground default message syntax has its modules enabled & renders cleanly.
 
 ## Queued Next (Reminders for CEO)
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).

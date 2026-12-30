@@ -1,0 +1,64 @@
+# Ticket #105 — Polish Streaming Demo (Speed, Height, Auto-Scroll), Minimise Jargon (`/docs` Tone), & Fix Playground Default Rendering
+
+- **Status:** ready
+- **Type:** polish
+- **Priority:** high
+- **Review:** auto
+- **Created:** 2026-12-30
+
+## Executive Summary & Action Steps
+Polish the live showcase website (`index.html`, `demo/showcase.ts`, `demo/styles.css`, `demo/app.ts`) based on CEO review of the v1.2.0 streaming demo:
+1. Slow the streaming demo animation by ~10% so incoming words are more comfortable to read.
+2. Make both streaming demo boxes 30% taller and auto-scroll both containers as new text arrives so newly added words at the bottom stay visible.
+3. Minimise technical jargon across the showcase page and streaming demo copy, following `../.agents/skills/docs/SKILL.md` and `../.agents/skills/docs-craft-simon/SKILL.md`.
+4. Ensure every Markdown syntax used in the Playground's default message (`SAMPLES.standard`) has its module enabled by default and renders cleanly with no broken elements or stale-cookie regressions.
+
+### Action Steps
+1. **Slow streaming animation by ~10% (`demo/showcase.ts`)**:
+   - Increase `TICK_MS` from `38` to `42` (keeping `CHUNK_SIZE = 3`, ~10.5% slower).
+2. **30% taller streaming boxes + auto-scroll (`demo/styles.css`, `demo/showcase.ts`)**:
+   - Increase `.stream-raw-view` and `.stream-rendered-view` heights by 30%:
+     - Desktop: `min-height: 380px; max-height: 468px;` (up from `290px` / `360px`).
+     - Mobile (`@media (max-width: 900px)`): `min-height: 286px; max-height: 390px;` (up from `220px` / `300px`).
+   - In `demo/showcase.ts`, capture both scroll containers (`rawViewEl` = `.stream-raw-view` `<pre>` and `renderedViewEl` = `#stream-rendered-output`). Whenever new streamed content is rendered during streaming (in `syncDomFromStream`), auto-scroll both containers to the bottom (`el.scrollTop = el.scrollHeight`) so newly added words at the bottom remain in view. Reset `scrollTop = 0` on `resetStreamState()`.
+3. **Minimise jargon & match `/docs` + `/docs-craft-simon` tone (`index.html`, `demo/showcase.ts`)**:
+   - Read `../.agents/skills/docs/SKILL.md` and `../.agents/skills/docs-craft-simon/SKILL.md` verbatim before editing copy.
+   - Replace specialist jargon in `./index.html` (hero, features, `#streaming`, `#compare`) and `demo/showcase.ts` (`STREAM_SAMPLE`, status labels) with clear, warm, everyday wording while keeping API names, bundle sizes, and technical facts accurate:
+     - Replace `O(N)` / `linear O(N) time` / `O(N) scanning across newline boundaries` with everyday phrasing (e.g., *"scans each new line once"* / *"fast single-pass scanning"*).
+     - Replace `Live Rendered DOM`, `stable DOM nodes`, `Committed + Active`, `Committed blocks: 0` with intuitive labels (e.g., `Live Preview`, `Finished + Typing` or `Locked + Live`, `Finished blocks: 0`) while keeping element IDs (`#stream-committed-count`, `#stream-committed`, `#stream-active`) intact.
+     - Replace `Incoming Token Stream` with `Incoming Markdown` (or `Incoming Text`), `ReDoS freezes` with `freezes on crafted input`, and remove browser-spec jargon (`prefers-reduced-motion`) from the visible footer note (keep the actual CSS/JS reduced-motion support).
+     - Sync any stale static HTML fallback stats in `./index.html` hero (`43` → `44`, `92.5%` → `94.2%`).
+     - Never write the phrase `"Plain English"`.
+4. **Playground default rendering & modules (`demo/app.ts`, `public/` if needed, `demo/tests/ui.test.ts`)**:
+   - Audit every Markdown feature in `SAMPLES.standard` against `DEFAULT_DEMO_MODULE_IDS` in `demo/app.ts` to confirm 100% of syntax used in the default message is enabled and renders properly (including checking for any syntax that fails to transform or renders broken).
+   - Fix the broken image in `SAMPLES.standard` (`![TinyMarkdown badge](#tinymarkdown-badge "TinyMarkdown")` produces a broken `<img src="#tinymarkdown-badge">` icon): add a lightweight static SVG badge in `public/tinymarkdown-badge.svg` (or equivalent Vite-copied asset referenced by relative path `./tinymarkdown-badge.svg`) so `images` renders a real crisp badge with `naturalWidth > 0`.
+   - Prevent stale pre-v1.2 cookies from breaking returning visitors' default Playground view by bumping `COOKIE_MODULES_KEY` to `'tinymd_modules_v2'` (so returning visitors get the complete default module set matching `SAMPLES.standard`, while any new toggles they make still persist cleanly).
+5. **Headless Browser UI Tests (`demo/tests/ui.test.ts`)**:
+   - Update existing streaming UI test assertions for any renamed visible labels (e.g., `Finished blocks:`) and add assertions verifying:
+     - Streaming box heights are taller (`max-height` >= `460px` desktop) and auto-scroll advances `scrollTop` as content overflows/streams in.
+     - Fresh Playground load renders every feature in `SAMPLES.standard` cleanly (TOC `<nav>`, emoji, `<mark>`, `<ins>`, `<sub>`, `<sup>`, `<abbr>`, alert callout, custom container, `<table>`, task list checkbox, `<dl>`, `#code-math` heading id, math block, footnote links, and zero broken `<img>` elements) with zero raw unrendered markers and zero console/page errors.
+6. **Full Verification**: Run `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color`, and `npm run size:check`.
+
+## Acceptance Criteria
+- [ ] `TICK_MS` in `demo/showcase.ts` is ~10% slower (`42` ms vs. `38` ms).
+- [ ] Both `.stream-raw-view` and `.stream-rendered-view` are 30% taller (`min-height: 380px; max-height: 468px` desktop; `286px` / `390px` mobile) and auto-scroll to keep newly added words at the bottom visible as they stream in.
+- [ ] Website copy (`index.html`, `demo/showcase.ts`) minimises jargon (no unexplained `O(N)`, `DOM`, `ReDoS`, or `prefers-reduced-motion` in visible prose) and follows `/docs` and `/docs-craft-simon` tone.
+- [ ] Every Markdown feature in the Playground's default message (`SAMPLES.standard`) has its module enabled by default, renders cleanly with zero broken images/tokens, and bumps `COOKIE_MODULES_KEY` so stale cookies do not break returning visitors.
+- [ ] Headless Chromium UI tests (`demo/tests/ui.test.ts`) cover the taller auto-scrolling streaming boxes and full default Playground rendering, and all tests (`npx vitest run --no-color`), `npm run typecheck`, `npm run build`, `npm run build:site`, and `npm run size:check` pass.
+
+## Changes made
+*(To be filled by implementer)*
+
+## Steps to verify
+*(To be filled by implementer)*
+
+## Verification brake
+*(To be filled by fresh `/verify-simon` subagent)*
+
+## Code improvement opportunities
+*(To be filled during verification)*
+
+## Completion checklist (do not skip)
+- [ ] Changes implemented and verified
+- [ ] Fresh `/verify-simon` subagent returned `PASS`
+- [ ] Merged to `main` and pushed
