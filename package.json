@@ -1,6 +1,6 @@
 {
   "name": "tinymkdown",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "A tiny, safe, zero-dependency, tree-shakable Markdown-to-HTML parser for JavaScript and TypeScript.",
   "author": "Simon East",
   "license": "MIT",
