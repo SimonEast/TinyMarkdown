@@ -290,7 +290,7 @@ code {
 }
 
 .hero-inner {
-  max-width: 880px;
+  max-width: 920px;
   margin: 0 auto;
   text-align: center;
 }
@@ -323,9 +323,14 @@ code {
 .hero-subtitle {
   font-size: clamp(1rem, 2vw, 1.18rem);
   color: var(--text-secondary);
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto 1.75rem;
   line-height: 1.65;
+}
+
+.hero-subtitle a {
+  color: var(--primary-hover);
+  text-underline-offset: 3px;
 }
 
 .hero-subtitle code,

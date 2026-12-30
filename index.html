@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser &amp; Interactive Playground</title>
+  <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser, Suitable for AI/LLMs</title>
   <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 957 bytes gzipped core with 44 tree-shakable plugins and 8 presets.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./demo/styles.css">
@@ -73,29 +73,28 @@
           <span>ESM &amp; CJS + TypeScript</span>
         </div>
 
-        <h1 class="hero-title">A tiny, safe Markdown parser — built for custom bundles &amp; LLM streaming.</h1>
+        <h1 class="hero-title">A tiny, safe Markdown parser — built for custom bundles &amp; LLM streaming</h1>
 
         <p class="hero-subtitle">
-          TinyMarkdown starts with a <strong data-stat="core-size">957 bytes</strong> (minified + gzipped) core that
-          only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box. Opt in to everything else via
-          <strong data-stat="module-count">44</strong> tree-shakable plugins across 8 presets, keep untrusted input
-          safe with XSS-hardened defaults, and stream AI replies flicker-free with
-          <code>tinymkdown/streaming</code>.
+          TinyMarkdown is a tiny markdown-to-HTML engine (<strong data-stat="core-size">957 bytes</strong> minified + gzipped) for JavaScript/TypeScript with a large library of optional modules that support headings, bold/italics, links, lists, tables, math, emojis, and much more. Fully <a href="https://dev.to/hongster85/tree-shaking-understand-in-3-minutes-2h29" target="_blank" rel="noopener noreferrer">tree-shakable</a>, with common presets including CommonMark and GitHub Flavored Markdown. Avoids <a href="https://community.owasp.org/attacks/xss/" target="_blank" rel="noopener noreferrer">XSS</a> and <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">ReDoS</a>, dangerous URLs are blocked, and AI replies stream flicker-free with
+          <code>tinymkdown/streaming</code>. Zero dependencies.
         </p>
 
         <div class="hero-actions">
-          <div class="install-box">
-            <span class="install-prompt" aria-hidden="true">$</span>
-            <code id="install-cmd">npm install tinymkdown</code>
-            <button
-              type="button"
-              class="copy-btn"
-              id="btn-copy-install"
-              data-copy="npm install tinymkdown"
-              aria-label="Copy npm install command"
-            >
-              <span class="copy-label">Copy</span>
-            </button>
+          <div style="flex-basis: 100%">
+            <div class="install-box">
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code id="install-cmd">npm install tinymkdown</code>
+              <button
+                type="button"
+                class="copy-btn"
+                id="btn-copy-install"
+                data-copy="npm install tinymkdown"
+                aria-label="Copy npm install command"
+              >
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
           </div>
           <a href="#playground" class="btn-primary">Try the Playground</a>
           <a href="#streaming" class="btn-secondary">Live Streaming Demo</a>
