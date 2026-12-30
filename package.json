@@ -69,7 +69,7 @@
     "size": "node scripts/verify-size.mjs",
     "size:check": "node scripts/verify-size.mjs --check",
     "list-issues": "list-issues",
-    "prepublishOnly": "npm run typecheck && npm test && npm run size:check && npm run build",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test && npm run size:check",
     "docs:stats": "node scripts/dump-docs-stats.mjs"
   },
   "keywords": [

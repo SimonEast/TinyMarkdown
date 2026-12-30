@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -85,6 +86,30 @@ function listFilesRecursive(dir: string, prefix = ''): string[] {
   return files;
 }
 
+/** Return true if any required dist artifact is missing or older than a source file or package.json. */
+function needsDistRebuild(): boolean {
+  let oldestDistMtime = Infinity;
+  for (const relPath of REQUIRED_DIST_FILES) {
+    const absPath = resolve(REPO_ROOT, relPath);
+    if (!existsSync(absPath)) return true;
+    oldestDistMtime = Math.min(oldestDistMtime, statSync(absPath).mtimeMs);
+  }
+
+  if (statSync(PACKAGE_JSON_PATH).mtimeMs > oldestDistMtime) {
+    return true;
+  }
+
+  const srcDir = resolve(REPO_ROOT, 'src');
+  for (const relPath of listFilesRecursive(srcDir)) {
+    // Test files do not affect built dist/ artifacts
+    if (relPath.endsWith('.test.ts') || relPath.endsWith('.test.js')) continue;
+    if (statSync(join(srcDir, relPath)).mtimeMs > oldestDistMtime) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Load a built package entry via ESM file URL, ESM self-reference, CJS path, or CJS self-reference. */
 async function loadEntry(mode: 'esm-file' | 'esm-pkg' | 'cjs-file' | 'cjs-pkg', specifier: string) {
   if (mode === 'esm-file') {
@@ -154,11 +179,8 @@ function runConsumerTypecheck(opts: {
 
 describe('npm package metadata, exports, and declarations', () => {
   beforeAll(() => {
-    // Ensure dist/ is built on fresh checkouts where `npm test` runs before `npm run build`
-    const hasAllArtifacts = REQUIRED_DIST_FILES.every((relPath) =>
-      existsSync(resolve(REPO_ROOT, relPath))
-    );
-    if (!hasAllArtifacts) {
+    // Rebuild dist/ when artifacts are missing or stale relative to src/ or package.json
+    if (needsDistRebuild()) {
       execSync('npm run build', { cwd: REPO_ROOT, stdio: 'pipe' });
     }
   }, 30_000);
@@ -190,7 +212,10 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(pkg.keywords.length).toBeGreaterThanOrEqual(8);
 
     expect(pkg.scripts.prepublishOnly).toBe(
-      'npm run typecheck && npm test && npm run size:check && npm run build'
+      'npm run typecheck && npm run build && npm test && npm run size:check'
+    );
+    expect(pkg.scripts.prepublishOnly.indexOf('npm run build')).toBeLessThan(
+      pkg.scripts.prepublishOnly.indexOf('npm test')
     );
   });
 
