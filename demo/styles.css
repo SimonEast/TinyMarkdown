@@ -2164,8 +2164,8 @@ textarea#md-input {
 .stream-raw-view {
   margin: 0;
   padding: 1rem 1.15rem;
-  min-height: 290px;
-  max-height: 360px;
+  min-height: 380px;
+  max-height: 468px;
   overflow: auto;
   background: var(--code-bg);
   color: var(--code-text);
@@ -2193,8 +2193,8 @@ textarea#md-input {
 
 .stream-rendered-view {
   padding: 1rem 1.25rem;
-  min-height: 290px;
-  max-height: 360px;
+  min-height: 380px;
+  max-height: 468px;
   overflow: auto;
   background: var(--rendered-bg);
   flex: 1;
@@ -2263,8 +2263,8 @@ textarea#md-input {
 
   .stream-raw-view,
   .stream-rendered-view {
-    min-height: 220px;
-    max-height: 300px;
+    min-height: 286px;
+    max-height: 390px;
   }
 }
 

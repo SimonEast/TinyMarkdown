@@ -176,9 +176,21 @@ describe('Demo Playground UI (Headless Browser)', () => {
     // Emojis (including :yum:)
     expect(renderedHtml).toContain('😋');
 
-    // Links, autolinks, and images
+    // Links, autolinks, and images (verify every rendered image loads cleanly)
     expect(renderedHtml).toContain('<a href="https://github.com/SimonEast/TinyMarkdown"');
     expect(renderedHtml).toContain('<img ');
+    const imgStates = await page.$$eval('#view-rendered img', (imgs) =>
+      imgs.map((img) => ({
+        src: img.getAttribute('src') ?? '',
+        complete: (img as HTMLImageElement).complete,
+        naturalWidth: (img as HTMLImageElement).naturalWidth,
+      }))
+    );
+    expect(imgStates.length).toBeGreaterThan(0);
+    for (const img of imgStates) {
+      expect(img.complete, `image ${img.src} should finish loading`).toBe(true);
+      expect(img.naturalWidth, `image ${img.src} should have naturalWidth > 0`).toBeGreaterThan(0);
+    }
 
     // Tables, task lists, fenced code blocks, and blockquotes
     expect(renderedHtml).toContain('<table');
@@ -197,6 +209,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(renderedHtml).toContain('<abbr title="Hyper Text Markup Language">HTML</abbr>');
     expect(renderedHtml).toContain('math-inline');
     expect(renderedHtml).toContain('math-display');
+    expect(renderedHtml).toContain('id="code-math"');
     expect(renderedHtml).toContain('demo-section');
 
     // Zero browser errors on initial load with default sample
@@ -783,22 +796,31 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(streamHtml).toContain('<ul>');
 
     const committedText = await page.$eval('#stream-committed-count', (el) => el.textContent?.trim() ?? '');
-    const committedMatch = committedText.match(/Committed blocks:\s*(\d+)/);
+    const committedMatch = committedText.match(/Finished blocks:\s*(\d+)/);
     expect(committedMatch).not.toBeNull();
     expect(Number(committedMatch![1])).toBeGreaterThanOrEqual(3);
 
-    // 3. Verify Light & Dark computed styles on streaming showcase card & status pill
+    // 3. Verify Light & Dark computed styles, taller heights, and auto-scroll pinning
     const readStreamStyles = () =>
       page.evaluate(() => {
         const card = document.querySelector('.streaming-showcase-card');
         const pill = document.getElementById('stream-state-pill');
+        const rawView = document.querySelector('.stream-raw-view');
         const rendered = document.getElementById('stream-rendered-output');
         const grid = document.querySelector('.streaming-grid');
-        if (!card || !pill || !rendered || !grid) return null;
+        if (!card || !pill || !rawView || !rendered || !grid) return null;
         return {
           cardBg: getComputedStyle(card).backgroundColor,
           pillBg: getComputedStyle(pill).backgroundColor,
           renderedBg: getComputedStyle(rendered).backgroundColor,
+          rawMaxHeight: parseFloat(getComputedStyle(rawView).maxHeight),
+          renderedMaxHeight: parseFloat(getComputedStyle(rendered).maxHeight),
+          rawPinnedToBottom:
+            rawView.scrollHeight <= rawView.clientHeight ||
+            Math.abs(rawView.scrollHeight - rawView.clientHeight - rawView.scrollTop) <= 2,
+          renderedPinnedToBottom:
+            rendered.scrollHeight <= rendered.clientHeight ||
+            Math.abs(rendered.scrollHeight - rendered.clientHeight - rendered.scrollTop) <= 2,
           gridCols: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
         };
       });
@@ -812,6 +834,10 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(light).not.toBeNull();
     expect(light!.gridCols).toBe(2);
     expect(light!.pillBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(light!.rawMaxHeight).toBeGreaterThanOrEqual(460);
+    expect(light!.renderedMaxHeight).toBeGreaterThanOrEqual(460);
+    expect(light!.rawPinnedToBottom).toBe(true);
+    expect(light!.renderedPinnedToBottom).toBe(true);
 
     await page.click('#btn-theme');
     const dark = await readStreamStyles();

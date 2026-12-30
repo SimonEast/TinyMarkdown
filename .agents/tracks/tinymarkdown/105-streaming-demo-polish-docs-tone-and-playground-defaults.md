@@ -1,6 +1,6 @@
 # Ticket #105 — Polish Streaming Demo (Speed, Height, Auto-Scroll), Minimise Jargon (`/docs` Tone), & Fix Playground Default Rendering
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** polish
 - **Priority:** high
 - **Review:** auto
@@ -46,11 +46,27 @@ Polish the live showcase website (`index.html`, `demo/showcase.ts`, `demo/styles
 - [ ] Every Markdown feature in the Playground's default message (`SAMPLES.standard`) has its module enabled by default, renders cleanly with zero broken images/tokens, and bumps `COOKIE_MODULES_KEY` so stale cookies do not break returning visitors.
 - [ ] Headless Chromium UI tests (`demo/tests/ui.test.ts`) cover the taller auto-scrolling streaming boxes and full default Playground rendering, and all tests (`npx vitest run --no-color`), `npm run typecheck`, `npm run build`, `npm run build:site`, and `npm run size:check` pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+- **Model:** unknown
+- **Why:** Polish the v1.2.0 showcase streaming demo (slower speed, taller auto-scrolling panes), minimise specialist jargon per `/docs` and `/docs-craft-simon`, sync stale hero/feature fallback stats, and ensure the default Playground sample renders every showcased feature cleanly with no broken image or stale-cookie regression.
+- **Special things to note:**
+  - `src/` was untouched; Core Engine remains `957 bytes` gzipped (`<= 1,024 B`) and `createMarkdownStream` remains `1,010 bytes` gzipped (`<= 1,024 B`).
+  - `public/tinymarkdown-badge.svg` is copied to `dist-site/tinymarkdown-badge.svg` by Vite during `npm run build:site` and referenced relatively as `./tinymarkdown-badge.svg` for both dev server and GitHub Pages compatibility.
+  - `COOKIE_MODULES_KEY` was bumped from `'tinymd_modules'` to `'tinymd_modules_v2'` so returning visitors with pre-v1.2 cookies receive the complete default module set matching `SAMPLES.standard`.
+- **Change outline:**
+  - `demo/showcase.ts`: `TICK_MS` `38` → `42`; auto-scroll `.stream-raw-view` and `#stream-rendered-output` to bottom in `syncDomFromStream` and reset `scrollTop = 0` in `resetStreamState()`; updated `STREAM_SAMPLE` bullets and status label (`Finished blocks:`).
+  - `demo/styles.css`: Increased `.stream-raw-view` and `.stream-rendered-view` heights 30% (`min-height: 380px; max-height: 468px` desktop; `286px` / `390px` mobile `@media (max-width: 900px)`).
+  - `index.html`: Synced stale fallback stats (`43` → `44`, `92.5%` → `94.2%`); replaced `O(N)`, `DOM`, `ReDoS`, `prefers-reduced-motion`, `Incoming Token Stream`, and `Committed blocks:` prose with everyday wording while keeping API names, numbers, and CSS/JS reduced-motion support intact.
+  - `public/tinymarkdown-badge.svg` & `demo/app.ts`: Added static SVG badge asset, replaced `#tinymarkdown-badge` with `./tinymarkdown-badge.svg`, and bumped `COOKIE_MODULES_KEY` to `'tinymd_modules_v2'`.
+  - `demo/tests/ui.test.ts`: Updated streaming label assertion (`Finished blocks:`), added assertions for desktop streaming pane `max-height >= 460px` and auto-scroll pinning, and added `<img>` (`complete && naturalWidth > 0`) and `id="code-math"` checks to the default Playground load test.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Run `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color`, and `npm run size:check`.
+2. Confirm `dist-site/tinymarkdown-badge.svg` exists in the static site build.
+3. Open the site in a browser (`npx vite --config vite.site.config.ts` or `npx vite preview --config vite.site.config.ts`):
+   - **Playground (fresh load / cleared cookies or legacy `tinymd_modules` cookie present):** Verify `SAMPLES.standard` renders all features cleanly — TOC `<nav>`, emojis, `<mark>`, `<ins>`, `<sub>`, `<sup>`, `<abbr>`, alert callout, custom container, `<table>`, task lists, `<dl>`, `#code-math` heading id, inline/display math, footnotes, and the crisp `TinyMarkdown | 957 bytes` badge SVG with zero broken images and zero console errors.
+   - **Streaming demo (`#streaming`):** Verify both panes are visibly taller (desktop `380px–468px`), animation advances slightly slower (~10% slower than before), both panes auto-scroll to keep newly arriving text visible, `Replay` resets both panes to the top, `Pause`/`Play` and `Auto-heal` toggle work cleanly, and labels read `Incoming Markdown`, `Live Preview`, `Finished + Typing`, and `Finished blocks: N`.
+   - **Copy & mobile:** Check hero/features/streaming/compare copy reads naturally without unexplained `O(N)`, `DOM`, `ReDoS`, or `prefers-reduced-motion` jargon; check mobile viewport (`390×844`) stacks cleanly with no horizontal overflow.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*
