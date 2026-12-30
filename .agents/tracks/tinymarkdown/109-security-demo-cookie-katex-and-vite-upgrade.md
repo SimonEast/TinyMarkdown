@@ -1,6 +1,6 @@
 # Ticket #109 — Security Fix: Demo Cookie Safety, Pipeline DOM Hardening, KaTeX `maxSize`, & Dev `vite` Upgrade (`VULN-010`, `D-01`, `D-04`, `D-07a`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** bugfix
 - **Priority:** medium
 - **Review:** auto
@@ -44,12 +44,12 @@ Patch the demo-side and dev-dependency findings from the 2026-12-30 full securit
 5. Manual / UI check: open the Pipeline Inspector tab → confirm step headers (`Step N`, phase name, badge) render identically without raw HTML interpolation.
 
 ## Verification brake
-*(Pending fresh `/verify-simon` subagent spawned by parent Overseer)*
+- 2026-12-30: Fresh `/verify-simon` subagent returned **PASS** on `afbbad0..da49267` (`npm audit`: 0 vulnerabilities, `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check`: Core `957 B` gz / Streaming `1,010 B` gz, `npx vitest run`: `60/60` files, `3,879/3,879` tests, `18/18` UI tests).
 
 ## Code improvement opportunities
 - `demo/app.ts:615`: `pipelineContainerEl.innerHTML = '<div class="empty-state">No phase snapshots captured</div>'` is static markup (not interpolated), so it is safe, though it could use `replaceChildren()` for consistency.
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` (pending end-of-round push)

@@ -1,6 +1,6 @@
 # Ticket #108 — Security Fix: Plugin URL Validation, Link Policy, Heading IDs, Reference Links & Strikethrough (`VULN-005`–`VULN-008`, `C-05`, `D-05`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -62,12 +62,12 @@ Patch 4 confirmed opt-in/plugin security findings and 2 defense-in-depth items f
 8. Confirm `strikethrough` does not corrupt `~~` inside HTML tag attributes.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- 2026-12-30: Fresh `/verify-simon` subagent returned **PASS** on `afbbad0..a1b1c43` (`npm run typecheck`, `npm run build`, `npm run size:check`: Core `957 B` gz / Streaming `1,010 B` gz, `npx vitest run`: `61/61` files, `3,925/3,925` tests, including `47/47` new regression tests and `17/17` UI tests).
 
 ## Code improvement opportunities
 *(To be filled during verification)*
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` (pending end-of-round push)

@@ -21,10 +21,13 @@
 
 ## Active Queue (Multi-Request Checklist)
 - `#1 [Task]` `[x]` Full read-only `/security-audit-simon --full` across TinyMarkdown (report saved privately in `SimonEast/.agents/security-audits/tinymarkdown/2026-12-30-full-security-audit.md`).
-- `#2 [Task]` `[/]` Ticket `#107`: Streaming DoS (`VULN-001`) & CommonMark Spec hardening (`VULN-002`–`VULN-004`, `VULN-009`, `B-03`).
-- `#3 [Task]` `[/]` Ticket `#108`: Plugin URL validation (`VULN-005`), link policy (`VULN-006`), heading IDs (`VULN-007`), reference links (`VULN-008`), plus `C-05` & `D-05`.
-- `#4 [Task]` `[/]` Ticket `#109`: Demo cookie safety (`VULN-010`), pipeline DOM hardening (`D-04`), KaTeX `maxSize` (`D-07a`), & dev `vite` upgrade (`D-01`).
-- `#5 [Task]` `[ ]` Post-merge closeout: Update `docs/SECURITY.md` (`SEC-26`), update `Fix note`s in private audit report, run full gates, push `TinyMarkdown` & `.agents`, and report to CEO with `v1.2.1` release readiness.
+- `#2 [Task]` `[x]` Ticket `#107`: Streaming DoS (`VULN-001`) & CommonMark Spec hardening (`VULN-002`–`VULN-004`, `VULN-009`, `B-03`) — verified `PASS`, merged to `main`.
+- `#3 [Task]` `[x]` Ticket `#108`: Plugin URL validation (`VULN-005`), link policy (`VULN-006`), heading IDs (`VULN-007`), reference links (`VULN-008`), plus `C-05` & `D-05` — verified `PASS`, merged to `main`.
+- `#4 [Task]` `[x]` Ticket `#109`: Demo cookie safety (`VULN-010`), pipeline DOM hardening (`D-04`), KaTeX `maxSize` (`D-07a`), & dev `vite` upgrade (`D-01`) — verified `PASS`, merged to `main`.
+- `#5 [Task]` `[x]` Focused Server-Side Security Audit: Confirmed 3 additional server-side DoS/OOM findings (`VULN-011` `abbreviations` 606x amplification, `VULN-012` `referenceLinks`/`commonmarkSpec` 316x amplification, `VULN-013` `commonmarkSpec` nested-list O(N²) CPU).
+- `#6 [Task]` `[/]` Ticket `#110`: Patch server-side findings (`VULN-011`, `VULN-012`, `VULN-013`) and document Server-Side vs. Client-Side Threat Model + `SEC-26` in `docs/SECURITY.md`.
+- `#7 [Task]` `[ ]` Post-merge closeout: Update `Fix note`s in private audit report, run full gates, push `TinyMarkdown` & `.agents`, and report to CEO with `v1.2.1` release readiness.
+- `#8 [Task]` `[ ]` Full `/retro-simon` of the end-to-end audit & remediation process (workflow depth, chunking, logs/checklists, shortcuts, vague/conflicting skill rules, compaction info loss) + `/adaptive-skill` improvement proposals.
 
 ## Queued Next (Reminders for CEO)
 - **Patch Release (`v1.2.1`)**: Cut prompt npm patch release once `#107`–`#109` land on `main` so npm users receive the streaming DoS & opt-in security fixes.
