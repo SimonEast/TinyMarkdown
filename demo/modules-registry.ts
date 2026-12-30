@@ -176,6 +176,7 @@ export function getDiscoveredModules(): DiscoveredModule[] {
             displayMode,
             trust: false,
             throwOnError: false,
+            maxSize: 20,
           }),
       });
     } else if (typeof value === 'function' && FACTORY_MODULES.has(key)) {
