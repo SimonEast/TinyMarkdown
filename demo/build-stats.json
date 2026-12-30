@@ -1,39 +1,39 @@
 {
-  "updatedAt": "2026-12-30T08:56:03.417Z",
+  "updatedAt": "2026-12-30T13:07:09.332Z",
   "bundles": {
     "core": {
       "rawBytes": 1747,
       "gzipBytes": 957
     },
     "full": {
-      "rawBytes": 135995,
-      "gzipBytes": 49270
+      "rawBytes": 138561,
+      "gzipBytes": 49993
     },
     "presets": {
-      "rawBytes": 83543,
-      "gzipBytes": 32680
+      "rawBytes": 84388,
+      "gzipBytes": 32953
     },
     "createMarkdownStream": {
-      "rawBytes": 2116,
-      "gzipBytes": 1010
+      "rawBytes": 2089,
+      "gzipBytes": 1008
     },
     "streaming": {
-      "rawBytes": 11888,
+      "rawBytes": 11861,
       "gzipBytes": 4481
     }
   },
   "modules": {
     "abbreviations": {
-      "rawBytes": 1824,
-      "gzipBytes": 960
+      "rawBytes": 2049,
+      "gzipBytes": 1054
     },
     "alerts": {
       "rawBytes": 1322,
       "gzipBytes": 773
     },
     "attrs": {
-      "rawBytes": 7173,
-      "gzipBytes": 2929
+      "rawBytes": 7989,
+      "gzipBytes": 3342
     },
     "autolink": {
       "rawBytes": 2120,
@@ -68,8 +68,8 @@
       "gzipBytes": 943
     },
     "commonmarkSpec": {
-      "rawBytes": 41411,
-      "gzipBytes": 15824
+      "rawBytes": 42934,
+      "gzipBytes": 16240
     },
     "containers": {
       "rawBytes": 2365,
@@ -100,8 +100,8 @@
       "gzipBytes": 707
     },
     "headingIds": {
-      "rawBytes": 2377,
-      "gzipBytes": 1294
+      "rawBytes": 2392,
+      "gzipBytes": 1298
     },
     "headings": {
       "rawBytes": 1460,
@@ -124,8 +124,8 @@
       "gzipBytes": 1954
     },
     "htmlWhitelist": {
-      "rawBytes": 3340,
-      "gzipBytes": 1740
+      "rawBytes": 3371,
+      "gzipBytes": 1761
     },
     "images": {
       "rawBytes": 2245,
@@ -160,24 +160,24 @@
       "gzipBytes": 168
     },
     "markdownInHtml": {
-      "rawBytes": 6398,
-      "gzipBytes": 2706
+      "rawBytes": 6765,
+      "gzipBytes": 2739
     },
     "math": {
       "rawBytes": 2171,
       "gzipBytes": 1099
     },
     "referenceLinks": {
-      "rawBytes": 6278,
-      "gzipBytes": 2680
+      "rawBytes": 6877,
+      "gzipBytes": 2879
     },
     "safeOutput": {
-      "rawBytes": 2976,
-      "gzipBytes": 1461
+      "rawBytes": 3383,
+      "gzipBytes": 1700
     },
     "strikethrough": {
-      "rawBytes": 185,
-      "gzipBytes": 174
+      "rawBytes": 198,
+      "gzipBytes": 177
     },
     "subSup": {
       "rawBytes": 298,
@@ -192,8 +192,8 @@
       "gzipBytes": 265
     },
     "toc": {
-      "rawBytes": 3484,
-      "gzipBytes": 1679
+      "rawBytes": 3476,
+      "gzipBytes": 1673
     },
     "typography": {
       "rawBytes": 958,

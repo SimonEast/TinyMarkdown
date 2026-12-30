@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-30
+
+### Security
+- **Full Client-Side & Server-Side Security Hardening (`#107`–`#110`, `SEC-26`)**:
+  - **Streaming DoS (`VULN-001`, `#107`):** Eliminated quadratic $O(N^2)$ full-document re-rendering inside `createMarkdownStream` on repeated late definition lines via lazy `needsReparse` flushing (`7.1 s` → `< 100 ms`), while shrinking `createMarkdownStream` from `1,010 bytes` to `1,008 bytes` gzipped (`<= 1,024 bytes` budget).
+  - **Server-Side OOM Amplification (`VULN-011`, `VULN-012`, `#110`):** Added `MAX_ABBR_TITLE_LEN = 512` and per-parse expansion budgets (`max(input * 10, 65_536)`) across `abbreviations`, `referenceLinks`, and `commonmarkSpec` (`606×` / `316×` blowups bounded to linear `< 12 ms`).
+  - **Server-Side Deeply Nested List CPU DoS (`VULN-013`, `#110`):** Refactored `commonmarkSpec` block rendering to a flat `out: string[]` emitter and replaced `REGEX_THEMATIC_BREAK` with per-line cached scanning (`8,000`-deep lists cut from `1,133 ms` to `14.62 ms`, **77× faster**, keeping `652 / 652` = `100.0%` CommonMark 0.31.2 conformance).
+  - **CommonMark Inline DoS, Lone Surrogates & Strict Options (`VULN-002`–`VULN-004`, `VULN-009`, `B-03`, `#107`):** Caught lone UTF-16 surrogates in `encodeUri()`, eliminated $O(N^2)$ bracket deactivation and unclosed HTML comment/PI/CDATA rescans, enforced strict `=== true` option checks + `null` guard in `commonmarkSpec`, and froze exported preset `.plugins` arrays (`Object.freeze`).
+  - **Opt-In Plugin Hardening (`VULN-005`–`VULN-008`, `C-05`, `D-05`, `#108`):** Validated all 24 URL-bearing attributes and unconditionally blocked `srcdoc` in `attrs()`, added HTML entity decoding + whitespace/control trimming to `isExternalHref()` for external link policies (`safeOutput`/`attrs`), replaced `headingIds` `prefixExistingIds` template replacement with a callback (blocking `$&` breakout), unstashed `\u001A` sentinels in `referenceLinks` anchor-depth checks, preserved self-closing `/>` on unquoted `id` in `safeOutput`, and skipped `<[^<>]+>` boundaries in `strikethrough`.
+  - **Demo & Dev Tooling (`VULN-010`, `D-01`, `D-04`, `D-07a`, `#109`):** Upgraded dev-only `vite` to `8.4.6` (`^8.3.7` floor, clearing `GHSA-p4f5-76q4-ffq7`; `npm audit` reports `0 vulnerabilities`), wrapped `demo/app.ts` `getCookie()` in `try/catch`, replaced `renderPipeline()` `innerHTML` with DOM APIs, and added KaTeX `maxSize: 20`.
+  - **Threat Model Documentation (`#110`):** Added a **Server-Side (Node.js / SSR / Edge) vs. Client-Side Threat Model** section and `SEC-26` audit record to `docs/SECURITY.md`, backed by `54` new regression tests in `src/tests/security-audit-2026-12-30.test.ts`.
+
+### Changed
+- **Build & Demo Polish (`#103`–`#106`):** Reordered `prepublishOnly` to run `build` before `test` (`#103`), added LLM streaming hero/comparison table/interactive animated streaming demo with editable auto-heal textarea (`#104`–`#106`), added dev-only KaTeX math rendering (`trust: false, maxSize: 20`) and Light/Dark `<dl>` styles to the Playground (`#106`), and refreshed `demo/build-stats.json`.
+
 ## [1.2.0] - 2026-12-30
 
 ### Added
@@ -62,7 +77,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Safe-by-default rendering**: Raw HTML is escaped by default unless explicitly opted in via `htmlWhitelist()` (strict tag/attribute allowlist) or `htmlUnrestricted` (trusted input only).
 - **XSS & DoS hardening**: Strict URL protocol allowlists blocking `javascript:`, `vbscript:`, `data:`, and `file:` schemes across links, images, autolinks, and `htmlWhitelist()`; sentinel stash isolation; linear-time parsing with ReDoS guardrails; and an adversarial XSS/obfuscation regression suite (see `docs/SECURITY.md`).
 
-[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.0...v1.0.1
