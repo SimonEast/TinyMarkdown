@@ -18,7 +18,7 @@
   - `#92`–`#96`: VitePress parity & Option 1 preset naming — **resolved**
 
 ## Active Queue (Multi-Request Checklist)
-- `#1 [Task]` `[x]` Ticket `#105`: Polish streaming demo (~10% slower, 30% taller, auto-scroll), minimise jargon per `/docs` tone, and ensure all Playground default message syntax has its modules enabled & renders cleanly.
+- `#1 [Task]` `[/]` Ticket `#106`: Add dev-only KaTeX math rendering to Playground, style `<dl>`/`<dt>`/`<dd>`, and make the streaming demo input box editable for live auto-heal testing.
 
 ## Queued Next (Reminders for CEO)
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
