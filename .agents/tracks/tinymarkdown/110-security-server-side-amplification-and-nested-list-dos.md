@@ -1,6 +1,6 @@
 # Ticket #110 — Security Fix: Server-Side OOM Amplification, Deeply Nested List O(N²) CPU, & `docs/SECURITY.md` (`VULN-011`–`VULN-013`, `SEC-26`)
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -35,11 +35,26 @@ Patch the 3 confirmed server-side (Node.js / SSR / Edge) DoS & heap-OOM vulnerab
 - [ ] `Core Engine <= 1,024 bytes` gz and `createMarkdownStream <= 1,024 bytes` gz (`npm run size:check` PASS).
 - [ ] `npm run typecheck`, `npm run build`, `npm run conformance`, and full `npx vitest run --no-color` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+- **Model:** unknown
+- **Why:** Patched the 3 confirmed server-side DoS / heap-OOM amplification findings (`VULN-011`–`VULN-013`) from the 2026-12-30 audit and documented the Server-Side vs. Client-Side Threat Model and `SEC-26` in `docs/SECURITY.md`.
+- **Special things to note:**
+  - `src/modules/referenceLinks.ts` keeps `REF_DEFS_KEY` (`Symbol.for('tinymarkdown.referenceLinks.defs')`) as a bare `Map<string, RefLinkDef>` for compatibility with `htmlEntities` and `htmlEntitiesLite`, storing the cumulative expansion counter separately under `REF_EXPANDED_KEY` (`Symbol.for('tinymarkdown.referenceLinks.expanded')`).
+  - Profiling `'- '.repeat(8000) + 'hi'` after refactoring `renderBlock()` revealed a second O(N²) hotspot inside `src/internal/commonmark/blocks.ts`: `REGEX_THEMATIC_BREAK` scanned to EOF on every `- ` marker (313/350 CPU samples, 345 ms). Replacing it with a per-line cached `isThematicBreak(start, ch)` brought total render time down to **14.62 ms** (77× faster than 1,133 ms).
+  - `Status` remains `claimed` pending fresh independent `/verify-simon` verification by the parent Overseer.
+- **Change outline:**
+  - `src/modules/abbreviations.ts` (`VULN-011`): Added `MAX_ABBR_TITLE_LEN = 512` (skips definitions with titles > 512 chars), per-parse `expandedBytes` counter on `AbbrState`, and `Math.max((context.raw?.length ?? len) * 10, 65_536)` budget in `replaceAbbreviations()`. Updated JSDoc `Not supported:` list.
+  - `src/modules/referenceLinks.ts` (`VULN-012`): Added per-parse expansion budget (`Math.max((context.raw?.length ?? len) * 10, 65_536)`) tracked under `REF_EXPANDED_KEY` so `REF_DEFS_KEY` stays a bare `Map`.
+  - `src/internal/commonmark/render.ts` & `src/modules/commonmarkSpec.ts` (`VULN-012`, `VULN-013`): Passed `raw.length` into `renderHtml()`, added per-parse `ExpandBudget` for links/images in `renderInlines()`, and refactored `renderBlock()` from bottom-up `parts.join('\n')` to a flat `out: string[]` emitter joined once at the end.
+  - `src/internal/commonmark/blocks.ts` (`VULN-013`): Replaced `REGEX_THEMATIC_BREAK` with per-line cached `isThematicBreak(start, ch)`.
+  - `src/tests/security-audit-2026-12-30.test.ts`: Added 7 regression tests covering `VULN-011`, `VULN-012` (`referenceLinks` + `commonmarkSpec` links & images), and `VULN-013` (`'- '.repeat(8000) + 'hi'`).
+  - `docs/SECURITY.md`: Added Server-Side (Node.js / SSR / Edge) vs. Client-Side Threat Model table, `SEC-26` audit row summarizing `VULN-001`–`VULN-013` + dev-only `vite` `GHSA-p4f5-76q4-ffq7`, and linked `src/tests/security-audit-2026-12-30.test.ts`.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Run `npm run typecheck && npm run build && npm run size:check` — confirm zero TS errors, `Core Engine: 957 B` gz (`<= 1024 B`), and `Streaming (createMarkdownStream): 1008 B` gz (`<= 1024 B`).
+2. Run `npm run conformance` — confirm `0` delta across all 7 profiles (`commonmarkSpecFull: 652/652`, `commonmarkSpecSafe: 646/652`, `fullCommonMark: 614/652`).
+3. Run `npx vitest run --no-color` — confirm `61/61` test files (`3,943/3,943` tests) pass.
+4. Review `docs/SECURITY.md` for the Server-Side vs. Client-Side Threat Model section and `SEC-26` entry.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*

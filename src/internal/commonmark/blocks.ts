@@ -29,7 +29,6 @@ const CODE_INDENT = 4;
 
 const REGEX_ATX_HEADER = /^#{1,6}(?:[ \t]+|$)/;
 const REGEX_SETEXT_UNDERLINE = /^(?:=+|-+)[ \t]*$/;
-const REGEX_THEMATIC_BREAK = /^(?:\*[ \t]*){3,}$|^(?:-[ \t]*){3,}$|^(?:_[ \t]*){3,}$/;
 const REGEX_BULLET_LIST_MARKER = /^[*+-]/;
 const REGEX_ORDERED_LIST_MARKER = /^(\d{1,9})([.)])/;
 const REGEX_NON_SPACE = /[^ \t\f\v\r\n]/;
@@ -161,6 +160,9 @@ class BlockParser {
   private indented = false;
   private blank = false;
   private allClosed = true;
+  private thematicCacheLine = -1;
+  private thematicCacheChar = -1;
+  private thematicLastBad = -1;
 
   constructor(options: CommonMarkInternalOptions) {
     this.options = options;
@@ -203,6 +205,34 @@ class BlockParser {
     this.offset = this.nextNonspace;
     this.column = this.nextNonspaceColumn;
     this.partiallyConsumedTab = false;
+  }
+
+  /**
+   * Checks whether `currentLine[start..]` is a thematic break for marker char `ch`
+   * (`*`, `-`, or `_`) in amortized O(1) time per line (VULN-013).
+   */
+  private isThematicBreak(start: number, ch: number): boolean {
+    const line = this.currentLine;
+    const len = line.length;
+    if (this.thematicCacheLine !== this.lineNumber || this.thematicCacheChar !== ch) {
+      let lastBad = -1;
+      for (let i = len - 1; i >= 0; i--) {
+        const c = line.charCodeAt(i);
+        if (c !== ch && c !== 0x20 && c !== 0x09) {
+          lastBad = i;
+          break;
+        }
+      }
+      this.thematicCacheLine = this.lineNumber;
+      this.thematicCacheChar = ch;
+      this.thematicLastBad = lastBad;
+    }
+    if (this.thematicLastBad >= start) return false;
+    let count = 0;
+    for (let i = start; i < len; i++) {
+      if (line.charCodeAt(i) === ch && ++count >= 3) return true;
+    }
+    return false;
   }
 
   private findNextNonspace(): void {
@@ -613,7 +643,7 @@ class BlockParser {
         // Thematic break (checked BEFORE list marker so `***` and `---` win per §4.1)
         if (
           (firstChar === 0x2a || firstChar === 0x2d || firstChar === 0x5f) &&
-          REGEX_THEMATIC_BREAK.test(rest)
+          this.isThematicBreak(this.nextNonspace, firstChar)
         ) {
           this.closeUnmatchedBlocks();
           container = this.addChild('thematic_break', this.nextNonspace);
