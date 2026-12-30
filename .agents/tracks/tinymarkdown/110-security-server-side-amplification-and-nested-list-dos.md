@@ -1,6 +1,6 @@
 # Ticket #110 — Security Fix: Server-Side OOM Amplification, Deeply Nested List O(N²) CPU, & `docs/SECURITY.md` (`VULN-011`–`VULN-013`, `SEC-26`)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -28,12 +28,12 @@ Patch the 3 confirmed server-side (Node.js / SSR / Edge) DoS & heap-OOM vulnerab
 6. **Full Verification:** Run `npm run typecheck`, `npm run build`, `npm run size:check`, `npm run conformance`, and `npx vitest run --no-color`.
 
 ## Acceptance Criteria
-- [ ] `abbreviations` bounds output on `'*[a]: ' + 'x'.repeat(2000) + '\n\n' + 'a '.repeat(1500)` (`<= 100 KB`, `< 50 ms`).
-- [ ] `referenceLinks` and `commonmarkSpec` bound output on `'[x]: https://example.com/' + 'a'.repeat(2000) + ' "' + 'b'.repeat(500) + '"\n\n' + '[x] '.repeat(625)` (`<= 100 KB`, `< 50 ms`).
-- [ ] `commonmarkSpec()` renders `'- '.repeat(8000) + 'hi'` in linear time (`< 150 ms`) and preserves `652/652` (100%) CommonMark 0.31.2 conformance.
-- [ ] `docs/SECURITY.md` includes the Server-Side vs. Client-Side Threat Model section and `SEC-26`.
-- [ ] `Core Engine <= 1,024 bytes` gz and `createMarkdownStream <= 1,024 bytes` gz (`npm run size:check` PASS).
-- [ ] `npm run typecheck`, `npm run build`, `npm run conformance`, and full `npx vitest run --no-color` all pass.
+- [x] `abbreviations` bounds output on `'*[a]: ' + 'x'.repeat(2000) + '\n\n' + 'a '.repeat(1500)` (`<= 100 KB`, `< 50 ms`).
+- [x] `referenceLinks` and `commonmarkSpec` bound output on `'[x]: https://example.com/' + 'a'.repeat(2000) + ' "' + 'b'.repeat(500) + '"\n\n' + '[x] '.repeat(625)` (`<= 100 KB`, `< 50 ms`).
+- [x] `commonmarkSpec()` renders `'- '.repeat(8000) + 'hi'` in linear time (`< 150 ms`) and preserves `652/652` (100%) CommonMark 0.31.2 conformance.
+- [x] `docs/SECURITY.md` includes the Server-Side vs. Client-Side Threat Model section and `SEC-26`.
+- [x] `Core Engine <= 1,024 bytes` gz and `createMarkdownStream <= 1,024 bytes` gz (`npm run size:check` PASS).
+- [x] `npm run typecheck`, `npm run build`, `npm run conformance`, and full `npx vitest run --no-color` all pass.
 
 ## Changes made [2026-12-30]
 - **Model:** unknown
@@ -57,12 +57,12 @@ Patch the 3 confirmed server-side (Node.js / SSR / Edge) DoS & heap-OOM vulnerab
 4. Review `docs/SECURITY.md` for the Server-Side vs. Client-Side Threat Model section and `SEC-26` entry.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- 2026-12-30: Fresh `/verify-simon` subagent returned **PASS** on `d55f80a..8042956` (`npm run typecheck`, `npm run build`, `npm run size:check`: Core `957 B` gz / Streaming `1,008 B` gz, `npm run conformance`: `652/652` = 100.0%, `npx vitest run`: `61/61` files, `3,943/3,943` tests).
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- Wall-clock timing assertions (`< 50 ms` / `< 150 ms`) in `src/tests/security-audit-2026-12-30.test.ts` pass with wide headroom locally (`0.71–14.62 ms`), but could be loosened if heavily loaded CI runners ever flake.
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` and pushed
