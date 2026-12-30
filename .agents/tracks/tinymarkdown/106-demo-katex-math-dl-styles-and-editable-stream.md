@@ -1,6 +1,6 @@
 # Ticket #106 — Demo KaTeX Math Rendering, `<dl>` Styling, and Editable Streaming Input
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Priority:** medium
 - **Review:** auto
@@ -72,12 +72,19 @@ Three focused UX upgrades to the public Playground and Streaming Showcase (`demo
 4. Check `package.json` has zero `dependencies` / `peerDependencies` and run `npm run typecheck && npm run build && npm run build:site && npm run size:check && npx vitest run --no-color`.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- **2026-12-30 — Fresh `/verify-simon` PASS** (commit `642bacc` on `agent/t106-demo-polish`, merged `--no-ff` onto `main`):
+  - Verified `katex` (`^0.19.5`) and `@types/katex` (`^0.16.8`) are strictly in `devDependencies` (0 runtime dependencies, `src/` untouched).
+  - Verified `katex.renderToString` uses `trust: false` and `throwOnError: false`, `katex/dist/katex.min.css` is bundled into `dist-site/`, and both `.math-inline .katex` and `.math-display .katex-display` render in headless Chromium.
+  - Verified `<dl>`/`<dt>`/`<dd>` Light & Dark theme styling (`fontWeight >= 600` on `<dt>`, left padding/margin + subtle left border on `<dd>`).
+  - Verified `#stream-raw-input` editable `<textarea>` stops animation on user input, re-parses without `stream.flush()`, and toggles live auto-healing (`<strong>unclosed bold</strong>` vs. literal `**unclosed bold`) cleanly with zero console/page errors.
+  - Post-merge full gates on `main`: `npm ci`, `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check` (Core `957 bytes`, `createMarkdownStream` `1,010 bytes`), and `npx vitest run --no-color` (`60/60` files, `3,878/3,878` tests, `17/17` headless UI tests) all PASS.
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+1. **Button label alignment in `editing` state (`demo/showcase.ts:618-622`):** Align visible button text (`Replay`) with `aria-label` (`Replay streaming demo`) when `state === 'editing'` so users aren't surprised that clicking it resets to the sample.
+2. **Dark-mode `<dl>` & KaTeX UI test:** Add a quick Dark-mode computed-color assertion for `<dl>`/`<dt>`/`<dd>` in `demo/tests/ui.test.ts`.
+3. **Minor copy polish (`index.html:352-353`):** Tighten *"half-finished syntax raw as it arrives"* to *"raw half-finished Markdown"* in a future copy pass.
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` and pushed
