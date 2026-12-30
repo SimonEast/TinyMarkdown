@@ -51,7 +51,7 @@ const ATTR_STASH_TRIGGER = /[*_`~[\]\n]/;
  * Markdown delimiters or newlines that downstream Phase-5 hooks could mutate (SEC-10, SEC-12).
  */
 export function escapeAndStashAttr(str: string, context: ParseContext): string {
-  const escaped = escapeAttr(str).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const escaped = escapeAttr(str.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
   return escaped && ATTR_STASH_TRIGGER.test(escaped) ? context.stash(escaped) : escaped;
 }
 

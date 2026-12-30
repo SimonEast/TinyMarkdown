@@ -47,8 +47,15 @@ function trimHyphens(str: string): string {
  * to obtain plain heading text for slugification and TOC labels.
  */
 export function extractHeadingText(innerHtml: string): string {
-  return innerHtml
-    .replace(HTML_TAG_REGEX, '')
+  // Bounded iterative strip so nested tags such as `<scr<b>ipt>` cannot reassemble `<script>`
+  // while remaining strictly O(N) on pathological `'<'.repeat(N) + '>'.repeat(N)` inputs.
+  let cleaned = innerHtml;
+  for (let pass = 0; pass < 16; pass++) {
+    const next = cleaned.replace(HTML_TAG_REGEX, '');
+    if (next === cleaned) break;
+    cleaned = next;
+  }
+  return cleaned
     .replace(BASIC_ENTITY_REGEX, (_, name: string) => ENTITY_MAP[name])
     .trim();
 }

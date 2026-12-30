@@ -301,7 +301,7 @@ function parseAttrBlock(
  * (covering unstashed Phase-3 sentinels per SEC-10 without double-escaping existing entities).
  */
 const escapeInlineAttrVal = (val: string): string =>
-  escapeAttr(val).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  escapeAttr(val.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
 /**
  * Merges validated attributes into an existing HTML opening tag string (e.g. `<em class="a">`),
@@ -325,10 +325,14 @@ function applyAttrsToOpeningTag(
   let attrMatch: RegExpExecArray | null;
   while ((attrMatch = EXISTING_ATTR_REGEX.exec(rawAttrStr)) !== null) {
     const key = attrMatch[1].toLowerCase();
-    // Escape `"` when normalizing single-quoted existing attributes to double quotes
+    // Escape `"` when normalizing single-quoted or unquoted existing attributes to double quotes
     const val =
       attrMatch[2] ??
-      (attrMatch[3] !== undefined ? escapeAttr(attrMatch[3]) : (attrMatch[4] ?? null));
+      (attrMatch[3] !== undefined
+        ? escapeAttr(attrMatch[3])
+        : attrMatch[4] !== undefined
+          ? escapeAttr(attrMatch[4])
+          : null);
     if (!merged.has(key)) merged.set(key, val);
   }
 
