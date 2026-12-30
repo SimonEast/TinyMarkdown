@@ -76,24 +76,25 @@
         <h1 class="hero-title">A tiny, safe Markdown parser — built for custom bundles &amp; LLM streaming</h1>
 
         <p class="hero-subtitle">
-          TinyMarkdown is a tiny markdown-to-HTML engine (<strong data-stat="core-size">957 bytes</strong> minified + gzipped) with a large library of optional modules for 
-          headings, bold/italics, links, lists, tables, and much more. Fully <a href="https://dev.to/hongster85/tree-shaking-understand-in-3-minutes-2h29" target="_blank" rel="noopener noreferrer">tree-shakable</a>, with common presets including CommonMark and GitHub Flavored Markdown. Avoids <a href="https://community.owasp.org/attacks/xss/" target="_blank" rel="noopener noreferrer">XSS</a> and <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">ReDoS</a>, dangerous URLs are blocked, and AI replies stream flicker-free with
-          <code>tinymkdown/streaming</code> .
+          TinyMarkdown is a tiny markdown-to-HTML engine (<strong data-stat="core-size">957 bytes</strong> minified + gzipped) for JavaScript/TypeScript with a large library of optional modules that support headings, bold/italics, links, lists, tables, math, emojis, and much more. Fully <a href="https://dev.to/hongster85/tree-shaking-understand-in-3-minutes-2h29" target="_blank" rel="noopener noreferrer">tree-shakable</a>, with common presets including CommonMark and GitHub Flavored Markdown. Avoids <a href="https://community.owasp.org/attacks/xss/" target="_blank" rel="noopener noreferrer">XSS</a> and <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">ReDoS</a>, dangerous URLs are blocked, and AI replies stream flicker-free with
+          <code>tinymkdown/streaming</code>. Zero dependencies.
         </p>
 
         <div class="hero-actions">
-          <div class="install-box">
-            <span class="install-prompt" aria-hidden="true">$</span>
-            <code id="install-cmd">npm install tinymkdown</code>
-            <button
-              type="button"
-              class="copy-btn"
-              id="btn-copy-install"
-              data-copy="npm install tinymkdown"
-              aria-label="Copy npm install command"
-            >
-              <span class="copy-label">Copy</span>
-            </button>
+          <div style="flex-basis: 100%">
+            <div class="install-box">
+              <span class="install-prompt" aria-hidden="true">$</span>
+              <code id="install-cmd">npm install tinymkdown</code>
+              <button
+                type="button"
+                class="copy-btn"
+                id="btn-copy-install"
+                data-copy="npm install tinymkdown"
+                aria-label="Copy npm install command"
+              >
+                <span class="copy-label">Copy</span>
+              </button>
+            </div>
           </div>
           <a href="#playground" class="btn-primary">Try the Playground</a>
           <a href="#streaming" class="btn-secondary">Live Streaming Demo</a>
