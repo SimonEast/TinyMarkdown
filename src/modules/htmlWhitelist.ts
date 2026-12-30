@@ -120,7 +120,7 @@ function isSafeUrlList(rawValue: string, byComma?: boolean): boolean {
 
 /** Escapes `"`, `<`, and `>` in Phase-3 serialized attribute values (SEC-09). */
 const escapeWhitelistAttrVal = (val: string): string =>
-  escapeAttr(val).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  escapeAttr(val.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
 const toLowerSet = (arr: string[]): Set<string> => new Set(arr.map((s) => s.toLowerCase()));
 

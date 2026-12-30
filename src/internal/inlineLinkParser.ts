@@ -16,7 +16,8 @@ const isSpace = (ch: string): boolean => ' \t\n\r'.includes(ch);
  */
 const ALT_BOLD = /\*\*([^*\n]+)\*\*|__([^_\n]+)__/g;
 const ALT_ITALIC = /\*([^*\n]+)\*|(?<!\w)_([^_\n]+)_(?!\w)/g;
-const HTML_TAG_STRIP = /<[^>]*>/g;
+/** Strips HTML tags in strict O(N) time (`[^<>]*` cannot backtrack across `<`). */
+const HTML_TAG_STRIP = /<[^<>]*>/g;
 
 /**
  * Percent-encodes a validated link/image destination per CommonMark §6.3 / RFC 3986
@@ -58,9 +59,16 @@ export function extractPlainAlt(rawAlt: string, context: ParseContext): string {
   // Step 2: Strip Markdown emphasis while Phase-3 backslash escapes remain stashed
   text = text.replace(ALT_BOLD, '$1$2').replace(ALT_ITALIC, '$1$2');
 
-  // Step 3: Unstash Phase-3 sentinels and strip real HTML tags (user `<` is already `&lt;`)
-  const resolved = context.unstash ? context.unstash(text) : text;
-  return escapeAndStashAttr(resolved.replace(HTML_TAG_STRIP, ''), context);
+  // Step 3: Unstash Phase-3 sentinels and strip real HTML tags iteratively (user `<` is already `&lt;`)
+  // Looping prevents nested-tag reassembly such as `<scr<b>ipt>` -> `<script>` while remaining O(N)
+  // because `[^<>]*` never backtracks across `<`.
+  let cleaned = context.unstash ? context.unstash(text) : text;
+  for (let pass = 0; pass < 16; pass++) {
+    const next = cleaned.replace(HTML_TAG_STRIP, '');
+    if (next === cleaned) break;
+    cleaned = next;
+  }
+  return escapeAndStashAttr(cleaned, context);
 }
 
 /**

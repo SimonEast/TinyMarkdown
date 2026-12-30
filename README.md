@@ -179,7 +179,7 @@ In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<sty
 
 To get closer to full CommonMark 0.31.2 compliance, swap `bold` + `italics` for `emphasis` and add `autolink()` and `htmlUnrestricted`.
 
-> ⚠️ **Warning:** `htmlUnrestricted` allows full raw HTML tags, so only use it with trusted input (like your own Markdown files). For most user input, use `htmlWhitelist()` instead.
+> ⚠️ **Warning:** `htmlUnrestricted` and `commonmarkSpec({ allowRawHtml: true })` (plus `allowAnyScheme` / `allowEntityInfoString`) are for **trusted input only**. Assigning their output directly to `element.innerHTML` (including when toggling raw-HTML modes in demos) executes raw HTML/scripts by design — and CommonMark §4.6 comment blocks close on `-->` rather than HTML5 `--!>`. For untrusted input, use default `commonmarkSpec()` or `htmlWhitelist()` (or pair raw-HTML modes with a sanitizer like DOMPurify).
 
 ```js
 import {

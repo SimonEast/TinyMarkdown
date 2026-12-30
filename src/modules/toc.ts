@@ -54,7 +54,7 @@ function buildTocHtml(entries: HeadingEntry[], listTag: 'ul' | 'ol', navClassAtt
 
   for (let i = 0; i < entries.length; i++) {
     const { level, id, text } = entries[i];
-    const safeId = escapeAttr(id).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeId = escapeAttr(id.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
     const link = `<a href="#${safeId}">${escapeHtml(text)}</a>`;
 
     if (i === 0) {

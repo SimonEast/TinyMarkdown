@@ -66,7 +66,7 @@ const isTagNameChar = (ch: string): boolean =>
 
 /** Escapes `"`, `<`, and `>` for safe double-quoted HTML attribute serialization (SEC-09). */
 const escapeSafeAttrVal = (val: string): string =>
-  escapeAttr(val).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  escapeAttr(val.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
 interface AttrToken {
   raw: string;

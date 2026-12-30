@@ -28,7 +28,7 @@ const FOOTNOTE_REF_REGEX = /<[^<>]+>|\u001A\d+\u001A|\[\^([^\]\[\n]+)\]|\^\[(?!\
 const RENDERED_DEF_REGEX = /<x-fn data-fn-id="([^"]+)">([\s\S]*?)<\/x-fn>\n?/g;
 
 /** Strips 2–4 leading spaces or a single leading tab from indented continuation lines. */
-const DEDENT = /^[ ]{2,4}|\t/;
+const DEDENT = /^(?:[ ]{2,4}|\t)/;
 
 interface FootnoteRef {
   num: number;

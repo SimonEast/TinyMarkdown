@@ -116,7 +116,7 @@ export function headingIds(options: HeadingIdsOptions = {}): Plugin {
 
           let nextInner = inner;
           if (anchorEnabled) {
-            const safeHrefId = escapeAttr(id).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeHrefId = escapeAttr(id.replace(/</g, '&lt;').replace(/>/g, '&gt;'));
             const anchorHtml = `<a${anchorClassAttr} href="#${safeHrefId}" aria-hidden="true">${anchorSymbol}</a>`;
             if (!inner) {
               nextInner = anchorHtml;
