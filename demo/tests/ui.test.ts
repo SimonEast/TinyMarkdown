@@ -212,6 +212,30 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(renderedHtml).toContain('id="code-math"');
     expect(renderedHtml).toContain('demo-section');
 
+    // KaTeX renders real inline and display math DOM elements
+    const katexCounts = await page.evaluate(() => ({
+      inline: document.querySelectorAll('#view-rendered .math-inline .katex').length,
+      display: document.querySelectorAll('#view-rendered .math-display .katex-display').length,
+    }));
+    expect(katexCounts.inline).toBeGreaterThan(0);
+    expect(katexCounts.display).toBeGreaterThan(0);
+
+    // Definition list (<dl>/<dt>/<dd>) computed styles
+    const dlStyles = await page.evaluate(() => {
+      const dt = document.querySelector('#view-rendered dl dt');
+      const dd = document.querySelector('#view-rendered dl dd');
+      if (!dt || !dd) return null;
+      const dts = getComputedStyle(dt);
+      const dds = getComputedStyle(dd);
+      return {
+        dtWeight: Number(dts.fontWeight),
+        ddLeftIndent: parseFloat(dds.paddingLeft) + parseFloat(dds.marginLeft),
+      };
+    });
+    expect(dlStyles).not.toBeNull();
+    expect(dlStyles!.dtWeight).toBeGreaterThanOrEqual(600);
+    expect(dlStyles!.ddLeftIndent).toBeGreaterThan(0);
+
     // Zero browser errors on initial load with default sample
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
@@ -764,7 +788,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     // Pause mid-stream? First replay from start to test Play/Pause deterministically
     await page.click('#btn-stream-replay');
     await page.waitForFunction(
-      () => (document.getElementById('stream-raw-code')?.textContent?.length ?? 0) > 40,
+      () => ((document.getElementById('stream-raw-input') as HTMLTextAreaElement | null)?.value.length ?? 0) > 40,
       { timeout: 3000 }
     );
 
@@ -847,6 +871,27 @@ describe('Demo Playground UI (Headless Browser)', () => {
 
     // Restore Light mode
     await page.click('#btn-theme');
+
+    // 4. Interactive editing of #stream-raw-input with Auto-heal ON vs OFF
+    await page.$eval('#stream-raw-input', (el) => {
+      const textarea = el as HTMLTextAreaElement;
+      textarea.value = `${textarea.value}\n\nTesting **unclosed bold`;
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const editingState = await page.$eval('#stream-state-pill', (el) => el.textContent?.trim() ?? '');
+    expect(editingState).toBe('Editing');
+
+    const healedHtml = await page.$eval('#stream-active', (el) => el.innerHTML);
+    expect(healedHtml).toContain('<strong>unclosed bold</strong>');
+
+    await page.click('#stream-heal-toggle');
+    const unhealedHtml = await page.$eval('#stream-active', (el) => el.innerHTML);
+    expect(unhealedHtml).toContain('**unclosed bold');
+    expect(unhealedHtml).not.toContain('<strong>unclosed bold</strong>');
+
+    await page.click('#stream-heal-toggle');
+    const rehealedHtml = await page.$eval('#stream-active', (el) => el.innerHTML);
+    expect(rehealedHtml).toContain('<strong>unclosed bold</strong>');
 
     // Mobile responsive check (1 column)
     await page.setViewport({ width: 390, height: 844 });

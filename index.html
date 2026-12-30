@@ -329,9 +329,9 @@
             <div class="stream-pane">
               <div class="stream-pane-header">
                 <span>Incoming Markdown</span>
-                <span class="stream-pane-tag">Raw Text</span>
+                <span class="stream-pane-tag">Editable — try backspacing</span>
               </div>
-              <pre class="stream-raw-view"><code id="stream-raw-code"></code><span class="stream-cursor" id="stream-cursor" aria-hidden="true"></span></pre>
+              <textarea class="stream-raw-view" id="stream-raw-input" aria-label="Streaming Markdown input" spellcheck="false"></textarea>
             </div>
 
             <div class="stream-pane">
@@ -349,8 +349,8 @@
           <div class="stream-footer">
             <code class="stream-import-snippet">import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';</code>
             <span class="stream-footer-note">
-              Turn <strong>Auto-heal</strong> off to see half-finished Markdown flicker as it arrives. Automatically
-              skips animation if your device has reduced motion turned on.
+              Click into the Markdown box to type or backspace live, and turn <strong>Auto-heal</strong> off to see
+              half-finished syntax raw as it arrives. Automatically skips animation when reduced motion is enabled.
             </span>
           </div>
         </div>

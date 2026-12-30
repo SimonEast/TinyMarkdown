@@ -1,6 +1,6 @@
 # Ticket #106 — Demo KaTeX Math Rendering, `<dl>` Styling, and Editable Streaming Input
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** feature
 - **Priority:** medium
 - **Review:** auto
@@ -44,11 +44,32 @@ Three focused UX upgrades to the public Playground and Streaming Showcase (`demo
 - [ ] The streaming demo's left pane is an editable `<textarea>` (`#stream-raw-input`) that auto-scrolls during animation, pauses cleanly on user edits, and lets users type/backspace to test live `createMarkdownStream` + `Auto-heal` without premature `flush()`.
 - [ ] Headless Chromium UI tests (`demo/tests/ui.test.ts`) cover KaTeX math rendering, `<dl>` computed styles, and interactive editing/backspacing with Auto-heal ON vs. OFF, and all build/typecheck/size/test gates pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+- Model: unknown
+- **Why:** Upgrade the public Playground and Streaming Showcase with real KaTeX math rendering (dev-only), readable `<dl>`/`<dt>`/`<dd>` styling in Light & Dark modes, and an editable streaming Markdown `<textarea>` for live Auto-heal testing.
+- **Special things to note:**
+  - `katex` and `@types/katex` are installed strictly under `devDependencies` (`tinymkdown` remains 0 runtime dependencies, `src/` untouched, `Core Engine` stays `957 bytes` gz and `createMarkdownStream` stays `1,010 bytes` gz).
+  - KaTeX runs with `trust: false` and `throwOnError: false` for XSS safety.
+  - `input` events on `#stream-raw-input` stop the timer, switch status to `Editing` (`is-paused` style), and re-run `createMarkdownStream` without `stream.flush()` so trailing partial syntax responds immediately to backspacing and toggling **Auto-heal**.
+- **Change outline:**
+  - `package.json`, `package-lock.json` — Added `katex` and `@types/katex` to `devDependencies`.
+  - `demo/modules-registry.ts` — Wired `TinyMD.math({ render })` using `katex.renderToString(tex, { displayMode, trust: false, throwOnError: false })`.
+  - `demo/app.ts` — Imported `katex/dist/katex.min.css`.
+  - `demo/styles.css` — Added Light/Dark `.rendered-content dl`, `dt`, `dd` styles and `.math-display` overflow/spacing; updated `.stream-raw-view` for `<textarea>` (`resize: none`, `:focus-visible` ring) and removed unused `.stream-cursor` rules.
+  - `index.html` — Replaced `<pre class="stream-raw-view"><code id="stream-raw-code">...</code></pre>` with `<textarea class="stream-raw-view" id="stream-raw-input" aria-label="Streaming Markdown input" spellcheck="false"></textarea>` and updated the pane header tag and footer note.
+  - `demo/showcase.ts` — Added `'editing'` to `StreamState`, switched streaming DOM updates to `#stream-raw-input` (`.value`), added `renderFromSource()` helper, stopped timer on user `input` without `flush()`, and preserved `flush()` on Auto-heal toggle only when `state === 'complete'`.
+  - `demo/tests/ui.test.ts` — Updated `#stream-raw-code` check to `#stream-raw-input` (`.value`) and added headless Chromium assertions for KaTeX `.katex`/`.katex-display`, `<dl>` computed styles (`dt` weight >= 600, `dd` left indent > 0), and live editing with Auto-heal ON vs. OFF.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Open the Playground on a fresh load and inspect the **Code, Math & Attributes** section: verify `$E = mc^2$` and the display summation equation render as typeset KaTeX math in both Light and Dark modes (with horizontal scroll if narrow).
+2. Inspect the **Tables, Task Lists & Definition Lists** section: verify `TinyMarkdown` (`<dt>`) renders bold and its definitions (`<dd>`) are indented with a subtle left border in both Light and Dark modes.
+3. Scroll to the **Streaming Showcase** (`#streaming`):
+   - Confirm it auto-plays into the editable `<textarea>` (`#stream-raw-input`) and auto-scrolls both panes.
+   - Click into `#stream-raw-input`, append `\n\nTesting **unclosed bold`, and confirm the pill switches to `Editing` and the active block renders `<strong>unclosed bold</strong>` with **Auto-heal** ON.
+   - Toggle **Auto-heal** OFF and confirm it switches to literal `**unclosed bold`.
+   - Toggle **Auto-heal** ON again and confirm it heals back to bold.
+   - Click **Play** or **Replay** and verify it resets and replays the sample cleanly.
+4. Check `package.json` has zero `dependencies` / `peerDependencies` and run `npm run typecheck && npm run build && npm run build:site && npm run size:check && npx vitest run --no-color`.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*
