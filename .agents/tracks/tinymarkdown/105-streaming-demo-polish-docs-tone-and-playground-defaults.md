@@ -1,6 +1,6 @@
 # Ticket #105 — Polish Streaming Demo (Speed, Height, Auto-Scroll), Minimise Jargon (`/docs` Tone), & Fix Playground Default Rendering
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** polish
 - **Priority:** high
 - **Review:** auto
@@ -69,12 +69,18 @@ Polish the live showcase website (`index.html`, `demo/showcase.ts`, `demo/styles
    - **Copy & mobile:** Check hero/features/streaming/compare copy reads naturally without unexplained `O(N)`, `DOM`, `ReDoS`, or `prefers-reduced-motion` jargon; check mobile viewport (`390×844`) stacks cleanly with no horizontal overflow.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- **2026-12-30 — Fresh `/verify-simon` PASS** (commit `3ae3e75` on `agent/t105-site-polish`, merged `--no-ff` onto `main`):
+  - Verified `TICK_MS = 42` (~10.5% slower), 30% taller streaming boxes (`min-height: 380px; max-height: 468px` desktop; `286px / 390px` mobile), and auto-scrolling on both panes during streaming (with `scrollTop = 0` on replay).
+  - Audited copy against `docs/SKILL.md` and `docs-craft-simon/SKILL.md`: verified zero unexplained `O(N)`, `DOM`, `ReDoS`, or `prefers-reduced-motion` in visible prose, zero occurrences of `"Plain English"`, and fallback hero stats synced (`44` plugins, `94.2%` CommonMark 0.31.2 opt-in).
+  - Verified `public/tinymarkdown-badge.svg` is valid XML 1.0 SVG, copied to `dist-site/tinymarkdown-badge.svg`, and loaded cleanly (`naturalWidth > 0`) in headless Chromium; verified `COOKIE_MODULES_KEY = 'tinymd_modules_v2'`.
+  - Post-merge full gates on `main`: `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check` (Core `957 bytes`, `createMarkdownStream` `1,010 bytes`), and `npx vitest run --no-color` (`60/60` files, `3,878/3,878` tests, `17/17` headless UI tests) all PASS.
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+1. **Smart auto-scroll (respect user scroll position):** In `demo/showcase.ts`, only auto-scroll when the user is already near the bottom (`el.scrollHeight - el.clientHeight - el.scrollTop < 48`) so manual scrolling up mid-stream doesn't jump back down.
+2. **Legacy cookie cleanup:** Optionally expire the old `'tinymd_modules'` cookie once on load (harmless to leave).
+3. **Minor `lint-docs.py` polish (`index.html`):** Tighten two `"your own"` phrases and trim a couple of em dashes across `index.html` in a future copy pass.
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` and pushed
