@@ -25,6 +25,7 @@
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#playground">Playground</a>
+        <a href="#streaming">Streaming</a>
         <a href="#features">Why TinyMarkdown</a>
         <a href="#quickstart">Quickstart</a>
         <a href="#compare">Compare</a>
@@ -65,19 +66,21 @@
         <div class="hero-eyebrow">
           <span>Zero dependencies</span>
           <span aria-hidden="true">&middot;</span>
-          <span>ESM &amp; CJS + TypeScript</span>
+          <span>LLM &amp; Chat Streaming</span>
           <span aria-hidden="true">&middot;</span>
           <span>XSS-safe by default</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>ESM &amp; CJS + TypeScript</span>
         </div>
 
-        <h1 class="hero-title">A tiny, safe Markdown parser — import only the syntax you need.</h1>
+        <h1 class="hero-title">A tiny, safe Markdown parser — built for custom bundles &amp; LLM streaming.</h1>
 
         <p class="hero-subtitle">
           TinyMarkdown starts with a <strong data-stat="core-size">957 bytes</strong> (minified + gzipped) core that
-          intentionally only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box — opt in to everything else
-          (headings, bold/italics, links, lists, tables, and more) via <strong data-stat="module-count">43</strong>
-          tree-shakable plugins across 8 presets. Raw HTML is escaped by default, dangerous URLs are blocked, and
-          anything you don't import is dropped by your bundler.
+          only outputs paragraph (<code>&lt;p&gt;</code>) tags out of the box. Opt in to everything else via
+          <strong data-stat="module-count">44</strong> tree-shakable plugins across 8 presets, keep untrusted input
+          safe with XSS-hardened defaults, and stream AI replies flicker-free with
+          <code>tinymkdown/streaming</code>.
         </p>
 
         <div class="hero-actions">
@@ -95,6 +98,7 @@
             </button>
           </div>
           <a href="#playground" class="btn-primary">Try the Playground</a>
+          <a href="#streaming" class="btn-secondary">Live Streaming Demo</a>
           <a
             href="https://github.com/SimonEast/TinyMarkdown"
             target="_blank"
@@ -286,8 +290,75 @@
       </div>
     </section>
 
+    <!-- Dedicated LLM & Chat Streaming Showcase -->
+    <section class="showcase-section" id="streaming" aria-labelledby="streaming-title">
+      <div class="site-container">
+        <div class="section-header">
+          <div class="section-kicker">LLM &amp; Chat Streaming</div>
+          <h2 class="section-title" id="streaming-title">Flicker-free streaming for AI &amp; chat UIs</h2>
+          <p class="section-lead">
+            Opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong> gzipped) +
+            <code>completePartialMarkdown</code> from <code>tinymkdown/streaming</code> parse tokens in linear
+            O(N) time. Completed blocks freeze inside stable DOM nodes so user text selection never resets while
+            only the active trailing block updates.
+          </p>
+        </div>
+
+        <div class="streaming-showcase-card">
+          <div class="streaming-toolbar">
+            <div class="streaming-controls">
+              <button type="button" class="stream-btn stream-btn-primary" id="btn-stream-toggle" aria-label="Pause streaming demo">
+                Pause
+              </button>
+              <button type="button" class="stream-btn" id="btn-stream-replay" aria-label="Replay streaming demo">
+                Replay
+              </button>
+              <label class="stream-toggle" for="stream-heal-toggle">
+                <input type="checkbox" id="stream-heal-toggle" checked>
+                <span>Auto-heal (<code>completePartialMarkdown</code>)</span>
+              </label>
+            </div>
+
+            <div class="streaming-status" aria-live="polite">
+              <span class="stream-state-pill is-streaming" id="stream-state-pill">Streaming…</span>
+              <span class="stream-metric-pill" id="stream-committed-count">Committed blocks: 0</span>
+            </div>
+          </div>
+
+          <div class="streaming-grid">
+            <div class="stream-pane">
+              <div class="stream-pane-header">
+                <span>Incoming Token Stream</span>
+                <span class="stream-pane-tag">Raw Markdown</span>
+              </div>
+              <pre class="stream-raw-view"><code id="stream-raw-code"></code><span class="stream-cursor" id="stream-cursor" aria-hidden="true"></span></pre>
+            </div>
+
+            <div class="stream-pane">
+              <div class="stream-pane-header">
+                <span>Live Rendered DOM (<code>gfmSafe</code>)</span>
+                <span class="stream-pane-tag">Committed + Active</span>
+              </div>
+              <div class="rendered-content stream-rendered-view" id="stream-rendered-output">
+                <div class="stream-committed-blocks" id="stream-committed" data-role="committed"></div>
+                <div class="stream-active-block" id="stream-active" data-role="active"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stream-footer">
+            <code class="stream-import-snippet">import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';</code>
+            <span class="stream-footer-note">
+              Toggle <strong>Auto-heal</strong> off to see raw unclosed tokens flicker mid-stream. Respects
+              <code>prefers-reduced-motion</code>.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Quickstart Code Examples -->
-    <section class="showcase-section" id="quickstart" aria-labelledby="quickstart-title">
+    <section class="showcase-section alt-bg" id="quickstart" aria-labelledby="quickstart-title">
       <div class="site-container">
         <div class="section-header">
           <div class="section-kicker">Quickstart</div>
@@ -476,7 +547,7 @@ const md = tinyMarkdown(
     </section>
 
     <!-- Honest Comparison Table -->
-    <section class="showcase-section alt-bg" id="compare" aria-labelledby="compare-title">
+    <section class="showcase-section" id="compare" aria-labelledby="compare-title">
       <div class="site-container">
         <div class="section-header">
           <div class="section-kicker">Honest Comparison</div>
@@ -542,6 +613,15 @@ const md = tinyMarkdown(
                 <td>Partial (blocks bad schemes in Markdown links, not inside raw HTML when <code>html: true</code>)</td>
               </tr>
               <tr>
+                <td><strong>LLM / Chat streaming</strong></td>
+                <td class="col-tinymd">
+                  <strong>Yes</strong> — opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong>) + <code>completePartialMarkdown</code> for flicker-free, selection-preserving O(N) streaming
+                </td>
+                <td>No built-in streaming healer</td>
+                <td>No built-in streaming healer</td>
+                <td>No built-in streaming healer</td>
+              </tr>
+              <tr>
                 <td><strong>CommonMark <span data-stat="cm-version">0.31.2</span> tests</strong></td>
                 <td class="col-tinymd">
                   <strong data-stat="cm-full-rate">94.2%</strong> modular &middot; <strong>100%</strong> opt-in <code>commonmarkSpec</code>
@@ -552,7 +632,7 @@ const md = tinyMarkdown(
               </tr>
               <tr>
                 <td><strong>Best for</strong></td>
-                <td class="col-tinymd">Small client bundles, tight formatting control, untrusted user input</td>
+                <td class="col-tinymd">LLM &amp; chat UIs, small client bundles, tight formatting control, untrusted user input</td>
                 <td>100% spec-compliant CommonMark/GFM or <code>remark</code> AST pipelines</td>
                 <td>Fast full GFM rendering (pair with <a href="https://github.com/cure53/DOMPurify" target="_blank" rel="noopener noreferrer">DOMPurify</a>)</td>
                 <td>Full CommonMark support and a large plugin ecosystem</td>
@@ -567,7 +647,7 @@ const md = tinyMarkdown(
     </section>
 
     <!-- Live Bundle Size & CommonMark 0.31.2 Parity -->
-    <section class="showcase-section" id="stats" aria-labelledby="stats-title">
+    <section class="showcase-section alt-bg" id="stats" aria-labelledby="stats-title">
       <div class="site-container">
         <div class="section-header">
           <div class="section-kicker">Verified Numbers</div>

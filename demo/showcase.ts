@@ -1,5 +1,7 @@
 import buildStatsRaw from './build-stats.json';
 import conformanceRaw from '../tests/conformance/baseline.json';
+import { createMarkdownStream, completePartialMarkdown, type MarkdownStream } from '../src/streaming/index';
+import { gfmSafe } from '../src/presets/index';
 
 interface BundleMetric {
   rawBytes: number;
@@ -519,6 +521,226 @@ function setupQuickstartTabs() {
   });
 }
 
+/**
+ * Realistic multi-block LLM response streamed token-by-token inside `#streaming`
+ * to demonstrate headings, bold text, inline code, fenced code blocks, links,
+ * and bullet lists with committed-vs-active DOM partitioning.
+ */
+const STREAM_SAMPLE = `### Streaming Markdown in TinyMarkdown
+
+Use **createMarkdownStream** with \`completePartialMarkdown\` to render tokens **flicker-free** as they arrive.
+
+\`\`\`ts
+import { gfmSafe } from 'tinymkdown/presets';
+import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';
+
+const stream = createMarkdownStream(gfmSafe, {
+  heal: completePartialMarkdown,
+});
+stream.append(tokenChunk);
+\`\`\`
+
+Read the docs on [GitHub](https://github.com/SimonEast/TinyMarkdown) for integration recipes:
+
+- **O(N) scanning** across newline boundaries
+- **Frozen committed blocks** preserve user text selection
+- **XSS-safe defaults** protect against untrusted LLM output`;
+
+type StreamState = 'streaming' | 'paused' | 'complete';
+
+/**
+ * Wires the interactive LLM & chat streaming showcase using the real
+ * `createMarkdownStream` and `completePartialMarkdown` utilities.
+ */
+function setupStreamingShowcase() {
+  const toggleBtn = document.getElementById('btn-stream-toggle') as HTMLButtonElement | null;
+  const replayBtn = document.getElementById('btn-stream-replay') as HTMLButtonElement | null;
+  const healToggle = document.getElementById('stream-heal-toggle') as HTMLInputElement | null;
+  const statePill = document.getElementById('stream-state-pill');
+  const committedCountEl = document.getElementById('stream-committed-count');
+  const rawCodeEl = document.getElementById('stream-raw-code');
+  const cursorEl = document.getElementById('stream-cursor');
+  const committedEl = document.getElementById('stream-committed');
+  const activeEl = document.getElementById('stream-active');
+
+  if (
+    !toggleBtn ||
+    !replayBtn ||
+    !healToggle ||
+    !statePill ||
+    !committedCountEl ||
+    !rawCodeEl ||
+    !committedEl ||
+    !activeEl
+  ) {
+    return;
+  }
+
+  const CHUNK_SIZE = 3;
+  const TICK_MS = 38;
+  const reducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let pos = 0;
+  let renderedCommittedCount = 0;
+  let state: StreamState = 'paused';
+  let timerId: number | null = null;
+  let stream: MarkdownStream = createStreamInstance();
+
+  function createStreamInstance(): MarkdownStream {
+    return createMarkdownStream(
+      gfmSafe,
+      healToggle!.checked ? { heal: completePartialMarkdown } : undefined
+    );
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function updateStatusUI(nextState: StreamState, committedLen: number) {
+    state = nextState;
+    statePill!.classList.remove('is-streaming', 'is-paused', 'is-complete');
+    if (nextState === 'streaming') {
+      statePill!.textContent = 'Streaming…';
+      statePill!.classList.add('is-streaming');
+      toggleBtn!.textContent = 'Pause';
+      toggleBtn!.setAttribute('aria-label', 'Pause streaming demo');
+    } else if (nextState === 'paused') {
+      statePill!.textContent = 'Paused';
+      statePill!.classList.add('is-paused');
+      toggleBtn!.textContent = 'Play';
+      toggleBtn!.setAttribute('aria-label', 'Resume streaming demo');
+    } else {
+      statePill!.textContent = 'Complete';
+      statePill!.classList.add('is-complete');
+      toggleBtn!.textContent = 'Play';
+      toggleBtn!.setAttribute('aria-label', 'Replay streaming demo');
+    }
+    committedCountEl!.textContent = `Committed blocks: ${committedLen}`;
+    if (cursorEl) {
+      cursorEl.style.display = nextState === 'complete' ? 'none' : 'inline-block';
+    }
+  }
+
+  function syncDomFromStream(isComplete: boolean) {
+    const { committed, active } = stream.blocks();
+
+    // Only replace committed DOM nodes if a late definition triggered a full re-render
+    if (committed.length < renderedCommittedCount) {
+      committedEl!.innerHTML = '';
+      renderedCommittedCount = 0;
+    }
+
+    for (let i = renderedCommittedCount; i < committed.length; i++) {
+      const node = document.createElement('div');
+      node.className = 'stream-block-node';
+      node.innerHTML = committed[i];
+      committedEl!.appendChild(node);
+    }
+    renderedCommittedCount = committed.length;
+
+    activeEl!.innerHTML = active;
+    activeEl!.style.display = active ? 'block' : 'none';
+    rawCodeEl!.textContent = STREAM_SAMPLE.slice(0, pos);
+    updateStatusUI(isComplete ? 'complete' : state, committed.length);
+  }
+
+  function resetStreamState() {
+    stopTimer();
+    pos = 0;
+    renderedCommittedCount = 0;
+    stream = createStreamInstance();
+    committedEl!.innerHTML = '';
+    activeEl!.innerHTML = '';
+    activeEl!.style.display = 'none';
+    rawCodeEl!.textContent = '';
+  }
+
+  function finishImmediately() {
+    stopTimer();
+    const remaining = STREAM_SAMPLE.slice(pos);
+    if (remaining) {
+      stream.append(remaining);
+      pos = STREAM_SAMPLE.length;
+    }
+    stream.flush();
+    syncDomFromStream(true);
+  }
+
+  function step() {
+    if (pos >= STREAM_SAMPLE.length) {
+      finishImmediately();
+      return;
+    }
+    const nextPos = Math.min(STREAM_SAMPLE.length, pos + CHUNK_SIZE);
+    const chunk = STREAM_SAMPLE.slice(pos, nextPos);
+    pos = nextPos;
+    stream.append(chunk);
+
+    if (pos >= STREAM_SAMPLE.length) {
+      stream.flush();
+      stopTimer();
+      syncDomFromStream(true);
+    } else {
+      syncDomFromStream(false);
+    }
+  }
+
+  function startStreaming() {
+    stopTimer();
+    if (pos >= STREAM_SAMPLE.length) {
+      resetStreamState();
+    }
+    state = 'streaming';
+    updateStatusUI('streaming', renderedCommittedCount);
+    timerId = window.setInterval(step, TICK_MS);
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    if (state === 'streaming') {
+      stopTimer();
+      updateStatusUI('paused', renderedCommittedCount);
+    } else {
+      startStreaming();
+    }
+  });
+
+  replayBtn.addEventListener('click', () => {
+    resetStreamState();
+    startStreaming();
+  });
+
+  healToggle.addEventListener('change', () => {
+    const wasComplete = state === 'complete';
+    const currentPos = pos;
+    const prevState = state;
+    stream = createStreamInstance();
+    committedEl!.innerHTML = '';
+    renderedCommittedCount = 0;
+
+    if (currentPos > 0) {
+      stream.append(STREAM_SAMPLE.slice(0, currentPos));
+    }
+    if (wasComplete) {
+      stream.flush();
+    }
+    state = prevState;
+    syncDomFromStream(wasComplete);
+  });
+
+  // Initial load: render full output immediately for reduced motion, else animate
+  if (reducedMotion) {
+    finishImmediately();
+  } else {
+    startStreaming();
+  }
+}
+
 /** Initializes all dynamic data and interactive controls for the showcase page. */
 export function initShowcase() {
   hydrateInlineStats();
@@ -527,4 +749,5 @@ export function initShowcase() {
   renderConformanceSection();
   setupCopyButtons();
   setupQuickstartTabs();
+  setupStreamingShowcase();
 }
