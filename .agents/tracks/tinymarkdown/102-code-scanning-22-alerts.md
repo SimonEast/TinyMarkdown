@@ -1,6 +1,6 @@
 # Ticket #102 — Triage, Test, Patch & Document All 22 GitHub Code Scanning Alerts
 
-- **Status:** ready
+- **Status:** resolved
 - **Type:** security
 - **Priority:** high
 - **Review:** auto
@@ -65,10 +65,14 @@ GitHub Code Scanning (CodeQL) reported **22 open alerts** on `SimonEast/TinyMark
   - `src/tests/code-scanning-alerts.test.ts`: Added 31 regression & exploit tests covering all 22 alerts across presets and module combinations.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- **2026-12-30** — Fresh `/verify-simon` subagent (`c_4f1552d794911c02`, diff `b5f4679..7287798`): **`PASS`**
+  - `npm run typecheck` PASS, `npm run build` PASS, `npx vitest run --no-color` PASS (`60/60` files, `3,877/3,877` tests including `31/31` in `src/tests/code-scanning-alerts.test.ts` and `16/16` UI tests), `npm run size:check` PASS (Core `957 bytes` gz, `+0 bytes`), `node tests/conformance/run.mjs` PASS (`commonmarkSpecFull: 652/652`, `commonmarkSpecSafe: 646/652`, `0` delta).
+  - Post-merge verification on `main` PASS (`60/60` files, `3,877/3,877` tests, Core `957 bytes` gz).
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- `src/internal/headingSlug.ts:46`: JSDoc comment still says "in a single pass" after updating tag stripping to a bounded 16-pass loop (minor wording cleanup).
+- `src/tests/code-scanning-alerts.test.ts`: Alert `#21` unquoted attribute test can optionally add an adversarial unquoted attribute value to directly exercise `escapeAttr(attrMatch[4])`.
+- GitHub Security UI: After CodeQL re-scans `main`, alerts `#1` (`demo/app.ts:691`) and `#13`/`#28` (CommonMark §4.6 `-->` comment regex) are expected/documented design trade-offs that can be dismissed in the GitHub UI with reference to `SEC-25` if they remain open.
 
 ## Completion checklist (do not skip)
 - [x] All 22 alerts individually checked off in the Master Checklist above
@@ -76,4 +80,4 @@ GitHub Code Scanning (CodeQL) reported **22 open alerts** on `SimonEast/TinyMark
 - [x] Code patches applied cleanly with zero regressions
 - [x] `docs/SECURITY.md` and `README.md` updated with config-dependent gotchas
 - [x] `npm run typecheck`, `npm run build`, `npx vitest run --no-color`, `npm run size:check`, and `node tests/conformance/run.mjs` all pass
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Fresh `/verify-simon` subagent returned `PASS`
