@@ -1,6 +1,13 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
-import { escapeAttr, escapeHtml, isEscaped } from '../utils';
-import { enforceAnchorRel, isExternalHref, type LinkRelPolicyOptions } from '../internal/linkPolicy';
+import { escapeAttr, escapeHtml, isEscaped, isSafeUrl } from '../utils';
+import {
+  decodeUrlEntities,
+  enforceAnchorRel,
+  isExternalHref,
+  isSafeUrlList,
+  URL_ATTRIBUTES,
+  type LinkRelPolicyOptions,
+} from '../internal/linkPolicy';
 
 /**
  * Configuration options for the `attrs` plugin module.
@@ -285,7 +292,17 @@ function parseAttrBlock(
           parsed.set('id', resolvedVal);
         }
       } else {
-        parsed.set(lowerKey, resolvedVal);
+        // Unescape Phase-4 `&amp;` before entity decoding so inline `{attr="&#106;avascript:..."}` is also dropped
+        const checkVal = resolvedVal.replace(/&amp;/g, '&');
+        if (
+          (URL_ATTRIBUTES.has(lowerKey) && !isSafeUrl(decodeUrlEntities(checkVal))) ||
+          ((lowerKey === 'srcset' || lowerKey === 'imagesrcset' || lowerKey === 'ping') &&
+            !isSafeUrlList(checkVal, lowerKey !== 'ping'))
+        ) {
+          // Drop unsafe single-URL or list-URL attribute values (VULN-005)
+        } else {
+          parsed.set(lowerKey, resolvedVal);
+        }
       }
     }
 

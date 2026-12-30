@@ -291,12 +291,24 @@ function replaceRefLinks(
   while (i < len) {
     const ch = text[i];
 
-    // Step 1: Skip existing Phase-5 HTML tags verbatim and track <a> nesting depth
+    // Step 1: Skip existing Phase-3 sentinels and Phase-5 HTML tags verbatim, tracking <a> nesting depth (VULN-008)
+    if (ch === '\u001A') {
+      const sentEnd = text.indexOf('\u001A', i + 1);
+      if (sentEnd !== -1) {
+        const sentinel = text.slice(i, sentEnd + 1);
+        if (/^\u001A\d+\u001A$/.test(sentinel)) {
+          if (!isImage) anchorDepth = updateAnchorDepth(sentinel, anchorDepth, context);
+          out += sentinel;
+          i = sentEnd + 1;
+          continue;
+        }
+      }
+    }
     if (ch === '<') {
       const tagEnd = text.indexOf('>', i + 1);
       if (tagEnd !== -1) {
         const tag = text.slice(i, tagEnd + 1);
-        if (!isImage) anchorDepth = updateAnchorDepth(tag, anchorDepth);
+        if (!isImage) anchorDepth = updateAnchorDepth(tag, anchorDepth, context);
         out += tag;
         i = tagEnd + 1;
         continue;
@@ -329,12 +341,25 @@ function replaceRefLinks(
       continue;
     }
 
-    // Step 3: Find matching `]` for `[label]`, skipping `<...>` tags and tracking nested brackets
+    // Step 3: Find matching `]` for `[label]`, skipping sentinels and `<...>` tags while tracking nested brackets
     let closeBracket = -1;
     let depth = 0;
     let containsAnchor = false;
     for (let j = openBracket + 1; j < len; j++) {
       const c = text[j];
+      if (c === '\u001A') {
+        const sentEnd = text.indexOf('\u001A', j + 1);
+        if (sentEnd !== -1) {
+          const sentinel = text.slice(j, sentEnd + 1);
+          if (/^\u001A\d+\u001A$/.test(sentinel)) {
+            if (!isImage && /<a[\s>]/i.test(context.unstash?.(sentinel) ?? '')) {
+              containsAnchor = true;
+            }
+            j = sentEnd;
+            continue;
+          }
+        }
+      }
       if (c === '<') {
         const tagEnd = text.indexOf('>', j + 1);
         if (tagEnd !== -1) {

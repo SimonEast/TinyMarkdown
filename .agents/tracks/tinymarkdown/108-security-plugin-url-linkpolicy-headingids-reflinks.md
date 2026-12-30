@@ -1,6 +1,6 @@
 # Ticket #108 — Security Fix: Plugin URL Validation, Link Policy, Heading IDs, Reference Links & Strikethrough (`VULN-005`–`VULN-008`, `C-05`, `D-05`)
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -34,11 +34,32 @@ Patch 4 confirmed opt-in/plugin security findings and 2 defense-in-depth items f
 - [ ] `strikethrough` does not match across `<[^<>]+>` tag boundaries.
 - [ ] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass (`Core <= 1,024 bytes` gz).
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+- **Model:** unknown
+- **Why:** Remediated 4 confirmed opt-in/plugin security findings (`VULN-005`–`VULN-008`) and 2 defense-in-depth items (`C-05`, `D-05`) from the 2026-12-30 security audit.
+- **Special things to note:**
+  - Extracted `WS_HTML5`, `URL_ATTRIBUTES`, `decodeUrlEntities`, and `isSafeUrlList` from `src/modules/htmlWhitelist.ts` into `src/internal/linkPolicy.ts` so `attrs.ts`, `htmlWhitelist.ts`, and `isExternalHref()` share one implementation with zero Core Engine size impact (`Core Engine`: `957 bytes` gz).
+  - `attrs.ts` keeps `href`, `src`, `action`, `formaction`, `xlink:href`, and `srcdoc` in `HARD_BLOCKED_ATTRS` (preserving existing `attrs.test.ts` behavior) and validates all 21 single-URL attributes plus `srcset`/`imagesrcset`/`ping`, unescaping Phase-4 `&amp;` before entity decoding so inline `{attr="&#106;avascript:..."}` is dropped too.
+  - `demo/tests/ui.test.ts` has 2 pre-existing worktree symlink failures (`403 Forbidden` on KaTeX fonts under `/home/spark/work/TinyMarkdown/node_modules`, outside Vite's fs allow list for this worktree).
+- **Change outline:**
+  - `src/internal/linkPolicy.ts` — shared URL helpers + `isExternalHref()` entity decoding and leading `[\x00-\x20]+` stripping (`VULN-006`).
+  - `src/modules/htmlWhitelist.ts` — reuses shared URL helpers from `src/internal/linkPolicy.ts`.
+  - `src/modules/attrs.ts` — validates single-URL and list-URL attributes after `&amp;` unescaping and entity decoding (`VULN-005`).
+  - `src/modules/headingIds.ts` — uses replacer callback `(_, ws: string) => \`${ws}id="${escapeAttr(id)}"\`` for `prefixExistingIds` (`VULN-007`).
+  - `src/modules/referenceLinks.ts` — passes `context` to `updateAnchorDepth` and handles `\u001A\d+\u001A` sentinels in Step 1 (`anchorDepth`) and Step 3 (`containsAnchor`) (`VULN-008`).
+  - `src/modules/safeOutput.ts` — stops unquoted attribute value scanning on `/` immediately followed by `>` (`C-05`).
+  - `src/modules/strikethrough.ts` — includes `<[^<>]+>` inside inner strikethrough group matching `mark.ts` / `ins.ts` (`D-05`).
+  - `src/tests/security-audit-2026-12-30.test.ts` — 47 targeted regression tests covering all 6 items.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Run `npm run typecheck && npm run build && npm run size:check` and confirm `Core Engine <= 1024 B` gz (`957 B`).
+2. Run `npx vitest run --no-color src/tests/security-audit-2026-12-30.test.ts src/modules/tests/attrs.test.ts src/modules/tests/htmlWhitelist.test.ts src/modules/tests/headingIds.test.ts src/modules/tests/referenceLinks.test.ts src/modules/tests/safeOutput.test.ts src/modules/tests/strikethrough.test.ts` (381/381 pass).
+3. Confirm `attrs({ allowed: ['poster', 'data', 'srcset', 'ping', 'srcdoc', 'xlink:href'] })` drops unsafe schemes on all URL attributes and unconditionally blocks `srcdoc`, `href`, `src`, `action`, `formaction`, and `xlink:href`.
+4. Confirm `safeOutput({ targetBlank: true, nofollow: true, ugc: true })` and `attrs({ allowed: ['target', 'rel'], nofollow: true })` treat `&#104;ttps://...`, `https&colon;//...`, and leading-space/control `https://...` as external.
+5. Confirm `headingIds({ prefix: 'doc-', prefixExistingIds: true })` preserves literal `$&`, `` $` ``, `$'`, `$1` in existing IDs.
+6. Confirm `referenceLinks` chained with `htmlWhitelist()` or `autolink()` never emits nested `<a>` tags.
+7. Confirm `safeOutput({ idPrefix: 'p-' })` turns `<div id=foo/>` into `<div id="p-foo"/>`.
+8. Confirm `strikethrough` does not corrupt `~~` inside HTML tag attributes.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*
