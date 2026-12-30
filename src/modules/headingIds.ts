@@ -101,7 +101,7 @@ export function headingIds(options: HeadingIdsOptions = {}): Plugin {
           if (existingId !== undefined) {
             if (prefixExistingIds && safePrefix && !existingId.startsWith(safePrefix)) {
               id = `${safePrefix}${existingId}`;
-              nextAttrs = attrs.replace(/(^|\s)id="[^"]*"/i, `$1id="${escapeAttr(id)}"`);
+              nextAttrs = attrs.replace(/(^|\s)id="[^"]*"/i, (_, ws: string) => `${ws}id="${escapeAttr(id)}"`);
             } else {
               id = existingId;
             }

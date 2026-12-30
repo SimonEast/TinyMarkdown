@@ -227,11 +227,12 @@ export function safeOutput(options: SafeOutputOptions = {}): Plugin {
                   k <= lastGt &&
                   !isAsciiWs(html[k]) &&
                   html[k] !== '>' &&
-                  html[k] !== '<'
+                  html[k] !== '<' &&
+                  !(html[k] === '/' && html[k + 1] === '>')
                 ) {
                   k++;
                 }
-                // Trailing `/` before `>` on an unquoted value is part of `/>` only if separated; keep raw value
+                // Stop on `/` immediately before `>` so self-closing `<div id=foo/>` keeps its `/` (C-05)
                 attrValue = html.slice(valStart, k);
                 j = k;
               }

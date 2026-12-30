@@ -14,13 +14,14 @@ import type { Plugin } from '../types';
  *   scanning on unclosed `<` runs) so attributes containing `~~` are returned unchanged.
  * - (?<!~)~~(?!~|\s): Opening delimiter — exactly two tildes, not preceded by `~`, and not
  *   followed by `~` (rejects `~~~` / `~~~~`) or whitespace (rejects `~~ foo ~~`).
- * - ((?:[^~]|~(?!~))*?[^\s~]): Group 2 — non-greedy inner content allowing single tildes
- *   (`[^~]` and `~(?!~)` are mutually exclusive, preventing backtracking), ending with a
- *   non-whitespace, non-tilde character (rejects trailing space `~~foo ~~` and empty runs).
+ * - ((?:<[^<>]+>|[^<~]|~(?!~))+?): Group 2 — non-greedy inner content allowing nested Phase-5 HTML
+ *   tags (e.g. `<a href="...?a~~b">...</a>`), plain characters, and single tildes (`<[^<>]+>`,
+ *   `[^<~]`, and `~(?!~)` are mutually exclusive, preventing catastrophic backtracking) (D-05).
+ * - (?<!\s|~): Ensures the inner content does not end with whitespace (rejects `~~foo ~~`) or `~`.
  * - ~~(?!~): Closing delimiter — exactly two tildes, not followed by a third `~`.
  */
 const STRIKETHROUGH_REGEX =
-  /(<[^<>]+>)|(?<!~)~~(?!~|\s)((?:[^~]|~(?!~))*?[^\s~])~~(?!~)/g;
+  /(<[^<>]+>)|(?<!~)~~(?!~|\s)((?:<[^<>]+>|[^<~]|~(?!~))+?)(?<!\s|~)~~(?!~)/g;
 
 /**
  * Opt-in GFM strikethrough plugin module.

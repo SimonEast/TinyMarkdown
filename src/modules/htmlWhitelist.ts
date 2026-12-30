@@ -1,6 +1,13 @@
 import type { Plugin } from '../types';
 import { escapeAttr, isEscaped, isSafeUrl } from '../utils';
-import { enforceAnchorRel, isExternalHref, type LinkRelPolicyOptions } from '../internal/linkPolicy';
+import {
+  decodeUrlEntities,
+  enforceAnchorRel,
+  isExternalHref,
+  isSafeUrlList,
+  URL_ATTRIBUTES,
+  type LinkRelPolicyOptions,
+} from '../internal/linkPolicy';
 
 /**
  * Options configuration for the htmlWhitelist plugin.
@@ -60,19 +67,6 @@ const DEFAULT_TAG_ATTRIBUTES: Record<string, string[]> = {
 };
 
 /**
- * Single-URL attributes whose values must pass entity-decoded `isSafeUrl()` validation
- * even when enabled via custom `tagAttributes` or `globalAttributes` (RT-03).
- */
-const URL_ATTRIBUTES = new Set(
-  'href src poster action formaction data cite background longdesc lowsrc dynsrc codebase classid profile manifest icon itemid itemtype usemap archive xlink:href'.split(
-    ' '
-  )
-);
-
-/** HTML5 ASCII whitespace separator (RT-12). */
-const WS = /[ \t\n\f\r]+/;
-
-/**
  * Matches an opening, closing, or self-closing HTML tag using strict HTML5 ASCII whitespace
  * (`[ \t\n\f\r]`, rejecting non-HTML5 `\v` and `\u00A0` per RT-12), while rejecting `\u001A`
  * stash sentinels inside attribute values (SEC-08).
@@ -86,37 +80,6 @@ const HTML_TAG_REGEX =
  */
 const ATTR_REGEX =
   /([a-zA-Z0-9_:-]+)(?:[ \t\n\f\r]*=[ \t\n\f\r]*(?:"([^"]*)"|'([^']*)'|([^ \t\n\f\r"'=<>`]+)))?/g;
-
-/**
- * Decodes numeric (decimal/hex, with optional semicolon) and URL-relevant named
- * HTML entities (`&colon;`, `&tab;`, `&newline;`) before URL scheme validation,
- * preventing entity-obfuscated protocol bypasses (e.g. `&#106;avascript:`, `javascript&colon;`).
- */
-const decodeUrlEntities = (str: string): string =>
-  str.replace(
-    /&(?:#(x[0-9a-f]+|\d+)|(colon|tab|newline));?/gi,
-    (_, num, named) =>
-      named
-        ? named.toLowerCase() === 'colon'
-          ? ':'
-          : ''
-        : +('0' + num) < 65536
-          ? String.fromCharCode(+('0' + num))
-          : ''
-  );
-
-/**
- * Validates every candidate URL in a `srcset`/`imagesrcset` (comma-separated, `byComma = true`)
- * or `ping` (whitespace-separated, `byComma = false`) attribute after entity decoding (RT-03).
- */
-function isSafeUrlList(rawValue: string, byComma?: boolean): boolean {
-  const items = decodeUrlEntities(rawValue)
-    .trim()
-    .split(byComma ? ',' : WS)
-    .map((entry) => (byComma ? entry.trim().split(WS, 1)[0] : entry))
-    .filter(Boolean);
-  return items.length > 0 && items.every((u) => isSafeUrl(u));
-}
 
 /** Escapes `"`, `<`, and `>` in Phase-3 serialized attribute values (SEC-09). */
 const escapeWhitelistAttrVal = (val: string): string =>
