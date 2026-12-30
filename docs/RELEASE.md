@@ -85,7 +85,7 @@ TinyMarkdown follows [Semantic Versioning 2.0.0](https://semver.org/) and [Keep 
 `package.json` defines a `prepublishOnly` hook that automatically enforces:
 
 ```json
-"prepublishOnly": "npm run typecheck && npm test && npm run size:check && npm run build"
+"prepublishOnly": "npm run typecheck && npm run build && npm test && npm run size:check"
 ```
 
 ### 4.1 Inspect the unpacked tarball *(Agent)*

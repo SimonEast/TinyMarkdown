@@ -17,14 +17,28 @@ During the `v1.2.0` release, `npm publish --access public` ran `prepublishOnly` 
 4. Run full verification (`npm run typecheck`, `npm run build`, `npx vitest run --no-color`, `npm run size:check`).
 
 ## Acceptance Criteria
-- [ ] `package.json` `prepublishOnly` is `"npm run typecheck && npm run build && npm test && npm run size:check"`.
-- [ ] `docs/RELEASE.md` mirrors the updated `prepublishOnly` script.
-- [ ] `src/tests/package-exports.test.ts` `beforeAll` automatically runs `npm run build` if any `dist/` artifact is missing OR older than any file in `src/` or `package.json`.
-- [ ] `src/tests/package-exports.test.ts` explicitly asserts that `prepublishOnly` invokes `npm run build` before `npm test`.
-- [ ] `npm run typecheck`, `npm run build`, `npx vitest run --no-color`, and `npm run size:check` all pass.
+- [x] `package.json` `prepublishOnly` is `"npm run typecheck && npm run build && npm test && npm run size:check"`.
+- [x] `docs/RELEASE.md` mirrors the updated `prepublishOnly` script.
+- [x] `src/tests/package-exports.test.ts` `beforeAll` automatically runs `npm run build` if any `dist/` artifact is missing OR older than any file in `src/` or `package.json`.
+- [x] `src/tests/package-exports.test.ts` explicitly asserts that `prepublishOnly` invokes `npm run build` before `npm test`.
+- [x] `npm run typecheck`, `npm run build`, `npx vitest run --no-color`, and `npm run size:check` all pass.
 
-## Changes made
-*(To be filled during implementation)*
+## Changes made 2026-12-30
+- **Model:** unknown
+- **Why:** Running `npm test` before `npm run build` in `prepublishOnly` combined with existence-only checks in `package-exports.test.ts` allowed stale `dist/` artifacts to be tested on release pulls.
+- **Special things to note:**
+  - `needsDistRebuild()` reuses the existing `listFilesRecursive()` helper and skips `*.test.ts` / `*.test.js` files under `src/` because test edits do not affect built `dist/` artifacts.
+  - `Status:` intentionally left unchanged for parent-orchestrated `/verify-simon`.
+- **Change outline:**
+  - `package.json` — reordered `scripts.prepublishOnly` to `npm run typecheck && npm run build && npm test && npm run size:check`.
+  - `docs/RELEASE.md` — updated the `prepublishOnly` snippet to match `package.json`.
+  - `src/tests/package-exports.test.ts` — imported `statSync`, added `needsDistRebuild()` checking missing artifacts, `package.json` mtime, and non-test `src/` file mtimes against the oldest required `dist/` artifact, invoked it in `beforeAll`, and added an explicit `indexOf('npm run build') < indexOf('npm test')` assertion alongside the exact `prepublishOnly` string check.
+
+## Steps to verify
+1. **Happy path:** Run `npm run typecheck && npm run build && npx vitest run --no-color && npm run size:check` and confirm all pass (60 test files, 3,877 tests).
+2. **Stale `dist/` detection:** `touch src/index.ts`, then run `npx vitest run src/tests/package-exports.test.ts --no-color` and verify `dist/` mtimes are updated by the automatic rebuild in `beforeAll`.
+3. **Missing `dist/` artifact:** Remove one file from `dist/` (e.g., `rm dist/streaming.cjs`), run `npx vitest run src/tests/package-exports.test.ts --no-color`, and verify it rebuilds cleanly.
+4. **Metadata order check:** Confirm `package.json` and `docs/RELEASE.md` both show `"prepublishOnly": "npm run typecheck && npm run build && npm test && npm run size:check"`.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*
