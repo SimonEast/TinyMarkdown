@@ -5,8 +5,7 @@
 - **Last updated**: 2026-12-30
 
 ## Current Strategic Focus
-- **Full Security Audit (Client-Side + Server-Side) & Autonomous Patch Wave (2026-12-30)**: Completed and patched all **13 confirmed vulnerabilities** (`VULN-001`–`VULN-013`, `0` default-config XSS), dev-only `vite` CVE (`GHSA-p4f5-76q4-ffq7`), and bundled defense-in-depth items via Tickets `#107`–`#110` (`SEC-26` + Server-Side vs. Client-Side Threat Model added to `docs/SECURITY.md`). Ready for prompt **`v1.2.1`** patch release on npm.
-- **`v1.2.0` live on npm & GitHub Releases**: Published at `tinymkdown@1.2.0`, post-publish ESM+CJS smoke check passed in a clean temp project, and GitHub Release `v1.2.0` created.
+- **`v1.2.1` live on npm & GitHub Releases**: Published at `tinymkdown@1.2.1`, clean-temp-dir ESM + CJS smoke check (`.`, `./presets`, `./streaming`) passed, and GitHub Release `v1.2.1` created. Ships all **13 confirmed client-side + server-side security fixes** (`VULN-001`–`VULN-013`, `SEC-26`), dev-only `vite` upgrade (`GHSA-p4f5-76q4-ffq7`), and `#103`–`#106` build/demo updates.
 - **Completed on `main`**:
   - `#106`: Demo-only KaTeX math rendering (`trust: false`), Light & Dark `<dl>`/`<dt>`/`<dd>` styling, and editable `#stream-raw-input` streaming textarea for live auto-heal testing — **resolved**
   - `#105`: Streaming demo polish (~10% slower, 30% taller, auto-scroll), jargon cleanup per `/docs` tone, static SVG badge & cookie bump (`tinymd_modules_v2`) so all default Playground syntax renders cleanly — **resolved**
@@ -30,7 +29,6 @@
 - `#8 [Task]` `[x]` Full `/retro-simon` of the end-to-end audit & remediation process + `/adaptive-skill` improvement proposals delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
-- **Patch Release (`v1.2.1`)**: Cut prompt npm patch release once `#107`–`#109` land on `main` so npm users receive the streaming DoS & opt-in security fixes.
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
 
 ## Pending CEO Decisions
@@ -41,4 +39,4 @@
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-30: Completed full client-side + server-side security audit and autonomously patched all 13 confirmed vulnerabilities (`VULN-001`–`VULN-013`), dev-only `vite` CVE (`GHSA-p4f5-76q4-ffq7`), and defense-in-depth items across Tickets `#107`–`#110` (all fresh `/verify-simon` `PASS`, merged `--no-ff` to `main`, `61/61` test files, `3,943/3,943` tests, `652/652` CommonMark 0.31.2, Core `957 B` gz, `createMarkdownStream` `1,008 B` gz, `npm audit` `0 vulnerabilities`). Ready for prompt `v1.2.1` npm patch release.
+- 2026-12-30: `tinymkdown@1.2.1` is live on npm (clean ESM + CJS smoke check passed across `.`, `./presets`, `./streaming`) and GitHub Release `v1.2.1` is published (`5569e9f`). All 13 confirmed client-side & server-side security findings (`VULN-001`–`VULN-013`, `SEC-26`) are patched and verified (`61/61` test files, `3,943/3,943` tests, `652/652` CommonMark 0.31.2, Core `957 bytes` gz, `createMarkdownStream` `1,008 bytes` gz, `0` npm audit vulnerabilities). Next queued item is Backlog `#101` (`sourcepos` on `commonmarkSpec`).
