@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-30
+
+### Added
+- **Opt-in 100% CommonMark 0.31.2 parser (`commonmarkSpec`)**: New standalone opt-in module (`#99`) achieving **`652 / 652` (`100.0%`)** conformance across all 26 spec sections (`646 / 652` = `99.1%` with `allowRawHtml: true` and URL/info-string security gates active), while remaining **secure by default** (`allowRawHtml`, `allowAnyScheme`, and `allowEntityInfoString` all default to `false`) with `+0 bytes` impact on the `957 bytes` gzipped core engine.
+- **Streaming Markdown Phase 2 (`createMarkdownStream`)**: Stateful block-buffered O(N) streaming API (`#67`, `1,010 bytes` gzipped standalone) exported from `tinymkdown/streaming` and `tinymkdown`, partitioning streamed LLM output into immutable `committed` HTML blocks and a lazily rendered `active` trailing block with opt-in `heal: completePartialMarkdown` integration.
+- **VitePress Markdown Extensions & `vitepress` preset**: Added `codeAnnotations` (`#93`, line highlighting `{1,4-6}`, `:line-numbers`, `[title]`, magic comments), `codeGroups` (`#94`, zero-JS CSS radio-tabbed code groups), `codeHighlight` (`#95`, zero-dependency Shiki/Prism connector), and VitePress 2.0 `containers` polish (`#92`, custom titles, `{open}`, `{no-title}`, `raw`).
+- **Unified single-name presets (Option 1, `#96`)**: Exported 8 concise, directly callable and `.plugins`-composable presets (`basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`) from `tinymkdown/presets` while preserving all 14 legacy v1.1 preset exports as `@deprecated` aliases.
+- **Configurable LLM streaming healers (`#100`)**: Added 6 backwards-compatible `CompletePartialMarkdownOptions` (`incompleteLinks`, `incompleteTables`, `incompleteHeadings`, `incompleteTaskLists`, `incompleteAlerts`, `incompleteSetext`) backed by a 17-payload char-by-char LLM simulation suite.
+
+### Changed
+- **CommonMark modular parity (`#97`, `#98`)**: Raised `commonmarkFull` from `603 / 652` (`92.5%`) to **`614 / 652` (`94.2%`)** (`18` sections at `100%`) via `autolink` email/bare-URL alignment, RFC 3986 link-destination percent-encoding strictly after `isSafeUrl()`, parenthesized link titles, integer bracket-depth tracking, and backslash-preserving reference label matching.
+
+### Fixed
+- **Footnotes continuation dedent regex (`#102`, Code Scanning `#15`, `#26`)**: Fixed regex precedence in `src/modules/footnotes.ts` (`/^[ ]{2,4}|\t/` → `/^(?:[ ]{2,4}|\t)/`) so mid-line tabs on 1-space-indented continuation lines are preserved.
+- **Streaming split-CRLF & char-by-char quirks (`#100`)**: Fixed 6 visual mid-token streaming glitches and guarded empty chunks before `pendingCR` handling in `createMarkdownStream`.
+- **CommonMark parser DoS hardening (`#99`)**: Eliminated exponential link-label backtracking and deep AST recursion stack overflows in `commonmarkSpec`.
+
+### Security
+- **All 22 GitHub Code Scanning alerts resolved (`#102`, `SEC-25`)**: Hardened `extractPlainAlt` (`src/internal/inlineLinkParser.ts`) and `extractHeadingText` (`src/internal/headingSlug.ts`) with 16-pass bounded iterative `/<[^<>]*>/g` tag stripping (`#20`, `#27`), reordered attribute-escaping helpers across 6 files so `escapeAttr` (`"` escaping) runs last (`#6–#11`, `#16–#19`, `#21–#25`), added explicit `escapeAttr` for unquoted existing attributes in `attrs`, added 31 multi-preset exploit regression tests (`src/tests/code-scanning-alerts.test.ts`), and documented config-dependent trusted-input warnings (`htmlUnrestricted`, `commonmarkSpec` opt-in flags, HTML5 `--!>` comment differential, and direct `innerHTML` rendering) in `docs/SECURITY.md` and `README.md`.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
@@ -42,7 +62,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Safe-by-default rendering**: Raw HTML is escaped by default unless explicitly opted in via `htmlWhitelist()` (strict tag/attribute allowlist) or `htmlUnrestricted` (trusted input only).
 - **XSS & DoS hardening**: Strict URL protocol allowlists blocking `javascript:`, `vbscript:`, `data:`, and `file:` schemes across links, images, autolinks, and `htmlWhitelist()`; sentinel stash isolation; linear-time parsing with ReDoS guardrails; and an adversarial XSS/obfuscation regression suite (see `docs/SECURITY.md`).
 
-[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/SimonEast/TinyMarkdown/releases/tag/v1.0.0

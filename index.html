@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser &amp; Interactive Playground</title>
-  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 957 bytes gzipped core with 43 tree-shakable plugins and 8 presets.">
+  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 957 bytes gzipped core with 44 tree-shakable plugins and 8 presets.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./demo/styles.css">
 </head>
@@ -155,7 +155,7 @@
             <!-- Enabled Modules Dropdown -->
             <div class="dropdown" id="dropdown-modules">
               <button type="button" class="dropdown-btn" id="btn-modules">
-                <span id="modules-btn-label">Modules (12/43)</span>
+                <span id="modules-btn-label">Modules (12/44)</span>
                 <span style="font-size: 0.7rem;">▾</span>
               </button>
               <div class="dropdown-menu modules-popover" id="menu-modules">
@@ -502,8 +502,8 @@ const md = tinyMarkdown(
                 <td><strong>Size (min + gzip)</strong></td>
                 <td class="col-tinymd">
                   <strong data-stat="core-size">957 bytes</strong> core &middot;
-                  <strong data-stat="presets-size">31.70 KB</strong> all 8 presets &middot;
-                  <strong data-stat="full-size">39.52 KB</strong> full
+                  <strong data-stat="presets-size">31.91 KB</strong> all 8 presets &middot;
+                  <strong data-stat="full-size">48.12 KB</strong> full
                 </td>
                 <td>~14–15 KB core &middot; ~22 KB w/ GFM</td>
                 <td>~12–14 KB</td>
@@ -512,7 +512,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>Only bundle what you use</strong></td>
                 <td class="col-tinymd">
-                  <strong>Yes</strong> (<span data-stat="module-count">43</span> individual plugins)
+                  <strong>Yes</strong> (<span data-stat="module-count">44</span> individual plugins)
                 </td>
                 <td>Partial (monolithic CM core; separate GFM/MDX extensions)</td>
                 <td>No (all-in-one core + extensions)</td>
@@ -544,7 +544,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>CommonMark <span data-stat="cm-version">0.31.2</span> tests</strong></td>
                 <td class="col-tinymd">
-                  <strong data-stat="cm-full-rate">92.5%</strong> (with CommonMark modules enabled)
+                  <strong data-stat="cm-full-rate">94.2%</strong> modular &middot; <strong>100%</strong> opt-in <code>commonmarkSpec</code>
                 </td>
                 <td><strong>100%</strong></td>
                 <td>~95%+</td>
@@ -573,8 +573,8 @@ const md = tinyMarkdown(
           <div class="section-kicker">Verified Numbers</div>
           <h2 class="section-title" id="stats-title">Bundle sizes &amp; CommonMark parity</h2>
           <p class="section-lead">
-            Backed by <strong>3,718 automated tests</strong> (99.06% line, 95.96% branch, and 99.39% function coverage across <code>src/</code>)
-            and <strong>92.5%</strong> CommonMark 0.31.2 parity (<strong>603 / 652</strong> examples, 17 sections at 100%) across 8 tree-shakable presets and 43 modules.
+            Backed by <strong>3,877 automated tests</strong> (96.06% line, 91.24% branch, and 98.93% function coverage across <code>src/</code>)
+            and <strong>94.2%</strong> modular CommonMark 0.31.2 parity (<strong>614 / 652</strong> examples, 18 sections at 100%; <strong>100%</strong> with opt-in <code>commonmarkSpec</code>) across 8 tree-shakable presets and 44 modules.
           </p>
         </div>
 
@@ -596,7 +596,7 @@ const md = tinyMarkdown(
             </div>
 
             <details class="module-details">
-              <summary>Individual module sizes (<span data-stat="module-count">40</span> plugins, smallest first)</summary>
+              <summary>Individual module sizes (<span data-stat="module-count">44</span> plugins, smallest first)</summary>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
@@ -621,7 +621,7 @@ const md = tinyMarkdown(
             <div class="conformance-list" id="conformance-profiles"></div>
 
             <div class="highlights-box">
-              <p class="highlights-label">High-coverage areas (CommonMark opt-in, 17 sections at 100%):</p>
+              <p class="highlights-label">High-coverage areas (CommonMark opt-in, 18 sections at 100%):</p>
               <div class="highlights-grid" id="conformance-highlights"></div>
             </div>
           </div>

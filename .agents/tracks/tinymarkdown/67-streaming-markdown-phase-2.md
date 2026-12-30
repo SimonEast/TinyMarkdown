@@ -1,6 +1,6 @@
 # Ticket #67: Streaming Markdown Phase 2 — Stateful Block-Buffered Stream (`createMarkdownStream`)
 
-- **Status:** ready-for-review
+- **Status:** resolved
 - **Type:** feature
 - **Target:** v1.2
 - **Priority:** medium
@@ -321,13 +321,18 @@ Write failing tests at the public API seam (`createMarkdownStream`) before writi
 ---
 
 ## Completion checklist (do not skip)
-- [ ] TDD failing tests first at agreed seam (`testing.md`)
-- [ ] Update `## Changes made`, `## Steps to verify`, `## Code improvement opportunities`
-- [ ] Run `/verify-simon` via `invoke_subagent` and record `Subagent ID` + `PASS`
-- [ ] Set status per `Review:` tier (`auto` → `resolved`, `batch`/`gate` → `ready-for-review`) & commit
+- [x] TDD failing tests first at agreed seam (`testing.md`)
+- [x] Update `## Changes made`, `## Steps to verify`, `## Code improvement opportunities`
+- [x] Run `/verify-simon` via `invoke_subagent` and record `Subagent ID` + `PASS`
+- [x] Set status per `Review:` tier (`auto` → `resolved`, `batch`/`gate` → `ready-for-review`) & commit
 
 ## Overseer Note [2026-12-18]
 - Deferred to `v1.2` per CEO directive.
+
+## Overseer Strategic Review [2026-12-30]
+- **Verdict: Approved (`Status: resolved`)** per CEO delegation.
+- Audited `src/streaming/createMarkdownStream.ts` (271 lines) against `goals.md`: `0` lines changed in `src/engine.ts` (`957 bytes <= 1,024 bytes` gz), standalone size `1,010 bytes <= 1,024 bytes` gz, reuses `stepFenceState`, strict O(N) monotonic `scanPos`, immediate `\u001A` sentinel stripping, and clean 5-method API with opt-in `heal`.
+- **Single documented caveat (non-blocking):** Late `[id]:` / `[^id]:` definitions replace `committed` with a 1-element re-rendered full prefix rather than strictly appending; clearly documented in JSDoc and `README.md`.
 
 ## Verification brake (2026-12-23)
 - **Fresh `/verify-simon` (`049b767..2ac87a3`)**: **`PASS`** (0 Critical, 0 Major). Verified `src/engine.ts` untouched (`957 B <= 1024 B`), `createMarkdownStream` standalone `1,007 B <= 1024 B` (`1,010 B` after `#100` `pendingCR` polish), strict O(N) `scanPos`, zero XSS/sentinel leakage, `57/57` files / `3,774/3,774` tests.
