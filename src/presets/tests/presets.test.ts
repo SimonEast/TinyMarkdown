@@ -330,6 +330,7 @@ describe('Option 1 unified presets (callable & composable via .plugins)', () => 
   ])('%s matches legacy array and deprecated parser instance aliases', (_name, preset, legacyArr, legacyParser) => {
     expect(typeof preset).toBe('function');
     expect(typeof preset.render).toBe('function');
+    expect(Object.isFrozen(preset.plugins)).toBe(true);
     expect(preset.plugins).toBe(legacyArr);
     expect(legacyParser).toBe(preset);
     expect(preset('# Hello **world**').html()).toBe(legacyParser('# Hello **world**').html());
@@ -347,6 +348,7 @@ describe('Option 1 unified presets (callable & composable via .plugins)', () => 
   test('vitepress is callable, composable, and does not include htmlEntities', () => {
     expect(typeof vitepress).toBe('function');
     expect(Array.isArray(vitepress.plugins)).toBe(true);
+    expect(Object.isFrozen(vitepress.plugins)).toBe(true);
     expect(vitepress.plugins).not.toContain(htmlEntities);
     expect(vitepress.plugins).toContain(htmlUnrestricted);
 

@@ -205,6 +205,9 @@ class InlineParser {
   private refmap: Map<string, LinkRefDef>;
   private delimiters: Delimiter | null = null;
   private brackets: Bracket | null = null;
+  private noCommentClose = false;
+  private noPiClose = false;
+  private noCdataClose = false;
 
   constructor(subject: string, refmap: Map<string, LinkRefDef>) {
     // Strip leading/trailing spaces, tabs, and trailing newlines on the block string (CommonMark §4.8)
@@ -237,6 +240,9 @@ class InlineParser {
     this.pos = 0;
     this.delimiters = null;
     this.brackets = null;
+    this.noCommentClose = false;
+    this.noPiClose = false;
+    this.noCdataClose = false;
 
     while (this.parseInline(block)) {
       // keep scanning
@@ -665,6 +671,7 @@ class InlineParser {
         let b = this.brackets;
         while (b) {
           if (!b.image) {
+            if (!b.active) break;
             b.active = false;
           }
           b = b.previous;
@@ -708,6 +715,29 @@ class InlineParser {
   }
 
   private handleHtmlTag(block: AstNode): boolean {
+    const p = this.pos;
+    const s = this.subject;
+    if (s.startsWith('<!--', p)) {
+      if (s[p + 4] !== '>' && !s.startsWith('->', p + 4)) {
+        if (this.noCommentClose) return false;
+        if (s.indexOf('-->', p + 4) === -1) {
+          this.noCommentClose = true;
+          return false;
+        }
+      }
+    } else if (s.startsWith('<?', p)) {
+      if (this.noPiClose) return false;
+      if (s.indexOf('?>', p + 2) === -1) {
+        this.noPiClose = true;
+        return false;
+      }
+    } else if (s.startsWith('<![CDATA[', p)) {
+      if (this.noCdataClose) return false;
+      if (s.indexOf(']]>', p + 9) === -1) {
+        this.noCdataClose = true;
+        return false;
+      }
+    }
     const m = this.match(HTML_TAG_REGEX);
     if (!m) return false;
     const node = createNode('html_inline');

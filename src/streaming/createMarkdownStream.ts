@@ -143,26 +143,31 @@ export function createMarkdownStream(
   let activeHtml = '';
   let activeDirty = false;
   let hasLateDefs = false;
+  let needsReparse = false;
   let flushed = false;
+
+  const setCommitted = (src: string): void => {
+    const rendered = parser.render(src);
+    committed = rendered ? [rendered] : [];
+    needsReparse = false;
+  };
 
   const commitCandidate = (line: string): void => {
     const candidate = buffer.slice(committedEnd, pendingGapStart);
-    if (shouldDeferCommit(candidate, line)) {
-      pendingGapStart = -1;
-      return;
+    if (!shouldDeferCommit(candidate, line)) {
+      if (hasLateDefs && DEF_LINE_RE.test(candidate)) {
+        needsReparse = true;
+      } else if (!needsReparse) {
+        const rendered = parser.render(candidate);
+        if (rendered) committed.push(rendered);
+      }
+      committedEnd = pendingGapEnd;
     }
-    if (hasLateDefs && DEF_LINE_RE.test(candidate)) {
-      const rendered = parser.render(buffer.slice(0, pendingGapStart));
-      committed = rendered ? [rendered] : [];
-    } else {
-      const rendered = parser.render(candidate);
-      if (rendered) committed.push(rendered);
-    }
-    committedEnd = pendingGapEnd;
     pendingGapStart = -1;
   };
 
   const ensureActive = (): void => {
+    if (needsReparse) setCommitted(buffer.slice(0, committedEnd));
     if (!activeDirty) return;
     const tail = buffer.slice(committedEnd);
     activeHtml = tail.trim() ? parser.render(heal ? heal(tail) : tail) : '';
@@ -173,7 +178,7 @@ export function createMarkdownStream(
     append(chunk: string): void {
       if (!chunk) return;
       // Step 1: Strip \u001A sentinels (SEC-02) and normalize split CRLF
-      let clean = chunk.includes('\u001A') ? chunk.replace(/\u001A/g, '') : chunk;
+      let clean = chunk.replace(/\u001A/g, '');
       if (!clean) return;
       if (pendingCR) {
         pendingCR = false;
@@ -181,7 +186,7 @@ export function createMarkdownStream(
       }
       if (!clean) return;
       if (clean[clean.length - 1] === '\r') pendingCR = true;
-      buffer += clean.includes('\r') ? clean.replace(/\r\n?/g, '\n') : clean;
+      buffer += clean.replace(/\r\n?/g, '\n');
       activeDirty = true;
       flushed = false;
 
@@ -233,8 +238,7 @@ export function createMarkdownStream(
         hasLateDefs = true;
       }
       if (hasLateDefs) {
-        const full = parser.render(buffer);
-        committed = full ? [full] : [];
+        setCommitted(buffer);
       } else {
         const tail = buffer.slice(committedEnd);
         if (tail.trim()) {
@@ -245,6 +249,7 @@ export function createMarkdownStream(
       committedEnd = buffer.length;
       activeHtml = '';
       activeDirty = false;
+      needsReparse = false;
       pendingGapStart = -1;
       hasContent = false;
       flushed = true;
@@ -264,6 +269,7 @@ export function createMarkdownStream(
       activeHtml = '';
       activeDirty = false;
       hasLateDefs = false;
+      needsReparse = false;
       flushed = false;
     },
   };

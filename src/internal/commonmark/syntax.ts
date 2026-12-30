@@ -172,11 +172,15 @@ export function encodeUri(uri: string): string {
       continue;
     }
     const cp = uri.codePointAt(i)!;
-    if (cp > 0xffff) {
-      out += encodeURIComponent(uri.slice(i, i + 2));
-      i++;
-    } else {
-      out += encodeURIComponent(ch);
+    try {
+      if (cp > 0xffff) {
+        out += encodeURIComponent(uri.slice(i, i + 2));
+        i++;
+      } else {
+        out += encodeURIComponent(ch);
+      }
+    } catch {
+      out += '%EF%BF%BD';
     }
   }
   return out;

@@ -227,4 +227,63 @@ describe('commonmarkSpec — DoS & stack safety', () => {
     const html = md.render(input);
     expect(html).toContain('<p>hi</p>');
   });
+
+  test('VULN-002: encodes lone UTF-16 surrogates in links and images without throwing URIError', () => {
+    expect(md.render('[x](https://example.com/\uD800)')).toBe(
+      '<p><a href="https://example.com/%EF%BF%BD">x</a></p>'
+    );
+    expect(md.render('![x](https://example.com/\uD800)')).toBe(
+      '<p><img src="https://example.com/%EF%BF%BD" alt="x" /></p>'
+    );
+  });
+
+  test('VULN-003: handles deeply nested open brackets followed by links in linear time', () => {
+    const input = '['.repeat(8000) + '[a](b)'.repeat(8000);
+    const start = performance.now();
+    const html = md.render(input);
+    const elapsed = performance.now() - start;
+    expect(html).toContain('<a href="b">a</a>');
+    expect(elapsed).toBeLessThan(200);
+  });
+
+  test.each([
+    ['unclosed HTML comments', 'a ' + '<!-- '.repeat(4000)],
+    ['unclosed processing instructions', 'a ' + '<? '.repeat(4000)],
+    ['unclosed CDATA sections', 'a ' + '<![CDATA[ '.repeat(4000)],
+  ])('VULN-004: handles %s in linear time', (_label, input) => {
+    const start = performance.now();
+    const html = md.render(input);
+    const elapsed = performance.now() - start;
+    expect(html.startsWith('<p>a ')).toBe(true);
+    expect(elapsed).toBeLessThan(150);
+  });
+
+  test('VULN-004: still matches short comments <!--> and <!---> in inline HTML', () => {
+    const mdRaw = tinyMarkdown(commonmarkSpec({ allowRawHtml: true }));
+    expect(mdRaw.render('a <!--> b <!---> c')).toBe('<p>a <!--> b <!---> c</p>');
+    expect(mdRaw.render('a <!-- unclosed <!--> after')).toBe('<p>a <!-- unclosed <!--> after</p>');
+    expect(mdRaw.render('a <!-- foo after')).toBe('<p>a &lt;!-- foo after</p>');
+  });
+
+  test('VULN-009: guards null and non-boolean truthy option values', () => {
+    const mdNull = tinyMarkdown(commonmarkSpec(null as unknown as Record<string, never>));
+    expect(mdNull.render('<script>alert(1)</script>')).toBe(
+      '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'
+    );
+
+    const mdTruthy = tinyMarkdown(
+      commonmarkSpec({
+        allowRawHtml: 'false' as unknown as boolean,
+        allowAnyScheme: [] as unknown as boolean,
+        allowEntityInfoString: 1 as unknown as boolean,
+      })
+    );
+    expect(mdTruthy.render('<script>alert(1)</script>')).toBe(
+      '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'
+    );
+    expect(mdTruthy.render('[x](javascript:alert(1))')).toBe('<p>x</p>');
+    expect(mdTruthy.render('``` f&ouml;&ouml;\nfoo\n```')).toBe(
+      '<pre><code class="language-f">foo\n</code></pre>'
+    );
+  });
 });

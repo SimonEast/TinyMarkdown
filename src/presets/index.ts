@@ -36,8 +36,9 @@ import { safeOutput } from '../modules/safeOutput';
 
 /** Attaches `.plugins` to a callable parser instance so it is both callable and composable. */
 function makePreset(plugins: readonly Plugin[]): PresetInstance {
-  const instance = tinyMarkdown(...plugins) as PresetInstance;
-  Object.defineProperty(instance, 'plugins', { value: plugins, enumerable: true });
+  const frozen = Object.freeze(plugins);
+  const instance = tinyMarkdown(...frozen) as PresetInstance;
+  Object.defineProperty(instance, 'plugins', { value: frozen, enumerable: true });
   return instance;
 }
 
