@@ -905,4 +905,40 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
   }, 20000);
+
+  test('initializes cleanly with defaults when tinymd_modules_v2 cookie is malformed', async () => {
+    const freshPage = await browser.newPage();
+    const freshPageErrors: Error[] = [];
+    const freshConsoleErrors: string[] = [];
+    freshPage.on('pageerror', (err) => {
+      freshPageErrors.push(err);
+    });
+    freshPage.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        freshConsoleErrors.push(msg.text());
+      }
+    });
+
+    try {
+      await freshPage.setCookie({
+        name: 'tinymd_modules_v2',
+        value: '%E0%A4%A',
+        url: baseUrl,
+      });
+
+      await freshPage.goto(baseUrl, { waitUntil: 'networkidle0' });
+
+      // Default demo content renders normally (headings, tables, KaTeX math)
+      const renderedHtml = await freshPage.$eval('#view-rendered', (el) => el.innerHTML);
+      expect(renderedHtml).toContain('<h1');
+      expect(renderedHtml).toContain('<table');
+      expect(renderedHtml).toContain('math-inline');
+
+      // Zero uncaught URIError or console errors from malformed percent-encoding
+      expect(freshConsoleErrors).toEqual([]);
+      expect(freshPageErrors).toEqual([]);
+    } finally {
+      await freshPage.close();
+    }
+  }, 20000);
 });

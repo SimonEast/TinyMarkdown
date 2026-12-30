@@ -1,6 +1,6 @@
 # Ticket #109 — Security Fix: Demo Cookie Safety, Pipeline DOM Hardening, KaTeX `maxSize`, & Dev `vite` Upgrade (`VULN-010`, `D-01`, `D-04`, `D-07a`)
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** bugfix
 - **Priority:** medium
 - **Review:** auto
@@ -22,17 +22,32 @@ Patch the demo-side and dev-dependency findings from the 2026-12-30 full securit
 - [ ] KaTeX in `demo/modules-registry.ts` sets `trust: false, throwOnError: false, maxSize: 20`.
 - [ ] `demo/tests/ui.test.ts` verifies malformed-cookie resilience, and all build/typecheck/size/test gates pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+- **Model:** unknown
+- **Why:** Remediate demo-side and dev-dependency security findings (`VULN-010`, `D-01`, `D-04`, `D-07a`) from the 2026-12-30 full security audit without modifying `src/`.
+- **Special things to note:**
+  - `npm audit fix` resolved `vite` to `8.4.6` in `package-lock.json` (clearing `GHSA-p4f5-76q4-ffq7`); `package.json` `devDependencies.vite` was also bumped from `^8.3.5` to `^8.3.7` so fresh installs without the lockfile cannot resolve a vulnerable version. No runtime `dependencies` were added.
+  - `src/` was not touched.
+  - `Status` remains `claimed` pending independent `/verify-simon` verification by a fresh subagent (unavailable to spawn directly from this subagent).
+- **Change outline:**
+  - `package.json`, `package-lock.json` (`D-01`): Upgraded dev-only `vite` to `8.4.6` (`^8.3.7` floor in `package.json`).
+  - `demo/app.ts` (`VULN-010`): Wrapped `decodeURIComponent(match[1])` inside `try/catch` in `getCookie()`, returning `null` on malformed percent-encoding.
+  - `demo/app.ts` (`D-04`): Replaced `header.innerHTML` template interpolation in `renderPipeline()` with `document.createElement` + `textContent`.
+  - `demo/modules-registry.ts` (`D-07a`): Added `maxSize: 20` to `katex.renderToString` options alongside `trust: false, throwOnError: false`.
+  - `demo/tests/ui.test.ts`: Added headless Chromium regression test verifying clean initialization with defaults and zero console/page errors when `tinymd_modules_v2=%E0%A4%A` is set.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Run `npm audit --audit-level=moderate` → confirm `found 0 vulnerabilities`.
+2. Check `package.json` → confirm no `dependencies` field exists and `devDependencies.vite` is `^8.3.7` (resolved to `8.4.6` in `package-lock.json`).
+3. Run `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check`, and `npx vitest run --no-color` → confirm all pass.
+4. Manual / UI check: open the Playground with DevTools, set `document.cookie = 'tinymd_modules_v2=%E0%A4%A;path=/'`, reload the page → confirm default demo content renders cleanly (headings, tables, KaTeX math) with zero console/page errors.
+5. Manual / UI check: open the Pipeline Inspector tab → confirm step headers (`Step N`, phase name, badge) render identically without raw HTML interpolation.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+*(Pending fresh `/verify-simon` subagent spawned by parent Overseer)*
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- `demo/app.ts:615`: `pipelineContainerEl.innerHTML = '<div class="empty-state">No phase snapshots captured</div>'` is static markup (not interpolated), so it is safe, though it could use `replaceChildren()` for consistency.
 
 ## Completion checklist (do not skip)
 - [ ] Changes implemented and verified

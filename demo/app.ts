@@ -389,7 +389,12 @@ const COOKIE_MODULES_KEY = 'tinymd_modules_v2';
 
 function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 function setCookie(name: string, value: string, days = 365) {
@@ -622,13 +627,23 @@ function renderPipeline(snapshots: IRSnapshot[]) {
 
     const header = document.createElement('div');
     header.className = 'phase-header';
-    header.innerHTML = `
-      <div class="phase-title">
-        <span class="phase-step">Step ${idx + 1}</span>
-        <strong>${snap.name}</strong>
-      </div>
-      <span class="phase-badge">${snap.ir ? `${snap.ir.length} tuples` : 'HTML'}</span>
-    `;
+    const titleEl = document.createElement('div');
+    titleEl.className = 'phase-title';
+
+    const stepEl = document.createElement('span');
+    stepEl.className = 'phase-step';
+    stepEl.textContent = `Step ${idx + 1}`;
+
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = snap.name;
+
+    titleEl.append(stepEl, nameEl);
+
+    const badgeEl = document.createElement('span');
+    badgeEl.className = 'phase-badge';
+    badgeEl.textContent = snap.ir ? `${snap.ir.length} tuples` : 'HTML';
+
+    header.append(titleEl, badgeEl);
 
     const desc = document.createElement('div');
     desc.className = 'phase-desc';
