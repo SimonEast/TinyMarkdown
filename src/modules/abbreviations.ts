@@ -21,6 +21,12 @@ const ABBR_DEF_REGEX = /^[ ]{0,3}\*\[([^\]]+)\]:[ \t]*(.*)$/;
 const MAX_ABBR_KEY_LEN = 128;
 
 /**
+ * Maximum allowed abbreviation title length (in characters).
+ * Caps per-definition expansion size to prevent server-side heap amplification (VULN-011).
+ */
+const MAX_ABBR_TITLE_LEN = 512;
+
+/**
  * Matches a single Unicode letter, digit, or underscore to enforce whole-word boundaries
  * without relying on ASCII-only `\b` (which breaks on punctuation-ending keys like `C++` or `e.g.`).
  *
@@ -49,19 +55,20 @@ interface TrieNode {
   title?: string;
 }
 
-/** Per-render state stored in `context.data`: raw `escapedTerm -> escapedTitle` map + lazy Trie. */
+/** Per-render state stored in `context.data`: raw `escapedTerm -> escapedTitle` map, lazy Trie, and expansion budget counter. */
 interface AbbrState {
   defs: Map<string, string>;
   trie?: TrieNode;
+  expandedBytes: number;
 }
 
 const ABBR_STATE_KEY = Symbol();
 
 function getAbbrState(context?: ParseContext): AbbrState {
-  if (!context?.data) return { defs: new Map() };
+  if (!context?.data) return { defs: new Map(), expandedBytes: 0 };
   let state = context.data.get(ABBR_STATE_KEY) as AbbrState | undefined;
   if (!state) {
-    state = { defs: new Map() };
+    state = { defs: new Map(), expandedBytes: 0 };
     context.data.set(ABBR_STATE_KEY, state);
   }
   return state;
@@ -94,8 +101,15 @@ function buildAbbrTrie(defs: Map<string, string>): TrieNode {
  * Scans Phase-5 inline text in linear O(N) time and wraps whole-word abbreviation matches
  * in stashed `<abbr title="...">...</abbr>` elements.
  */
-function replaceAbbreviations(text: string, root: TrieNode, context: ParseContext): string {
+function replaceAbbreviations(
+  text: string,
+  state: AbbrState,
+  root: TrieNode,
+  context: ParseContext
+): string {
   const len = text.length;
+  const maxExpandedBytes = Math.max((context.raw?.length ?? len) * 10, 65_536);
+  if (state.expandedBytes >= maxExpandedBytes) return text;
   let out = '';
   let last = 0;
   let i = 0;
@@ -138,9 +152,16 @@ function replaceAbbreviations(text: string, root: TrieNode, context: ParseContex
       }
 
       if (bestEnd !== -1 && bestTitle !== undefined) {
+        const matchText = text.slice(i, bestEnd);
+        const expansion = `<abbr title="${bestTitle}">${matchText}</abbr>`;
+        if (state.expandedBytes + expansion.length > maxExpandedBytes) {
+          // VULN-011: Per-parse expansion budget exceeded; emit remaining text verbatim.
+          return last === 0 ? text : out + text.slice(last);
+        }
+        state.expandedBytes += expansion.length;
         out += text.slice(last, i);
         // Stash the emitted `<abbr>` so no downstream Phase-5 hook can alter its `title` attribute.
-        out += context.stash(`<abbr title="${bestTitle}">${text.slice(i, bestEnd)}</abbr>`);
+        out += context.stash(expansion);
         i = bestEnd;
         last = bestEnd;
         continue;
@@ -176,7 +197,7 @@ function replaceAbbreviations(text: string, root: TrieNode, context: ParseContex
  * - Works across paragraphs, headings, lists, blockquotes, tables, and footnotes while skipping code spans, code blocks, HTML tags/attributes, and entities
  *
  * **Not supported:**
- * - Abbreviation keys longer than 128 characters (ignored to guarantee linear O(N) scanning)
+ * - Abbreviation keys longer than 128 characters or titles longer than 512 characters (ignored to prevent algorithmic DoS and output amplification)
  * - Case-insensitive or partial-word matching (`HTML` will not match `XHTML` or `HTML5`)
  * - Inline Markdown formatting inside the `title` expansion (titles are plain text, HTML- and attribute-escaped)
  * - Footnote definitions (`[^id]: note`) → use `footnotes`
@@ -212,10 +233,16 @@ export const abbreviations: Plugin = [
 
         for (const line of lines) {
           const match = line.match(ABBR_DEF_REGEX);
-          if (match && match[1].length <= MAX_ABBR_KEY_LEN && match[1].trim()) {
+          const trimmedTitle = match ? match[2].trim() : '';
+          if (
+            match &&
+            match[1].length <= MAX_ABBR_KEY_LEN &&
+            match[1].trim() &&
+            trimmedTitle.length <= MAX_ABBR_TITLE_LEN
+          ) {
             // Escape term to match Phase-4 `escapeHtml()` body text (e.g. `R&D` -> `R&amp;D`),
             // and escape title with both `escapeHtml()` and `escapeAttr()` for safe double-quoted attributes.
-            state.defs.set(escapeHtml(match[1]), escapeAttr(escapeHtml(match[2].trim())));
+            state.defs.set(escapeHtml(match[1]), escapeAttr(escapeHtml(trimmedTitle)));
           } else {
             keptLines.push(line);
           }
@@ -239,7 +266,7 @@ export const abbreviations: Plugin = [
       const state = getAbbrState(context);
       if (state.defs.size === 0) return text;
       state.trie ??= buildAbbrTrie(state.defs);
-      return replaceAbbreviations(text, state.trie, context);
+      return replaceAbbreviations(text, state, state.trie, context);
     },
   },
 ];

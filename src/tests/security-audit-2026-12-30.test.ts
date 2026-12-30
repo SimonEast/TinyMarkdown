@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
+  abbreviations,
   attrs,
   autolink,
+  commonmarkSpec,
   headingIds,
   headings,
   htmlUnrestricted,
@@ -199,6 +201,94 @@ describe('Security Audit 2026-12-30 (Ticket #108)', () => {
       expect(md('~~a ~ b~~').html()).toBe('<p><del>a ~ b</del></p>');
       expect(md('~~ spaced ~~').html()).toBe('<p>~~ spaced ~~</p>');
       expect(md('~~~triple~~~').html()).toBe('<p>~~~triple~~~</p>');
+    });
+  });
+});
+
+describe('Security Audit 2026-12-30 — Server-Side Hardening (Ticket #110)', () => {
+  describe('VULN-011: abbreviations title length cap and per-parse expansion budget', () => {
+    const md = tinyMarkdown(abbreviations);
+
+    test('ignores definitions with titles > 512 chars and keeps <= 512 chars working', () => {
+      const okTitle = 'x'.repeat(512);
+      const longTitle = 'y'.repeat(513);
+      expect(md(`Use OK.\n\n*[OK]: ${okTitle}`).html()).toBe(
+        `<p>Use <abbr title="${okTitle}">OK</abbr>.</p>`
+      );
+      expect(md(`Use NO.\n\n*[NO]: ${longTitle}`).html()).toBe(
+        `<p>Use NO.</p>\n<p>*[NO]: ${longTitle}</p>`
+      );
+    });
+
+    test('bounds output and runtime on 2,000-char title amplification payload', () => {
+      const input = `*[a]: ${'x'.repeat(2000)}\n\n${'a '.repeat(1500)}`;
+      const start = performance.now();
+      const html = md(input).html();
+      const elapsed = performance.now() - start;
+      expect(html.length).toBeLessThanOrEqual(100_000);
+      expect(elapsed).toBeLessThan(50);
+    });
+
+    test('enforces per-parse expansion budget on max-length (512-char) repeated abbreviations', () => {
+      const input = `*[a]: ${'x'.repeat(512)}\n\n${'a '.repeat(1500)}`;
+      const start = performance.now();
+      const html = md(input).html();
+      const elapsed = performance.now() - start;
+      expect(html.length).toBeLessThanOrEqual(100_000);
+      expect(elapsed).toBeLessThan(50);
+    });
+  });
+
+  describe('VULN-012: referenceLinks and commonmarkSpec expansion budget', () => {
+    const payload =
+      `[x]: https://example.com/${'a'.repeat(2000)} "${'b'.repeat(500)}"\n\n` +
+      '[x] '.repeat(625);
+
+    test('referenceLinks bounds output (<= 100 KB) and runtime (< 50 ms)', () => {
+      const md = tinyMarkdown(referenceLinks);
+      const start = performance.now();
+      const html = md(payload).html();
+      const elapsed = performance.now() - start;
+      expect(html.length).toBeLessThanOrEqual(100_000);
+      expect(elapsed).toBeLessThan(50);
+      expect(html).toContain('<a href="https://example.com/');
+      expect(html).toContain('[x]');
+    });
+
+    test('commonmarkSpec bounds output (<= 100 KB) and runtime (< 50 ms)', () => {
+      const md = tinyMarkdown(commonmarkSpec());
+      const start = performance.now();
+      const html = md(payload).html();
+      const elapsed = performance.now() - start;
+      expect(html.length).toBeLessThanOrEqual(100_000);
+      expect(elapsed).toBeLessThan(50);
+      expect(html).toContain('<a href="https://example.com/');
+    });
+
+    test('commonmarkSpec bounds repeated reference image expansion (<= 100 KB)', () => {
+      const imgPayload =
+        `[x]: https://example.com/${'a'.repeat(2000)} "${'b'.repeat(500)}"\n\n` +
+        '![alt][x] '.repeat(625);
+      const md = tinyMarkdown(commonmarkSpec());
+      const start = performance.now();
+      const html = md(imgPayload).html();
+      const elapsed = performance.now() - start;
+      expect(html.length).toBeLessThanOrEqual(100_000);
+      expect(elapsed).toBeLessThan(50);
+    });
+  });
+
+  describe('VULN-013: commonmarkSpec linear-time deeply nested list rendering', () => {
+    test('renders 8,000 nested list items in < 150 ms with balanced tags', () => {
+      const md = tinyMarkdown(commonmarkSpec());
+      const input = '- '.repeat(8000) + 'hi';
+      const start = performance.now();
+      const html = md(input).html();
+      const elapsed = performance.now() - start;
+      expect(elapsed).toBeLessThan(150);
+      expect(html).toContain('hi');
+      expect((html.match(/<ul>/g) ?? []).length).toBe(8000);
+      expect((html.match(/<\/ul>/g) ?? []).length).toBe(8000);
     });
   });
 });

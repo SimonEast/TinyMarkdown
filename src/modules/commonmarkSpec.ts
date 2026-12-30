@@ -100,7 +100,7 @@ export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
         const raw = context.raw ?? '';
         const { doc, refmap } = parseBlocks(raw, internalOptions);
         parseInlines(doc, refmap);
-        const html = renderHtml(doc, internalOptions);
+        const html = renderHtml(doc, internalOptions, raw.length);
         if (!html) return [];
         context.data.set(OUTPUT_KEY, html);
         return [['\u001Acm', undefined, undefined, true]];

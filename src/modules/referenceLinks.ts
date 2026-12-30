@@ -35,9 +35,11 @@ interface RefLinkDef {
 }
 
 const REF_DEFS_KEY = Symbol.for('tinymarkdown.referenceLinks.defs');
+const REF_EXPANDED_KEY = Symbol.for('tinymarkdown.referenceLinks.expanded');
 
 /**
  * Retrieves or initializes the per-parse reference definition map on `context.data`.
+ * Kept as a bare `Map` under `REF_DEFS_KEY` for compatibility with `htmlEntities` and `htmlEntitiesLite`.
  * Never uses module-level mutable state, guaranteeing strict cross-call isolation.
  */
 function getRefDefs(context: ParseContext): Map<string, RefLinkDef> {
@@ -284,6 +286,9 @@ function replaceRefLinks(
   if (defs.size === 0 || !text.includes('[')) return text;
 
   const len = text.length;
+  const maxExpandedBytes = Math.max((context.raw?.length ?? len) * 10, 65_536);
+  let expandedBytes = (context.data.get(REF_EXPANDED_KEY) as number | undefined) ?? 0;
+  if (expandedBytes >= maxExpandedBytes) return text;
   let out = '';
   let i = 0;
   let anchorDepth = 0;
@@ -420,12 +425,23 @@ function replaceRefLinks(
       continue;
     }
 
-    // Step 5: Enforce URL safety allowlist (`docs/SECURITY.md`) and emit HTML
+    // Step 5: Enforce URL safety allowlist (`docs/SECURITY.md`) and expansion budget (VULN-012)
     if (!isSafeUrl(def.url)) {
       out += labelText;
     } else {
+      const rawCost = def.url.length + (def.title?.length ?? 0);
+      if (expandedBytes + rawCost > maxExpandedBytes) {
+        // Leave remaining references unexpanded as plain text / raw label.
+        return out + text.slice(i);
+      }
       const safeUrl = sanitizeDefAttr(encodeLinkDestination(def.url), context);
       const titleAttr = def.title ? ` title="${sanitizeDefAttr(def.title, context)}"` : '';
+      const expansionCost = Math.max(rawCost, safeUrl.length + titleAttr.length);
+      if (expandedBytes + expansionCost > maxExpandedBytes) {
+        return out + text.slice(i);
+      }
+      expandedBytes += expansionCost;
+      context.data.set(REF_EXPANDED_KEY, expandedBytes);
       if (isImage) {
         const safeAlt = extractPlainAlt(labelText, context);
         out += `<img src="${safeUrl}" alt="${safeAlt}"${titleAttr} />`;

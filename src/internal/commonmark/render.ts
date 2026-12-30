@@ -34,11 +34,21 @@ function renderAltText(root: AstNode): string {
   return out;
 }
 
-function renderInlines(root: AstNode, options: CommonMarkInternalOptions): string {
+interface ExpandBudget {
+  used: number;
+  max: number;
+}
+
+function renderInlines(
+  root: AstNode,
+  options: CommonMarkInternalOptions,
+  budget: ExpandBudget
+): string {
   interface InlineFrame {
     node: AstNode;
     entering: boolean;
     unsafeAutolink?: boolean;
+    overBudget?: boolean;
   }
   let out = '';
   const stack: InlineFrame[] = [];
@@ -110,14 +120,29 @@ function renderInlines(root: AstNode, options: CommonMarkInternalOptions): strin
             }
             pushChildrenReverse(node);
           } else {
+            // VULN-012: Enforce per-parse expansion budget before encoding/emitting repeated destinations.
+            const rawCost = dest.length + (node.title?.length ?? 0);
+            if (budget.used + rawCost > budget.max) {
+              stack.push({ node, entering: false, overBudget: true });
+              pushChildrenReverse(node);
+              break;
+            }
+            const safeUrl = escapeXml(encodeUri(dest));
             const titleAttr = node.title ? ` title="${escapeXml(node.title)}"` : '';
-            out += `<a href="${escapeXml(encodeUri(dest))}"${titleAttr}>`;
+            const expansionCost = Math.max(rawCost, safeUrl.length + titleAttr.length);
+            if (budget.used + expansionCost > budget.max) {
+              stack.push({ node, entering: false, overBudget: true });
+              pushChildrenReverse(node);
+              break;
+            }
+            budget.used += expansionCost;
+            out += `<a href="${safeUrl}"${titleAttr}>`;
             stack.push({ node, entering: false });
             pushChildrenReverse(node);
           }
         } else if (!safe) {
           if (frame.unsafeAutolink) out += '&gt;';
-        } else {
+        } else if (!frame.overBudget) {
           out += '</a>';
         }
         break;
@@ -129,8 +154,21 @@ function renderInlines(root: AstNode, options: CommonMarkInternalOptions): strin
         if (!safe) {
           out += alt;
         } else {
+          // VULN-012: Enforce per-parse expansion budget on images as well.
+          const rawCost = dest.length + (node.title?.length ?? 0);
+          if (budget.used + rawCost > budget.max) {
+            out += alt;
+            break;
+          }
+          const safeUrl = escapeXml(encodeUri(dest));
           const titleAttr = node.title ? ` title="${escapeXml(node.title)}"` : '';
-          out += `<img src="${escapeXml(encodeUri(dest))}" alt="${alt}"${titleAttr} />`;
+          const expansionCost = Math.max(rawCost, safeUrl.length + titleAttr.length);
+          if (budget.used + expansionCost > budget.max) {
+            out += alt;
+            break;
+          }
+          budget.used += expansionCost;
+          out += `<img src="${safeUrl}" alt="${alt}"${titleAttr} />`;
         }
         break;
       }
@@ -150,127 +188,129 @@ function isInTightList(node: AstNode): boolean {
   return false;
 }
 
-function renderBlock(root: AstNode, options: CommonMarkInternalOptions): string {
-  interface BlockFrame {
-    node: AstNode;
-    parent: BlockFrame | null;
-    entered: boolean;
-    parts: string[];
-  }
-  const stack: BlockFrame[] = [{ node: root, parent: null, entered: false, parts: [] }];
-  let lastResult = '';
+/**
+ * Renders a CommonMark block AST into HTML using a single flat `out: string[]` emitter
+ * joined once at the end (VULN-013), ensuring strict O(N) time on deeply nested lists
+ * and block quotes instead of O(N²) bottom-up string concatenation.
+ */
+function renderBlock(
+  root: AstNode,
+  options: CommonMarkInternalOptions,
+  budget: ExpandBudget
+): string {
+  const out: string[] = [];
+  const stack: Array<{ node: AstNode; entering: boolean } | string> = [
+    { node: root, entering: true },
+  ];
 
-  const emitToParent = (frame: BlockFrame, html: string) => {
-    if (frame.parent) {
-      frame.parent.parts.push(html);
-    } else {
-      lastResult = html;
+  // Push children in reverse order with '\n' separators so they emit left-to-right.
+  const pushChildrenWithNewlines = (parent: AstNode) => {
+    let child = parent.lastChild;
+    while (child) {
+      stack.push({ node: child, entering: true });
+      if (child.prev) stack.push('\n');
+      child = child.prev;
     }
   };
 
   while (stack.length > 0) {
-    const frame = stack[stack.length - 1];
-    const { node } = frame;
-
-    if (!frame.entered) {
-      frame.entered = true;
-      switch (node.type) {
-        case 'document':
-        case 'block_quote':
-        case 'list':
-        case 'item': {
-          // Push children in reverse order so they pop left-to-right
-          let child = node.lastChild;
-          while (child) {
-            stack.push({ node: child, parent: frame, entered: false, parts: [] });
-            child = child.prev;
-          }
-          continue;
-        }
-        case 'heading': {
-          stack.pop();
-          const lvl = node.level ?? 1;
-          emitToParent(frame, `<h${lvl}>${renderInlines(node, options)}</h${lvl}>`);
-          continue;
-        }
-        case 'thematic_break': {
-          stack.pop();
-          emitToParent(frame, '<hr />');
-          continue;
-        }
-        case 'code_block': {
-          stack.pop();
-          const infoWords = node.info ? node.info.split(/\s+/) : [];
-          const lang = infoWords[0] ? ` class="language-${escapeXml(infoWords[0])}"` : '';
-          emitToParent(frame, `<pre><code${lang}>${escapeXml(node.literal ?? '')}</code></pre>`);
-          continue;
-        }
-        case 'html_block': {
-          stack.pop();
-          const raw = node.literal ?? '';
-          emitToParent(frame, options.allowRawHtml ? raw : `<p>${escapeHtml(raw)}</p>`);
-          continue;
-        }
-        case 'paragraph': {
-          stack.pop();
-          const inner = renderInlines(node, options);
-          emitToParent(frame, isInTightList(node) ? inner : `<p>${inner}</p>`);
-          continue;
-        }
-        default: {
-          stack.pop();
-          emitToParent(frame, '');
-          continue;
-        }
-      }
+    const entry = stack.pop()!;
+    if (typeof entry === 'string') {
+      out.push(entry);
+      continue;
     }
-
-    // All children have been rendered into `frame.parts`
-    stack.pop();
-    let html = '';
+    const { node, entering } = entry;
     switch (node.type) {
       case 'document':
-        html = frame.parts.join('\n');
+        if (entering) pushChildrenWithNewlines(node);
         break;
       case 'block_quote':
-        html =
-          frame.parts.length === 0
-            ? '<blockquote>\n</blockquote>'
-            : `<blockquote>\n${frame.parts.join('\n')}\n</blockquote>`;
+        if (entering) {
+          if (!node.firstChild) {
+            out.push('<blockquote>\n</blockquote>');
+          } else {
+            out.push('<blockquote>\n');
+            stack.push({ node, entering: false });
+            pushChildrenWithNewlines(node);
+          }
+        } else {
+          out.push('\n</blockquote>');
+        }
         break;
       case 'list': {
         const data = node.listData!;
         const tag = data.type === 'bullet' ? 'ul' : 'ol';
-        const startAttr =
-          data.type === 'ordered' && data.start !== 1 ? ` start="${data.start}"` : '';
-        html = `<${tag}${startAttr}>\n${frame.parts.join('\n')}\n</${tag}>`;
+        if (entering) {
+          const startAttr =
+            data.type === 'ordered' && data.start !== 1 ? ` start="${data.start}"` : '';
+          if (!node.firstChild) {
+            out.push(`<${tag}${startAttr}>\n\n</${tag}>`);
+          } else {
+            out.push(`<${tag}${startAttr}>\n`);
+            stack.push({ node, entering: false });
+            pushChildrenWithNewlines(node);
+          }
+        } else {
+          out.push(`\n</${tag}>`);
+        }
         break;
       }
       case 'item': {
-        if (frame.parts.length === 0) {
-          html = '<li></li>';
+        if (entering) {
+          if (!node.firstChild) {
+            out.push('<li></li>');
+          } else {
+            const firstIsTightPara =
+              node.firstChild.type === 'paragraph' && isInTightList(node.firstChild);
+            out.push(firstIsTightPara ? '<li>' : '<li>\n');
+            stack.push({ node, entering: false });
+            pushChildrenWithNewlines(node);
+          }
         } else {
-          const inner = frame.parts.join('\n');
-          const firstIsTightPara =
-            node.firstChild?.type === 'paragraph' && isInTightList(node.firstChild);
           const lastIsTightPara =
             node.lastChild?.type === 'paragraph' && isInTightList(node.lastChild);
-          const prefix = firstIsTightPara ? '' : '\n';
-          const suffix = lastIsTightPara ? '' : '\n';
-          html = `<li>${prefix}${inner}${suffix}</li>`;
+          out.push(lastIsTightPara ? '</li>' : '\n</li>');
         }
+        break;
+      }
+      case 'heading': {
+        const lvl = node.level ?? 1;
+        out.push(`<h${lvl}>${renderInlines(node, options, budget)}</h${lvl}>`);
+        break;
+      }
+      case 'thematic_break':
+        out.push('<hr />');
+        break;
+      case 'code_block': {
+        const infoWords = node.info ? node.info.split(/\s+/) : [];
+        const lang = infoWords[0] ? ` class="language-${escapeXml(infoWords[0])}"` : '';
+        out.push(`<pre><code${lang}>${escapeXml(node.literal ?? '')}</code></pre>`);
+        break;
+      }
+      case 'html_block': {
+        const raw = node.literal ?? '';
+        out.push(options.allowRawHtml ? raw : `<p>${escapeHtml(raw)}</p>`);
+        break;
+      }
+      case 'paragraph': {
+        const inner = renderInlines(node, options, budget);
+        out.push(isInTightList(node) ? inner : `<p>${inner}</p>`);
         break;
       }
       default:
         break;
     }
-    emitToParent(frame, html);
   }
 
-  return lastResult;
+  return out.join('');
 }
 
-export function renderHtml(doc: AstNode, options: CommonMarkInternalOptions): string {
-  const html = renderBlock(doc, options);
+export function renderHtml(
+  doc: AstNode,
+  options: CommonMarkInternalOptions,
+  inputLen = 0
+): string {
+  const budget: ExpandBudget = { used: 0, max: Math.max(inputLen * 10, 65_536) };
+  const html = renderBlock(doc, options, budget);
   return html ? html + '\n' : '';
 }
