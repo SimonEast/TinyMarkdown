@@ -85,10 +85,11 @@ export interface CommonMarkSpecOptions {
  * ```
  */
 export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
+  const opts = options ?? {};
   const internalOptions: CommonMarkInternalOptions = {
-    allowRawHtml: Boolean(options.allowRawHtml),
-    allowAnyScheme: Boolean(options.allowAnyScheme),
-    allowEntityInfoString: Boolean(options.allowEntityInfoString),
+    allowRawHtml: opts.allowRawHtml === true,
+    allowAnyScheme: opts.allowAnyScheme === true,
+    allowEntityInfoString: opts.allowEntityInfoString === true,
   };
 
   return [

@@ -354,6 +354,8 @@ describe('createMarkdownStream', () => {
       ['repeated brackets', '['.repeat(10000)],
       ['repeated blank lines', '\n'.repeat(10000)],
       ['repeated indented lines', '    line\n'.repeat(1200)],
+      ['repeated empty ref defs (VULN-001)', '[a]:\n\n'.repeat(2000) + 'end'],
+      ['repeated ref defs with URL (VULN-001)', '[a]: https://example.com\n\n'.repeat(2000) + 'end'],
     ])('handles 10 KB adversarial %s within 150ms', (_label, payload) => {
       const stream = createMarkdownStream(tinyMarkdownGfmSafe);
       const start = performance.now();
@@ -363,6 +365,19 @@ describe('createMarkdownStream', () => {
       stream.flush();
       const elapsed = performance.now() - start;
       expect(elapsed).toBeLessThan(150);
+    });
+
+    test('VULN-001: repeated [a]: blocks finish under 100ms in linear time', () => {
+      for (const payload of [
+        '[a]:\n\n'.repeat(2000) + 'end',
+        '[a]: https://example.com\n\n'.repeat(2000) + 'end',
+      ]) {
+        const stream = createMarkdownStream(tinyMarkdownGfmSafe);
+        const start = performance.now();
+        stream.append(payload);
+        stream.flush();
+        expect(performance.now() - start).toBeLessThan(100);
+      }
     });
   });
 

@@ -1,6 +1,6 @@
 # Ticket #107 — Security Fix: Streaming DoS & CommonMark Spec Hardening (`VULN-001`–`VULN-004`, `VULN-009`, `B-03`)
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -30,17 +30,34 @@ Patch 5 confirmed security findings and 1 defense-in-depth item from the 2026-12
 - [ ] Exported preset `.plugins` arrays are frozen (`Object.isFrozen`).
 - [ ] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2026-12-30]
+Model: unknown
+
+**Why:** Resolve 5 confirmed security findings (`VULN-001`–`VULN-004`, `VULN-009`) and 1 defense-in-depth hardening item (`B-03`) from the 2026-12-30 security audit while keeping `Core Engine` and `createMarkdownStream` within their `<= 1,024 bytes` gzipped budgets and maintaining 652/652 CommonMark 0.31.2 conformance.
+
+**Special things to note:**
+- In `src/streaming/createMarkdownStream.ts`, adding `needsReparse` initially pushed the bundle to 1,031 B gz; refactoring `setCommitted()` and removing redundant `.includes()` pre-checks before `.replace()` brought it down to **1,008 B gz** (2 B smaller than the 1,010 B baseline).
+- In `src/presets/index.ts`, `makePreset` freezes the passed `plugins` array in place (`Object.freeze(plugins)`) so deprecated `*Preset` aliases stay strictly identical (`===`) to `preset.plugins`.
+- In `src/modules/tests/commonmarkSpec.test.ts`, the short-comment test verifies `a <!--> b <!---> c`, `a <!-- unclosed <!--> after`, and `a <!-- foo after` (since `<!-->` contains `-->` at indices 2–4 and therefore closes a preceding `<!--` per CommonMark §6.6).
+
+**Change outline:**
+- `src/streaming/createMarkdownStream.ts` (`VULN-001`): Replaced eager `parser.render(buffer.slice(0, pendingGapStart))` inside `commitCandidate()` with a lazy `needsReparse` flag flushed in `ensureActive()` (`html()` / `blocks()`) and cleared in `flush()` / `reset()`. Shared `setCommitted()` helper and dropped redundant `.includes()` pre-checks in `append()`.
+- `src/internal/commonmark/syntax.ts` (`VULN-002`): Wrapped `encodeURIComponent(...)` in `encodeUri()` in `try/catch`, emitting `'%EF%BF%BD'` for lone UTF-16 surrogates.
+- `src/internal/commonmark/inlines.ts` (`VULN-003`, `VULN-004`): Added early `if (!b.active) break;` inside `handleCloseBracket()` deactivation loop; added per-paragraph EOF-miss flags (`noCommentClose`, `noPiClose`, `noCdataClose`) in `handleHtmlTag()` reset in `parseInto()`.
+- `src/modules/commonmarkSpec.ts` (`VULN-009`): Guarded `const opts = options ?? {};` and replaced `Boolean(...)` with strict `=== true` checks for `allowRawHtml`, `allowAnyScheme`, and `allowEntityInfoString`.
+- `src/presets/index.ts` (`B-03`): Froze exported preset `.plugins` arrays via `Object.freeze(plugins)` in `makePreset()`.
+- Regression tests added in `src/streaming/tests/createMarkdownStream.test.ts`, `src/modules/tests/commonmarkSpec.test.ts`, and `src/presets/tests/presets.test.ts`.
 
 ## Steps to verify
-*(To be filled by implementer)*
+1. Run `npm run typecheck && npm run build && npm run size:check` — confirm zero TS errors, `Core Engine <= 1,024 B` gz (957 B), and `Streaming (createMarkdownStream) <= 1,024 B` gz (1,008 B).
+2. Run `npx vitest run --no-color src/streaming/tests/createMarkdownStream.test.ts src/modules/tests/commonmarkSpec.test.ts src/presets/tests/presets.test.ts` — verify all new regression tests pass (including `< 100ms` timing checks for `VULN-001`, lone surrogates for `VULN-002`, linear-time bracket/comment/PI/CDATA checks for `VULN-003`/`VULN-004`, `null`/truthy-non-boolean option checks for `VULN-009`, and `Object.isFrozen` checks for `B-03`).
+3. Run `npm run conformance` — verify `commonmarkSpecFull` remains `652/652 (100.0%)` with 0 delta across all 7 profiles.
 
 ## Verification brake
 *(To be filled by fresh `/verify-simon` subagent)*
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- In this git worktree, `demo/tests/ui.test.ts` fails 2 console-error assertions solely due to Vite's `server.fs.allow` blocking symlinked KaTeX fonts under `/home/spark/work/TinyMarkdown/node_modules/katex/dist/fonts/*` (403 Forbidden). Consider resolving realpath/adding `allow` or using a local copy in Vite config for worktree-based UI test runs.
 
 ## Completion checklist (do not skip)
 - [ ] Changes implemented and verified
