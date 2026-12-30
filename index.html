@@ -115,7 +115,7 @@
             <span class="hero-stat-label">Core gzipped</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="module-count">43</span>
+            <span class="hero-stat-value" data-stat="module-count">44</span>
             <span class="hero-stat-label">Tree-shakable plugins</span>
           </div>
           <div class="hero-stat">
@@ -123,7 +123,7 @@
             <span class="hero-stat-label">Runtime dependencies</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="cm-full-rate">92.5%</span>
+            <span class="hero-stat-value" data-stat="cm-full-rate">94.2%</span>
             <span class="hero-stat-label">CommonMark 0.31.2 opt-in</span>
           </div>
         </div>
@@ -259,7 +259,7 @@
           </article>
 
           <article class="feature-card">
-            <h3><span data-stat="module-count">43</span> modular plugins</h3>
+            <h3><span data-stat="module-count">44</span> modular plugins</h3>
             <p>
               Pick from 8 tree-shakable presets (<code>basic</code>, <code>standard</code>, <code>qa</code>,
               <code>gfmSafe</code> for GitHub Issues &amp; PRs, <code>gfm</code>, <code>commonmark</code>,
@@ -272,7 +272,7 @@
             <h3>Safe by default</h3>
             <p>
               Raw HTML is escaped unless you opt in, dangerous URLs (<code>javascript:</code>, <code>vbscript:</code>,
-              <code>data:</code>, <code>file:</code>) are blocked, and linear-time parsing avoids ReDoS freezes.
+              <code>data:</code>, <code>file:</code>) are blocked, and single-pass parsing avoids freezes on crafted input.
             </p>
           </article>
 
@@ -298,9 +298,9 @@
           <h2 class="section-title" id="streaming-title">Flicker-free streaming for AI &amp; chat UIs</h2>
           <p class="section-lead">
             Opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong> gzipped) +
-            <code>completePartialMarkdown</code> from <code>tinymkdown/streaming</code> parse tokens in linear
-            O(N) time. Completed blocks freeze inside stable DOM nodes so user text selection never resets while
-            only the active trailing block updates.
+            <code>completePartialMarkdown</code> from <code>tinymkdown/streaming</code> parse text in a fast single
+            pass. Finished blocks lock in place so your text selection never jumps while only the paragraph being
+            typed updates.
           </p>
         </div>
 
@@ -321,23 +321,23 @@
 
             <div class="streaming-status" aria-live="polite">
               <span class="stream-state-pill is-streaming" id="stream-state-pill">Streaming…</span>
-              <span class="stream-metric-pill" id="stream-committed-count">Committed blocks: 0</span>
+              <span class="stream-metric-pill" id="stream-committed-count">Finished blocks: 0</span>
             </div>
           </div>
 
           <div class="streaming-grid">
             <div class="stream-pane">
               <div class="stream-pane-header">
-                <span>Incoming Token Stream</span>
-                <span class="stream-pane-tag">Raw Markdown</span>
+                <span>Incoming Markdown</span>
+                <span class="stream-pane-tag">Raw Text</span>
               </div>
               <pre class="stream-raw-view"><code id="stream-raw-code"></code><span class="stream-cursor" id="stream-cursor" aria-hidden="true"></span></pre>
             </div>
 
             <div class="stream-pane">
               <div class="stream-pane-header">
-                <span>Live Rendered DOM (<code>gfmSafe</code>)</span>
-                <span class="stream-pane-tag">Committed + Active</span>
+                <span>Live Preview (<code>gfmSafe</code>)</span>
+                <span class="stream-pane-tag">Finished + Typing</span>
               </div>
               <div class="rendered-content stream-rendered-view" id="stream-rendered-output">
                 <div class="stream-committed-blocks" id="stream-committed" data-role="committed"></div>
@@ -349,8 +349,8 @@
           <div class="stream-footer">
             <code class="stream-import-snippet">import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';</code>
             <span class="stream-footer-note">
-              Toggle <strong>Auto-heal</strong> off to see raw unclosed tokens flicker mid-stream. Respects
-              <code>prefers-reduced-motion</code>.
+              Turn <strong>Auto-heal</strong> off to see half-finished Markdown flicker as it arrives. Automatically
+              skips animation if your device has reduced motion turned on.
             </span>
           </div>
         </div>
@@ -615,7 +615,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>LLM / Chat streaming</strong></td>
                 <td class="col-tinymd">
-                  <strong>Yes</strong> — opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong>) + <code>completePartialMarkdown</code> for flicker-free, selection-preserving O(N) streaming
+                  <strong>Yes</strong> — opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong>) + <code>completePartialMarkdown</code> for flicker-free, single-pass streaming that keeps your text selection steady
                 </td>
                 <td>No built-in streaming healer</td>
                 <td>No built-in streaming healer</td>

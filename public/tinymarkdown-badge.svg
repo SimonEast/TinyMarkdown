@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="24" viewBox="0 0 184 24" role="img" aria-label="TinyMarkdown: 957 bytes">
+  <title>TinyMarkdown: 957 bytes</title>
+  <rect width="184" height="24" rx="5" fill="#1e293b"/>
+  <path d="M108 0h71a5 5 0 0 1 5 5v14a5 5 0 0 1-5 5h-71V0z" fill="#2563eb"/>
+  <rect x="6" y="4" width="16" height="16" rx="4" fill="#2563eb"/>
+  <text x="14" y="15.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#ffffff">md</text>
+  <text x="64" y="15.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#f8fafc">TinyMarkdown</text>
+  <text x="146" y="15.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#ffffff">957 bytes</text>
+</svg>

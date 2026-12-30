@@ -542,9 +542,9 @@ stream.append(tokenChunk);
 
 Read the docs on [GitHub](https://github.com/SimonEast/TinyMarkdown) for integration recipes:
 
-- **O(N) scanning** across newline boundaries
-- **Frozen committed blocks** preserve user text selection
-- **XSS-safe defaults** protect against untrusted LLM output`;
+- **Fast single-pass scanning** as each new line arrives
+- **Finished blocks stay locked** so text selection never jumps
+- **Safe by default** to guard against unsafe AI output`;
 
 type StreamState = 'streaming' | 'paused' | 'complete';
 
@@ -559,6 +559,8 @@ function setupStreamingShowcase() {
   const statePill = document.getElementById('stream-state-pill');
   const committedCountEl = document.getElementById('stream-committed-count');
   const rawCodeEl = document.getElementById('stream-raw-code');
+  const rawViewEl = rawCodeEl?.parentElement ?? null;
+  const renderedViewEl = document.getElementById('stream-rendered-output');
   const cursorEl = document.getElementById('stream-cursor');
   const committedEl = document.getElementById('stream-committed');
   const activeEl = document.getElementById('stream-active');
@@ -577,7 +579,7 @@ function setupStreamingShowcase() {
   }
 
   const CHUNK_SIZE = 3;
-  const TICK_MS = 38;
+  const TICK_MS = 42;
   const reducedMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -621,7 +623,7 @@ function setupStreamingShowcase() {
       toggleBtn!.textContent = 'Play';
       toggleBtn!.setAttribute('aria-label', 'Replay streaming demo');
     }
-    committedCountEl!.textContent = `Committed blocks: ${committedLen}`;
+    committedCountEl!.textContent = `Finished blocks: ${committedLen}`;
     if (cursorEl) {
       cursorEl.style.display = nextState === 'complete' ? 'none' : 'inline-block';
     }
@@ -647,6 +649,13 @@ function setupStreamingShowcase() {
     activeEl!.innerHTML = active;
     activeEl!.style.display = active ? 'block' : 'none';
     rawCodeEl!.textContent = STREAM_SAMPLE.slice(0, pos);
+    // Keep newly streamed lines at the bottom visible in both panes
+    if (rawViewEl) {
+      rawViewEl.scrollTop = rawViewEl.scrollHeight;
+    }
+    if (renderedViewEl) {
+      renderedViewEl.scrollTop = renderedViewEl.scrollHeight;
+    }
     updateStatusUI(isComplete ? 'complete' : state, committed.length);
   }
 
@@ -659,6 +668,12 @@ function setupStreamingShowcase() {
     activeEl!.innerHTML = '';
     activeEl!.style.display = 'none';
     rawCodeEl!.textContent = '';
+    if (rawViewEl) {
+      rawViewEl.scrollTop = 0;
+    }
+    if (renderedViewEl) {
+      renderedViewEl.scrollTop = 0;
+    }
   }
 
   function finishImmediately() {

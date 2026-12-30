@@ -30,7 +30,7 @@ Abbreviations expand automatically on hover: HTML and GFM keep prose concise wit
 ## Links, Autolinks & Images
 
 - Inline & reference links: [GitHub Repository][repo] and autolinked https://github.com/SimonEast/TinyMarkdown
-- Inline image syntax: ![TinyMarkdown badge](#tinymarkdown-badge "TinyMarkdown")
+- Inline image syntax: ![TinyMarkdown badge](./tinymarkdown-badge.svg "TinyMarkdown")
 
 ## Callouts: Alerts & Containers
 
@@ -384,7 +384,7 @@ const DEMO_PRESETS: Array<{ buttonId: string; moduleIds: Set<string> }> = [
 // Dynamic modules discovered from src/index
 const modules: DiscoveredModule[] = getDiscoveredModules();
 
-const COOKIE_MODULES_KEY = 'tinymd_modules';
+const COOKIE_MODULES_KEY = 'tinymd_modules_v2';
 
 function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
