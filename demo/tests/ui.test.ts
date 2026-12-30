@@ -730,4 +730,108 @@ describe('Demo Playground UI (Headless Browser)', () => {
     await page.click('#btn-theme');
     expect(pageErrors).toEqual([]);
   });
+
+  test('showcases LLM & Chat streaming in the comparison table and animated live demo', async () => {
+    pageErrors = [];
+    consoleErrors = [];
+
+    // 1. Comparison table includes the LLM / Chat streaming row and updated Best for row
+    const compareText = await page.$eval('#compare', (el) => el.textContent ?? '');
+    expect(compareText).toContain('LLM / Chat streaming');
+    expect(compareText).toContain('createMarkdownStream');
+    expect(compareText).toContain('1,010 bytes');
+    expect(compareText).toContain('completePartialMarkdown');
+    expect(compareText).toContain('No built-in streaming healer');
+    expect(compareText).toContain('LLM & chat UIs');
+
+    // 2. Animated streaming demo section exists, starts streaming, and renders real formatted HTML
+    const streamSection = await page.$('#streaming');
+    expect(streamSection).not.toBeNull();
+
+    // Pause mid-stream? First replay from start to test Play/Pause deterministically
+    await page.click('#btn-stream-replay');
+    await page.waitForFunction(
+      () => (document.getElementById('stream-raw-code')?.textContent?.length ?? 0) > 40,
+      { timeout: 3000 }
+    );
+
+    // Pause button switches state to Paused
+    await page.click('#btn-stream-toggle');
+    const pausedState = await page.$eval('#stream-state-pill', (el) => el.textContent?.trim() ?? '');
+    expect(pausedState).toBe('Paused');
+
+    // Toggle Auto-heal off and back on while paused without throwing errors
+    const healCheckedBefore = await page.$eval('#stream-heal-toggle', (el) => (el as HTMLInputElement).checked);
+    expect(healCheckedBefore).toBe(true);
+    await page.click('#stream-heal-toggle');
+    expect(await page.$eval('#stream-heal-toggle', (el) => (el as HTMLInputElement).checked)).toBe(false);
+    await page.click('#stream-heal-toggle');
+    expect(await page.$eval('#stream-heal-toggle', (el) => (el as HTMLInputElement).checked)).toBe(true);
+
+    // Resume streaming until completion
+    await page.click('#btn-stream-toggle');
+    await page.waitForFunction(
+      () => document.getElementById('stream-state-pill')?.textContent?.trim() === 'Complete',
+      { timeout: 12000 }
+    );
+
+    const streamHtml = await page.$eval('#stream-rendered-output', (el) => el.innerHTML);
+    expect(streamHtml).toContain('<h3>');
+    expect(streamHtml).toContain('<strong>createMarkdownStream</strong>');
+    expect(streamHtml).toContain('<pre><code');
+    expect(streamHtml).toContain('<a href="https://github.com/SimonEast/TinyMarkdown"');
+    expect(streamHtml).toContain('<ul>');
+
+    const committedText = await page.$eval('#stream-committed-count', (el) => el.textContent?.trim() ?? '');
+    const committedMatch = committedText.match(/Committed blocks:\s*(\d+)/);
+    expect(committedMatch).not.toBeNull();
+    expect(Number(committedMatch![1])).toBeGreaterThanOrEqual(3);
+
+    // 3. Verify Light & Dark computed styles on streaming showcase card & status pill
+    const readStreamStyles = () =>
+      page.evaluate(() => {
+        const card = document.querySelector('.streaming-showcase-card');
+        const pill = document.getElementById('stream-state-pill');
+        const rendered = document.getElementById('stream-rendered-output');
+        const grid = document.querySelector('.streaming-grid');
+        if (!card || !pill || !rendered || !grid) return null;
+        return {
+          cardBg: getComputedStyle(card).backgroundColor,
+          pillBg: getComputedStyle(pill).backgroundColor,
+          renderedBg: getComputedStyle(rendered).backgroundColor,
+          gridCols: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        };
+      });
+
+    await page.setViewport({ width: 1280, height: 800 });
+    const currentTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    if (currentTheme === 'dark') {
+      await page.click('#btn-theme');
+    }
+    const light = await readStreamStyles();
+    expect(light).not.toBeNull();
+    expect(light!.gridCols).toBe(2);
+    expect(light!.pillBg).not.toBe('rgba(0, 0, 0, 0)');
+
+    await page.click('#btn-theme');
+    const dark = await readStreamStyles();
+    expect(dark).not.toBeNull();
+    expect(dark!.cardBg).not.toBe(light!.cardBg);
+    expect(dark!.renderedBg).not.toBe(light!.renderedBg);
+
+    // Restore Light mode
+    await page.click('#btn-theme');
+
+    // Mobile responsive check (1 column)
+    await page.setViewport({ width: 390, height: 844 });
+    const mobileGridCols = await page.$eval(
+      '.streaming-grid',
+      (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length
+    );
+    expect(mobileGridCols).toBe(1);
+    await page.setViewport({ width: 1280, height: 800 });
+
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  }, 20000);
 });

@@ -1,6 +1,6 @@
 # Ticket #104 — Website Streaming Showcase (Header, Comparison Table & Animated Live Demo)
 
-- **Status:** ready
+- **Status:** claimed
 - **Type:** feature
 - **Priority:** medium
 - **Review:** auto
@@ -23,23 +23,41 @@ Feature TinyMarkdown's new **LLM & Chat Streaming** suite (`createMarkdownStream
 5. **Full Verification**: Run `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color` (including `demo/tests/ui.test.ts`), and `npm run size:check`.
 
 ## Acceptance Criteria
-- [ ] Hero/header clearly highlights LLM/chat streaming alongside bundle size, customisability, and security.
-- [ ] Comparison table includes an honest, accurate **LLM / Chat streaming** row across TinyMarkdown, `micromark`, `marked`, and `markdown-it`.
-- [ ] Interactive animated streaming demo uses real `createMarkdownStream` + `completePartialMarkdown`, streams characters visibly onto the screen, supports Play/Pause + Replay + Heal toggle, works in Light & Dark mode, and respects `prefers-reduced-motion`.
-- [ ] `demo/tests/ui.test.ts` covers the new streaming UI and passes in headless Chromium with zero console/page errors.
-- [ ] `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color`, and `npm run size:check` all pass.
+- [x] Hero/header clearly highlights LLM/chat streaming alongside bundle size, customisability, and security.
+- [x] Comparison table includes an honest, accurate **LLM / Chat streaming** row across TinyMarkdown, `micromark`, `marked`, and `markdown-it`.
+- [x] Interactive animated streaming demo uses real `createMarkdownStream` + `completePartialMarkdown`, streams characters visibly onto the screen, supports Play/Pause + Replay + Heal toggle, works in Light & Dark mode, and respects `prefers-reduced-motion`.
+- [x] `demo/tests/ui.test.ts` covers the new streaming UI and passes in headless Chromium with zero console/page errors.
+- [x] `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color`, and `npm run size:check` all pass.
 
-## Changes made
-*(To be filled during implementation)*
+## Changes made [2026-12-30]
+- **Model:** unknown
+- **Why:** Prominently showcase TinyMarkdown's opt-in LLM & chat streaming utilities (`createMarkdownStream` + `completePartialMarkdown`) alongside core size, customisability, and XSS-safe defaults.
+- **Special things to note:**
+  - Committed blocks are appended as individual `.stream-block-node` elements inside `#stream-committed`, keeping earlier DOM nodes intact while `#stream-active` updates only the trailing active block.
+  - Respects `prefers-reduced-motion: reduce` by rendering the full sample immediately with status `Complete`, while allowing manual `Replay`.
+  - Section background alternation was adjusted across `#quickstart`, `#compare`, and `#stats` after inserting `#streaming` between `#features` and `#quickstart`.
+- **Change outline:**
+  - `index.html` — Added `Streaming` nav link, updated hero eyebrow/subtitle/quick-jump CTA (`Live Streaming Demo`), added `#streaming` showcase section with controls/status/split panes, and added **LLM / Chat streaming** comparison row plus updated **Best for** copy.
+  - `demo/showcase.ts` — Added `setupStreamingShowcase()` wired to real `createMarkdownStream`, `completePartialMarkdown` (`src/streaming/index.ts`), and `gfmSafe` (`src/presets/index.ts`).
+  - `demo/styles.css` — Added Light/Dark themed styles, status pills, split preview panes, blinking cursor, reduced-motion override, and mobile responsive breakpoint for `.streaming-*`.
+  - `demo/tests/ui.test.ts` — Added headless Chromium test covering the comparison row, animated streaming rendering, Play/Pause, Replay, Auto-heal toggle, committed block counter, Light/Dark computed styles, mobile grid collapse, and zero console/page errors.
+
+## Steps to verify
+1. Open the showcase site (`npm run dev` or built `dist-site/index.html`) and verify the nav link (`Streaming`), hero eyebrow/subtitle, and `Live Streaming Demo` button jump to `#streaming`.
+2. In `#streaming`, watch the multi-block LLM reply stream visibly into Raw Markdown and Live Rendered DOM (`<h3>`, `<strong>`, inline `<code>`, fenced `<pre><code>`, `<a>`, `<ul>`), noting **Committed blocks** increments as blocks finalize.
+3. Click **Pause** (status becomes `Paused`), toggle **Auto-heal (`completePartialMarkdown`)** off/on to compare raw unhealed tokens vs. healed formatting, resume with **Play**, and click **Replay** to restart from the beginning.
+4. Toggle Light / Dark mode and resize to mobile (`390px` width) to confirm clean contrast, stacked single-column layout, and zero horizontal overflow.
+5. In `#compare`, confirm the **LLM / Chat streaming** row compares TinyMarkdown (`createMarkdownStream` `1,010 bytes` + `completePartialMarkdown`) against `micromark`, `marked`, and `markdown-it`, and **Best for** includes `LLM & chat UIs`.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+*(Pending fresh `/verify-simon` subagent — handed back per Verification Handoff Rule)*
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- Consider hydrating the `1,010 bytes` streaming size directly from `demo/build-stats.json` via `[data-stat]` in a follow-up once `build-stats.json` tracks streaming entrypoints.
+- Consider adding a dedicated `Auto-heal off` assertion in `demo/tests/ui.test.ts` at a known mid-token offset (e.g., inside `**createMarkdown`) to assert unclosed literal `**` vs. healed `<strong>`.
 
 ## Completion checklist (do not skip)
-- [ ] Streaming showcase implemented in `index.html`, `demo/showcase.ts`, `demo/styles.css`
-- [ ] Headless browser tests added to `demo/tests/ui.test.ts` and passing
+- [x] Streaming showcase implemented in `index.html`, `demo/showcase.ts`, `demo/styles.css`
+- [x] Headless browser tests added to `demo/tests/ui.test.ts` and passing
 - [ ] Fresh `/verify-simon` subagent returned `PASS`
 - [ ] Merged to `main` and pushed
