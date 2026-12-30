@@ -1,6 +1,6 @@
 # Ticket #104 — Website Streaming Showcase (Header, Comparison Table & Animated Live Demo)
 
-- **Status:** claimed
+- **Status:** resolved
 - **Type:** feature
 - **Priority:** medium
 - **Review:** auto
@@ -50,7 +50,9 @@ Feature TinyMarkdown's new **LLM & Chat Streaming** suite (`createMarkdownStream
 5. In `#compare`, confirm the **LLM / Chat streaming** row compares TinyMarkdown (`createMarkdownStream` `1,010 bytes` + `completePartialMarkdown`) against `micromark`, `marked`, and `markdown-it`, and **Best for** includes `LLM & chat UIs`.
 
 ## Verification brake
-*(Pending fresh `/verify-simon` subagent — handed back per Verification Handoff Rule)*
+- **2026-12-30 — Fresh `/verify-simon` PASS** (commit `72beb75` on `agent/t104-streaming-site`, merged `--no-ff` at `9bc66a9`):
+  - Verified `index.html`, `demo/showcase.ts`, `demo/styles.css`, and `demo/tests/ui.test.ts` against all acceptance criteria: hero/header streaming callout, comparison table **LLM / Chat streaming** row and **Best for** update, real `createMarkdownStream` + `completePartialMarkdown` + `gfmSafe` live animated streaming demo, Play/Pause/Replay/Auto-heal controls, Light/Dark mode, mobile layout, and `prefers-reduced-motion` support.
+  - Post-merge full gates on `main`: `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color` (`60/60` files, `3,878/3,878` tests, including `17/17` headless Chromium UI tests), and `npm run size:check` (Core `957 bytes`, `createMarkdownStream` `1,010 bytes`) all PASS.
 
 ## Code improvement opportunities
 - Consider hydrating the `1,010 bytes` streaming size directly from `demo/build-stats.json` via `[data-stat]` in a follow-up once `build-stats.json` tracks streaming entrypoints.
@@ -59,5 +61,5 @@ Feature TinyMarkdown's new **LLM & Chat Streaming** suite (`createMarkdownStream
 ## Completion checklist (do not skip)
 - [x] Streaming showcase implemented in `index.html`, `demo/showcase.ts`, `demo/styles.css`
 - [x] Headless browser tests added to `demo/tests/ui.test.ts` and passing
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` and pushed

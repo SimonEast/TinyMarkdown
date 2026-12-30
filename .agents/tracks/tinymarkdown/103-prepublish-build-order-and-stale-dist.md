@@ -1,6 +1,6 @@
 # Ticket #103 — Fix `prepublishOnly` Build Order & Stale `dist/` Detection in `package-exports.test.ts`
 
-- **Status:** ready
+- **Status:** resolved
 - **Type:** bugfix
 - **Priority:** high
 - **Review:** auto
@@ -41,12 +41,15 @@ During the `v1.2.0` release, `npm publish --access public` ran `prepublishOnly` 
 4. **Metadata order check:** Confirm `package.json` and `docs/RELEASE.md` both show `"prepublishOnly": "npm run typecheck && npm run build && npm test && npm run size:check"`.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` subagent)*
+- **2026-12-30 — Fresh `/verify-simon` PASS** (commit `24f85a1` on `agent/t103-prepublish`, merged `--no-ff` at `abbef29`):
+  - Verified `package.json` and `docs/RELEASE.md` both reorder `prepublishOnly` to `npm run typecheck && npm run build && npm test && npm run size:check`.
+  - Verified `needsDistRebuild()` in `src/tests/package-exports.test.ts` rebuilds on missing `dist/` artifacts or newer `src/` / `package.json` mtimes, and verified the `indexOf('npm run build') < indexOf('npm test')` metadata assertion.
+  - Post-merge full gates on `main`: `npm run typecheck`, `npm run build`, `npm run build:site`, `npx vitest run --no-color` (`60/60` files, `3,878/3,878` tests), and `npm run size:check` (Core `957 bytes`, `createMarkdownStream` `1,010 bytes`) all PASS.
 
 ## Code improvement opportunities
-*(To be filled during verification)*
+- None blocking; `needsDistRebuild()` reuses the existing `listFilesRecursive()` helper cleanly.
 
 ## Completion checklist (do not skip)
-- [ ] Changes implemented and verified
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] Merged to `main` and pushed
+- [x] Changes implemented and verified
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] Merged to `main` and pushed
