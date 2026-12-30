@@ -1,3 +1,4 @@
+import katex from 'katex';
 import * as TinyMD from '../src/index';
 import type { Plugin, Hook } from '../src/types';
 import buildStatsRaw from './build-stats.json';
@@ -168,6 +169,15 @@ export function getDiscoveredModules(): DiscoveredModule[] {
     let plugin: Plugin | undefined;
     if (Array.isArray(value)) {
       plugin = value as Plugin;
+    } else if (key === 'math' && typeof value === 'function') {
+      plugin = TinyMD.math({
+        render: (tex, displayMode) =>
+          katex.renderToString(tex, {
+            displayMode,
+            trust: false,
+            throwOnError: false,
+          }),
+      });
     } else if (typeof value === 'function' && FACTORY_MODULES.has(key)) {
       plugin = (value as () => Plugin)();
     }

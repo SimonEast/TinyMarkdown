@@ -546,7 +546,7 @@ Read the docs on [GitHub](https://github.com/SimonEast/TinyMarkdown) for integra
 - **Finished blocks stay locked** so text selection never jumps
 - **Safe by default** to guard against unsafe AI output`;
 
-type StreamState = 'streaming' | 'paused' | 'complete';
+type StreamState = 'streaming' | 'paused' | 'editing' | 'complete';
 
 /**
  * Wires the interactive LLM & chat streaming showcase using the real
@@ -558,10 +558,8 @@ function setupStreamingShowcase() {
   const healToggle = document.getElementById('stream-heal-toggle') as HTMLInputElement | null;
   const statePill = document.getElementById('stream-state-pill');
   const committedCountEl = document.getElementById('stream-committed-count');
-  const rawCodeEl = document.getElementById('stream-raw-code');
-  const rawViewEl = rawCodeEl?.parentElement ?? null;
+  const rawInputEl = document.getElementById('stream-raw-input') as HTMLTextAreaElement | null;
   const renderedViewEl = document.getElementById('stream-rendered-output');
-  const cursorEl = document.getElementById('stream-cursor');
   const committedEl = document.getElementById('stream-committed');
   const activeEl = document.getElementById('stream-active');
 
@@ -571,7 +569,7 @@ function setupStreamingShowcase() {
     !healToggle ||
     !statePill ||
     !committedCountEl ||
-    !rawCodeEl ||
+    !rawInputEl ||
     !committedEl ||
     !activeEl
   ) {
@@ -617,6 +615,11 @@ function setupStreamingShowcase() {
       statePill!.classList.add('is-paused');
       toggleBtn!.textContent = 'Play';
       toggleBtn!.setAttribute('aria-label', 'Resume streaming demo');
+    } else if (nextState === 'editing') {
+      statePill!.textContent = 'Editing';
+      statePill!.classList.add('is-paused');
+      toggleBtn!.textContent = 'Play';
+      toggleBtn!.setAttribute('aria-label', 'Replay streaming demo');
     } else {
       statePill!.textContent = 'Complete';
       statePill!.classList.add('is-complete');
@@ -624,12 +627,9 @@ function setupStreamingShowcase() {
       toggleBtn!.setAttribute('aria-label', 'Replay streaming demo');
     }
     committedCountEl!.textContent = `Finished blocks: ${committedLen}`;
-    if (cursorEl) {
-      cursorEl.style.display = nextState === 'complete' ? 'none' : 'inline-block';
-    }
   }
 
-  function syncDomFromStream(isComplete: boolean) {
+  function syncDomFromStream(isComplete: boolean, shouldUpdateInput: boolean, shouldAutoScroll: boolean) {
     const { committed, active } = stream.blocks();
 
     // Only replace committed DOM nodes if a late definition triggered a full re-render
@@ -648,15 +648,32 @@ function setupStreamingShowcase() {
 
     activeEl!.innerHTML = active;
     activeEl!.style.display = active ? 'block' : 'none';
-    rawCodeEl!.textContent = STREAM_SAMPLE.slice(0, pos);
-    // Keep newly streamed lines at the bottom visible in both panes
-    if (rawViewEl) {
-      rawViewEl.scrollTop = rawViewEl.scrollHeight;
+    if (shouldUpdateInput) {
+      rawInputEl!.value = STREAM_SAMPLE.slice(0, pos);
     }
-    if (renderedViewEl) {
-      renderedViewEl.scrollTop = renderedViewEl.scrollHeight;
+    // Keep newly streamed lines at the bottom visible in both panes
+    if (shouldAutoScroll) {
+      rawInputEl!.scrollTop = rawInputEl!.scrollHeight;
+      if (renderedViewEl) {
+        renderedViewEl.scrollTop = renderedViewEl.scrollHeight;
+      }
     }
     updateStatusUI(isComplete ? 'complete' : state, committed.length);
+  }
+
+  function renderFromSource(source: string, shouldFlush: boolean, nextState: StreamState, shouldAutoScroll: boolean) {
+    stream = createStreamInstance();
+    committedEl!.innerHTML = '';
+    renderedCommittedCount = 0;
+
+    if (source.length > 0) {
+      stream.append(source);
+    }
+    if (shouldFlush) {
+      stream.flush();
+    }
+    state = nextState;
+    syncDomFromStream(nextState === 'complete', false, shouldAutoScroll);
   }
 
   function resetStreamState() {
@@ -667,10 +684,8 @@ function setupStreamingShowcase() {
     committedEl!.innerHTML = '';
     activeEl!.innerHTML = '';
     activeEl!.style.display = 'none';
-    rawCodeEl!.textContent = '';
-    if (rawViewEl) {
-      rawViewEl.scrollTop = 0;
-    }
+    rawInputEl!.value = '';
+    rawInputEl!.scrollTop = 0;
     if (renderedViewEl) {
       renderedViewEl.scrollTop = 0;
     }
@@ -684,7 +699,7 @@ function setupStreamingShowcase() {
       pos = STREAM_SAMPLE.length;
     }
     stream.flush();
-    syncDomFromStream(true);
+    syncDomFromStream(true, true, true);
   }
 
   function step() {
@@ -700,15 +715,15 @@ function setupStreamingShowcase() {
     if (pos >= STREAM_SAMPLE.length) {
       stream.flush();
       stopTimer();
-      syncDomFromStream(true);
+      syncDomFromStream(true, true, true);
     } else {
-      syncDomFromStream(false);
+      syncDomFromStream(false, true, true);
     }
   }
 
   function startStreaming() {
     stopTimer();
-    if (pos >= STREAM_SAMPLE.length) {
+    if (state === 'editing' || pos >= STREAM_SAMPLE.length) {
       resetStreamState();
     }
     state = 'streaming';
@@ -730,22 +745,15 @@ function setupStreamingShowcase() {
     startStreaming();
   });
 
-  healToggle.addEventListener('change', () => {
-    const wasComplete = state === 'complete';
-    const currentPos = pos;
-    const prevState = state;
-    stream = createStreamInstance();
-    committedEl!.innerHTML = '';
-    renderedCommittedCount = 0;
+  rawInputEl.addEventListener('input', () => {
+    stopTimer();
+    // Re-parse without flush() so trailing partial syntax responds live to editing and Auto-heal
+    renderFromSource(rawInputEl.value, false, 'editing', false);
+  });
 
-    if (currentPos > 0) {
-      stream.append(STREAM_SAMPLE.slice(0, currentPos));
-    }
-    if (wasComplete) {
-      stream.flush();
-    }
-    state = prevState;
-    syncDomFromStream(wasComplete);
+  healToggle.addEventListener('change', () => {
+    const shouldFlush = state === 'complete';
+    renderFromSource(rawInputEl.value, shouldFlush, state, false);
   });
 
   // Initial load: render full output immediately for reduced motion, else animate

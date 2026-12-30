@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { getDiscoveredModules, type DiscoveredModule } from './modules-registry';
 import { createInspectorParser, type IRSnapshot } from './inspector';
 import { formatSize, initShowcase } from './showcase';
