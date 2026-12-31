@@ -1,6 +1,6 @@
 ---
 title: "Core Engine & Modular Plugins"
-description: How TinyMarkdown's sub-1 KB Core Engine stays tiny by delegating every Markdown syntax rule to tree-shakable plugins and dual-callable Factory Plugins.
+description: How TinyMarkdown's sub-1 KB Core Engine stays tiny by delegating every Markdown syntax rule to tree-shakable plugins and configurable Factory Plugins.
 ---
 
 # Core Engine & Modular Plugins
@@ -9,9 +9,9 @@ Think of TinyMarkdown like a small workbench rather than a packed toolbox. You s
 
 ## The problem: empty output or giant bundles
 
-Suppose you want users to write headings, bold text, italics, links, and bullet lists in a feedback form. With a monolithic parser, you get those five features, plus forty others you never asked for. With a bare DIY regex script, you spend your afternoon chasing XSS bugs and nested list edge cases.
+Suppose you want users to write headings, bold text, italics, links, and bullet lists in a feedback form. With an all-in-one parser, you get those five features, plus forty others you never asked for. With a bare DIY regex script, you spend your afternoon chasing **XSS** (malicious script injection) bugs and nested list edge cases.
 
-You want the middle ground: a tiny safe base where each feature is a single, tree-shakable import.
+You want the middle ground: a tiny safe base where each feature is a single **tree-shakable** import (meaning your build tool drops any plugin you don't import).
 
 ## Core Engine {#core-engine}
 
@@ -49,7 +49,7 @@ render('# Hello **world**\n\n- One\n- *Two*').html();
 // </ul>
 ```
 
-Because `package.json` declares `"sideEffects": false`, bundlers like Vite, Rollup, esbuild, and Webpack drop every plugin you didn't import.
+Because `package.json` declares `"sideEffects": false` (a signal telling build tools that importing the package doesn't run hidden startup code), bundlers like Vite, Rollup, esbuild, and Webpack drop every plugin you didn't import.
 
 ## Compare bare Core Engine vs. with plugins
 
@@ -71,7 +71,7 @@ Switch between these two live boxes, or edit the Markdown inside them, to see wh
 
 Some plugins take optional settings: `brs` lets you turn single newlines into `<br>\n`, `autolink` lets you toggle email linking, and `safeOutput` lets you add `target="_blank"` or `nofollow` to links.
 
-These are **Factory Plugins**, and TinyMarkdown makes them convenient in two ways:
+These are **Factory Plugins** (plugins you can optionally call with settings, making them **dual-callable**), and TinyMarkdown lets you use them in two ways:
 
 - **Use the defaults** by passing the plugin directly without parentheses: `tinyMarkdown(brs)`.
 - **Customize options** by calling it with an options object: `tinyMarkdown(brs({ breaks: true }))`.

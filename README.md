@@ -18,7 +18,7 @@ It's built to handle untrusted user input safely out of the box: raw HTML is esc
 - **Streaming-ready for LLM UIs** — Opt-in `tinymkdown/streaming` (`completePartialMarkdown`) cleans up partial or truncated Markdown mid-stream by auto-closing open formatting/fences and stripping incomplete trailing tokens.
 - **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`527 bytes` combined) for simple UIs, or swap in `emphasis` (`1,147 bytes`) when you need nested formatting and stricter CommonMark rules.
 - **MultiMarkdown extras** — Features outside standard Markdown (like headerless tables, footnotes, definition lists, and abbreviations) follow [MultiMarkdown](https://fletcherpenney.net/multimarkdown/) syntax.
-- **Thoroughly tested** — Automated test suite covering every module, cross-library adversarial XSS/mXSS/obfuscation vectors, ReDoS and deep-nesting guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
+- **Thoroughly tested** — Automated test suite covering every module, adversarial XSS (script injection), mXSS (browser re-parsing XSS), and obfuscation vectors, ReDoS (slow regex backtracking) and deep-nesting guardrails, headless Chromium UI checks, and all 652 CommonMark 0.31.2 spec examples.
 
 ---
 
@@ -54,7 +54,7 @@ const chat = tinyMarkdown(standard, brs({ breaks: true }));
 const chatHtml = chat('Line 1\nLine 2').html(); // '<p>Line 1<br>\nLine 2</p>'
 ```
 
-TinyMarkdown ships 7 tree-shakable presets from `tinymkdown/presets` (all 12 legacy v1.1 names remain exported as `@deprecated` aliases):
+TinyMarkdown ships 7 tree-shakable presets (all 12 legacy v1.1 names remain exported as `@deprecated` aliases). Importing presets from `'tinymkdown'` and `'tinymkdown/presets'` tree-shakes identically:
 
 - **`basic`** — Chat, comments, notifications *(raw HTML escaped)*
 - **`standard`** — Articles, blogs, docs *(raw HTML escaped)*
@@ -91,10 +91,10 @@ Result:
 When rendering token-by-token LLM responses, `createMarkdownStream` and `completePartialMarkdown` from `tinymkdown/streaming` incrementally buffer committed blocks and heal partial Markdown before parsing — auto-closing open formatting/fences, neutralizing half-streamed links/images, and (with `stripTrailing: true`) stripping incomplete trailing tokens so raw syntax never flashes on screen:
 
 ```js
-import { tinyMarkdownGfmSafe } from 'tinymkdown/presets';
+import { gfmSafe } from 'tinymkdown/presets';
 import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';
 
-const stream = createMarkdownStream(tinyMarkdownGfmSafe, {
+const stream = createMarkdownStream(gfmSafe, {
   heal: (md) => completePartialMarkdown(md, { stripTrailing: true }),
 });
 stream.append('# Hello\n\nStreaming **bol');
@@ -182,7 +182,7 @@ In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<sty
 
 To get closer to full CommonMark 0.31.2 compliance, swap `bold` + `italics` for `emphasis` and add `autolink()` and `htmlUnrestricted`.
 
-> ⚠️ **Warning:** `htmlUnrestricted` and `commonmarkSpec({ allowRawHtml: true })` (plus `allowAnyScheme` / `allowEntityInfoString`) are for **trusted input only**. Assigning their output directly to `element.innerHTML` (including when toggling raw-HTML modes in demos) executes raw HTML/scripts by design — and CommonMark §4.6 comment blocks close on `-->` rather than HTML5 `--!>`. For untrusted input, use default `commonmarkSpec()` or `htmlWhitelist()` (or pair raw-HTML modes with a sanitizer like DOMPurify).
+> ⚠️ **Warning:** `htmlUnrestricted` and `commonmarkSpec({ allowRawHtml: true })` (plus `allowAnyScheme` / `allowEntityInfoString`) are for **trusted input only**. Assigning their output directly to `element.innerHTML` (including when toggling raw-HTML modes in demos) executes raw HTML/scripts by design — and CommonMark §4.6 comment blocks only close on `-->` (not the browser-accepted HTML5 ending `--!>`). For untrusted input, use default `commonmarkSpec()` or `htmlWhitelist()` (or pair raw-HTML modes with a sanitizer like DOMPurify).
 
 ```js
 import {
@@ -295,10 +295,10 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[Module Refere
 | [`footnotes`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#footnotes) | 1,270 bytes | `vitepress` | MultiMarkdown `[^id]` and `^[inline]` footnotes |
 | [`headingIds`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#headingids) | 1,303 bytes | `vitepress` | Auto-generated URL-safe heading `id` slugs & `#` anchors |
 | [`images`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#images) | 1,304 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `![alt](src "title")` images |
-| [`emojis`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#emojis) | 1,385 bytes | `vitepress` | GitHub `:shortcode:` emojis (116 built-in + custom map) |
+| [`emojis`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#emojis) | 1,385 bytes | `vitepress` | GitHub `:shortcode:` emojis (117 built-in + custom map) |
 | [`blockquotes`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#blockquotes) | 1,437 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Nested `>` blockquotes |
 | [`toc`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#toc) | 1.64 KB | `vitepress` | Nested `<nav>` Table of Contents for `[[toc]]` / `[TOC]` |
-| [`safeOutput`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#safeoutput) | 1.67 KB | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
+| [`safeOutput`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#safeoutput) | 1.67 KB | — | Opt-in final HTML post-processing hardening (Phase-6b: `rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
 | [`htmlWhitelist`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlwhitelist) | 1.73 KB | `qa`, `gfmSafe` | Allowlist for safe HTML tags and attributes |
 | [`htmlUnrestricted`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlunrestricted) | 1.92 KB | `gfm`, `commonmark`, `vitepress` | Raw HTML blocks and inline tags (trusted input only) |
 | [`codeAnnotations`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#codeannotations) | 2.36 KB | `vitepress` | VitePress fenced code annotations (`{1,4-6}`, `:line-numbers`, `[title]`, magic comments) |
@@ -335,7 +335,7 @@ Lighter modular presets (`basic`, `standard`, `gfmSafe`, `commonmark`) intention
 ## Reporting bugs and security issues
 
 - **Bugs and feature requests:** Open an issue on [GitHub Issues](https://github.com/SimonEast/TinyMarkdown/issues) with a small Markdown example, the modules you enabled, what HTML you expected, and what you got instead.
-- **Security issues:** Please **do not** open a public issue for XSS or DoS bugs. Report them privately through [GitHub Security Advisories](https://github.com/SimonEast/TinyMarkdown/security/advisories/new). See [`docs/SECURITY.md`](docs/SECURITY.md) for TinyMarkdown's security rules and past audit fixes.
+- **Security issues:** Please **do not** open a public issue for XSS or DoS bugs. Report them privately through [GitHub Security Advisories](https://github.com/SimonEast/TinyMarkdown/security/advisories/new). See [Security & Threat Models](https://simoneast.github.io/TinyMarkdown/docs/learn/security) for an overview, or [`docs/SECURITY.md`](docs/SECURITY.md) for TinyMarkdown's full security checklist and past audit fixes.
 
 ---
 

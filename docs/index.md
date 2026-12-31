@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # TinyMarkdown Documentation
 
-TinyMarkdown is a tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. Its **Core Engine** weighs under 1 KB gzipped and turns paragraphs into `<p>` tags; you opt in to headings, emphasis, links, tables, math, and **Streaming Buffer** rendering through tree-shakable plugins and presets. See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
+TinyMarkdown turns Markdown text into HTML for JavaScript and TypeScript apps. It needs no other libraries, protects against malicious scripts in user text (XSS) by default, and stays very small: its **Core Engine** is under 1 KB after download compression (gzip) and only wraps paragraphs in `<p>` tags. You add headings, bold text, links, tables, math, or live AI **Streaming Buffer** support only when you need them, and your build tool drops unused plugins automatically (tree-shaking). See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
 
 [Open the Interactive Playground](https://simoneast.github.io/TinyMarkdown/#playground){.btn-primary} [View on GitHub](https://github.com/SimonEast/TinyMarkdown){.btn-secondary}
 
@@ -39,38 +39,38 @@ Pick a **Quick Start** for your environment:
 
 ## Learn {#learn}
 
-Start here for the mental model behind how TinyMarkdown parses Markdown without bloat or surprises:
+Start here to understand how TinyMarkdown works without bloat or surprises:
 
-- **[Why TinyMarkdown?](/learn/why-tinymarkdown):** bundle bloat, XSS defaults, and streaming flicker — plus when to reach for another tool.
-- **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how a sub-1 KB **Core Engine** composes with tree-shakable plugins and **Factory Plugins**.
-- **[Presets & Overriding Options](/learn/presets-and-options):** the 7 presets, the **Safe Mode** vs. trusted-input split, and last-plugin-wins option overrides.
-- **[6-Phase Pipeline & IR](/learn/pipeline-and-ir):** how **IR Tuples**, **Sentinel Stashes**, and Phase 4 escaping prevent cross-plugin XSS.
-- **[CommonMark Parity](/learn/commonmark-parity):** modular `commonmark` vs. composable `commonmarkSpec()` across the 652-example spec ladder.
-- **[HTML Entities](/learn/html-entities):** when to add `htmlEntitiesLite` (a compact subset) or `htmlEntities` (the full HTML5 table) and how escaping stays intact.
-- **[LLM Streaming & Auto-Healing](/learn/streaming):** incremental **Streaming Buffers** and `completePartialMarkdown()` options.
-- **[Security & Threat Models](/learn/security):** XSS sandbox, ReDoS, amplification limits, tabnabbing, DOM clobbering, and client vs. server guardrails.
+- **[Why TinyMarkdown?](/learn/why-tinymarkdown):** why you don't need to ship unused syntax, how **Safe Mode** stops script injection by default, and how streaming avoids flicker — plus when to pick another tool.
+- **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how the minimal **Core Engine** combines with individual **Plugins** and configurable **Factory Plugins**.
+- **[Presets & Overriding Options](/learn/presets-and-options):** how to choose from the 7 **Presets**, separate safe user-input bundles from trusted-input ones, and override a single option.
+- **[6-Phase Pipeline & IR](/learn/pipeline-and-ir):** how parsing runs in ordered steps using **IR Tuples** (internal document nodes) and **Sentinel Stashes** (temporary placeholders) to keep plugins from breaking each other or leaking unsafe HTML.
+- **[CommonMark Parity](/learn/commonmark-parity):** how closely TinyMarkdown follows the standard Markdown spec (CommonMark 0.31.2) with the `commonmark` preset vs. `commonmarkSpec()`.
+- **[HTML Entities](/learn/html-entities):** how to turn codes like `&copy;` into symbols (`©`) with `htmlEntitiesLite` or the full `htmlEntities` table without weakening escaping.
+- **[LLM Streaming & Auto-Healing](/learn/streaming):** how **Streaming Buffers** render AI replies piece by piece while `completePartialMarkdown()` hides half-finished syntax.
+- **[Security & Threat Models](/learn/security):** how TinyMarkdown defends against script injection (XSS), slow regex backtracking (ReDoS), oversized inputs, unsafe links, and HTML attacks on both client and server.
 
 ## Guides {#guides}
 
-Task-focused recipes for common real-world apps:
+Step-by-step recipes for common real-world apps:
 
-- **[User comments, chat & Q&A](/guides/user-comments-and-chat):** strict formatting limits, Enter-key line breaks, and hardened external links with `basic`, `standard`, or `qa`.
-- **[LLM & AI streaming chat](/guides/llm-streaming-chat):** flicker-free incremental rendering from `fetch()` streams with `tinymkdown/streaming`.
-- **[Syntax highlighting & math](/guides/syntax-highlighting-and-math):** synchronous Prism/Shiki hooks, `codeAnnotations`, and safe KaTeX equations.
-- **[Docs site & blog](/guides/docs-site-and-blog):** frontmatter, tables, task lists, heading anchors, TOCs, callout alerts, footnotes, and tabbed code groups.
-- **[Custom components without MDX](/guides/custom-components-without-mdx):** allowlisted Web Components via `markdownInHtml` and `htmlWhitelist` with zero `eval`.
-- **[Node.js, SSR & `rehype`](/guides/node-ssr-and-rehype):** synchronous `RenderHook` transforms, async post-processing, and SSR hydration escaping.
-- **[Write a custom plugin](/guides/writing-a-custom-plugin):** block hooks, inline hooks, and dual-callable **Factory Plugins** with `id` overrides.
-- **[Migrating to TinyMarkdown](/guides/migrating-to-tinymarkdown):** side-by-side moves from `marked`, `markdown-it`, and TinyMarkdown v1 to v2.
+- **[User comments, chat & Q&A](/guides/user-comments-and-chat):** limit user formatting, turn Enter into a line break, and harden external links with `basic`, `standard`, or `qa`.
+- **[LLM & AI streaming chat](/guides/llm-streaming-chat):** display AI replies smoothly as they arrive from a `fetch()` stream using `tinymkdown/streaming`.
+- **[Syntax highlighting & math](/guides/syntax-highlighting-and-math):** colorize code blocks with Prism or Shiki, add line highlights with `codeAnnotations`, and render safe KaTeX math equations.
+- **[Docs site & blog](/guides/docs-site-and-blog):** add page metadata (frontmatter), tables, checkboxes, heading links, a table of contents, callout boxes, footnotes, and tabbed code blocks.
+- **[Custom components without MDX](/guides/custom-components-without-mdx):** embed allowlisted custom HTML elements safely with `markdownInHtml` and `htmlWhitelist`, with no runtime code execution (`eval`).
+- **[Node.js, SSR & `rehype`](/guides/node-ssr-and-rehype):** transform rendered HTML on the server with `RenderHook` or async tools like `rehype`, and safely embed HTML during server-side rendering.
+- **[Write a custom plugin](/guides/writing-a-custom-plugin):** add your own Markdown rules with block hooks, inline hooks, and configurable **Factory Plugins**.
+- **[Migrating to TinyMarkdown](/guides/migrating-to-tinymarkdown):** move step by step from `marked`, `markdown-it`, or TinyMarkdown v1 to v2.
 
 ## Reference {#reference}
 
-API contracts, option defaults, and syntax notes for every export across `tinymkdown`, `tinymkdown/presets`, and `tinymkdown/streaming`:
+Exact function signatures, option defaults, and syntax rules for every export in `tinymkdown`, `tinymkdown/presets`, and `tinymkdown/streaming`:
 
-- **[Core API Reference](/reference/core):** `tinyMarkdown()`, `escapeHtml()`, `escapeAttr()`, `isSafeUrl()`, and core TypeScript types.
-- **[Presets Reference](/reference/presets):** all 7 unified presets, module membership matrix, security posture, and deprecated v1.1 aliases.
-- **[Streaming API Reference](/reference/streaming):** `createMarkdownStream()`, `completePartialMarkdown()`, and streaming options/types.
-- **[Core Syntax & Security Modules](/reference/modules-core):** standard block, inline, HTML allowlist, entity-lite, and output-hardening plugins.
-- **[Extension, CommonMark & Utility Modules](/reference/modules-extensions):** tables, inline extensions, docs extensions, code helpers, `htmlEntities`, and `commonmarkSpec()`.
+- **[Core API Reference](/reference/core):** look up `tinyMarkdown()`, escaping and URL-safety helpers (`escapeHtml()`, `escapeAttr()`, `isSafeUrl()`), and TypeScript types.
+- **[Presets Reference](/reference/presets):** compare all 7 **Presets**, which plugins each includes, security rules, and deprecated v1.1 aliases.
+- **[Streaming API Reference](/reference/streaming):** look up `createMarkdownStream()`, `completePartialMarkdown()`, and all streaming options and types.
+- **[Core Syntax & Security Modules](/reference/modules-core):** look up standard formatting plugins, HTML allowlists, the compact entity decoder, and output-hardening options.
+- **[Extension, CommonMark & Utility Modules](/reference/modules-extensions):** look up tables, docs extras, code helpers, the full HTML5 entity table (`htmlEntities`), and `commonmarkSpec()`.
 
 For exact build-time bundle sizes, see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats). For canonical terms used across these docs, check [`GLOSSARY.md`](https://github.com/SimonEast/TinyMarkdown/blob/main/GLOSSARY.md) in the repository root.

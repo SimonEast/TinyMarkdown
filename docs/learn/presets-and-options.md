@@ -17,7 +17,7 @@ TinyMarkdown solves both by grouping plugins into **7 presets**, clearly split b
 
 ## Presets {#presets}
 
-Every preset imported from `tinymkdown/presets` (or `tinymkdown`) is **dual-callable**:
+Every preset imported from `tinymkdown/presets` (or `tinymkdown` — both tree-shake identically) is **dual-callable**, meaning you can use it in two ways:
 
 - **Call it directly** when you don't need any tweaks: `gfmSafe('# Hello').html()`.
 - **Pass it into `tinyMarkdown(...)`** when you want to add plugins or override options: `tinyMarkdown(gfmSafe, brs({ breaks: true }))`.
@@ -53,7 +53,7 @@ If users can submit the Markdown, always pick `basic`, `standard`, `qa`, or `gfm
 :::
 
 ::: details How big are the presets?
-All 7 presets combined are a fraction of a typical monolithic parser — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements. Because every preset initializer is marked `/*#__PURE__*/` and `package.json` sets `"sideEffects": false`, bundlers drop every preset you don't import — and if you only import individual plugins, you only pay for those modules.
+All 7 presets combined are a fraction of a typical all-in-one parser — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements. Because every preset initializer is marked `/*#__PURE__*/` (a hint that bundlers can safely remove it if unused) and `package.json` sets `"sideEffects": false`, build tools drop every preset you don't import — and if you only import individual plugins, you only pay for those modules.
 :::
 
 ## Overriding preset options (last plugin wins)

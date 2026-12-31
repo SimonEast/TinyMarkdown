@@ -1,6 +1,6 @@
 ---
 title: "Why TinyMarkdown?"
-description: Three real problems with monolithic Markdown parsers — bundle bloat, XSS defaults, and streaming flicker — and how TinyMarkdown solves them.
+description: Three real problems with all-in-one Markdown parsers — bundle bloat, XSS defaults, and streaming flicker — and how TinyMarkdown solves them.
 ---
 
 # Why TinyMarkdown?
@@ -13,11 +13,11 @@ TinyMarkdown exists to fix those three problems without asking you to learn a pl
 
 Drop a traditional all-in-one Markdown library into a client app and you ship its whole parser (tables, footnotes, HTML entities, reference links, and smart quotes), even when your users only type `**bold**` and links.
 
-TinyMarkdown flips that around. The **Core Engine** weighs under 1 KB gzipped. Every bit of Markdown syntax lives in a separate tree-shakable **Plugin**, so a chat input ships only the rules you import, not a `13–50+ KB` monolith.
+TinyMarkdown flips that around. The **Core Engine** weighs under 1 KB after download compression (gzip). Every bit of Markdown syntax lives in a separate **Plugin** so your build tool drops anything you don't import (**tree-shaking**), instead of shipping a large all-in-one library.
 
 ## 2. XSS by default: safe rendering shouldn't be an afterthought {#xss-by-default}
 
-Many parsers assume the author is you. Pass untrusted user text containing `<script>alert(1)</script>` or `[click](javascript:alert(1))` and you can end up injecting live JavaScript unless you bolt on a separate HTML sanitizer and configure it right.
+Many parsers assume the author is you. Pass untrusted user text containing `<script>alert(1)</script>` or `[click](javascript:alert(1))` and you can end up with **XSS** (cross-site scripting — malicious code running in your user's browser) unless you add a separate HTML sanitizer and configure it right.
 
 TinyMarkdown runs in **Safe Mode** by default:
 
@@ -29,7 +29,7 @@ When you *do* need safe formatting HTML like `<kbd>` or `<details>`, you can opt
 
 ## 3. Streaming flicker: AI output arrives one token at a time
 
-Standard parsers were built for finished files. Feed them an LLM reply mid-sentence (like `Here is **bold`) and the raw asterisks flash on screen until the closing `**` arrives, while re-rendering the entire message on every token breaks text selection.
+Standard parsers were built for finished files. Feed them an AI / **LLM** (large language model) reply mid-sentence (like `Here is **bold`) and the raw asterisks flash on screen until the closing `**` arrives, while re-rendering the entire message on every token breaks text selection.
 
 TinyMarkdown ships a separate zero-dependency **Streaming Buffer** at `tinymkdown/streaming`:
 
@@ -50,7 +50,7 @@ For exact build-time measurements, see the [live showcase Sizes & Parity panel](
 | **Runtime dependencies** | **0** |
 
 ::: details Why is `htmlEntities` opt-in?
-Decoding all 2,125 HTML5 named entities (like `&amp;` or `&copy;`) requires a lookup table many times larger than the **Core Engine**. Keeping it opt-in (alongside the compact `htmlEntitiesLite` subset) means apps that rely on UTF-8 and browser entity rendering don't pay for a giant table they don't need.
+Decoding all 2,125 HTML5 named **HTML entities** (codes like `&amp;` for `&` or `&copy;` for `©`) requires a lookup table many times larger than the **Core Engine**. Keeping it opt-in (alongside the compact `htmlEntitiesLite` subset) means apps that type symbols directly in UTF-8 don't pay for a giant table they don't need.
 :::
 
 ## When to reach for something else
@@ -59,6 +59,6 @@ TinyMarkdown isn't the right tool for every job. You'll be happier elsewhere if 
 
 - **Full AST plugin ecosystems (like `remark` / `unified`):** if your build pipeline already relies on dozens of existing remark plugins to rewrite Markdown syntax trees, stay with `remark`.
 - **Executable JSX inside Markdown (MDX):** TinyMarkdown compiles Markdown to static HTML strings. It doesn't compile React/Vue components embedded inside documents.
-- **Zero-configuration 100% CommonMark spec parity out of the box:** TinyMarkdown's smaller presets trade rare CommonMark edge cases for bundle size. You *can* opt in to `commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true })` + `htmlEntities` (for trusted input only) to reach **652 / 652 (100%)** parity, or `commonmarkSpec({ allowRawHtml: true })` + `htmlEntities` for **646 / 652 (99.1%)** with default URL and info-string security gates intact. If you always want full spec compliance without configuring plugins, a monolithic CommonMark library is simpler.
+- **Zero-configuration 100% CommonMark spec parity out of the box:** **CommonMark** is the standard specification for how Markdown should behave on tricky edge cases. TinyMarkdown's smaller presets trade rare CommonMark edge cases for bundle size. You *can* opt in to `commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true })` + `htmlEntities` (for trusted input only) to reach **652 / 652 (100%)** parity, or `commonmarkSpec({ allowRawHtml: true })` + `htmlEntities` for **646 / 652 (99.1%)** with default URL and info-string security gates intact. If you always want full spec compliance without configuring plugins, an all-in-one CommonMark library is simpler.
 
 Next, see how the **Core Engine** and individual plugins snap together: [Core Engine & Modular Plugins](/learn/core-and-plugins).

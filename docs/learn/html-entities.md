@@ -21,10 +21,10 @@ That means the browser never receives `&copy;`. It receives `&amp;copy;`, which 
 
 ## HTML Entity Decoder {#html-entity-decoder}
 
-To turn HTML5 named and numeric character references into real characters (like `&copy;` → `©` or `&#x1F600;` → `😀`), add an **HTML Entity Decoder** plugin:
+To turn HTML5 **named entities** (word codes like `&copy;` → `©`) and **numeric character references** (number codes like `&#x1F600;` → `😀`) into real characters, add an **HTML Entity Decoder** plugin:
 
-- **`htmlEntitiesLite`** (around 1 KB gzipped) — decodes all numeric decimal/hex references (`&#35;`, `&#x1F600;`), 37 security/URL syntax entities (`&amp;`, `&colon;`, `&Tab;`, `&sol;`, `&quot;`, and more), and 43 everyday publishing entities (`&copy;`, `&mdash;`, `&nbsp;`, `&trade;`, arrows, fractions, currency). Any other valid-syntax named entity (like `&eacute;`) passes through stashed so the browser still renders it natively in body text.
-- **`htmlEntities`** (several KB gzipped) — includes the complete WHATWG table of all **2,125** HTML5 named entities alongside all numeric references.
+- **`htmlEntitiesLite`** (around 1 KB gzipped) — decodes all numeric decimal/hex references (`&#35;`, `&#x1F600;`), 37 security/URL syntax entities (`&amp;`, `&colon;`, `&Tab;`, `&sol;`, `&quot;`, and more), and 43 everyday publishing entities (`&copy;`, `&mdash;`, `&nbsp;`, `&trade;`, arrows, fractions, currency). Those URL syntax entities matter for security: attackers sometimes encode `javascript:` links with `&colon;` or `&Tab;` to slip past simple URL checks, so decoding them first lets TinyMarkdown block the attack. Any other valid-syntax named entity (like `&eacute;`) passes through safely so the browser still renders it natively in body text.
+- **`htmlEntities`** (several KB gzipped) — includes the complete official HTML5 entity list (the **WHATWG table** of all **2,125** named entities) alongside all numeric references.
 
 ## When you actually need one
 

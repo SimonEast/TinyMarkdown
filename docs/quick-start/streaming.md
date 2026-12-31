@@ -53,6 +53,8 @@ For longer responses, call `stream.blocks()` instead of `stream.html()`. It retu
 const { committed, active } = stream.blocks();
 ```
 
+When mounting the output in a browser, keep the `committed` HTML nodes untouched and only update the `active` tail element (using `innerHTML` in vanilla JS, or `dangerouslySetInnerHTML` on a single tail `<div>` in React). For a complete `fetch()` + React example, see [LLM & AI streaming chat](/guides/llm-streaming-chat).
+
 ## 3. Watch live auto-healing
 
 Click **Play** (or **Step**) to see how `createMarkdownStream` heals unclosed bold text, links, and code fences chunk by chunk:

@@ -5,7 +5,7 @@ description: Render Markdown synchronously on the server with zero runtime depen
 
 # Quick Start: Node.js, Deno, Bun & SSR
 
-Render Markdown synchronously to an HTML string in Node.js, Deno, Bun, or Edge Workers — with zero runtime dependencies and dual ESM + CommonJS exports.
+Render Markdown synchronously to an HTML string during **server-side rendering (SSR)** in Node.js, Deno, Bun, or Edge Workers — with zero runtime dependencies and both modern `import` (ESM) and `require()` (CommonJS) exports.
 
 ## Prerequisites
 
@@ -52,7 +52,7 @@ TinyMarkdown escapes raw HTML and blocks dangerous URL schemes in [Safe Mode](/l
 
 1. **Validate the input type.** Confirm `typeof input === 'string'` before parsing so malformed JSON payloads fail fast instead of throwing deeper inside your route.
 2. **Cap untrusted input length.** Reject or truncate oversized payloads (for example, `64–256 KB`) so one huge request doesn't tie up memory or CPU.
-3. **Escape `<` inside inline `<script>` JSON.** If you serialize rendered HTML into a server-rendered `<script>` payload (for hydration), replace `<` with `\u003c` so a literal `</script>` string can never close the outer script tag early.
+3. **Escape `<` inside inline `<script>` JSON.** If you embed rendered HTML inside a `<script>` tag for **hydration** (when the browser picks up server-rendered HTML and makes it interactive), replace `<` with `\u003c` so a literal `</script>` string can never close the outer script tag early.
 
 ```ts
 import { gfmSafe } from 'tinymkdown/presets';

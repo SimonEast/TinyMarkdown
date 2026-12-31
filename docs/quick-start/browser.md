@@ -5,12 +5,12 @@ description: Install TinyMarkdown, pick a few plugins or a preset, and render sa
 
 # Quick Start: Browser & Bundlers
 
-Install `tinymkdown`, assemble a minimal parser, and render untrusted Markdown into safe HTML inside any ESM bundler (Vite, Webpack, esbuild, or Rollup).
+Install `tinymkdown`, assemble a minimal parser, and render untrusted Markdown into safe HTML inside any JavaScript **bundler** (a build tool like Vite, Webpack, esbuild, or Rollup that combines your code for the browser and supports modern `import`/`export` syntax, called **ESM**). Just want to try it first with nothing to install? Use the [interactive Playground](https://simoneast.github.io/TinyMarkdown/#playground).
 
 ## Prerequisites
 
 - **Node.js `>= 18`** (or a compatible package manager runtime).
-- A JavaScript or TypeScript project with an ESM-capable bundler (Vite, Webpack, esbuild, or Rollup).
+- A JavaScript or TypeScript project using an ESM-capable bundler (Vite, Webpack, esbuild, or Rollup).
 
 ## 1. Install the package
 
@@ -35,7 +35,7 @@ console.log(html);
 // <p>Read the <a href="https://example.com">docs</a>.</p>
 ```
 
-Want batteries included instead of cherry-picking? Import a [Preset](/learn/presets-and-options#presets) from `tinymkdown/presets` and call it directly:
+Want a ready-made set instead of picking plugins one by one? Import a [Preset](/learn/presets-and-options#presets) from `tinymkdown/presets` and call it directly:
 
 ```ts
 import { standard } from 'tinymkdown/presets';
@@ -66,6 +66,20 @@ const render = tinyMarkdown(headings, bold, italics, links, brs({ breaks: true }
 render('Line one\nLine two').html();
 // <p>Line one<br>\nLine two</p>
 ```
+
+## 4. Render the HTML in the DOM or React
+
+Assign the returned string to `innerHTML` in vanilla JavaScript (or `dangerouslySetInnerHTML` in React) only when using a **Safe Mode** setup — raw HTML is escaped by default:
+
+```ts
+// Vanilla DOM
+document.getElementById('output')!.innerHTML = html;
+
+// React
+// <div dangerouslySetInnerHTML={{ __html: html }} />
+```
+
+For streaming AI replies into a live page without flicker, see [LLM & AI streaming chat](/guides/llm-streaming-chat).
 
 ## Next steps
 
