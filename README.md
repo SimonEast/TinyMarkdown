@@ -291,7 +291,7 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES
 | [`emphasis`](docs/MODULES.md#emphasis) | 1,147 bytes | `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Full CommonMark bold & italic nesting |
 | [`containers`](docs/MODULES.md#containers) | 1,155 bytes | `vitepress` | VitePress `::: info`, `tip`, `warning`, `danger`, `details`, `raw` containers (`titles`, `{open}`, `{no-title}`) |
 | [`codeGroups`](docs/MODULES.md#codegroups) | 1,157 bytes | `vitepress` | Zero-JS tabbed code groups (`::: code-group ... :::`) with CSS radio tabs |
-| [`autolink`](docs/MODULES.md#autolink) | 1,179 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | `<https://...>`, `<email>`, and bare URLs/domains |
+| [`autolink`](docs/MODULES.md#autolink) | 1,179 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `<https://...>`, `<email>`, and bare URLs/domains |
 | [`footnotes`](docs/MODULES.md#footnotes) | 1,270 bytes | `vitepress` | MultiMarkdown `[^id]` and `^[inline]` footnotes |
 | [`headingIds`](docs/MODULES.md#headingids) | 1,303 bytes | `vitepress` | Auto-generated URL-safe heading `id` slugs & `#` anchors |
 | [`images`](docs/MODULES.md#images) | 1,304 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `![alt](src "title")` images |

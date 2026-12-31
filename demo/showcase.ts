@@ -167,7 +167,7 @@ const MODULE_META: Record<string, ModuleMeta> = {
     summary: 'Zero-JS tabbed code groups (::: code-group ... :::)',
   },
   autolink: {
-    presets: ['qa', 'gfmSafe', 'gfm', 'vitepress'],
+    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: '<https://...>, <email>, and bare URLs/domains',
   },
   footnotes: {

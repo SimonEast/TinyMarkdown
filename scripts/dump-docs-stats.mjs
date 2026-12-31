@@ -214,7 +214,10 @@ export function parsePresetMemberships(source) {
     // - \/\/[^\n]*: Single-line `//` comment.
     // - \/\*[\s\S]*?\*\/: Multi-line `/* ... */` comment.
     const body = match[1].replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+    // Strip parenthesized factory arguments (e.g. `autolink({ emails: true, bareUrls: false })`)
+    // before splitting on commas so multi-option calls stay intact as a single token.
     return body
+      .replace(/\([^)]*\)/g, '')
       .split(',')
       .map((token) => token.trim())
       .filter(Boolean);

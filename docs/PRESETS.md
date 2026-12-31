@@ -150,7 +150,7 @@ const docs = tinyMarkdown(vitepress, math(), codeHighlight({ highlight: myFn }))
 | [`hr`](./MODULES.md#hr) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [`brs`](./MODULES.md#brs) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | — | ✓ |
+| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
 | [`tables`](./MODULES.md#tables) | — | — | ✓ | ✓ | ✓ | — | ✓ |
 | [`strikethrough`](./MODULES.md#strikethrough) | — | — | ✓ | ✓ | ✓ | — | ✓ |
 | [`taskLists`](./MODULES.md#tasklists) | — | — | — | ✓ | ✓ | — | ✓ |
@@ -189,7 +189,7 @@ const html = md('Shipped in v1.2[^1].\n\n[^1]: Safe for untrusted user docs.').h
 | Legacy Name | Replacement |
 | :--- | :--- |
 | `basicPreset`, `tinyMarkdownBasic` | `basic` |
-| Legacy preset and parser alias names | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark` |
+| `standardPreset`, `tinyMarkdownStandard` | `standard` |
 | `qaPreset`, `tinyMarkdownQa` | `qa` |
 | `gfmSafePreset`, `tinyMarkdownGfmSafe` | `gfmSafe` |
 | `gfmPreset`, `tinyMarkdownGfm` | `gfm` |
