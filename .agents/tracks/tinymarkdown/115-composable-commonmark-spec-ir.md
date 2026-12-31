@@ -1,7 +1,7 @@
 ---
 ID: 115
 Title: Composable commonmarkSpec IR Output, Extension Compatibility & Incompatible-Plugin Warnings
-Status: claimed
+Status: resolved
 Priority: high
 Review: auto
 Type: feature
@@ -39,14 +39,14 @@ Track: tinymarkdown
 - **Obstacle Escalation**: If any part of IR emission or extension composition hits a genuinely messy architectural conflict that threatens Core Engine size or `652/652` parity, stop and report `BLOCKED` / `DONE_WITH_CONCERNS` with concrete evidence so the Overseer can consult the CEO.
 
 ## Acceptance Criteria
-- [ ] `tinyMarkdown(commonmarkSpec()).parse(md).ir` (i.e. `md(input).ir`) returns real `IRTuple[]` tuples (`h1`–`h6`, `p`, `ul`/`ol`/`li`, `blockquote`, `pre`, `hr`, etc.) rather than a single opaque `['\u001Acm', ...]` placeholder.
-- [ ] CommonMark 0.31.2 conformance stays `652/652` (`100.0%`) with `htmlEntities` and `646/652` (`99.1%`) safe default.
-- [ ] Extension plugins compose cleanly with `commonmarkSpec()`: verified by unit tests for `frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `math`, `emojis`, `typography`, `footnotes`, and `safeOutput` (including verifying code spans and link URLs inside `commonmarkSpec` are NOT corrupted by extension inline hooks).
-- [ ] Combining `commonmarkSpec` with incompatible core syntax plugins (e.g., `bold`, `italics`, `lists`, `headings`, `links`, `codeBlocks`, `blockquotes`, `standard`, `gfm`) emits a clear `console.warn` naming the conflicting plugin(s) and explaining that `commonmarkSpec` already implements core CommonMark syntax.
-- [ ] Security invariants preserved: `VULN-002`–`VULN-004`, `VULN-009`, `VULN-012`, `VULN-013`, and all `security-audit-2026-12-30.test.ts` + `cross-library-security.test.ts` tests pass.
-- [ ] Reuse/deduplication evaluation against `src/utils.ts` and `#114` modular code is documented in `## Changes made`.
-- [ ] `src/modules/commonmarkSpec.ts` top-level JSDoc updated with accurate **Supported syntax** and **Not supported** sections.
-- [ ] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures.
+- [x] `tinyMarkdown(commonmarkSpec()).parse(md).ir` (i.e. `md(input).ir`) returns real `IRTuple[]` tuples (`h1`–`h6`, `p`, `ul`/`ol`/`li`, `blockquote`, `pre`, `hr`, etc.) rather than a single opaque `['\u001Acm', ...]` placeholder.
+- [x] CommonMark 0.31.2 conformance stays `652/652` (`100.0%`) with `htmlEntities` and `646/652` (`99.1%`) safe default.
+- [x] Extension plugins compose cleanly with `commonmarkSpec()`: verified by unit tests for `frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `math`, `emojis`, `typography`, `footnotes`, and `safeOutput` (including verifying code spans and link URLs inside `commonmarkSpec` are NOT corrupted by extension inline hooks).
+- [x] Combining `commonmarkSpec` with incompatible core syntax plugins (e.g., `bold`, `italics`, `lists`, `headings`, `links`, `codeBlocks`, `blockquotes`, `standard`, `gfm`) emits a clear `console.warn` naming the conflicting plugin(s) and explaining that `commonmarkSpec` already implements core CommonMark syntax.
+- [x] Security invariants preserved: `VULN-002`–`VULN-004`, `VULN-009`, `VULN-012`, `VULN-013`, and all `security-audit-2026-12-30.test.ts` + `cross-library-security.test.ts` tests pass.
+- [x] Reuse/deduplication evaluation against `src/utils.ts` and `#114` modular code is documented in `## Changes made`.
+- [x] `src/modules/commonmarkSpec.ts` top-level JSDoc updated with accurate **Supported syntax** and **Not supported** sections.
+- [x] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures.
 
 ## Changes made [2026-12-31]
 - **Model**: `unknown`
@@ -69,7 +69,10 @@ Track: tinymarkdown
   - `src/modules/tests/commonmarkSpec.test.ts` — add tests for real IR tuples, 12+ extension plugin compositions (incl. code-span and link-URL protection), incompatible-plugin warnings (single plugins, `standard`, `gfm`, warn-once, zero false positives), and sentinel/escape/entity isolation.
 
 ## Verification brake
-*(Pending fresh `/verify-simon` subagent pass from parent Overseer)*
+- **2026-12-31 — Fresh `/verify-simon` Subagent: `PASS`** (commit `4cbcf78`, `bde7b9f..HEAD`, Model: `unknown`).
+  - `npm run typecheck` (`0`), `npm run build` (`0`), `npm run size:check` (Core **`982 B` min+gz** `<= 1,024 B`, Streaming **`1,008 B` min+gz** `<= 1,024 B`), `commonmarkSpecFull` **`652/652` (`100.0%`)**, `commonmarkSpecSafe` **`646/652` (`99.1%`)**, `npx vitest run --no-color`: **`61/61` files, `3,996/3,996` tests**.
+  - Security probe confirmed raw and entity-encoded `\u001Acmh` sentinel spoofing attempts stay escaped.
+  - 0 Critical, 0 Major, 4 Minor non-blocking notes (`renderHtml` unused export, standalone `<hr>` inside `allowRawHtml: true` HTML blocks rewritten to `<hr />`, regex comment nit, ticket checkboxes checked off on close).
 
 ## Code improvement opportunities
 - Track backslash-escaped extension triggers (e.g. `\~`, `\$`, `\:`) on CommonMark AST text nodes or stash escaped punctuation during `parseInlines` so `\$x^2$` stays literal when `math()` is composed with `commonmarkSpec()`.
@@ -85,7 +88,7 @@ Track: tinymarkdown
 6. `npx vitest run --no-color`
 
 ## Completion checklist (do not skip)
-- [ ] Implementation complete and committed on worktree branch
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] All acceptance criteria checked off individually
-- [ ] Merged `--no-ff` onto `main` and post-merge gates verified
+- [x] Implementation complete and committed on worktree branch
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] All acceptance criteria checked off individually
+- [x] Merged `--no-ff` onto `main` and post-merge gates verified
