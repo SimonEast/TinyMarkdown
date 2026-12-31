@@ -14,15 +14,16 @@ import { escapeAttr, escapeHtml, ESCAPED_PUNCT_REGEX } from './utils';
 /**
  * Built-in Phase-3 hook (priority 20 — after `inlineCode` at 10 and
  * `htmlWhitelist`/`htmlUnrestricted` at 15, before Phase-4 `escapeHtml`).
- * Stashes escaped ASCII punctuation with HTML escaping (`&`, `<`, `>`, and `"` -> `&quot;`
- * to prevent attribute breakout inside links/images) so subsequent inline hooks ignore it.
+ * Stashes escaped ASCII punctuation with HTML and attribute escaping (`escapeAttr(escapeHtml(ch))`
+ * escapes `&`, `<`, `>`, and `"` -> `&quot;` to prevent attribute breakout inside links/images)
+ * so subsequent inline hooks ignore it.
  */
 const BACKSLASH_ESCAPE_HOOK: InlineHook = {
   phase: 'inline',
   priority: 20,
   transform: (text, context) =>
     text.replace(ESCAPED_PUNCT_REGEX, (_, ch: string) =>
-      context.stash(ch === '"' ? '&quot;' : escapeHtml(ch))
+      context.stash(escapeAttr(escapeHtml(ch)))
     ),
 };
 
@@ -43,7 +44,7 @@ function serializeIR(blocks: IRTuple[]): string {
             .join(' ')
         : '';
 
-      if (tag.startsWith('/')) return `<${tag}>`;
+      if (tag[0] === '/') return `<${tag}>`;
       if (content === undefined) return `<${tag}${attrStr}>`;
       return `<${tag}${attrStr}>${content}</${tag}>`;
     })
@@ -81,8 +82,9 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
       else if (typeof x === 'function') unpack([x()]);
       // Branch 3: Array input — either a leaf Plugin (every item is a Hook) or a nested list.
       else if (isArr(x)) {
-        if (x.length && x.every(isHook)) {
+        if (x.every(isHook)) {
           // Leaf Plugin: remove earlier hooks sharing any truthy `id` so the last plugin wins.
+          // For an empty array `[]`, `.filter(...).concat([])` is a safe no-op.
           flattened = flattened.filter((f) => !f.id || !x.some((h) => h.id === f.id)).concat(x);
         } else {
           unpack(x);
@@ -93,22 +95,27 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
   };
   unpack(plugins);
 
-  const blockHooks: BlockHook[] = [];
-  const preInlineHooks: InlineHook[] = [];
-  const postInlineHooks: InlineHook[] = [];
-  const renderHooks: RenderHook[] = [];
-  for (const h of [...flattened, BACKSLASH_ESCAPE_HOOK].sort((a, b) => a.priority - b.priority)) {
-    if (h.phase === 'block') blockHooks.push(h);
-    else if (h.phase === 'render') renderHooks.push(h);
-    else (h.priority < 50 ? preInlineHooks : postInlineHooks).push(h);
-  }
+  flattened.push(BACKSLASH_ESCAPE_HOOK);
+  flattened.sort((a, b) => a.priority - b.priority);
+  const blockHooks = flattened.filter((h): h is BlockHook => h.phase === 'block');
+  const preInlineHooks = flattened.filter(
+    (h): h is InlineHook => h.phase === 'inline' && h.priority < 50
+  );
+  const postInlineHooks = flattened.filter(
+    (h): h is InlineHook => h.phase === 'inline' && h.priority >= 50
+  );
+  const renderHooks = flattened.filter((h): h is RenderHook => h.phase === 'render');
+
+  // Shared result builder so empty and non-empty inputs reuse one object shape.
+  const makeResult = (html: string, ir: readonly IRTuple[]): ParserResult => {
+    const getHtml = () => html;
+    return { html: getHtml, toString: getHtml, ir: Object.freeze(ir) };
+  };
 
   // Step 2: Define parser runner
   const parse = function (input: string): ParserResult {
-    if (!input || !String(input).trim()) {
-      return { html: () => '', toString: () => '', ir: [] };
-    }
-    const raw = String(input);
+    const raw = input ? String(input) : '';
+    if (!raw.trim()) return makeResult('', []);
 
     // Phase 1: Input Normalization (strip sentinel char, CRLF -> LF, outer blank lines in linear O(N) time)
     let normalized = raw
@@ -121,13 +128,13 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
       if (ch === '\n') end = i;
       else if (!/\s/.test(ch)) break;
     }
-    if (end < normalized.length) normalized = normalized.slice(0, end);
+    normalized = normalized.slice(0, end);
 
     // Per-render request context and stash for protected sentinels
     const stashList: string[] = [];
     const unstash = (str: string): string =>
-      stashList.length > 0
-        ? str.replace(/\u001A(\d+)\u001A/g, (_, idx) => stashList[Number(idx)] ?? '')
+      stashList.length
+        ? str.replace(/\u001A(\d+)\u001A/g, (_, idx) => stashList[+idx] ?? '')
         : str;
     const context: ParseContext = {
       stash(html: string): string {
@@ -178,13 +185,7 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
       html = hook.transform(html, context);
     }
 
-    const finalHtml = html.trim();
-    const getHtml = () => finalHtml;
-    return {
-      html: getHtml,
-      toString: getHtml,
-      ir: Object.freeze(blocks),
-    };
+    return makeResult(html.trim(), blocks);
   };
 
   // Attach convenience `.render()` method
