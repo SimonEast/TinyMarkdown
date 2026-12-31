@@ -2,11 +2,12 @@
 
 - **Budget mode**: `plenty`
 - **Budget telemetry command**: `none`
-- **Last updated**: 2026-12-31
+- **Last updated**: 2027-01-01
 
 ## Current Strategic Focus
 - **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#119`–`#128`: Complete **25-page VitePress Docs site** mounted at `/TinyMarkdown/docs/` (scaffolding + CI, `<LiveMarkdownExample>` / `<LiveStreamExample>` components + 32 unit tests, 3 Quick Starts, 8 Learn pages incl. HTML Entities & Security/Threat Models, 8 Use-Case Guides, 5 hand-written Reference pages covering `60/60` runtime exports, generalized bundle-size sweep, legacy `MODULES.md`/`PRESETS.md`/`RECIPES.md` migration, `scripts/check-docs.mjs` CI gate, plus full 3-persona clean-room `/ux-research` audit & fixes in `#126`–`#128`; `63/63` files, `4,045/4,045` tests, Core **`982 bytes`** gz) — **resolved** (merged `--no-ff` into `main` on 2027-01-01)
   - `#118`: Playground **"Show Code"** tab (`demo/code-snippet.ts`, `index.html`, `demo/app.ts`, `demo/styles.css`) with dynamic JS/TS parsing snippet, Copy button, Light/Dark styling, and commented option defaults across all 17 configurable factory modules (`62/62` files, `4,013/4,013` tests, Core **`982 bytes`** gz) — **resolved**
   - `#117`: `/codebase-cleanup --auto` — removed 21 clean merged worktrees & local branches, deleted unused `renderHtml`/`renderInlines`/`renderBlock` (`-267` lines in `src/internal/commonmark/render.ts`), fixed `countTestFiles()` (`60` → `61`) + added 3 regression tests, synced all 45 `docs/MODULES.md` sizes (`0` mismatches), removed legacy v1.1 alias note from `index.html` (`3,999/3,999` tests) — **resolved**
   - `#116`: Website (`index.html`, `demo/showcase.ts`), `README.md`, `docs/PRESETS.md`, `docs/MODULES.md`, and `scripts/dump-docs-stats.mjs` refreshed (7 presets, `100%` opt-in hero/table, 2-bar `commonmarkSpec` stats panel framing `99.1%` as intentional XSS-safe default, composable Quickstart, `parsePresetMemberships` comma fix, `3,996/3,996` tests) — **resolved**
@@ -46,8 +47,8 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Remove 1 clean worktree (`$HOME/work/TinyMarkdown-t118-show-code-tab`) and 1 merged local branch (`agent/t118-show-code-tab`).
+- Remove 2 clean merged worktrees (`$HOME/work/TinyMarkdown-t118-show-code-tab`, `$HOME/work/TinyMarkdown-docs-vitepress-guide`) and 2 merged local branches (`agent/t118-show-code-tab`, `docs/vitepress-guide`), plus optional remote branch delete `origin/docs/vitepress-guide`.
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-31: Completed Ticket `#118` (Playground "Show Code" tab with dynamic JS/TS parsing snippet + all 17 configurable factory modules' option defaults; `62/62` files, `4,013/4,013` tests, Core **`982 bytes`** gz, `createMarkdownStream` **`1,008 bytes`** gz). Ready for `v2.0.0` release prep or npm advisory/deprecation workflow discussion.
+- 2027-01-01: Merged `docs/vitepress-guide` (`#119`–`#128`) into `main` with `--no-ff` after fresh `/verify-simon` passes and full 3-persona `/ux-research` audit + fixes. All post-merge gates passed (`63/63` files, `4,045/4,045` tests, `60/60` exports, `25` VitePress pages, Core `982 bytes` gz). Ready for `v2.0.0` release prep or npm advisory/deprecation workflow discussion.
