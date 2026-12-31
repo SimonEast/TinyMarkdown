@@ -1,7 +1,7 @@
 # Ticket #123: Use-Case Guides Part 1 (4 Pages)
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `resolved`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -57,10 +57,10 @@
 - Run `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run`.
 
 ## Acceptance Criteria
-- [ ] All 4 Use-Case Guide pages created (`user-comments-and-chat.md`, `llm-streaming-chat.md`, `syntax-highlighting-and-math.md`, `docs-site-and-blog.md`).
-- [ ] Each guide includes interactive `<LiveMarkdownExample>` or `<LiveStreamExample>` embeds, verified `dist/` code outputs, dedicated edge-case guidance, and links to Learn.
-- [ ] `docs/.vitepress/config.mts` (`nav` + `sidebar`) and `docs/index.md` link all 4 guides with zero dead links.
-- [ ] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
+- [x] All 4 Use-Case Guide pages created (`user-comments-and-chat.md`, `llm-streaming-chat.md`, `syntax-highlighting-and-math.md`, `docs-site-and-blog.md`).
+- [x] Each guide includes interactive `<LiveMarkdownExample>` or `<LiveStreamExample>` embeds, verified `dist/` code outputs, dedicated edge-case guidance, and links to Learn.
+- [x] `docs/.vitepress/config.mts` (`nav` + `sidebar`) and `docs/index.md` link all 4 guides with zero dead links.
+- [x] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
 ## Changes made 2026-12-31
 - **Model:** unknown
@@ -78,13 +78,15 @@
   - Updated `docs/index.md` (`#guides` links to all 4 pages).
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` — handoff to parent Overseer because subagent spawning is unavailable in this environment)*
+- **Verdict:** `PASS` (2026-12-31, fresh `/verify-simon` re-verifier `c_ab98a027859d28f1`, Model: `unknown`; initial pass `c_e1422b7b9c4ea29d` caught `#sizes` → `#stats` anchor on `docs-site-and-blog.md:151`, fixed and re-verified)
+- **Commands verified:** `20/20` code snippets verified byte-for-byte against `dist/`, `lint-docs` (0 findings), `npm run build:site` (PASS, zero dead links), `npm test` (`63/63` files, `4,045/4,045` tests), `npm run size:check` (Core `982 B`, Streaming `1,008 B`), `npm pack --dry-run` (30 files, zero `docs/`).
 
 ## Code improvement opportunities
-*(To be filled by `/verify-simon`)*
+- Clarify in `.agents/docs-rules.md` that exact `bytes`/`KB` formatting rules apply to `README.md` / showcase copy while VitePress docs pages use generalized statements.
+- Optional: rename `MAX_COMMENT_BYTES` to `MAX_COMMENT_CHARS` in `user-comments-and-chat.md`.
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] `lint-docs` run on touched `.md` files
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed on `docs/vitepress-guide`
+- [x] All acceptance criteria verified against real commands and built output
+- [x] `lint-docs` run on touched `.md` files
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed on `docs/vitepress-guide`
