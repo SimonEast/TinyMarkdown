@@ -9,6 +9,7 @@ Standards for all human-facing documentation in this repository (`README.md` and
 - Avoid the phrase `"Plain English"` in user-facing copy.
 
 ## Bundle Size Formatting
+- **Keep exact byte/KB bundle stats out of VitePress docs pages:** Exact bundle sizes drift quickly as code evolves. In VitePress Quick Starts, Learn pages, Guides, and Reference prose, use clean generalized statements (e.g., *"under 1 KB gzipped"*, *"a compact subset table"*, *"several KB"*) and link readers to the live showcase Sizes & Parity panel (`https://simoneast.github.io/TinyMarkdown/#stats`) for exact build-generated numbers.
 
 - Write **`bytes`** instead of **`B`** (for example, `982 bytes gzipped`, not `982 B min+gzip`).
 - Format sizes in **`KB`** once they exceed `1.5 KB` (`> 1,536 bytes`, for example, `1.88 KB` or `25.16 KB`); keep smaller values in `bytes`.

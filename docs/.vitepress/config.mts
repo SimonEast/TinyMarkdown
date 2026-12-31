@@ -31,7 +31,7 @@ export default defineConfig({
       { text: 'Home / Playground', link: 'https://simoneast.github.io/TinyMarkdown/', target: '_self' },
       { text: 'Quick Start', link: '/quick-start/browser' },
       { text: 'Learn', link: '/learn/why-tinymarkdown' },
-      { text: 'Guides', link: '/#guides' },
+      { text: 'Guides', link: '/guides/user-comments-and-chat' },
       { text: 'Reference', link: '/#reference' },
     ],
     sidebar: [
@@ -54,6 +54,15 @@ export default defineConfig({
           { text: 'HTML Entities', link: '/learn/html-entities' },
           { text: 'Streaming & Auto-Healing', link: '/learn/streaming' },
           { text: 'Security & Threat Models', link: '/learn/security' },
+        ],
+      },
+      {
+        text: 'Guides',
+        items: [
+          { text: 'User Comments, Chat & Q&A', link: '/guides/user-comments-and-chat' },
+          { text: 'LLM Streaming Chat', link: '/guides/llm-streaming-chat' },
+          { text: 'Syntax Highlighting & Math', link: '/guides/syntax-highlighting-and-math' },
+          { text: 'Docs Site & Blog', link: '/guides/docs-site-and-blog' },
         ],
       },
     ],

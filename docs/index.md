@@ -54,10 +54,10 @@ Start here for the mental model behind how TinyMarkdown parses Markdown without 
 
 Task-focused recipes for common real-world apps:
 
-- **User comments & chat:** safe inline formatting with `basic`, `qa`, or `gfmSafe`.
-- **LLM & AI streaming UIs:** flicker-free incremental rendering with `tinymkdown/streaming`.
-- **Custom HTML allowlists:** configuring `htmlWhitelist()` without opening XSS holes.
-- **Opt-in CommonMark parity:** combining `commonmarkSpec()` with `htmlEntities` and extension plugins.
+- **[User comments, chat & Q&A](/guides/user-comments-and-chat):** strict formatting limits, Enter-key line breaks, and hardened external links with `basic`, `standard`, or `qa`.
+- **[LLM & AI streaming chat](/guides/llm-streaming-chat):** flicker-free incremental rendering from `fetch()` streams with `tinymkdown/streaming`.
+- **[Syntax highlighting & math](/guides/syntax-highlighting-and-math):** synchronous Prism/Shiki hooks, `codeAnnotations`, and safe KaTeX equations.
+- **[Docs site & blog](/guides/docs-site-and-blog):** frontmatter, tables, task lists, heading anchors, TOCs, callout alerts, footnotes, and tabbed code groups.
 
 ## Reference {#reference}
 

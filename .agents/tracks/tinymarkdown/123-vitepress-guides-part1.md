@@ -62,11 +62,23 @@
 - [ ] `docs/.vitepress/config.mts` (`nav` + `sidebar`) and `docs/index.md` link all 4 guides with zero dead links.
 - [ ] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made 2026-12-31
+- **Model:** unknown
+- **Why:** Added the first 4 task-first Use-Case Guides covering untrusted user comments/chat, AI/LLM streaming chat UIs, syntax highlighting & KaTeX math, and technical docs/blogs, wired into VitePress navigation and the docs homepage.
+- **Special things to note:**
+  - Verified exact option names directly against source (`safeOutput` uses `idPrefix`; `headingIds` uses `prefix` + `prefixExistingIds`; `codeAnnotations` handles `{2,4-5}` line highlighting, titles, and magic comments while `codeHighlight` handles token highlighting via `shikiHighlighter`/`prismHighlighter`; `frontmatter` uses `onFrontmatter(raw, format)` callback; `toc()` renders `[[toc]]`/`[TOC]` inline).
+  - Kept specific byte/KB bundle-size statistics out of all 4 new Guide pages per CEO directive, using generalized phrasing and linking to `https://simoneast.github.io/TinyMarkdown/#stats` for exact build-time measurements.
+  - Verified every code snippet and HTML output comment verbatim against `./dist/index.js`, `./dist/presets.js`, and `./dist/streaming.js`.
+- **Change outline:**
+  - Created `docs/guides/user-comments-and-chat.md` (`basic`/`standard`/`qa` comparison, `brs({ breaks: true })`, `headingIds` + `safeOutput`, 64 KB input cap, `<LiveMarkdownExample>`).
+  - Created `docs/guides/llm-streaming-chat.md` (`createMarkdownStream` + `completePartialMarkdown`, `committed` vs `active`, `fetch()` `ReadableStream` + `AbortController` + `stream.reset()`, late `[id]:` ref behavior, `<LiveStreamExample>`).
+  - Created `docs/guides/syntax-highlighting-and-math.md` (`codeHighlight`, `shikiHighlighter`/`prismHighlighter`, `codeAnnotations`, `math()` + KaTeX with `trust: false` / `maxSize: 20` / `throwOnError: false`, currency safety, `<LiveMarkdownExample :katex="true">`).
+  - Created `docs/guides/docs-site-and-blog.md` (`gfmSafe` vs `vitepress`, `frontmatter`, `headingIds` + `toc`, `alerts`, `containers`, `codeGroups`, `footnotes`, `htmlEntitiesLite` vs `htmlEntities`, `<LiveMarkdownExample>`).
+  - Updated `docs/.vitepress/config.mts` (`nav` `Guides` → `/guides/user-comments-and-chat`, new `Guides` sidebar group).
+  - Updated `docs/index.md` (`#guides` links to all 4 pages).
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon`)*
+*(To be filled by fresh `/verify-simon` — handoff to parent Overseer because subagent spawning is unavailable in this environment)*
 
 ## Code improvement opportunities
 *(To be filled by `/verify-simon`)*
