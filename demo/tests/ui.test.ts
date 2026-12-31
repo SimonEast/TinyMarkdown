@@ -483,7 +483,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
 
     const bundleSummaryText = await page.$eval('#bundle-summary-body', (el) => el.textContent ?? '');
     expect(bundleSummaryText).toContain(`${buildStats.bundles.core.gzipBytes} bytes`);
-    expect(bundleSummaryText).toContain('all 8 presets combined, pre-tree-shaking');
+    expect(bundleSummaryText).toContain('all 7 presets combined, pre-tree-shaking');
     expect(bundleSummaryText).toContain(`${(buildStats.bundles.full.gzipBytes / 1024).toFixed(2)} KB`);
     expect(bundleSummaryText).not.toMatch(/\d\s+B\b/);
 
@@ -497,11 +497,20 @@ describe('Demo Playground UI (Headless Browser)', () => {
     expect(moduleSizesText).toContain(`${(buildStats.modules.htmlEntities.gzipBytes / 1024).toFixed(2)} KB`);
     expect(moduleSizesText).not.toMatch(/\d\s+B\b/);
 
+    const conformanceRowCount = await page.$$eval('#conformance-profiles .conformance-row', (rows) => rows.length);
+    expect(conformanceRowCount).toBe(2);
+
     const conformanceText = await page.$eval('#conformance-profiles', (el) => el.textContent ?? '');
-    expect(conformanceText).toContain(conformanceBaseline.profiles.fullCommonMark.passRate);
+    expect(conformanceText).toContain(conformanceBaseline.profiles.commonmarkSpecFull.passRate);
     expect(conformanceText).toContain(
-      `${conformanceBaseline.profiles.fullCommonMark.passed} / ${conformanceBaseline.totalExamples}`
+      `${conformanceBaseline.profiles.commonmarkSpecFull.passed} / ${conformanceBaseline.totalExamples}`
     );
+    expect(conformanceText).toContain(conformanceBaseline.profiles.commonmarkSpecSafe.passRate);
+    expect(conformanceText).toContain(
+      `${conformanceBaseline.profiles.commonmarkSpecSafe.passed} / ${conformanceBaseline.totalExamples}`
+    );
+    expect(conformanceText).not.toContain('68.6%');
+    expect(conformanceText).not.toContain('76.4%');
 
     const highlightCount = await page.$$eval('#conformance-highlights .highlight-chip', (chips) => chips.length);
     expect(highlightCount).toBeGreaterThanOrEqual(8);
@@ -776,7 +785,7 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const compareText = await page.$eval('#compare', (el) => el.textContent ?? '');
     expect(compareText).toContain('LLM / Chat streaming');
     expect(compareText).toContain('createMarkdownStream');
-    expect(compareText).toContain('1,010 bytes');
+    expect(compareText).toContain('1,008 bytes');
     expect(compareText).toContain('completePartialMarkdown');
     expect(compareText).toContain('No built-in streaming healer');
     expect(compareText).toContain('LLM & chat UIs');

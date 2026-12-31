@@ -37,6 +37,8 @@ interface ConformanceBaseline {
     standard: BaselineProfile;
     fullSafe: BaselineProfile;
     fullCommonMark: BaselineProfile;
+    commonmarkSpecSafe: BaselineProfile;
+    commonmarkSpecFull: BaselineProfile;
   };
 }
 
@@ -95,7 +97,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       lastIndex = idx;
     }
 
-    // 8-preset membership spot-checks
+    // 7-preset membership spot-checks
     expect(output).toContain(`| \`bold\` | ${formatSize(buildStats.modules.bold.gzipBytes)} | \`basic\`, \`standard\`, \`qa\` |`);
     expect(output).toContain(
       `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`vitepress\` |`,
@@ -106,6 +108,12 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
 
     // CommonMark 0.31.2 coverage table
     expect(output).toContain(`## CommonMark ${baseline.version} test coverage`);
+    expect(output).toContain(
+      `**${baseline.profiles.commonmarkSpecFull.passed} / ${baseline.totalExamples}** | **${baseline.profiles.commonmarkSpecFull.passRate}**`,
+    );
+    expect(output).toContain(
+      `**${baseline.profiles.commonmarkSpecSafe.passed} / ${baseline.totalExamples}** | **${baseline.profiles.commonmarkSpecSafe.passRate}**`,
+    );
     expect(output).toContain(
       `**${baseline.profiles.fullCommonMark.passed} / ${baseline.totalExamples}** | **${baseline.profiles.fullCommonMark.passRate}**`,
     );
@@ -182,6 +190,8 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     // Conformance
     expect(data.conformance.version).toBe(baseline.version);
     expect(data.conformance.totalExamples).toBe(baseline.totalExamples);
+    expect(data.conformance.profiles.commonmarkSpecFull.passed).toBe(baseline.profiles.commonmarkSpecFull.passed);
+    expect(data.conformance.profiles.commonmarkSpecSafe.passed).toBe(baseline.profiles.commonmarkSpecSafe.passed);
     expect(data.conformance.profiles.fullCommonMark.passed).toBe(baseline.profiles.fullCommonMark.passed);
     expect(data.conformance.profiles.fullSafe.passed).toBe(baseline.profiles.fullSafe.passed);
     expect(data.conformance.profiles.standard.passed).toBe(baseline.profiles.standard.passed);
@@ -253,7 +263,7 @@ describe('parseArgs()', () => {
 });
 
 describe('parsePresetMemberships()', () => {
-  test('parses all 8 presets, expands nested/internal spreads, and strips factory calls and comments', () => {
+  test('parses all 7 presets, expands nested/internal spreads, and strips factory calls and comments', () => {
     const sample = `
       const _basicPlugins: Plugin[] = [
         headings, // ATX & Setext
