@@ -224,6 +224,10 @@ code {
   background: var(--card-header-bg);
 }
 
+.nav-mobile-docs {
+  display: none;
+}
+
 /* Badges */
 .badge-pill {
   font-size: 0.75rem;
@@ -1886,6 +1890,10 @@ textarea#md-input {
 @media (max-width: 960px) {
   .nav-links {
     display: none;
+  }
+
+  .nav-mobile-docs {
+    display: inline-flex;
   }
 
   .stats-layout {
