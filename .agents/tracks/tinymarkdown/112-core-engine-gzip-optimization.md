@@ -2,7 +2,7 @@
 
 - **Track:** `tinymarkdown`
 - **Type:** `refactor`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Review:** `auto` (CEO explicitly requested a readable, non-cryptic optimization pass on `src/engine.ts` to reclaim gzip headroom under `1,024 bytes`)
 
 ## Executive Summary & Action Steps
@@ -64,7 +64,13 @@
 4. Spot-check edge cases: empty/whitespace/falsy input returns `{ html: () => '', toString: () => '', ir: [] }` (frozen); escaped `\"` inside links/attributes stays `&quot;`; trailing blank lines trim in $O(N)$ without regex backtracking.
 
 ## Verification brake
-*(Fresh `/verify-simon` subagent unavailable in this spawned subagent context — stopping after Step 7, leaving `Status: claimed`, committing locally on `agent/t112-core-opt`, and handing verification back to the parent coordinator.)*
+- **2026-12-31 — Fresh `/verify-simon` subagent (`c_34ce2dfd19770160`, Model: `unknown`): `PASS`** on diff `ba5c5bc..694080a`.
+  - `npm run typecheck`: PASS (`0` errors)
+  - `npx vitest run --no-color`: PASS (`61/61` files, `3,961/3,961` tests, including `18/18` headless UI tests)
+  - `npm run build`: PASS
+  - `npm run size:check`: PASS (`Core Engine` `1,852 B` min / **`974 B` min+gz**, `-42 B` gz vs `1,016 B` baseline, `50 B` headroom under `1,024 B`; `createMarkdownStream` `1,008 B` min+gz)
+  - `node tests/conformance/run.mjs`: PASS (`commonmarkSpecFull` `652/652` = `100.0%`, `0` delta across all 7 presets)
+  - Readability, `escapeAttr(escapeHtml(ch))` equivalence, linear $O(N)$ normalization, and empty-array `x.every(isHook)` behaviour verified.
 
 ## Code Improvement Opportunities
 - Run `npm run size` (without `--check`) in a follow-up or release prep step to refresh `demo/build-stats.json`, and queue website/README stats refresh per `AGENTS.md` once merged (since Core Engine dropped `42 bytes` gz).
@@ -73,4 +79,4 @@
 - [x] Readable optimizations applied to `src/engine.ts` with clear comments preserved
 - [x] Exact before/after raw & gzipped sizes measured via `npm run size:check` (Core Engine measurably smaller than `1,016 bytes` gz)
 - [x] Full test suite, typecheck, build, and CommonMark conformance pass (`npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run size:check`, `node tests/conformance/run.mjs`)
-- [ ] Fresh `/verify-simon` subagent `PASS` recorded
+- [x] Fresh `/verify-simon` subagent `PASS` recorded
