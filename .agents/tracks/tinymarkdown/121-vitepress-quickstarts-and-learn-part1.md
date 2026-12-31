@@ -1,7 +1,7 @@
 # Ticket #121: Quick Starts & Core Learn Track (6 Pages)
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `resolved`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -67,12 +67,12 @@
 - Run `lint-docs` on all 6 new pages + `docs/index.md` and fix every real issue.
 
 ## Acceptance Criteria
-- [ ] All 6 pages created (`quick-start/browser.md`, `quick-start/streaming.md`, `quick-start/node-ssr.md`, `learn/why-tinymarkdown.md`, `learn/core-and-plugins.md`, `learn/presets-and-options.md`).
-- [ ] Every Quick Start has an upfront Prerequisites list, runnable verified code, and links to Learn.
-- [ ] Learn pages follow learning-graph order with zero forward mentions, Problem → Sting → Concept → Working Example arc, interactive `<LiveMarkdownExample>` / `<LiveStreamExample>` widgets, and collapsible `::: details` Asides for edge cases.
-- [ ] `docs/.vitepress/config.mts` wires `nav` and `sidebar` for all 6 pages; `docs/index.md` links directly to them with zero dead links.
-- [ ] Every code example verified against real `dist/` output; `lint-docs` passes on all touched `.md` files.
-- [ ] `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
+- [x] All 6 pages created (`quick-start/browser.md`, `quick-start/streaming.md`, `quick-start/node-ssr.md`, `learn/why-tinymarkdown.md`, `learn/core-and-plugins.md`, `learn/presets-and-options.md`).
+- [x] Every Quick Start has an upfront Prerequisites list, runnable verified code, and links to Learn.
+- [x] Learn pages follow learning-graph order with zero forward mentions, Problem → Sting → Concept → Working Example arc, interactive `<LiveMarkdownExample>` / `<LiveStreamExample>` widgets, and collapsible `::: details` Asides for edge cases.
+- [x] `docs/.vitepress/config.mts` wires `nav` and `sidebar` for all 6 pages; `docs/index.md` links directly to them with zero dead links.
+- [x] Every code example verified against real `dist/` output; `lint-docs` passes on all touched `.md` files.
+- [x] `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
 ## Changes made (2026-12-31)
 - **Model:** unknown
@@ -95,13 +95,15 @@
 5. On Core Engine & Plugins and Presets & Options, expand each collapsible `::: details` Aside and confirm the `brs({ breaks: true })` live widget renders `<br>` on single newlines.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon`)*
+- **Verdict:** `PASS` (2026-12-31, fresh `/verify-simon` re-verifier `c_509275e45f3713e2`, Model: `unknown`; initial pass `c_ebdb1eb9bfa81020` flagged `commonmarkSpec()` parity options on `why-tinymarkdown.md:64`, fixed and re-verified)
+- **Commands verified:** `lint-docs` on all 7 touched `.md` files (0 findings), `npm run build:site` (PASS, zero dead links), `npm test` (`63/63` files, `4,045/4,045` tests), `npm run size:check` (Core `982 B`, Streaming `1,008 B`), `npm pack --dry-run` (30 files, zero `docs/`), `16/16` code snippets verified byte-for-byte against `dist/`.
 
 ## Code improvement opportunities
-*(To be filled by `/verify-simon`)*
+- Consider renaming `MAX_BYTES` in `docs/quick-start/node-ssr.md` to `MAX_LENGTH` or comparing `Buffer.byteLength(input, 'utf8')`.
+- Add individual preset gzipped sizes in the Reference ticket (`#125`) once exported via `docs:stats`.
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] `lint-docs` run on touched `.md` files
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed on `docs/vitepress-guide`
+- [x] All acceptance criteria verified against real commands and built output
+- [x] `lint-docs` run on touched `.md` files
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed on `docs/vitepress-guide`
