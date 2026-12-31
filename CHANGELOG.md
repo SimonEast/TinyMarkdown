@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Breaking Changes (Targeting v2.0.0)
+- **`brs` is now a dual-callable factory function (`brs(options?)`) (`#111`)**:
+  - Passing `brs` directly to `tinyMarkdown(brs)` **still works** with no change.
+  - **Migration:** If you spread or index `brs` as a `Plugin` array, call it first:
+    ```diff
+    - const hooks = [...brs];
+    - const firstHook = brs[0];
+    + const hooks = [...brs()];
+    + const firstHook = brs()[0];
+    ```
+- **Bare single `Hook` arguments removed from `tinyMarkdown(...)` (`#111`)**:
+  - Passing a single `Hook` object directly (`tinyMarkdown(myHook)`) is now ignored (dropped to keep Core Engine `<= 1,024 bytes` gzipped).
+  - **Migration:** Wrap single hooks in an array (`Plugin`):
+    ```diff
+    - const md = tinyMarkdown(myHook);
+    + const md = tinyMarkdown([myHook]);
+    ```
+
+### Added
+- **Soft-to-hard line breaks (`breaks: true`) on `brs` and `commonmarkSpec` (`#111`)**: Converts single `\n` soft line breaks inside paragraphs/blocks into `<br>\n` (matching GitHub/chat-style rendering) while keeping `breaks: false` as the secure CommonMark-conformant default (`652 / 652`) and never emitting double `<br><br>`.
+- **Dual-callable zero-arg factory plugins (`#111`)**: All configurable factory plugins can now be passed to `tinyMarkdown(...)` with or without `()` (e.g. `tinyMarkdown(brs)`, `tinyMarkdown(autolink)`, `tinyMarkdown(attrs)`, `tinyMarkdown(headingIds)`).
+- **`id`-based "last plugin wins" preset overrides (`#111`)**: All 18 configurable factory modules stamp a shared `id` on every returned hook so overriding a preset default cleanly replaces all earlier hooks from that plugin (e.g. `tinyMarkdown(standard, brs({ breaks: true }))`, `tinyMarkdown(gfmSafe, autolink({ bareUrls: false }))`, `tinyMarkdown(vitepress, headingIds({ anchor: false }))`).
+
 ## [1.2.1] - 2026-12-30
 
 ### Security

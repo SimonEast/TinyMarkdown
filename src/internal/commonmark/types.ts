@@ -6,6 +6,7 @@ export interface CommonMarkInternalOptions {
   allowRawHtml: boolean;
   allowAnyScheme: boolean;
   allowEntityInfoString: boolean;
+  breaks: boolean;
 }
 
 export type BlockNodeType =

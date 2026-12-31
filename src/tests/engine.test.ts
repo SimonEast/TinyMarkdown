@@ -1,10 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { tinyMarkdown } from '../engine';
+import { attrs } from '../modules/attrs';
+import { autolink } from '../modules/autolink';
 import { brs } from '../modules/brs';
+import { headingIds } from '../modules/headingIds';
 import { inlineCode } from '../modules/inlineCode';
 import { italics } from '../modules/italics';
 import { links } from '../modules/links';
-import type { BlockHook, InlineHook, RenderHook } from '../types';
+import { tables } from '../modules/tables';
+import { gfmSafe, standard, vitepress } from '../presets';
+import type { BlockHook, InlineHook, PluginInput, RenderHook } from '../types';
 
 describe('tinyMarkdown core engine', () => {
   describe('Basic paragraph rendering', () => {
@@ -197,6 +202,76 @@ describe('tinyMarkdown core engine', () => {
       const result = md('Hello <b>world</b>');
       expect(result.html()).toBe('<p>Hello &lt;b&gt;world&lt;/b&gt;</p>');
       expect(result.ir).toEqual([['p', 'Hello &lt;b&gt;world&lt;/b&gt;', undefined, false]]);
+    });
+  });
+
+  describe('Dual-callable plugins, id deduplication & v2.0.0 input handling', () => {
+    test('Supports bare factory plugins without brackets identically to calling ()', () => {
+      expect(tinyMarkdown(autolink)('https://example.com').html()).toBe(
+        tinyMarkdown(autolink())('https://example.com').html()
+      );
+      expect(tinyMarkdown(attrs)('Hello {.lead}').html()).toBe(
+        tinyMarkdown(attrs())('Hello {.lead}').html()
+      );
+      const mdHeadings = tinyMarkdown([
+        { phase: 'block', priority: 30, transform: () => [['h1', 'My Heading']] },
+      ], headingIds);
+      expect(mdHeadings('ignored').html()).toBe('<h1 id="my-heading">My Heading</h1>');
+    });
+
+    test('Last plugin wins: overriding brs in standard avoids double <br><br>', () => {
+      const md = tinyMarkdown(standard, brs({ breaks: true }));
+      expect(md('Line 1\nLine 2').html()).toBe('<p>Line 1<br>\nLine 2</p>');
+      expect(md('Line 1  \nLine 2').html()).toBe('<p>Line 1<br>\nLine 2</p>');
+    });
+
+    test('Last plugin wins: overriding autolink in gfmSafe disables bareUrls', () => {
+      const md = tinyMarkdown(gfmSafe, autolink({ bareUrls: false }));
+      expect(md('Visit https://example.com').html()).toBe('<p>Visit https://example.com</p>');
+      expect(md('Visit <https://example.com>').html()).toBe(
+        '<p>Visit <a href="https://example.com">https://example.com</a></p>'
+      );
+    });
+
+    test('Last plugin wins: overriding headingIds in vitepress removes anchors', () => {
+      const md = tinyMarkdown(vitepress, headingIds({ anchor: false }));
+      const html = md('# Hello World').html();
+      expect(html).toBe('<h1 id="hello-world">Hello World</h1>');
+      expect(html).not.toContain('header-anchor');
+    });
+
+    test('Multi-hook replacement: fewer hooks with same id cleanly replace all earlier hooks', () => {
+      const id = 'multi-test';
+      const v1: InlineHook[] = [
+        { id, phase: 'inline', priority: 60, transform: (t) => `${t}-a1` },
+        { id, phase: 'inline', priority: 61, transform: (t) => `${t}-a2` },
+      ];
+      const v2: InlineHook[] = [
+        { id, phase: 'inline', priority: 60, transform: (t) => `${t}-b1` },
+      ];
+      expect(tinyMarkdown(v1, v2)('start').html()).toBe('<p>start-b1</p>');
+    });
+
+    test('Ignores bare single Hook objects and falsy inputs (v2.0.0)', () => {
+      const bareHook: InlineHook = {
+        phase: 'inline',
+        priority: 60,
+        transform: (t) => t.toUpperCase(),
+      };
+      const md = tinyMarkdown(
+        bareHook as unknown as PluginInput,
+        null as unknown as PluginInput,
+        undefined as unknown as PluginInput,
+        false as unknown as PluginInput
+      );
+      expect(md('hello').html()).toBe('<p>hello</p>');
+      expect(tinyMarkdown([bareHook])('hello').html()).toBe('<p>HELLO</p>');
+    });
+
+    test('Presets remain callable and composable with other plugins', () => {
+      expect(standard('# Hi').html()).toBe('<h1>Hi</h1>');
+      const md = tinyMarkdown(standard, tables);
+      expect(md('# Hi\n\n| A | B |\n|---|---|\n| 1 | 2 |').html()).toContain('<table>');
     });
   });
 });

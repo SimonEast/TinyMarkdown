@@ -286,4 +286,20 @@ describe('commonmarkSpec — DoS & stack safety', () => {
       '<pre><code class="language-f">foo\n</code></pre>'
     );
   });
+
+  test('supports bare commonmarkSpec without brackets and breaks: true option', () => {
+    const mdBare = tinyMarkdown(commonmarkSpec);
+    expect(mdBare.render('line 1\nline 2')).toBe('<p>line 1\nline 2</p>');
+
+    const mdBreaks = tinyMarkdown(commonmarkSpec({ breaks: true }));
+    expect(mdBreaks.render('line 1\nline 2')).toBe('<p>line 1<br>\nline 2</p>');
+    expect(mdBreaks.render('line 1  \nline 2')).toBe('<p>line 1<br />\nline 2</p>');
+    expect(mdBreaks.render('line 1\\\nline 2')).toBe('<p>line 1<br />\nline 2</p>');
+    expect(mdBreaks.render('only one line')).toBe('<p>only one line</p>');
+
+    const mdTruthyBreaks = tinyMarkdown(
+      commonmarkSpec({ breaks: 1 as unknown as boolean })
+    );
+    expect(mdTruthyBreaks.render('line 1\nline 2')).toBe('<p>line 1\nline 2</p>');
+  });
 });

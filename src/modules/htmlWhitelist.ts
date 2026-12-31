@@ -143,6 +143,7 @@ export function htmlWhitelist(options: HtmlWhitelistOptions = {}): Plugin {
 
   return [
     {
+      id: 'htmlWhitelist',
       phase: 'inline',
       priority: 15,
       transform: (text, context) =>

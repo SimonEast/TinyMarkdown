@@ -69,7 +69,7 @@ function renderInlines(
         out += escapeXml(node.literal ?? '');
         break;
       case 'softbreak':
-        out += '\n';
+        out += options.breaks ? '<br>\n' : '\n';
         break;
       case 'linebreak':
         out += '<br />\n';

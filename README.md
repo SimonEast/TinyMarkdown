@@ -37,7 +37,7 @@ npm install tinymkdown
 Every preset is both **callable directly** and **composable inside `tinyMarkdown(preset, ...)`**:
 
 ```js
-import { tinyMarkdown, basic, gfmSafe, vitepress, math } from 'tinymkdown';
+import { tinyMarkdown, basic, standard, gfmSafe, vitepress, brs, math } from 'tinymkdown';
 
 // Minimal chat/comment preset
 const commentHtml = basic('Hello **world**! [Docs](https://example.com)').html();
@@ -45,9 +45,13 @@ const commentHtml = basic('Hello **world**! [Docs](https://example.com)').html()
 // GitHub Issues & Pull Requests preset — tables, task lists, autolinks, and safe HTML allowlist
 const issueHtml = gfmSafe('- [x] Ship PR #42 with <kbd>Cmd+K</kbd>').html();
 
-// Compose a preset directly with extra opt-in plugins
-const docs = tinyMarkdown(vitepress, math());
+// Compose a preset directly with extra opt-in plugins (with or without `()`)
+const docs = tinyMarkdown(vitepress, math);
 const docsHtml = docs('::: tip\n$E = mc^2$\n:::').html();
+
+// Override preset defaults using "last plugin wins" (e.g. GitHub-style soft line breaks)
+const chat = tinyMarkdown(standard, brs({ breaks: true }));
+const chatHtml = chat('Line 1\nLine 2').html(); // '<p>Line 1<br>\nLine 2</p>'
 ```
 
 TinyMarkdown ships 8 tree-shakable presets from `tinymkdown/presets` (all 14 legacy v1.1 names remain exported as `@deprecated` aliases):
@@ -265,7 +269,7 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES
 | [`strikethrough`](docs/MODULES.md#strikethrough) | 174 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | `~~deleted~~` text |
 | [`subSup`](docs/MODULES.md#subsup) | 219 bytes | — | `~subscript~` and `^superscript^` |
 | [`italics`](docs/MODULES.md#italics) | 237 bytes | `basic`, `standard`, `qa` | Simple `*italic*` / `_italic_` |
-| [`brs`](docs/MODULES.md#brs) | 256 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress` | Hard line breaks (two trailing spaces or `\`) |
+| [`brs`](docs/MODULES.md#brs) | 256 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress` | Hard line breaks (two trailing spaces or `\`); optional `{ breaks: true }` for soft line breaks |
 | [`taskLists`](docs/MODULES.md#tasklists) | 265 bytes | `gfmSafe`, `gfm`, `vitepress` | `- [ ]` / `- [x]` checkboxes |
 | [`bold`](docs/MODULES.md#bold) | 278 bytes | `basic`, `standard`, `qa` | Simple `**bold**` / `__bold__` |
 | [`hr`](docs/MODULES.md#hr) | 285 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress` | `---` / `***` / `___` horizontal rules |

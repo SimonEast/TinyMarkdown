@@ -128,6 +128,7 @@ export function emojis(options: EmojisOptions = {}): Plugin {
 
   return [
     {
+      id: 'emojis',
       phase: 'inline',
       priority: 95, // Phase 5: after inlineCode (10), HTML (15), autolink (18/72), backslash escapes (20), links/images (65-68.5), formatting (69-75), typography (90)
       transform: (text) =>

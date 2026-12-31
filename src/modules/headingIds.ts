@@ -86,6 +86,7 @@ export function headingIds(options: HeadingIdsOptions = {}): Plugin {
 
   return [
     {
+      id: 'headingIds',
       phase: 'render',
       priority: 30, // Runs before `lists` (50), `footnotes` (60), `toc` (70), and `htmlUnrestricted` (90)
       transform: (html, context) => {

@@ -146,6 +146,7 @@ export function toc(options: TocOptions = {}): Plugin {
 
   return [
     {
+      id: 'toc',
       phase: 'block',
       priority: 56, // Runs after `codeBlocks` (20/28), `headings` (30), `lists` (50), and `indentedCodeBlocks` (55)
       transform: (blocks, context) => {
@@ -199,6 +200,7 @@ export function toc(options: TocOptions = {}): Plugin {
       },
     },
     {
+      id: 'toc',
       phase: 'render',
       priority: 70, // Runs after `headingIds` (30), `lists` (50), and `footnotes` (60), before `htmlUnrestricted` (90)
       transform: (html, context) => {

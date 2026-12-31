@@ -753,6 +753,7 @@ export function attrs(options: AttrsOptions = {}): Plugin {
 
   return [
     {
+      id: 'attrs',
       phase: 'block',
       priority: 60, // Runs after all block parsers (codeBlocks, blockquotes, headings, tables, lists, indentedCodeBlocks)
       transform: (blocks) => {
@@ -810,6 +811,7 @@ export function attrs(options: AttrsOptions = {}): Plugin {
       },
     },
     {
+      id: 'attrs',
       phase: 'inline',
       priority: 88, // Runs after inline tags (images, links, emphasis, bold, italics, footnotes) and before typography/brs (90)
       transform: (text, context) =>

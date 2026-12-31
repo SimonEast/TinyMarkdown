@@ -131,6 +131,7 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
 
   const hooks: Plugin = [
     {
+      id: 'autolink',
       phase: 'inline',
       priority: 18, // Phase 3: after inlineCode (10) & HTML plugins (15), before BACKSLASH_ESCAPE_HOOK (20)
       transform: (text, context) =>
@@ -166,6 +167,7 @@ export function autolink(options: AutolinkOptions = {}): Plugin {
 
   if (bareMatcher) {
     hooks.push({
+      id: 'autolink',
       phase: 'inline',
       priority: 72,
       transform: (text, context) => {

@@ -43,6 +43,8 @@ export type HookPhase = 'block' | 'inline' | 'render';
  * Block phase hook: transforms the IRTuple array.
  */
 export interface BlockHook {
+  /** Optional plugin identifier used for "last plugin wins" deduplication. */
+  id?: string | symbol;
   phase: 'block';
   priority: number;
   transform: (blocks: IRTuple[], context: ParseContext) => IRTuple[];
@@ -88,6 +90,8 @@ export interface ParseContext {
  * Inline phase hook: pure string transformation mapped across text-bearing block tuples.
  */
 export interface InlineHook {
+  /** Optional plugin identifier used for "last plugin wins" deduplication. */
+  id?: string | symbol;
   phase: 'inline';
   priority: number;
   transform: (text: string, context: ParseContext) => string;
@@ -97,6 +101,8 @@ export interface InlineHook {
  * Render phase hook: post-processing transformation on the serialized HTML string.
  */
 export interface RenderHook {
+  /** Optional plugin identifier used for "last plugin wins" deduplication. */
+  id?: string | symbol;
   phase: 'render';
   priority: number;
   transform: (html: string, context: ParseContext) => string;
@@ -113,11 +119,17 @@ export type Hook = BlockHook | InlineHook | RenderHook;
 export type Plugin = Hook[];
 
 /**
- * Accepted plugin argument for `tinyMarkdown(...)`: a plugin module,
- * a single hook, a preset instance carrying `.plugins`, or a
- * (possibly nested, readonly) array of plugins/hooks/presets.
+ * Zero-argument factory returning a {@link Plugin} (enables dual-callable plugins
+ * such as `tinyMarkdown(brs)` and `tinyMarkdown(brs({ breaks: true }))`).
  */
-export type PluginInput = Plugin | Hook | PresetInstance | readonly PluginInput[];
+export type PluginFactory = () => Plugin;
+
+/**
+ * Accepted plugin argument for `tinyMarkdown(...)`: a plugin module,
+ * a zero-argument plugin factory, a preset instance carrying `.plugins`, or a
+ * (possibly nested, readonly) array of plugins/factories/presets.
+ */
+export type PluginInput = Plugin | PluginFactory | PresetInstance | readonly PluginInput[];
 
 /**
  * Result returned by executing the configured parser on markdown input.

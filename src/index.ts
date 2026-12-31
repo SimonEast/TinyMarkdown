@@ -52,7 +52,7 @@ export { strikethrough } from './modules/strikethrough';
 export { mark } from './modules/mark';
 export { ins } from './modules/ins';
 export { subSup } from './modules/subSup';
-export { brs } from './modules/brs';
+export { brs, type BrsOptions } from './modules/brs';
 export { links } from './modules/links';
 export { referenceLinks } from './modules/referenceLinks';
 export { autolink, type AutolinkOptions } from './modules/autolink';
@@ -105,6 +105,7 @@ export type {
   InlineHook,
   RenderHook,
   Plugin,
+  PluginFactory,
   PluginInput,
   ParserResult,
   ParserInstance,

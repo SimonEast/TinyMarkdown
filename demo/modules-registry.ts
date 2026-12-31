@@ -63,6 +63,7 @@ const FACTORY_MODULES = new Set([
   'codeAnnotations',
   'codeHighlight',
   'commonmarkSpec',
+  'brs',
 ]);
 
 const FRIENDLY_NAMES: Record<string, string> = {

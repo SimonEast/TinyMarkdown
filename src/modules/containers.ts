@@ -339,11 +339,13 @@ export function containers(options: ContainersOptions = {}): Plugin {
 
   return [
     {
+      id: 'containers',
       phase: 'block',
       priority: 22,
       transform: (blocks) => parseContainers(blocks, allowedTypes, prefix, customTitles),
     },
     {
+      id: 'containers',
       phase: 'block',
       priority: 28.5,
       transform: (blocks) =>
@@ -352,6 +354,7 @@ export function containers(options: ContainersOptions = {}): Plugin {
           : blocks,
     },
     {
+      id: 'containers',
       phase: 'block',
       priority: 99,
       transform: (blocks) =>
