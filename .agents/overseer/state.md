@@ -7,6 +7,7 @@
 ## Current Strategic Focus
 - **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#118`: Playground **"Show Code"** tab (`demo/code-snippet.ts`, `index.html`, `demo/app.ts`, `demo/styles.css`) with dynamic JS/TS parsing snippet, Copy button, Light/Dark styling, and commented option defaults across all 17 configurable factory modules (`62/62` files, `4,013/4,013` tests, Core **`982 bytes`** gz) — **resolved**
   - `#117`: `/codebase-cleanup --auto` — removed 21 clean merged worktrees & local branches, deleted unused `renderHtml`/`renderInlines`/`renderBlock` (`-267` lines in `src/internal/commonmark/render.ts`), fixed `countTestFiles()` (`60` → `61`) + added 3 regression tests, synced all 45 `docs/MODULES.md` sizes (`0` mismatches), removed legacy v1.1 alias note from `index.html` (`3,999/3,999` tests) — **resolved**
   - `#116`: Website (`index.html`, `demo/showcase.ts`), `README.md`, `docs/PRESETS.md`, `docs/MODULES.md`, and `scripts/dump-docs-stats.mjs` refreshed (7 presets, `100%` opt-in hero/table, 2-bar `commonmarkSpec` stats panel framing `99.1%` as intentional XSS-safe default, composable Quickstart, `parsePresetMemberships` comma fix, `3,996/3,996` tests) — **resolved**
   - `#115`: Composable `commonmarkSpec` IR output (real `IRTuple[]` + stashed inline HTML/escapes, `frontmatter` coordination via `FRONTMATTER_BODY_KEY`, warn-once on incompatible core plugins, `652/652` = `100.0%` & `646/652` = `99.1%`, Core **`982 bytes`** gz, `3,996/3,996` tests) — **resolved**
@@ -45,8 +46,8 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Empty! All 21 merged worktrees & local branches (`#67`, `#97`–`#117`) removed in `/codebase-cleanup --auto`.
+- Remove 1 clean worktree (`$HOME/work/TinyMarkdown-t118-show-code-tab`) and 1 merged local branch (`agent/t118-show-code-tab`).
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-31: Completed `/codebase-cleanup --auto` (`#117`, `3,999/3,999` tests across `61` files, Core **`982 bytes`** gz, `createMarkdownStream` **`1,008 bytes`** gz, 0 stale worktrees) and updated `create-ticket-quick` skill in `.agents`. Ready for `v2.0.0` release prep or npm advisory/deprecation workflow discussion.
+- 2026-12-31: Completed Ticket `#118` (Playground "Show Code" tab with dynamic JS/TS parsing snippet + all 17 configurable factory modules' option defaults; `62/62` files, `4,013/4,013` tests, Core **`982 bytes`** gz, `createMarkdownStream` **`1,008 bytes`** gz). Ready for `v2.0.0` release prep or npm advisory/deprecation workflow discussion.
