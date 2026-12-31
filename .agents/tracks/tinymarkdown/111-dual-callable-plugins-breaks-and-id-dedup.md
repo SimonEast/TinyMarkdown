@@ -2,7 +2,7 @@
 
 - **Track:** `tinymarkdown`
 - **Type:** `feature`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Review:** `auto` (CEO explicitly approved the `v2.0.0` breaking changes, dual-callable pattern, `breaks: true`, `id`-based last-plugin-wins deduplication, and dropping bare `Hook` input on 2026-12-31)
 - **Target Release:** `v2.0.0` (land on `main`; keep `package.json` at `1.2.1` until release prep, document `v2.0.0` breaking changes & migration guide under `## [Unreleased]` in `CHANGELOG.md`)
 
@@ -87,7 +87,13 @@
 5. Verify edge cases: bare `tinyMarkdown(brs)` works identically to `tinyMarkdown(brs())`, bare single `Hook` objects are ignored (while `[hook]` works), and truthy non-boolean `breaks` values (`'true'`, `1`) are ignored.
 
 ## Verification Brake
-*(Pending fresh `/verify-simon` subagent from parent Overseer)*
+- **2026-12-31 — Fresh `/verify-simon` subagent (`c_7445cea82366b3dd`, Model: `unknown`): `PASS`** on diff `74ff979..8c1961b`.
+  - `npm run typecheck`: PASS (`0` errors)
+  - `npx vitest run --no-color`: PASS (`61/61` files, `3,961/3,961` tests, including `18/18` headless UI tests)
+  - `npm run build`: PASS
+  - `npm run size:check`: PASS (`Core Engine` `1,016 B` min+gz `<= 1,024 B`; `createMarkdownStream` `1,008 B` min+gz `<= 1,024 B`)
+  - `node tests/conformance/run.mjs`: PASS (`commonmarkSpecFull` `652/652` = `100.0%`, `commonmarkSpecSafe` `646/652` = `99.1%`)
+  - Module Syntax Docs (`**Supported syntax:**` / `**Not supported:**`), strict `=== true` checks, all 18 factory `id` tags, and `CHANGELOG.md` `v2.0.0` migration guide verified.
 
 ## Code Improvement Opportunities
 - **Auto-discover factory modules in `demo/modules-registry.ts`:** With all 18 configurable factory modules now dual-callable and zero-arg safe, `demo/modules-registry.ts` could stop maintaining the hardcoded `FACTORY_MODULES` allowlist (or derive it from a shared list) so future factory conversions don't require updating two places.
@@ -100,4 +106,4 @@
 - [x] All 18 configurable factory modules tagged with `id` and preset/demo types updated
 - [x] Unit tests added and full suite passing (`npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run size:check`, plus `npm run test:ui` if `demo/` touched)
 - [x] `CHANGELOG.md` updated with `v2.0.0` breaking changes & migration guide; `README.md` updated
-- [ ] Fresh `/verify-simon` subagent `PASS` recorded
+- [x] Fresh `/verify-simon` subagent `PASS` recorded
