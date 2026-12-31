@@ -1,30 +1,39 @@
-# Glossary
+# TinyMarkdown Glossary
 
-Domain vocabulary for TinyMarkdown.
+Canonical terms used across TinyMarkdown's documentation, guides, and API reference. Use each term in one consistent sense.
 
-### Block
-A structural chunk of markdown, typically delineated by blank lines (paragraphs, headings, lists, blockquotes, code blocks).
+## Core Engine
 
-### Block Phase
-The lifecycle stage where raw text is split into blocks and block modules transform or restructure the block array.
+The minimal parser returned by `tinyMarkdown()`. Without plugins, the **Core Engine** wraps plain text in `<p>` tags, escapes raw HTML, and runs the registered plugin pipeline over each document.
 
-### Hook
-An individual lifecycle entry exported by a module, specifying a `phase` (`block`, `inline`, or `render`), an execution `priority`, and a `transform` function.
+## Plugin
 
-### HookPhase
-The designated execution stage for a hook: `block` (transforms `IRTuple[]`), `inline` (transforms `string => string`), or `render` (transforms during serialization).
+A tree-shakable function or object that adds Markdown syntax, IR transforms, or output post-processing to a **Core Engine** instance. Examples include `bold`, `links`, `tables`, and `safeOutput`.
 
-### Inline Phase
-The lifecycle stage where inline formatting rules (bold, italic, links) transform the text content within individual blocks.
+## Factory Plugin
 
-### Intermediate Representation (IR)
-The internal data structure representing parsed markdown during pipeline execution, structured as a flat array of block tuples `['tag', 'content', {attrs}]` along with structural container tags (e.g. `['ul']`, `['/ul']`).
+A **Plugin** you call with optional configuration to return a configured plugin instance, such as `autolink({ emails: true })`, `htmlWhitelist({ tags: [...] })`, or `commonmarkSpec({ allowRawHtml: true })`.
 
-### Module (Plugin)
-An exportable, tree-shakable unit registering one or more priority-ordered transforms into a specific lifecycle phase.
+## Preset
 
-### Render Phase
-The final serialization step converting the Intermediate Representation tuples and restored stashed tokens into an HTML string.
+A curated bundle of plugins covering a common use case — such as `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, or `vitepress`. Every preset is dual-callable: invoke it directly with Markdown (`gfmSafe(text)`) or pass it into `tinyMarkdown(gfmSafe, extraPlugin)` to compose further.
 
-### Sentinel Stash
-A mechanism replacing protected content (such as code spans and code blocks) with unique marker tokens (e.g. `\u001A0\u001A`) to shield them from subsequent inline transformations, restored during the render phase.
+## IR Tuple
+
+The lightweight intermediate representation emitted during parsing before HTML serialization. Each node describes a block or inline element as a compact tuple so extensions (such as `tables`, `taskLists`, or `footnotes`) can inspect or transform parsed content cleanly.
+
+## Sentinel Stash
+
+An internal placeholder mechanism that temporarily replaces protected spans (such as code blocks, inline code, or already-rendered HTML) with collision-free tokens during later parsing phases. This prevents later regex rules from corrupting code or injecting unsafe markup.
+
+## Streaming Buffer
+
+The incremental parser returned by `createMarkdownStream()` from `tinymkdown/streaming`. It splits incoming LLM or chat chunks into finished blocks (locked in place so text selection stays steady) and an active tail block healed with `completePartialMarkdown()`.
+
+## Safe Mode
+
+TinyMarkdown's default XSS-resistant posture: raw HTML is escaped as plain text, dangerous URL schemes (`javascript:`, `vbscript:`, `data:`, `file:`, and protocol-relative `//`) are blocked, and attributes like `on*` handlers and `style` are stripped unless you explicitly opt in.
+
+## HTML Entity Decoder
+
+The opt-in `htmlEntities` plugin that decodes HTML5 named and numeric character references (for example, `&amp;` or `&#x1F600;`). It stays separate from smaller presets so bundles that don't need the full entity table don't pay its size cost.
