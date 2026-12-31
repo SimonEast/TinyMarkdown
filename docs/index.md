@@ -27,6 +27,12 @@ const html = render('Hello **world** — see [TinyMarkdown](https://github.com/S
 
 Use the **Quick Start** track for browser `<script>` imports, bundlers, Node.js, and streaming chat integrations.
 
+<LiveMarkdownExample
+  title="Try TinyMarkdown live"
+  preset="gfmSafe"
+  :markdown="'# Hello **TinyMarkdown**\n\n- Safe by default (`<script>alert(1)</script>` is escaped)\n- Try editing this text or switching to **HTML** and **Code**'"
+/>
+
 ## Learn {#learn}
 
 Start here if you want the mental model behind how TinyMarkdown parses Markdown without bloat or surprises:
