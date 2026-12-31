@@ -17,7 +17,6 @@ import { typography } from '../modules/typography';
 import { commonmarkSpec } from '../modules/commonmarkSpec';
 import {
   commonmark,
-  commonmarkFull,
   gfm,
   gfmSafe,
   qa,
@@ -202,9 +201,8 @@ describe('Ticket #102 — GitHub Code Scanning (22 alerts) regression suite', ()
       const specRawHtml = tinyMarkdown(commonmarkSpec({ allowRawHtml: true }))(payload).html();
       const gfmHtml = gfm(payload).html();
       const cmHtml = commonmark(payload).html();
-      const cmFullHtml = commonmarkFull(payload).html();
 
-      for (const html of [unrestrictedHtml, specRawHtml, gfmHtml, cmHtml, cmFullHtml]) {
+      for (const html of [unrestrictedHtml, specRawHtml, gfmHtml, cmHtml]) {
         expect(html).toContain('<!-- comment --!>');
       }
     });

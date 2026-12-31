@@ -38,7 +38,6 @@ const PRESET_DEFINITIONS = [
   { key: 'gfmSafe', constName: '_gfmSafePlugins' },
   { key: 'gfm', constName: '_gfmPlugins' },
   { key: 'commonmark', constName: '_commonmarkPlugins' },
-  { key: 'commonmarkFull', constName: '_commonmarkFullPlugins' },
   { key: 'vitepress', constName: '_vitepressPlugins' },
 ];
 

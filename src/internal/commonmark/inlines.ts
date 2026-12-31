@@ -5,7 +5,7 @@
  * - Exact delimiter stack for `*`/`_` emphasis & strong emphasis (incl. Rule of 3)
  * - Exact bracket stack for inline/reference links & images (incl. nested link suppression)
  * - Backtick code spans, angle-bracket autolinks, raw HTML §6.6, hard/soft breaks,
- *   backslash escapes, and HTML5 entities via `decodeEntitiesRaw`.
+ *   backslash escapes, and optional HTML entity decoding via `decodeEntities`.
  */
 
 import {
@@ -13,7 +13,6 @@ import {
   ENTITY_SRC,
   ESCAPABLE,
   HTML_TAG_REGEX,
-  decodeEntitiesRaw,
   isUnicodePunctuation,
   isUnicodeWhitespace,
   normalizeReference,
@@ -99,7 +98,8 @@ function nextCodePointChar(s: string, pos: number): string {
  */
 export function parseLinkDestination(
   subject: string,
-  pos: number
+  pos: number,
+  decodeEntities?: (text: string) => string
 ): { destination: string; nextPos: number } | null {
   if (pos >= subject.length) return null;
 
@@ -114,7 +114,7 @@ export function parseLinkDestination(
       }
       if (ch === '>') {
         return {
-          destination: unescapeString(subject.slice(pos + 1, i)),
+          destination: unescapeString(subject.slice(pos + 1, i), decodeEntities),
           nextPos: i + 1,
         };
       }
@@ -151,7 +151,7 @@ export function parseLinkDestination(
   if (i === pos && subject[pos] !== ')') return null;
 
   return {
-    destination: unescapeString(subject.slice(pos, i)),
+    destination: unescapeString(subject.slice(pos, i), decodeEntities),
     nextPos: i,
   };
 }
@@ -161,13 +161,14 @@ export function parseLinkDestination(
  */
 export function parseLinkTitle(
   subject: string,
-  pos: number
+  pos: number,
+  decodeEntities?: (text: string) => string
 ): { title: string; nextPos: number } | null {
   const m = REGEX_LINK_TITLE.exec(subject.slice(pos));
   if (!m) return null;
   const raw = m[0];
   return {
-    title: unescapeString(raw.slice(1, -1)),
+    title: unescapeString(raw.slice(1, -1), decodeEntities),
     nextPos: pos + raw.length,
   };
 }
@@ -203,16 +204,22 @@ class InlineParser {
   private subject: string;
   private pos = 0;
   private refmap: Map<string, LinkRefDef>;
+  private decodeEntities?: (text: string) => string;
   private delimiters: Delimiter | null = null;
   private brackets: Bracket | null = null;
   private noCommentClose = false;
   private noPiClose = false;
   private noCdataClose = false;
 
-  constructor(subject: string, refmap: Map<string, LinkRefDef>) {
+  constructor(
+    subject: string,
+    refmap: Map<string, LinkRefDef>,
+    decodeEntities?: (text: string) => string
+  ) {
     // Strip leading/trailing spaces, tabs, and trailing newlines on the block string (CommonMark §4.8)
     this.subject = subject.replace(/^[ \t]+|[ \t\n]+$/g, '');
     this.refmap = refmap;
+    this.decodeEntities = decodeEntities;
   }
 
   private peek(): number {
@@ -597,14 +604,14 @@ class InlineParser {
     if (this.peek() === 0x28 /* '(' */) {
       this.pos++;
       this.spnl();
-      const destRes = parseLinkDestination(this.subject, this.pos);
+      const destRes = parseLinkDestination(this.subject, this.pos, this.decodeEntities);
       if (destRes) {
         dest = destRes.destination;
         this.pos = destRes.nextPos;
         const wsStart = this.pos;
         this.spnl();
         if (this.pos > wsStart) {
-          const titleRes = parseLinkTitle(this.subject, this.pos);
+          const titleRes = parseLinkTitle(this.subject, this.pos, this.decodeEntities);
           if (titleRes) {
             title = titleRes.title;
             this.pos = titleRes.nextPos;
@@ -749,7 +756,7 @@ class InlineParser {
   private handleEntity(block: AstNode): boolean {
     const m = this.match(REGEX_ENTITY_HERE);
     if (!m) return false;
-    appendChild(block, this.textNode(decodeEntitiesRaw(m)));
+    appendChild(block, this.textNode(this.decodeEntities ? this.decodeEntities(m) : m));
     return true;
   }
 
@@ -764,12 +771,16 @@ class InlineParser {
 /**
  * Recursively parses inlines inside all `paragraph` and `heading` blocks in the AST.
  */
-export function parseInlines(root: AstNode, refmap: Map<string, LinkRefDef>): void {
+export function parseInlines(
+  root: AstNode,
+  refmap: Map<string, LinkRefDef>,
+  decodeEntities?: (text: string) => string
+): void {
   const stack: AstNode[] = [root];
   while (stack.length > 0) {
     const node = stack.pop()!;
     if (node.type === 'paragraph' || node.type === 'heading') {
-      const parser = new InlineParser(node.stringContent, refmap);
+      const parser = new InlineParser(node.stringContent, refmap, decodeEntities);
       parser.parseInto(node);
       node.stringContent = '';
       continue;

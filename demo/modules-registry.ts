@@ -22,7 +22,6 @@ const EXCLUDED_KEYS = new Set([
   'gfmSafe',
   'gfm',
   'commonmark',
-  'commonmarkFull',
   'vitepress',
   'shikiHighlighter',
   'prismHighlighter',
@@ -32,14 +31,12 @@ const EXCLUDED_KEYS = new Set([
   'tinyMarkdownGfmSafe',
   'tinyMarkdownGfm',
   'tinyMarkdownCommonmark',
-  'tinyMarkdownCommonmarkWithFullEntities',
   'basicPreset',
   'standardPreset',
   'qaPreset',
   'gfmSafePreset',
   'gfmPreset',
   'commonmarkPreset',
-  'commonmarkWithFullEntitiesPreset',
   'classes',
   'escapeHtml',
   'escapeAttr',
@@ -139,7 +136,7 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   markdownInHtml:
     'Opt-in PHP Markdown Extra / MultiMarkdown containers (`<div markdown="1">` and `markdown="span"`) with safe container tag and attribute allowlists.',
   htmlEntities:
-    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; only included in commonmarkWithFullEntitiesPreset).',
+    'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities (~7.63 KB gzip; compose with commonmark or commonmarkSpec).',
   headingIds:
     'Strictly opt-in GitHub-style unique slug IDs for h1–h6 headings with optional permalink anchor links and custom prefix/slugify.',
   toc:

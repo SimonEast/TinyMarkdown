@@ -2,14 +2,14 @@
  * Shared CommonMark 0.31.2 character classes, escaping, entity decoding,
  * HTML tag regexes, URL normalization, and Unicode case folding helpers.
  *
- * Reuses `decodeEntitiesRaw` from `src/modules/htmlEntities.ts` and
- * `escapeHtml`, `escapeAttr`, `isSafeUrl` from `src/utils.ts`.
+ * Reuses `escapeHtml`, `escapeAttr`, `isSafeUrl` from `src/utils.ts`.
+ * Entity decoding is optionally injected at runtime via `ENTITY_DECODER_KEY`
+ * so `commonmarkSpec` does not statically bundle `htmlEntities`.
  */
 
-import { decodeEntitiesRaw } from '../../modules/htmlEntities';
 import { escapeAttr, escapeHtml, isSafeUrl } from '../../utils';
 
-export { decodeEntitiesRaw, escapeAttr, escapeHtml, isSafeUrl };
+export { escapeAttr, escapeHtml, isSafeUrl };
 
 export const ESCAPABLE = '[!"#$%&\'()*+,./:;<=>?@[\\\\\\]^_`{|}~-]';
 export const ENTITY_SRC = '&(?:#x[a-f0-9]{1,6}|#[0-9]{1,7}|[a-z][a-z0-9]{1,31});';
@@ -80,14 +80,20 @@ export function matchHtmlBlockOpen(line: string, canInterruptParagraph: boolean)
   return 0;
 }
 
+const identity = (s: string): string => s;
+
 /**
- * Unescapes CommonMark backslash escapes and HTML5 entities in a string.
+ * Unescapes CommonMark backslash escapes and, when a decoder is provided
+ * (e.g. via `htmlEntities`), HTML character references.
  */
-export function unescapeString(s: string): string {
+export function unescapeString(
+  s: string,
+  decodeEntities: (text: string) => string = identity
+): string {
   if (!BACKSLASH_OR_AMP.test(s)) return s;
   return s.replace(UNESCAPE_REGEX, (match, escapedChar?: string, entity?: string) => {
     if (escapedChar !== undefined) return escapedChar;
-    if (entity !== undefined) return decodeEntitiesRaw(entity);
+    if (entity !== undefined) return decodeEntities(entity);
     return match;
   });
 }

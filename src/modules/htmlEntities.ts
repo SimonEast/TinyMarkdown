@@ -1,5 +1,6 @@
 import type { Plugin } from '../types';
 import { escapeAttr, escapeHtml } from '../utils';
+import { ENTITY_DECODER_KEY } from '../internal/entityDecoder';
 
 /**
  * Shared `context.data` key used by `referenceLinks` (Phase 2, priority 29)
@@ -155,6 +156,14 @@ export function decodeEntitiesRaw(text: string): string {
  * ```
  */
 export const htmlEntities: Plugin = [
+  {
+    phase: 'block',
+    priority: 0, // Before commonmarkSpec (priority 1) so opt-in parsers get §2.5 decoding without static coupling
+    transform: (blocks, context) => {
+      context.data.set(ENTITY_DECODER_KEY, decodeEntitiesRaw);
+      return blocks;
+    },
+  },
   {
     phase: 'inline',
     priority: 25, // After inlineCode (10), htmlWhitelist/htmlUnrestricted (15), autolink (18), BACKSLASH_ESCAPE_HOOK (20)
