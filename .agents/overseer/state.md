@@ -2,11 +2,12 @@
 
 - **Budget mode**: `plenty`
 - **Budget telemetry command**: `none`
-- **Last updated**: 2026-12-30
+- **Last updated**: 2026-12-31
 
 ## Current Strategic Focus
-- **`v1.2.1` live on npm & GitHub Releases**: Published at `tinymkdown@1.2.1`, clean-temp-dir ESM + CJS smoke check (`.`, `./presets`, `./streaming`) passed, and GitHub Release `v1.2.1` created. Ships all **13 confirmed client-side + server-side security fixes** (`VULN-001`–`VULN-013`, `SEC-26`), dev-only `vite` upgrade (`GHSA-p4f5-76q4-ffq7`), and `#103`–`#106` build/demo updates.
+- **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#111`: Dual-callable zero-arg factory plugins, `brs({ breaks?: boolean })` & `commonmarkSpec({ breaks?: boolean })`, `id`-based last-plugin-wins preset overrides across all 18 configurable modules, dropped bare `Hook` input (`Core Engine` `1,016 bytes <= 1,024 bytes` gz, `3,961/3,961` tests) — **resolved**
   - `#106`: Demo-only KaTeX math rendering (`trust: false`), Light & Dark `<dl>`/`<dt>`/`<dd>` styling, and editable `#stream-raw-input` streaming textarea for live auto-heal testing — **resolved**
   - `#105`: Streaming demo polish (~10% slower, 30% taller, auto-scroll), jargon cleanup per `/docs` tone, static SVG badge & cookie bump (`tinymd_modules_v2`) so all default Playground syntax renders cleanly — **resolved**
   - `#104`: Showcase website updated with LLM/chat streaming in hero, comparison table, and interactive animated live streaming demo (`createMarkdownStream` + `completePartialMarkdown`) + headless UI test (`9bc66a9`) — **resolved**
@@ -29,6 +30,7 @@
 - `#8 [Task]` `[x]` Full `/retro-simon` of the end-to-end audit & remediation process + `/adaptive-skill` improvement proposals delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
+- **Website (`index.html`) stats & `v2.0.0` release prep:** Refresh website stats (`demo/build-stats.json` / `index.html`) and bump `package.json` to `2.0.0` when ready to cut `v2.0.0`.
 - **Advisory / Deprecation Process (CEO reminder):** Clarify the process for alerting npm users to vulnerable older versions (GitHub Security Advisories / GHSA, `npm deprecate`, and when to trigger `security-reporting`).
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
 
@@ -36,8 +38,8 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Remove 14 clean worktrees (`$HOME/work/TinyMarkdown-t97-m1`, `-t98-m2`, `-t99-cm-spec`, `-t67-stream`, `-t100-stream-audit`, `-t102-code-scanning`, `-t103-prepublish`, `-t104-streaming-site`, `-t105-site-polish`, `-t106-demo-polish`, `-t107-sec-stream-cm`, `-t108-sec-plugins`, `-t109-sec-demo-vite`, `-t110-sec-server`) and 14 merged local branches (`agent/t97-cm-autolink`, `agent/t98-cm-link-polish`, `agent/t99-commonmark-spec`, `agent/t67-markdown-stream`, `agent/t100-stream-audit`, `agent/t102-code-scanning`, `agent/t103-prepublish`, `agent/t104-streaming-site`, `agent/t105-site-polish`, `agent/t106-demo-polish`, `agent/t107-sec-stream-cm`, `agent/t108-sec-plugins`, `agent/t109-sec-demo-vite`, `agent/t110-sec-server`).
+- Remove 15 clean worktrees (`$HOME/work/TinyMarkdown-t97-m1`, `-t98-m2`, `-t99-cm-spec`, `-t67-stream`, `-t100-stream-audit`, `-t102-code-scanning`, `-t103-prepublish`, `-t104-streaming-site`, `-t105-site-polish`, `-t106-demo-polish`, `-t107-sec-stream-cm`, `-t108-sec-plugins`, `-t109-sec-demo-vite`, `-t110-sec-server`, `-t111-dual-plugins`) and 15 merged local branches (`agent/t97-cm-autolink`, `agent/t98-cm-link-polish`, `agent/t99-commonmark-spec`, `agent/t67-markdown-stream`, `agent/t100-stream-audit`, `agent/t102-code-scanning`, `agent/t103-prepublish`, `agent/t104-streaming-site`, `agent/t105-site-polish`, `agent/t106-demo-polish`, `agent/t107-sec-stream-cm`, `agent/t108-sec-plugins`, `agent/t109-sec-demo-vite`, `agent/t110-sec-server`, `agent/t111-dual-plugins`).
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-30: `tinymkdown@1.2.1` is live on npm (clean ESM + CJS smoke check passed across `.`, `./presets`, `./streaming`) and GitHub Release `v1.2.1` is published (`5569e9f`). All 13 confirmed client-side & server-side security findings (`VULN-001`–`VULN-013`, `SEC-26`) are patched and verified (`61/61` test files, `3,943/3,943` tests, `652/652` CommonMark 0.31.2, Core `957 bytes` gz, `createMarkdownStream` `1,008 bytes` gz, `0` npm audit vulnerabilities). Next queued item is Backlog `#101` (`sourcepos` on `commonmarkSpec`).
+- 2026-12-31: Ticket `#111` merged to `main` after fresh `/verify-simon` `PASS` (`61/61` test files, `3,961/3,961` tests, `652/652` CommonMark 0.31.2, Core `1,016 bytes` gz `<= 1,024 bytes`, `createMarkdownStream` `1,008 bytes` gz `<= 1,024 bytes`). `package.json` remains at `1.2.1` until ready to prep `v2.0.0`. Queued next: npm advisory/deprecation workflow discussion, Backlog `#101` (`sourcepos`), and `v2.0.0` release prep + website stats refresh.
