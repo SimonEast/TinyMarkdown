@@ -15,6 +15,7 @@
 import { parseBlocks } from '../internal/commonmark/blocks';
 import { parseInlines } from '../internal/commonmark/inlines';
 import { renderHtml } from '../internal/commonmark/render';
+import { ENTITY_DECODER_KEY, type EntityDecoderFn } from '../internal/entityDecoder';
 import type { CommonMarkInternalOptions } from '../internal/commonmark/types';
 import type { Plugin } from '../types';
 
@@ -68,7 +69,7 @@ export interface CommonMarkSpecOptions {
  *
  * **Supported syntax:**
  * - Tabs (§2.2): exact 4-column tab stops and partially consumed tab expansion across blocks, lists, and block quotes
- * - Backslash escapes (§2.4) & all 2,125 WHATWG HTML5 named + numeric character references (§2.5, reusing `htmlEntities`)
+ * - Backslash escapes (§2.4); compose with `htmlEntities` (or `htmlEntitiesLite`) for §2.5 HTML5 named + numeric character references (default: no entity decoding, keeping standalone bundle compact)
  * - Thematic breaks (§4.1), ATX headings (§4.2), Setext headings (§4.3)
  * - Indented code blocks (§4.4) and fenced code blocks (§4.5, backticks/tildes, info strings)
  * - HTML blocks Types 1–7 (§4.6) — safely escaped when `allowRawHtml: false` (default)
@@ -80,16 +81,21 @@ export interface CommonMarkSpecOptions {
  * - Hard line breaks (§6.7), soft line breaks (§6.8, `<br>\n` when `breaks: true`), textual content (§6.9)
  *
  * **Not supported:**
+ * - Built-in HTML entity decoding by default → pass `htmlEntities` alongside `commonmarkSpec()` for full 2,125-entry CommonMark §2.5 parity (`tinyMarkdown(commonmarkSpec(), htmlEntities)`), or `htmlEntitiesLite` for numeric + 80 common entities
  * - GFM extensions (tables → `tables`, strikethrough → `strikethrough`, task lists → `taskLists`, bare URL autolinks → `autolink`)
  * - MultiMarkdown extensions (footnotes → `footnotes`, definition lists → `definitionLists`, abbreviations → `abbreviations`)
  * - Frontmatter (`frontmatter`), math (`math`), alerts (`alerts`), containers (`containers`), heading IDs (`headingIds`), TOC (`toc`), typography (`typography`), emojis (`emojis`)
- * - Composing other TinyMarkdown inline/block plugins on top of the same parse (runs as a standalone spec-compliant pass)
+ * - Composing other TinyMarkdown inline/block plugins on top of the same parse (runs as a standalone spec-compliant pass; only `htmlEntities`/`htmlEntitiesLite` hook in via `ENTITY_DECODER_KEY`)
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, commonmarkSpec } from 'tinymkdown';
+ * import { tinyMarkdown, commonmarkSpec, htmlEntities } from 'tinymkdown';
  * const md = tinyMarkdown(commonmarkSpec());
  * md('# Hello *CommonMark*').html(); // '<h1>Hello <em>CommonMark</em></h1>'
+ *
+ * // Full 652/652 CommonMark §2.5 HTML5 entity decoding:
+ * const mdWithEntities = tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }), htmlEntities);
+ * mdWithEntities('&copy; 2026').html(); // '<p>© 2026</p>'
  * ```
  */
 export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
@@ -108,9 +114,13 @@ export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
       priority: 1,
       transform: (_blocks, context) => {
         const raw = context.raw ?? '';
-        const { doc, refmap } = parseBlocks(raw, internalOptions);
-        parseInlines(doc, refmap);
-        const html = renderHtml(doc, internalOptions, raw.length);
+        const decodeEntities = context.data.get(ENTITY_DECODER_KEY) as EntityDecoderFn | undefined;
+        const runOptions = decodeEntities
+          ? { ...internalOptions, decodeEntities }
+          : internalOptions;
+        const { doc, refmap } = parseBlocks(raw, runOptions);
+        parseInlines(doc, refmap, decodeEntities);
+        const html = renderHtml(doc, runOptions, raw.length);
         if (!html) return [];
         context.data.set(OUTPUT_KEY, html);
         return [['\u001Acm', undefined, undefined, true]];

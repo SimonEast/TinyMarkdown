@@ -21,7 +21,6 @@ import { autolink } from '../modules/autolink';
 import { typography } from '../modules/typography';
 import { htmlWhitelist } from '../modules/htmlWhitelist';
 import { htmlUnrestricted } from '../modules/htmlUnrestricted';
-import { htmlEntities } from '../modules/htmlEntities';
 import { frontmatter } from '../modules/frontmatter';
 import { footnotes } from '../modules/footnotes';
 import { emojis } from '../modules/emojis';
@@ -118,11 +117,6 @@ const _commonmarkPlugins: readonly Plugin[] = [
   indentedCodeBlocks,
   /*#__PURE__*/ autolink({ emails: true, bareUrls: false }),
   htmlUnrestricted,
-];
-
-const _commonmarkFullPlugins: readonly Plugin[] = [
-  ..._commonmarkPlugins,
-  htmlEntities,
 ];
 
 const _vitepressPlugins: readonly Plugin[] = [
@@ -230,21 +224,6 @@ export const gfm: PresetInstance = /*#__PURE__*/ makePreset(_gfmPlugins);
 export const commonmark: PresetInstance = /*#__PURE__*/ makePreset(_commonmarkPlugins);
 
 /**
- * Full CommonMark parity preset including CommonMark §2.5 numeric and HTML5 named
- * entity decoding (`htmlEntities`) for spec comparison and benchmarks.
- *
- * Extends `commonmark` with `htmlEntities`. If you do not need full 2,125-entry
- * HTML5 named entity decoding, prefer `commonmark` to save ~7.6 KB gzip.
- *
- * Works both directly (`commonmarkFull('&copy;').html()`) and composably (`tinyMarkdown(commonmarkFull, tables)`).
- *
- * @security **TRUSTED INPUT ONLY.** This preset includes `htmlUnrestricted`, which
- * passes arbitrary raw HTML through verbatim. For untrusted user input, use
- * `gfmSafe` or `qa` instead.
- */
-export const commonmarkFull: PresetInstance = /*#__PURE__*/ makePreset(_commonmarkFullPlugins);
-
-/**
  * VitePress-compatible documentation preset enabling everything VitePress includes by default:
  * - Core/GFM: `headings`, `emphasis`, `links`, `referenceLinks`, `images`, `lists`, `taskLists`,
  *   `blockquotes`, `tables`, `strikethrough`, `hr`, `brs`, `inlineCode`, `codeBlocks`,
@@ -284,9 +263,6 @@ export const gfmPreset: readonly Plugin[] = _gfmPlugins;
 /** @deprecated Use `commonmark` directly (callable and composable via `tinyMarkdown(commonmark, ...)`). */
 export const commonmarkPreset: readonly Plugin[] = _commonmarkPlugins;
 
-/** @deprecated Use `commonmarkFull` directly (callable and composable via `tinyMarkdown(commonmarkFull, ...)`). */
-export const commonmarkWithFullEntitiesPreset: readonly Plugin[] = _commonmarkFullPlugins;
-
 /** @deprecated Use `basic` instead. */
 export const tinyMarkdownBasic: ParserInstance = basic;
 
@@ -304,6 +280,3 @@ export const tinyMarkdownGfm: ParserInstance = gfm;
 
 /** @deprecated Use `commonmark` instead. */
 export const tinyMarkdownCommonmark: ParserInstance = commonmark;
-
-/** @deprecated Use `commonmarkFull` instead. */
-export const tinyMarkdownCommonmarkWithFullEntities: ParserInstance = commonmarkFull;

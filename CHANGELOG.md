@@ -23,6 +23,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     - const md = tinyMarkdown(myHook);
     + const md = tinyMarkdown([myHook]);
     ```
+- **Removed `commonmarkFull` preset (and legacy aliases `commonmarkWithFullEntitiesPreset`, `tinyMarkdownCommonmarkWithFullEntities`) (`#113`)**:
+  - Dropped the redundant preset that bundled the `7.67 KB` gzipped `htmlEntities` table. Modular `commonmark` remains without `htmlEntities`, and the Presets Bundle dropped from `32.18 KB` (`32,953 bytes`) to **`24.14 KB`** (`24,715 bytes`) min+gzip.
+  - **Migration:** Compose `commonmark` (or `commonmarkSpec`) with `htmlEntities` explicitly:
+    ```diff
+    - import { commonmarkFull } from 'tinymkdown/presets';
+    - const html = commonmarkFull(input).html();
+    + import { tinyMarkdown, htmlEntities } from 'tinymkdown';
+    + import { commonmark } from 'tinymkdown/presets';
+    + const md = tinyMarkdown(commonmark, htmlEntities);
+    + const html = md(input).html();
+    ```
+- **`commonmarkSpec` no longer bundles `htmlEntities` by default (`#113`)**:
+  - Standalone `commonmarkSpec` dropped from `15.86 KB` (`16,240 bytes`) to **`8.48 KB`** (`8,681 bytes`) min+gzip (`-46.5%`). Without an entity plugin loaded, HTML character references remain undecoded and are escaped as literal text (e.g. `&copy;` → `&amp;copy;`), matching all other TinyMarkdown presets.
+  - **Migration:** Pass `htmlEntities` alongside `commonmarkSpec()` (in either order) for full CommonMark 0.31.2 §2.5 parity (`652 / 652` = `100.0%`), or `htmlEntitiesLite` for numeric + 80 common named entities:
+    ```diff
+    - const md = tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }));
+    + const md = tinyMarkdown(
+    +   commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }),
+    +   htmlEntities
+    + );
+    ```
 
 ### Added
 - **Soft-to-hard line breaks (`breaks: true`) on `brs` and `commonmarkSpec` (`#111`)**: Converts single `\n` soft line breaks inside paragraphs/blocks into `<br>\n` (matching GitHub/chat-style rendering) while keeping `breaks: false` as the secure CommonMark-conformant default (`652 / 652`) and never emitting double `<br><br>`.

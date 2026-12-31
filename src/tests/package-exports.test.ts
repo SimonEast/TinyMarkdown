@@ -285,7 +285,6 @@ describe('npm package metadata, exports, and declarations', () => {
     'gfmSafe',
     'gfm',
     'commonmark',
-    'commonmarkFull',
     'vitepress',
     'basicPreset',
     'standardPreset',
@@ -293,14 +292,12 @@ describe('npm package metadata, exports, and declarations', () => {
     'gfmSafePreset',
     'gfmPreset',
     'commonmarkPreset',
-    'commonmarkWithFullEntitiesPreset',
     'tinyMarkdownBasic',
     'tinyMarkdownStandard',
     'tinyMarkdownQa',
     'tinyMarkdownGfmSafe',
     'tinyMarkdownGfm',
     'tinyMarkdownCommonmark',
-    'tinyMarkdownCommonmarkWithFullEntities',
   ];
 
   const ALL_STREAMING_SYMBOLS = [
@@ -629,7 +626,6 @@ describe('npm package metadata, exports, and declarations', () => {
       'gfmSafePreset',
       'gfmPreset',
       'commonmarkPreset',
-      'commonmarkWithFullEntitiesPreset',
     ]) {
       expect(Array.isArray(mod[presetKey]), `${presetKey} should be an array`).toBe(true);
     }
@@ -641,7 +637,6 @@ describe('npm package metadata, exports, and declarations', () => {
       'tinyMarkdownGfmSafe',
       'tinyMarkdownGfm',
       'tinyMarkdownCommonmark',
-      'tinyMarkdownCommonmarkWithFullEntities',
     ]) {
       expect(typeof mod[parserKey], `${parserKey} should be a function`).toBe('function');
     }
@@ -658,6 +653,6 @@ describe('npm package metadata, exports, and declarations', () => {
     expect(mod.tinyMarkdownGfmSafe('- [x] PR ready <script>alert(1)</script>').html()).not.toContain(
       '<script'
     );
-    expect(mod.tinyMarkdownCommonmarkWithFullEntities('&copy;').html()).toBe('<p>©</p>');
+    expect(mod.commonmark('***hi***').html()).toBe('<p><em><strong>hi</strong></em></p>');
   });
 });

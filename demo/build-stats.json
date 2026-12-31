@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-30T13:07:09.332Z",
+  "updatedAt": "2026-12-31T06:57:53.621Z",
   "bundles": {
     "core": {
-      "rawBytes": 1747,
-      "gzipBytes": 957
+      "rawBytes": 1852,
+      "gzipBytes": 974
     },
     "full": {
-      "rawBytes": 138561,
-      "gzipBytes": 49993
+      "rawBytes": 139520,
+      "gzipBytes": 50314
     },
     "presets": {
-      "rawBytes": 84388,
-      "gzipBytes": 32953
+      "rawBytes": 67127,
+      "gzipBytes": 24715
     },
     "createMarkdownStream": {
       "rawBytes": 2089,
@@ -28,16 +28,16 @@
       "gzipBytes": 1054
     },
     "alerts": {
-      "rawBytes": 1322,
-      "gzipBytes": 773
+      "rawBytes": 1334,
+      "gzipBytes": 778
     },
     "attrs": {
-      "rawBytes": 7989,
-      "gzipBytes": 3342
+      "rawBytes": 8011,
+      "gzipBytes": 3348
     },
     "autolink": {
-      "rawBytes": 2120,
-      "gzipBytes": 1171
+      "rawBytes": 2148,
+      "gzipBytes": 1179
     },
     "blockquotes": {
       "rawBytes": 2694,
@@ -48,40 +48,40 @@
       "gzipBytes": 278
     },
     "brs": {
-      "rawBytes": 356,
-      "gzipBytes": 256
+      "rawBytes": 429,
+      "gzipBytes": 289
     },
     "codeAnnotations": {
-      "rawBytes": 5645,
-      "gzipBytes": 2409
+      "rawBytes": 5687,
+      "gzipBytes": 2416
     },
     "codeBlocks": {
       "rawBytes": 1317,
       "gzipBytes": 769
     },
     "codeGroups": {
-      "rawBytes": 2540,
-      "gzipBytes": 1151
+      "rawBytes": 2556,
+      "gzipBytes": 1157
     },
     "codeHighlight": {
-      "rawBytes": 1697,
-      "gzipBytes": 943
+      "rawBytes": 1716,
+      "gzipBytes": 948
     },
     "commonmarkSpec": {
-      "rawBytes": 42934,
-      "gzipBytes": 16240
+      "rawBytes": 26191,
+      "gzipBytes": 8681
     },
     "containers": {
-      "rawBytes": 2365,
-      "gzipBytes": 1147
+      "rawBytes": 2413,
+      "gzipBytes": 1155
     },
     "definitionLists": {
       "rawBytes": 1586,
       "gzipBytes": 723
     },
     "emojis": {
-      "rawBytes": 2255,
-      "gzipBytes": 1378
+      "rawBytes": 2267,
+      "gzipBytes": 1385
     },
     "emphasis": {
       "rawBytes": 2095,
@@ -92,16 +92,16 @@
       "gzipBytes": 1270
     },
     "frontmatter": {
-      "rawBytes": 1450,
-      "gzipBytes": 768
+      "rawBytes": 1467,
+      "gzipBytes": 773
     },
     "headerlessTables": {
       "rawBytes": 1248,
       "gzipBytes": 707
     },
     "headingIds": {
-      "rawBytes": 2392,
-      "gzipBytes": 1298
+      "rawBytes": 2408,
+      "gzipBytes": 1303
     },
     "headings": {
       "rawBytes": 1460,
@@ -112,20 +112,20 @@
       "gzipBytes": 285
     },
     "htmlEntities": {
-      "rawBytes": 17691,
-      "gzipBytes": 7825
+      "rawBytes": 17798,
+      "gzipBytes": 7859
     },
     "htmlEntitiesLite": {
-      "rawBytes": 1431,
-      "gzipBytes": 1022
+      "rawBytes": 1538,
+      "gzipBytes": 1056
     },
     "htmlUnrestricted": {
       "rawBytes": 4010,
       "gzipBytes": 1954
     },
     "htmlWhitelist": {
-      "rawBytes": 3371,
-      "gzipBytes": 1761
+      "rawBytes": 3390,
+      "gzipBytes": 1768
     },
     "images": {
       "rawBytes": 2245,
@@ -160,20 +160,20 @@
       "gzipBytes": 168
     },
     "markdownInHtml": {
-      "rawBytes": 6765,
-      "gzipBytes": 2739
+      "rawBytes": 6825,
+      "gzipBytes": 2746
     },
     "math": {
-      "rawBytes": 2171,
-      "gzipBytes": 1099
+      "rawBytes": 2191,
+      "gzipBytes": 1105
     },
     "referenceLinks": {
       "rawBytes": 6877,
       "gzipBytes": 2879
     },
     "safeOutput": {
-      "rawBytes": 3383,
-      "gzipBytes": 1700
+      "rawBytes": 3399,
+      "gzipBytes": 1706
     },
     "strikethrough": {
       "rawBytes": 198,
@@ -192,8 +192,8 @@
       "gzipBytes": 265
     },
     "toc": {
-      "rawBytes": 3476,
-      "gzipBytes": 1673
+      "rawBytes": 3494,
+      "gzipBytes": 1678
     },
     "typography": {
       "rawBytes": 958,

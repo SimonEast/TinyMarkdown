@@ -7,6 +7,7 @@ export interface CommonMarkInternalOptions {
   allowAnyScheme: boolean;
   allowEntityInfoString: boolean;
   breaks: boolean;
+  decodeEntities?: (text: string) => string;
 }
 
 export type BlockNodeType =

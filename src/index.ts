@@ -77,7 +77,6 @@ export {
   gfmSafe,
   gfm,
   commonmark,
-  commonmarkFull,
   vitepress,
   basicPreset,
   standardPreset,
@@ -85,14 +84,12 @@ export {
   gfmSafePreset,
   gfmPreset,
   commonmarkPreset,
-  commonmarkWithFullEntitiesPreset,
   tinyMarkdownBasic,
   tinyMarkdownStandard,
   tinyMarkdownQa,
   tinyMarkdownGfmSafe,
   tinyMarkdownGfm,
   tinyMarkdownCommonmark,
-  tinyMarkdownCommonmarkWithFullEntities,
 } from './presets';
 export type {
   IRTuple,

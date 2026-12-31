@@ -75,7 +75,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       `| **Core Engine** (\`tinyMarkdown\` + utils) | ${formatSize(buildStats.bundles.core.rawBytes)} | **${formatSize(buildStats.bundles.core.gzipBytes)}** |`,
     );
     expect(output).toContain(
-      `| **Presets Bundle** (all 8 presets combined, pre-tree-shaking) | ${formatSize(buildStats.bundles.presets.rawBytes)} | **${formatSize(buildStats.bundles.presets.gzipBytes)}** |`,
+      `| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | ${formatSize(buildStats.bundles.presets.rawBytes)} | **${formatSize(buildStats.bundles.presets.gzipBytes)}** |`,
     );
     expect(output).toContain(
       `| **Full Library** (all ${moduleIds.length} modules, incl. opt-in \`htmlEntities\`) | ${formatSize(buildStats.bundles.full.rawBytes)} | **${formatSize(buildStats.bundles.full.gzipBytes)}** |`,
@@ -98,10 +98,10 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     // 8-preset membership spot-checks
     expect(output).toContain(`| \`bold\` | ${formatSize(buildStats.modules.bold.gzipBytes)} | \`basic\`, \`standard\`, \`qa\` |`);
     expect(output).toContain(
-      `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`commonmarkFull\`, \`vitepress\` |`,
+      `| \`lists\` | ${formatSize(buildStats.modules.lists.gzipBytes)} | \`standard\`, \`qa\`, \`gfmSafe\`, \`gfm\`, \`commonmark\`, \`vitepress\` |`,
     );
     expect(output).toContain(`| \`strikethrough\` | ${formatSize(buildStats.modules.strikethrough.gzipBytes)} | \`qa\`, \`gfmSafe\`, \`gfm\`, \`vitepress\` |`);
-    expect(output).toContain(`| \`htmlEntities\` | ${formatSize(buildStats.modules.htmlEntities.gzipBytes)} | \`commonmarkFull\` |`);
+    expect(output).toContain(`| \`htmlEntities\` | ${formatSize(buildStats.modules.htmlEntities.gzipBytes)} | — |`);
     expect(output).toContain(`| \`footnotes\` | ${formatSize(buildStats.modules.footnotes.gzipBytes)} | \`vitepress\` |`);
 
     // CommonMark 0.31.2 coverage table
@@ -168,7 +168,6 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
       'gfmSafe',
       'gfm',
       'commonmark',
-      'commonmarkFull',
       'vitepress',
     ]);
     const strikeMod = data.modules.find((m: { id: string }) => m.id === 'strikethrough');
@@ -176,7 +175,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     const taskMod = data.modules.find((m: { id: string }) => m.id === 'taskLists');
     expect(taskMod.presets).toEqual(['gfmSafe', 'gfm', 'vitepress']);
     const entitiesMod = data.modules.find((m: { id: string }) => m.id === 'htmlEntities');
-    expect(entitiesMod.presets).toEqual(['commonmarkFull']);
+    expect(entitiesMod.presets).toEqual([]);
     const footnotesMod = data.modules.find((m: { id: string }) => m.id === 'footnotes');
     expect(footnotesMod.presets).toEqual(['vitepress']);
 
@@ -295,10 +294,6 @@ describe('parsePresetMemberships()', () => {
         /*#__PURE__*/ autolink(),
         htmlUnrestricted,
       ];
-      const _commonmarkFullPlugins: Plugin[] = [
-        ..._commonmarkPlugins,
-        htmlEntities,
-      ];
       const _vitepressPlugins: Plugin[] = [
         ..._gfmPlugins,
         /*#__PURE__*/ codeAnnotations(),
@@ -333,14 +328,6 @@ describe('parsePresetMemberships()', () => {
       'lists',
       'autolink',
       'htmlUnrestricted',
-    ]);
-    expect([...result.commonmarkFull]).toEqual([
-      'headings',
-      'emphasis',
-      'lists',
-      'autolink',
-      'htmlUnrestricted',
-      'htmlEntities',
     ]);
     expect([...result.vitepress]).toEqual([
       'headings',

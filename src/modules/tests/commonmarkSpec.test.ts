@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { commonmarkSpec, tinyMarkdown } from '../../index';
+import { commonmarkSpec, htmlEntities, htmlEntitiesLite, tinyMarkdown } from '../../index';
 
 describe('commonmarkSpec — secure by default', () => {
   const md = tinyMarkdown(commonmarkSpec());
@@ -38,8 +38,6 @@ describe('commonmarkSpec — secure by default', () => {
     ['protocol-relative link', '[click](//evil.example/phish)', '<p>click</p>'],
     ['backslash-authority link', '[click](/\\\\evil.example/phish)', '<p>click</p>'],
     ['double-backslash-authority link', '[click](\\\\\\\\evil.example/phish)', '<p>click</p>'],
-    ['entity-encoded javascript link', '[click](&#106;avascript:alert(1))', '<p>click</p>'],
-    ['tab-obfuscated javascript link', '[click](java&#x09;script:alert(1))', '<p>click</p>'],
     ['CommonMark #500 escaped colon', '[link](foo\\)\\:)', '<p>link</p>'],
     ['irc autolink (#596)', '<irc://foo.bar:2233/baz>', '<p>&lt;irc://foo.bar:2233/baz&gt;</p>'],
     ['custom scheme autolink (#598)', '<a+b+c:d>', '<p>&lt;a+b+c:d&gt;</p>'],
@@ -74,9 +72,16 @@ describe('commonmarkSpec — secure by default', () => {
     expect(md.render(input)).toBe(expected);
   });
 
+  test('leaves HTML entities undecoded by default (escaped to &amp;...;)', () => {
+    expect(md.render('&copy; 2026 &mdash; &#35; &#x2603;')).toBe(
+      '<p>&amp;copy; 2026 &amp;mdash; &amp;#35; &amp;#x2603;</p>'
+    );
+  });
+
   test('neutralizes literal and entity-encoded \\u001A sentinel tokens', () => {
     expect(md.render('a\u001A0\u001Ab')).toBe('<p>a0b</p>');
-    expect(md.render('a&#x1A;0&#26;b')).toBe('<p>a0b</p>');
+    const mdWithEntities = tinyMarkdown(commonmarkSpec(), htmlEntities);
+    expect(mdWithEntities.render('a&#x1A;0&#26;b')).toBe('<p>a0b</p>');
   });
 
   test('returns empty string for empty or whitespace-only input', () => {
@@ -113,14 +118,40 @@ describe('commonmarkSpec — independent opt-in flags', () => {
     );
   });
 
-  test('allowEntityInfoString decodes info string entities without enabling allowRawHtml or allowAnyScheme', () => {
-    const md = tinyMarkdown(commonmarkSpec({ allowEntityInfoString: true }));
+  test('allowEntityInfoString decodes info string entities when htmlEntities is loaded', () => {
+    const md = tinyMarkdown(commonmarkSpec({ allowEntityInfoString: true }), htmlEntities);
     expect(md.render('``` f&ouml;&ouml;\nfoo\n```')).toBe(
       '<pre><code class="language-föö">foo\n</code></pre>'
     );
     // Other flags remain false
     expect(md.render('<div>hello</div>')).toBe('<p>&lt;div&gt;hello&lt;/div&gt;</p>');
     expect(md.render('<irc://foo.bar:2233/baz>')).toBe('<p>&lt;irc://foo.bar:2233/baz&gt;</p>');
+
+    // Without htmlEntities, info string entities stay undecoded (escaped)
+    const mdNoEntities = tinyMarkdown(commonmarkSpec({ allowEntityInfoString: true }));
+    expect(mdNoEntities.render('``` f&ouml;&ouml;\nfoo\n```')).toBe(
+      '<pre><code class="language-f&amp;ouml;&amp;ouml;">foo\n</code></pre>'
+    );
+  });
+
+  test('composes with htmlEntities and htmlEntitiesLite via ENTITY_DECODER_KEY regardless of plugin order', () => {
+    const mdFullBefore = tinyMarkdown(htmlEntities, commonmarkSpec());
+    const mdFullAfter = tinyMarkdown(commonmarkSpec(), htmlEntities);
+    expect(mdFullBefore.render('&copy; &ouml; &#35; [a](https://example.com/?x&#61;1 "t&copy;")')).toBe(
+      '<p>© ö # <a href="https://example.com/?x=1" title="t©">a</a></p>'
+    );
+    expect(mdFullAfter.render('&copy; &ouml; &#35; [a](https://example.com/?x&#61;1 "t&copy;")')).toBe(
+      '<p>© ö # <a href="https://example.com/?x=1" title="t©">a</a></p>'
+    );
+    // Entity-obfuscated unsafe URL schemes are decoded and blocked by isSafeUrl() when htmlEntities is loaded
+    expect(mdFullAfter.render('[click](&#106;avascript:alert(1))')).toBe('<p>click</p>');
+    expect(mdFullAfter.render('[click](java&#x09;script:alert(1))')).toBe('<p>click</p>');
+
+    const mdLite = tinyMarkdown(commonmarkSpec(), htmlEntitiesLite);
+    expect(mdLite.render('&copy; &mdash; &#35; &#x2603;')).toBe('<p>© — # ☃</p>');
+    expect(mdLite.render('[click](&#106;avascript:alert(1))')).toBe('<p>click</p>');
+    // Named entity outside the 80-entry lite subset stays undecoded
+    expect(mdLite.render('&ouml;')).toBe('<p>&amp;ouml;</p>');
   });
 });
 

@@ -21,7 +21,7 @@ const {
   tinyMarkdown,
   tinyMarkdownStandard,
   tinyMarkdownCommonmark,
-  tinyMarkdownCommonmarkWithFullEntities,
+  commonmark,
   standardPreset,
   bold,
   italics,
@@ -46,8 +46,8 @@ const {
  * - `fullCommonMark`: `standardPreset` (with `emphasis` replacing `bold` + `italics`) + CommonMark-aligned
  *   opt-ins (`autolink({ emails: true, bareUrls: false })`, `tables`, `indentedCodeBlocks`, `htmlUnrestricted`,
  *   `htmlEntities`) for upper-bound spec parity measurement.
- * - `commonmark`: Pre-configured `tinyMarkdownCommonmark` preset (without the ~11 KB `htmlEntities` table).
- * - `commonmarkWithFullEntities`: Pre-configured `tinyMarkdownCommonmarkWithFullEntities` preset (with §2.5 `htmlEntities`).
+ * - `commonmark`: Pre-configured `tinyMarkdownCommonmark` preset (without the ~7.6 KB `htmlEntities` table).
+ * - `commonmarkWithFullEntities`: `tinyMarkdown(commonmark, htmlEntities)` (with §2.5 `htmlEntities`).
  */
 export const PROFILES = {
   standard: {
@@ -99,28 +99,32 @@ export const PROFILES = {
   },
   commonmarkWithFullEntities: {
     name: 'commonmarkWithFullEntities',
-    description: 'tinyMarkdownCommonmarkWithFullEntities (with §2.5 htmlEntities)',
-    parse: (md) => tinyMarkdownCommonmarkWithFullEntities(md).html(),
+    description: 'tinyMarkdown(commonmark, htmlEntities) (with §2.5 htmlEntities)',
+    parse: (() => {
+      const parser = tinyMarkdown(commonmark, htmlEntities);
+      return (md) => parser(md).html();
+    })(),
   },
   commonmarkSpecSafe: {
     name: 'commonmarkSpecSafe',
-    description: 'tinyMarkdown(commonmarkSpec({ allowRawHtml: true }))',
+    description: 'tinyMarkdown(commonmarkSpec({ allowRawHtml: true }), htmlEntities)',
     parse: (() => {
-      const parser = tinyMarkdown(commonmarkSpec({ allowRawHtml: true }));
+      const parser = tinyMarkdown(commonmarkSpec({ allowRawHtml: true }), htmlEntities);
       return (md) => parser(md).html();
     })(),
   },
   commonmarkSpecFull: {
     name: 'commonmarkSpecFull',
     description:
-      'tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }))',
+      'tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }), htmlEntities)',
     parse: (() => {
       const parser = tinyMarkdown(
         commonmarkSpec({
           allowRawHtml: true,
           allowAnyScheme: true,
           allowEntityInfoString: true,
-        })
+        }),
+        htmlEntities
       );
       return (md) => parser(md).html();
     })(),

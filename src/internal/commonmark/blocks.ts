@@ -75,7 +75,11 @@ function endsWithBlankLine(block: AstNode): boolean {
  * a paragraph's `stringContent`, registering valid definitions in `refmap` (first wins).
  * Returns the remaining content string.
  */
-function parseReferenceDefs(input: string, refmap: Map<string, LinkRefDef>): string {
+function parseReferenceDefs(
+  input: string,
+  refmap: Map<string, LinkRefDef>,
+  decodeEntities?: (text: string) => string
+): string {
   let s = input;
   while (s.startsWith('[')) {
     const start = s;
@@ -92,7 +96,7 @@ function parseReferenceDefs(input: string, refmap: Map<string, LinkRefDef>): str
     pos += spnlMatch ? spnlMatch[0].length : 0;
 
     // Parse destination
-    const destRes = parseLinkDestination(s, pos);
+    const destRes = parseLinkDestination(s, pos, decodeEntities);
     if (!destRes) break;
     const dest = destRes.destination;
     pos = destRes.nextPos;
@@ -107,7 +111,7 @@ function parseReferenceDefs(input: string, refmap: Map<string, LinkRefDef>): str
     let title = '';
     let hasTitle = false;
     if (wsLen > 0) {
-      const titleRes = parseLinkTitle(s, pos);
+      const titleRes = parseLinkTitle(s, pos, decodeEntities);
       if (titleRes) {
         const afterTitle = /^[ \t]*(?:\n|$)/.exec(s.slice(titleRes.nextPos));
         if (afterTitle) {
@@ -297,7 +301,11 @@ class BlockParser {
 
     switch (block.type) {
       case 'paragraph': {
-        const remaining = parseReferenceDefs(block.stringContent, this.refmap);
+        const remaining = parseReferenceDefs(
+          block.stringContent,
+          this.refmap,
+          this.options.decodeEntities
+        );
         block.stringContent = remaining;
         if (isBlankLine(remaining)) {
           unlink(block);
@@ -312,7 +320,7 @@ class BlockParser {
           const rest = nlIdx === -1 ? '' : content.slice(nlIdx + 1);
           const trimmedInfo = firstLine.trim();
           if (this.options.allowEntityInfoString) {
-            block.info = unescapeString(trimmedInfo);
+            block.info = unescapeString(trimmedInfo, this.options.decodeEntities);
           } else {
             // CVE-2025-66400: truncate at `&` when entity info strings are disallowed
             const ampIdx = trimmedInfo.indexOf('&');
@@ -628,7 +636,11 @@ class BlockParser {
           const match = REGEX_SETEXT_UNDERLINE.exec(rest);
           if (match) {
             // Strip any leading link reference definitions before converting to heading
-            const remaining = parseReferenceDefs(container.stringContent, this.refmap);
+            const remaining = parseReferenceDefs(
+              container.stringContent,
+              this.refmap,
+              this.options.decodeEntities
+            );
             container.stringContent = remaining;
             if (!isBlankLine(remaining)) {
               this.closeUnmatchedBlocks();

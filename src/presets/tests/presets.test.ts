@@ -6,7 +6,6 @@ import {
   gfmSafe,
   gfm,
   commonmark,
-  commonmarkFull,
   vitepress,
   basicPreset,
   standardPreset,
@@ -14,14 +13,12 @@ import {
   gfmSafePreset,
   gfmPreset,
   commonmarkPreset,
-  commonmarkWithFullEntitiesPreset,
   tinyMarkdownBasic,
   tinyMarkdownStandard,
   tinyMarkdownQa,
   tinyMarkdownGfmSafe,
   tinyMarkdownGfm,
   tinyMarkdownCommonmark,
-  tinyMarkdownCommonmarkWithFullEntities,
 } from '../index';
 import { tinyMarkdown } from '../../engine';
 import { bold } from '../../modules/bold';
@@ -144,11 +141,6 @@ describe('preset module composition invariants', () => {
     expect(preset).not.toContain(htmlEntities);
   });
 
-  test('commonmarkWithFullEntitiesPreset includes htmlEntities and extends commonmarkPreset', () => {
-    expect(commonmarkWithFullEntitiesPreset).toContain(htmlEntities);
-    expect(commonmarkWithFullEntitiesPreset.slice(0, -1)).toEqual(commonmarkPreset);
-  });
-
   test.each([
     ['basicPreset', basicPreset],
     ['standardPreset', standardPreset],
@@ -162,7 +154,6 @@ describe('preset module composition invariants', () => {
     ['gfmSafePreset', gfmSafePreset],
     ['gfmPreset', gfmPreset],
     ['commonmarkPreset', commonmarkPreset],
-    ['commonmarkWithFullEntitiesPreset', commonmarkWithFullEntitiesPreset],
   ])('%s swaps bold+italics for emphasis', (_name, preset) => {
     expect(preset).toContain(emphasis);
     expect(preset).not.toContain(bold);
@@ -269,7 +260,9 @@ describe('tinyMarkdownCommonmark (Spec-aligned CommonMark without htmlEntities)'
   });
 });
 
-describe('tinyMarkdownCommonmarkWithFullEntities (Full CommonMark parity + §2.5 entities)', () => {
+describe('tinyMarkdown(commonmark, htmlEntities) (Full CommonMark modular parity + §2.5 entities)', () => {
+  const cmWithEntities = tinyMarkdown(commonmark, htmlEntities);
+
   test.each([
     ['named HTML5 entity (&copy;)', '&copy; 2026', '© 2026'],
     ['numeric decimal entity (&#35;)', '&#35; heading', '# heading'],
@@ -279,11 +272,11 @@ describe('tinyMarkdownCommonmarkWithFullEntities (Full CommonMark parity + §2.5
     ['angle-bracket email autolink', '<foo@bar.example.com>', '<a href="mailto:foo@bar.example.com">foo@bar.example.com</a>'],
     ['raw unrestricted HTML', '<article>Trusted</article>', '<article>Trusted</article>'],
   ])('supports %s', (_label, input, expectedSnippet) => {
-    expect(tinyMarkdownCommonmarkWithFullEntities(input).html()).toContain(expectedSnippet);
+    expect(cmWithEntities(input).html()).toContain(expectedSnippet);
   });
 
   test('does not autolink bare URLs (CommonMark 0.31.2)', () => {
-    expect(tinyMarkdownCommonmarkWithFullEntities('https://example.com').html()).toBe('<p>https://example.com</p>');
+    expect(cmWithEntities('https://example.com').html()).toBe('<p>https://example.com</p>');
   });
 });
 
@@ -326,7 +319,6 @@ describe('Option 1 unified presets (callable & composable via .plugins)', () => 
     ['gfmSafe', gfmSafe, gfmSafePreset, tinyMarkdownGfmSafe],
     ['gfm', gfm, gfmPreset, tinyMarkdownGfm],
     ['commonmark', commonmark, commonmarkPreset, tinyMarkdownCommonmark],
-    ['commonmarkFull', commonmarkFull, commonmarkWithFullEntitiesPreset, tinyMarkdownCommonmarkWithFullEntities],
   ])('%s matches legacy array and deprecated parser instance aliases', (_name, preset, legacyArr, legacyParser) => {
     expect(typeof preset).toBe('function');
     expect(typeof preset.render).toBe('function');
