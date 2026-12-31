@@ -29,10 +29,28 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Home / Playground', link: 'https://simoneast.github.io/TinyMarkdown/', target: '_self' },
-      { text: 'Quick Start', link: '/#quick-start' },
-      { text: 'Learn', link: '/#learn' },
+      { text: 'Quick Start', link: '/quick-start/browser' },
+      { text: 'Learn', link: '/learn/why-tinymarkdown' },
       { text: 'Guides', link: '/#guides' },
       { text: 'Reference', link: '/#reference' },
+    ],
+    sidebar: [
+      {
+        text: 'Quick Start',
+        items: [
+          { text: 'Browser & Bundlers', link: '/quick-start/browser' },
+          { text: 'LLM & Chat Streaming', link: '/quick-start/streaming' },
+          { text: 'Node.js, Deno, Bun & SSR', link: '/quick-start/node-ssr' },
+        ],
+      },
+      {
+        text: 'Learn',
+        items: [
+          { text: 'Why TinyMarkdown?', link: '/learn/why-tinymarkdown' },
+          { text: 'Core Engine & Plugins', link: '/learn/core-and-plugins' },
+          { text: 'Presets & Options', link: '/learn/presets-and-options' },
+        ],
+      },
     ],
     search: {
       provider: 'local',

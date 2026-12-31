@@ -25,7 +25,11 @@ const render = tinyMarkdown(bold, italics, links);
 const html = render('Hello **world** — see [TinyMarkdown](https://github.com/SimonEast/TinyMarkdown).').html();
 ```
 
-Use the **Quick Start** track for browser `<script>` imports, bundlers, Node.js, and streaming chat integrations.
+Pick a **Quick Start** for your environment:
+
+- **[Browser & Bundlers](/quick-start/browser):** Vite, Webpack, esbuild, or Rollup.
+- **[LLM & Chat Streaming](/quick-start/streaming):** flicker-free incremental output with `tinymkdown/streaming`.
+- **[Node.js, Deno, Bun & SSR](/quick-start/node-ssr):** synchronous server rendering with ESM or CommonJS.
 
 <LiveMarkdownExample
   title="Try TinyMarkdown live"
@@ -35,12 +39,11 @@ Use the **Quick Start** track for browser `<script>` imports, bundlers, Node.js,
 
 ## Learn {#learn}
 
-Start here if you want the mental model behind how TinyMarkdown parses Markdown without bloat or surprises:
+Start here for the mental model behind how TinyMarkdown parses Markdown without bloat or surprises:
 
-- **Why TinyMarkdown:** why a modular **Core Engine** plus **Plugin** architecture beats monolithic parsers for small client bundles.
-- **Presets & composition:** how each **Preset** doubles as a zero-argument renderer and a composable building block.
-- **Security by default:** how raw HTML escaping, URL allowlists, and the **Sentinel Stash** block XSS and ReDoS.
-- **Streaming Markdown:** how `createMarkdownStream` locks finished blocks in place while partial AI output keeps arriving.
+- **[Why TinyMarkdown?](/learn/why-tinymarkdown):** bundle bloat, XSS defaults, and streaming flicker — plus when to reach for another tool.
+- **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how a 982-byte **Core Engine** composes with tree-shakable plugins and **Factory Plugins**.
+- **[Presets & Overriding Options](/learn/presets-and-options):** the 7 presets, the **Safe Mode** vs. trusted-input split, and last-plugin-wins option overrides.
 
 ## Guides {#guides}
 
