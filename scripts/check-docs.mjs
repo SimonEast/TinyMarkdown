@@ -190,8 +190,6 @@ for (const file of mdFiles) {
     while ((sizeMatch = EXACT_SIZE_RE.exec(line)) !== null) {
       const full = sizeMatch[0];
       if (ALLOWED_GUARDRAIL_SIZE_RE.test(full)) continue;
-      // Also allow 13–50+ KB monolithic comparison range in why-tinymarkdown.md
-      if (full === '50 KB' && line.includes('monolith')) continue;
       failures.push(`Exact bundle size "${full}" in ${rel}:${index + 1}`);
     }
   });

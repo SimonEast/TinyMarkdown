@@ -5,7 +5,7 @@ description: Parse technical docs and blog posts with frontmatter, tables, task 
 
 # Build a Docs Site or Blog (GFM & VitePress Extensions)
 
-Parse technical documentation and blog posts with YAML or TOML frontmatter, tables, task lists, heading anchors, generated tables of contents, callout alerts, footnotes, and zero-JS tabbed code groups.
+Parse technical documentation and blog posts with **frontmatter** (metadata blocks at the very top of a file in YAML or TOML format), tables, task lists, heading anchors, generated tables of contents, callout alerts, footnotes, and zero-JS tabbed code groups.
 
 ## Prerequisites
 
@@ -147,7 +147,7 @@ Explore tables, task lists, GitHub-style callout alerts, and footnotes together 
 ## Edge cases & gotchas
 
 - **Keep raw HTML trust boundaries clear:** `vitepress` includes `htmlUnrestricted`. Never pass community PRs or user-submitted blog comments through `vitepress` — compose `gfmSafe` with the specific extension plugins you want instead.
-- **Duplicate slugs & `prefixExistingIds`:** Repeated headings get `-1`, `-2` suffixes automatically. When user-authored IDs or `{#custom}` attributes are enabled, pass `headingIds({ prefix: 'doc-', prefixExistingIds: true })` so existing IDs like `#location` or `#__proto__` are also prefixed against DOM clobbering.
+- **Duplicate slugs & `prefixExistingIds`:** Repeated headings get `-1`, `-2` suffixes automatically. When user-authored IDs or `{#custom}` attributes are enabled, pass `headingIds({ prefix: 'doc-', prefixExistingIds: true })` so existing IDs like `#location` or `#__proto__` are also prefixed against DOM clobbering (where HTML `id` attributes overwrite built-in browser globals).
 - **Choosing `htmlEntitiesLite` vs `htmlEntities`:** Neither `gfmSafe` nor `vitepress` bundles the HTML5 named entity table. Add `htmlEntitiesLite` (around 1 KB gzipped) for common publishing entities (`&nbsp;`, `&mdash;`, `&copy;`, `&rsquo;`, numeric references), or `htmlEntities` (several KB gzipped) only when your articles require full HTML5 named-entity coverage. See the [live showcase Sizes & Parity page](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
 - **Empty `frontmatter` blocks and horizontal-rule banners:** Leading `---` blocks are only stripped when empty/comment-only or containing at least one top-level `key:` line (or `key =` / `[table]` for TOML `+++`), so a banner like `---\nWelcome\n---` renders safely as horizontal rules and prose.
 

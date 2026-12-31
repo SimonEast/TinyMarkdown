@@ -5,9 +5,9 @@ description: Run TinyMarkdown synchronously on the server, attach synchronous re
 
 # Use TinyMarkdown in Node.js, SSR & Edge Workers (with `rehype`)
 
-Run TinyMarkdown synchronously on the server (Node.js, Deno, Bun, or Cloudflare Workers), attach synchronous `rehype` HTML transforms via `RenderHook`, and run async post-processors (like Shiki or Mermaid) cleanly after `.html()` returns.
+Run TinyMarkdown synchronously on the server (Node.js, Deno, Bun, or Cloudflare Workers), attach synchronous `rehype` HTML transforms (a plugin ecosystem that edits parsed HTML trees called `hast`) via `RenderHook`, and run async post-processors (like Shiki or Mermaid) cleanly after `.html()` returns.
 
-Because TinyMarkdown has zero runtime dependencies and stays lightweight (see the [Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)), it starts fast in edge isolates and avoids nested inline AST overhead on every request.
+Because TinyMarkdown has zero runtime dependencies and stays lightweight (see the [Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)), it starts fast in edge isolates and avoids nested inline AST overhead on every SSR (server-side rendering) request.
 
 ## Prerequisites
 
@@ -95,7 +95,7 @@ If you only need syntax highlighting, prefer initializing Shiki once at startup 
 
 ## 4. Validate inputs and escape SSR `<script>` payloads
 
-Server routes receive untrusted bytes over the network. Guard the input boundary before parsing and escape `<` when embedding rendered HTML inside JSON `<script>` blocks (hydration payloads):
+Server routes receive untrusted bytes over the network. Guard the input boundary before parsing and escape `<` when embedding rendered HTML inside JSON `<script>` blocks used for client-side **hydration** (attaching JavaScript behavior to server-rendered HTML):
 
 ```ts
 import { gfmSafe } from 'tinymkdown/presets';
@@ -136,6 +136,6 @@ Without replacing `<`, a closing `</script>` sequence inside the JSON string bre
 - **Wrap single hooks in an array:** Passing a bare `RenderHook` object (`tinyMarkdown(gfmSafe, rehypeHook)`) is ignored in TinyMarkdown v2. Always pass `[rehypeHook]`.
 - **Keep event loops unblocked:** Reuse your compiled `tinyMarkdown(...)` parser instance across requests instead of reconstructing it on every call, and enforce a payload length limit before parsing.
 - **Avoid double-escaping:** Don't call `escapeHtml()` on the output of `.html()` unless you intentionally want to display literal HTML tags. **Safe Mode** already escapes raw user HTML in Phase 4.
-- **Lone surrogates and NUL bytes:** Strip or replace `\0` at the request boundary, and avoid calling raw `encodeURI()` on unvalidated strings inside custom hooks — TinyMarkdown's own URI encoding guards lone UTF-16 surrogates, so wrap any custom `encodeURI` calls in `try/catch` or use `encodeURIComponent` cautiously on sanitized strings.
+- **Lone surrogates and NUL bytes:** Strip or replace `\0` at the request boundary, and avoid calling raw `encodeURI()` on unvalidated strings inside custom hooks — TinyMarkdown's own URI encoding guards lone UTF-16 surrogates (unpaired half-emoji code units that make `encodeURI()` throw), so wrap any custom `encodeURI` calls in `try/catch` or use `encodeURIComponent` cautiously on sanitized strings.
 
 Next: need custom Markdown syntax rather than HTML post-processing? Continue to [Write a Custom Plugin](/guides/writing-a-custom-plugin).

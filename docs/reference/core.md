@@ -123,6 +123,14 @@ type IRTuple = [
 - `[1]` `content` — inner text or `undefined` for opening container tags.
 - `[2]` `attributes` — optional HTML attribute map; boolean `true` emits a valueless attribute.
 - `[3]` `raw` — when `true`, skips Phases 3–5 escaping and inline processing for that block.
+
+```ts
+// Container opening, leaf block, and container closing:
+['ul', undefined, undefined]
+['li', 'First item', undefined]
+['/ul']
+```
+
 - **Learn more:** [6-Phase Pipeline & IR](/learn/pipeline-and-ir).
 
 ### `HookPhase`, `BlockHook`, `InlineHook`, `RenderHook`, `Hook`
@@ -187,8 +195,59 @@ interface ParseContext {
 ```
 
 - `stash(html)` — stores protected HTML in the per-render **Sentinel Stash** and returns a `\u001A<index>\u001A` token.
-- `unstash(text)` — resolves sentinel tokens back to their stashed strings (used for URL validation before emission).
+- `unstash(text)` — resolves `\u001A<index>\u001A` sentinel tokens back to their stashed strings (used for URL validation before emission). Marked optional (`unstash?`) on the interface for minimal mock or test `ParseContext` objects; `tinyMarkdown()` always provides it at runtime.
 - `data` — request-scoped `Map` for sharing state between hooks.
 - `raw` — normalized input string (`CRLF` → `LF`, sentinel chars and outer blank lines removed).
 - `hooks` — flattened hook list registered on the active parser instance.
 - **Learn more:** [6-Phase Pipeline & IR](/learn/pipeline-and-ir).
+
+## Built-in Hook Priority & ID Table
+
+Hooks run in ascending `priority` order within each phase. Phase 6 serializes IR tuples into HTML and calls `unstash()`, then Phase 6b runs every `render` hook on the serialized HTML string. Inline hooks with `priority < 50` run in Phase 3 (before `escapeHtml`); `priority >= 50` run in Phase 5 (after `escapeHtml`).
+
+| Module | Hook (`phase:priority`) | `id` |
+| :--- | :--- | :--- |
+| *(Core Engine)* | `inline:20` *(backslash escapes)* | *(none)* |
+| `htmlEntities` / `htmlEntitiesLite` | `block:0`, `inline:25`, `block:29.5` | *(none)* |
+| `frontmatter` | `block:5` | `'frontmatter'` |
+| `commonmarkSpec` | `block:6`, `render:1` | `'commonmarkSpec'` |
+| `inlineCode` | `inline:10` | `'inlineCode'` |
+| `math` | `inline:12`, `block:28.5` | `'math'` |
+| `htmlWhitelist` | `inline:15` | `'htmlWhitelist'` |
+| `htmlUnrestricted` | `block:19` (`id`), `block:27.5`, `inline:15`, `render:90` | `'htmlUnrestricted'` *(first hook only)* |
+| `codeGroups` | `block:16` | `'codeGroups'` |
+| `markdownInHtml` | `block:18`, `block:27`, `block:99` | `'markdownInHtml'` |
+| `autolink` | `inline:18`, `inline:72` | `'autolink'` |
+| `codeAnnotations` | `block:19`, `block:27.5` | `'codeAnnotations'` |
+| `codeBlocks` | `block:20`, `block:28` | `'codeBlocks'` |
+| `containers` | `block:22`, `block:28.5`, `block:99` | `'containers'` |
+| `blockquotes` | `block:25` | `'blockquotes'` |
+| `alerts` | `block:28.5` | `'alerts'` |
+| `abbreviations` | `block:29`, `inline:96` | *(none)* |
+| `referenceLinks` | `block:29` (`id`), `inline:66`, `inline:68.5` | `'referenceLinks'` *(block hook only)* |
+| `headings` | `block:30` | `'headings'` |
+| `headingIds` | `render:30` | `'headingIds'` |
+| `hr` | `block:35` | `'hr'` |
+| `footnotes` | `block:35`, `inline:85`, `render:60` | *(none)* |
+| `tables` | `block:40` | *(none)* |
+| `headerlessTables` | `block:45` | *(none)* |
+| `lists` | `block:50` (`id`), `render:50` | `'lists'` *(block hook only)* |
+| `codeHighlight` | `render:50` | `'codeHighlight'` |
+| `taskLists` | `block:52` | *(none)* |
+| `definitionLists` | `block:53` | *(none)* |
+| `indentedCodeBlocks` | `block:55` | `'indentedCodeBlocks'` |
+| `toc` | `block:56`, `render:70` | `'toc'` |
+| `attrs` / `classes` | `block:60`, `inline:88` | `'attrs'` |
+| `images` | `inline:65` | `'images'` |
+| `links` | `inline:68` | `'links'` |
+| `emphasis` | `inline:69` | `'emphasis'` |
+| `ins`, `mark`, `strikethrough` | `inline:69` | *(none)* |
+| `bold` | `inline:70` | `'bold'` |
+| `italics` | `inline:75` | `'italics'` |
+| `subSup` | `inline:86` | *(none)* |
+| `brs` | `inline:90` | `'brs'` |
+| `typography` | `inline:90` | *(none)* |
+| `emojis` | `inline:95` | `'emojis'` |
+| `safeOutput` | `render:95` | `'safeOutput'` |
+
+- **Deduplication note:** Only hooks with a matching truthy `id` are replaced on last-plugin-wins overrides in `tinyMarkdown(...)`. Hooks marked `*(none)*` always stack.

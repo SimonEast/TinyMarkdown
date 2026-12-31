@@ -45,7 +45,7 @@ Parses 4-space or tab-indented code blocks (CommonMark §4.4) into `<pre><code>.
 
 ### `blockquotes`
 
-Parses `>`-prefixed lines into `<blockquote>...</blockquote>` with nesting and CommonMark §5.1 lazy continuation lines.
+Parses `>`-prefixed lines into `<blockquote>...</blockquote>` with nesting and CommonMark §5.1 lazy continuation lines (continuation lines omitting the leading `>`).
 
 - **Signature:** `const blockquotes: Plugin`
 - **Options:** None.
@@ -107,7 +107,7 @@ Full CommonMark §6.2 linear-time delimiter-stack parser for `<em>` and `<strong
 - **Signature:** `const emphasis: Plugin`
 - **Options:** None.
 - **Presets:** `gfmSafe`, `gfm`, `commonmark`, `vitepress`.
-- **Supported syntax:** Arbitrary nesting, CommonMark Rule of 3, Unicode punctuation flanking, intraword `_` suppression, and HTML/link scope isolation.
+- **Supported syntax:** Arbitrary nesting, CommonMark Rule of 3 (delimiter run-length matching rule for `*` and `_`), Unicode punctuation flanking, intraword `_` suppression, and HTML/link scope isolation.
 - **Not supported:** Strikethrough `~~text~~` (use [`strikethrough`](/reference/modules-extensions#strikethrough)); highlight `==text==` (use [`mark`](/reference/modules-extensions#mark)). Do not combine with `bold` or `italics`.
 - **Learn more:** [CommonMark Parity](/learn/commonmark-parity).
 
@@ -206,9 +206,29 @@ function htmlWhitelist(options?: HtmlWhitelistOptions): Plugin
 | `tags` | `string[]` | 43 safe formatting, structural, table, link, and media tags | Permitted tag names. Passing `tags` replaces the default list. |
 | `globalAttributes` | `string[]` | `['title', 'dir', 'lang']` | Attributes allowed on any permitted tag (`id` and `class` are opt-in). |
 | `tagAttributes` | `Record<string, string[]>` | Safe maps for `a`, `img`, `details`, `ol`, `li`, `th`, `td`, `video`, `source`, `col`, `colgroup` | Tag-specific permitted attributes. Passing `tagAttributes` replaces the default map. |
+| `allowOpener` | `boolean` | `false` | *(Inherited from `LinkRelPolicyOptions`.)* Allows `rel="opener"` and skips automatic `noopener` enforcement on `a[target="_blank"]`. |
+| `noreferrer` | `boolean` | `false` | *(Inherited from `LinkRelPolicyOptions`.)* Adds `noreferrer` to `<a>` links. |
+| `nofollow` | `boolean` | `false` | *(Inherited from `LinkRelPolicyOptions`.)* Adds `nofollow` to external `http(s):` `<a>` links. |
+
+::: details Default 43 `tags` and `tagAttributes` map
+**Default `tags` (43):** `b`, `i`, `strong`, `em`, `kbd`, `br`, `details`, `summary`, `mark`, `sub`, `sup`, `del`, `ins`, `p`, `div`, `span`, `blockquote`, `hr`, `pre`, `code`, `h1`, `h2`, `h3`, `h4`, `h5`, `h6`, `ul`, `ol`, `li`, `table`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `caption`, `colgroup`, `col`, `a`, `img`, `video`, `source`.
+
+**Default `tagAttributes`:**
+- `a`: `['href', 'target', 'title', 'rel']`
+- `img`: `['src', 'alt', 'title', 'width', 'height']`
+- `details`: `['open']`
+- `ol`: `['start', 'reversed', 'type']`
+- `li`: `['value']`
+- `th`: `['align', 'colspan', 'rowspan', 'scope']`
+- `td`: `['align', 'colspan', 'rowspan']`
+- `video`: `['src', 'controls', 'poster', 'width', 'height', 'loop', 'muted']`
+- `source`: `['src', 'type']`
+- `col`: `['span', 'width']`
+- `colgroup`: `['span', 'width']`
+:::
 
 - **Presets:** `qa`, `gfmSafe`.
-- **Security behavior:** Escapes unlisted tags (`<script>`, `<iframe>`, `<svg>`, `<style>`), unconditionally strips `on*`, `style`, and `srcdoc`, validates URL attributes (`href`, `src`, `poster`, `srcset`, `ping`) through [`isSafeUrl`](/reference/core#issafeurl), and enforces `rel="noopener"` on `target="_blank"` anchors.
+- **Security behavior:** Escapes unlisted tags (`<script>`, `<iframe>`, `<svg>`, `<style>`), unconditionally strips `on*`, `style`, and `srcdoc`, validates URL attributes (`href`, `src`, `poster`, `srcset`, `ping`) through [`isSafeUrl`](/reference/core#issafeurl), and enforces `rel="noopener"` on `target="_blank"` anchors (unless `allowOpener: true`).
 - **Not supported:** Arbitrary raw HTML or scripts (use [`htmlUnrestricted`](#htmlunrestricted) only on trusted input); parsing Markdown inside HTML wrappers (use [`markdownInHtml`](#markdowninhtml)).
 - **Learn more:** [Security & Threat Models](/learn/security), [Custom Components Without MDX](/guides/custom-components-without-mdx).
 
@@ -247,7 +267,7 @@ function markdownInHtml(options?: MarkdownInHtmlOptions): Plugin
 
 ### `safeOutput`
 
-Phase-6b render hardening plugin enforcing uniform link `rel`, external `target="_blank"`, `referrerpolicy`, lazy images, and global `id` prefixing across all plugins. Dual-callable **Factory Plugin**.
+Render-phase hardening plugin that runs after Phase 6 HTML serialization and `unstash()` to enforce uniform link `rel`, external `target="_blank"`, `referrerpolicy`, lazy images, and global `id` prefixing across all plugins. Dual-callable **Factory Plugin**.
 
 ```ts
 function safeOutput(options?: SafeOutputOptions): Plugin
@@ -261,9 +281,9 @@ function safeOutput(options?: SafeOutputOptions): Plugin
 | `nofollow` | `boolean` | `false` | Adds `nofollow` to external `http(s):` `<a>` links. |
 | `ugc` | `boolean` | `false` | Adds `ugc` to external `http(s):` `<a>` links. |
 | `targetBlank` | `boolean` | `false` | Adds `target="_blank"` (and `noopener`) to external `http(s):` links. |
-| `referrerPolicy` | `string` | `undefined` | Validated WHATWG `referrerpolicy` token applied to `<a>` and `<img>`. Invalid values are ignored. |
+| `referrerPolicy` | `string` | `undefined` | Validated lowercase WHATWG `referrerpolicy` token applied to `<a>` and `<img>`. Valid tokens: `no-referrer`, `no-referrer-when-downgrade`, `origin`, `origin-when-cross-origin`, `same-origin`, `strict-origin`, `strict-origin-when-cross-origin`, `unsafe-url`. Invalid values are ignored. |
 | `lazyImages` | `boolean` | `false` | Adds `loading="lazy"` to `<img>` tags without an existing `loading` attribute. |
-| `idPrefix` | `string` | `undefined` | Safe `[a-zA-Z0-9_-]` prefix prepended to every `id="..."` attribute to prevent DOM clobbering. |
+| `idPrefix` | `string` | `undefined` | Safe `[a-zA-Z0-9_-]` prefix prepended to every non-empty `id="..."` attribute to prevent DOM clobbering (where HTML `id` attributes overwrite browser globals). Skips attributes that already start with the sanitized prefix, so pairing with `headingIds({ prefix })` does not double-prefix IDs. |
 
 - **Presets:** `vitepress` (`{ targetBlank: true, noreferrer: true }`).
 - **Not supported:** Raw HTML tag/attribute allowlisting (use [`htmlWhitelist`](#htmlwhitelist)); updating TOC/permalink `href="#..."` targets (use [`headingIds`](/reference/modules-extensions#headingids) with `prefixExistingIds: true`).

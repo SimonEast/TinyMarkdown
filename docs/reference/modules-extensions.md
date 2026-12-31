@@ -180,7 +180,7 @@ function containers(options?: ContainersOptions): Plugin
 | :--- | :--- | :--- | :--- |
 | `types` | `readonly string[]` | `['info', 'tip', 'warning', 'danger', 'details', 'raw']` | Allowed container types (normalized lowercase; must match `/^[a-z0-9-]+$/`). |
 | `classPrefix` | `string` | `'custom-block'` | Wrapper/title CSS class prefix (`::: raw` always uses `vp-raw`). Must match `/^[a-zA-Z0-9_-]+$/`. |
-| `titles` | `Readonly<Record<string, string>>` | — | Custom default titles per container type (overridden by inline fence titles). |
+| `titles` | `Readonly<Record<string, string>>` | `'Details'` for `details`; uppercase type name for others (`::: raw` has no title) | Custom default titles per container type (overridden by inline fence titles). |
 
 - **Presets:** `vitepress`.
 - **Supported syntax:** Nested fences (`::::` around `:::`), `::: details` with `{open}`, `{no-title}`, and `::: raw`.
@@ -315,6 +315,7 @@ function codeAnnotations(options?: CodeAnnotationsOptions): Plugin
 | `lineNumbers` | `boolean` | `false` | Enables line numbers by default on fenced code blocks (overridable per fence). |
 
 - **Presets:** `vitepress`.
+- **Module interactions:** When `codeAnnotations` claims a block (via `{ranges}`, `[title]`, `:line-numbers`, magic comments, or `lineNumbers: true`), it wraps every line in `<span class="line ...">...</span>` inside `<pre><code>`. Because `codeHighlight` only decodes basic HTML entities and does not strip `<span>` markup, avoid passing annotated blocks through `codeHighlight`; plain unannotated fences pass through untouched to `codeBlocks` and highlight normally.
 - **Not supported:** Syntax coloring (pair with [`codeHighlight`](#codehighlight)); tabbed groups (pair with [`codeGroups`](#codegroups)).
 - **Learn more:** [Syntax Highlighting & Math](/guides/syntax-highlighting-and-math).
 
@@ -351,6 +352,7 @@ function codeHighlight(options?: CodeHighlightOptions): Plugin
 | `onError` | `(error: unknown, lang: string) => void` | `undefined` | Invoked if `highlight()` throws; rendering falls back safely without crashing. |
 
 - **Presets:** None *(opt-in)*.
+- **Module interactions:** Targets exact `<pre><code ...></code></pre>` blocks emitted by `codeBlocks` / `indentedCodeBlocks`. Do not pass `codeAnnotations`-claimed blocks through `codeHighlight` (their inner `<span class="line">` markup is passed literally to the highlighter).
 - **Security note:** Highlighted HTML returned by `highlight` is inserted verbatim. Ensure your highlighter escapes untrusted code tokens.
 - **Learn more:** [Syntax Highlighting & Math](/guides/syntax-highlighting-and-math).
 
@@ -363,6 +365,10 @@ function shikiHighlighter(
   highlighter: ShikiHighlighterLike,
   options: ShikiAdapterOptions
 ): CodeHighlightFn
+
+type ShikiAdapterOptions =
+  | { theme: string; themes?: never; defaultColor?: string | false }
+  | { themes: Record<string, string>; theme?: never; defaultColor?: string | false };
 ```
 
 - **Parameters:** `highlighter` exposing `codeToHtml(code, options)` (and optional `getLoadedLanguages()`); `options` with either `{ theme, defaultColor? }` or `{ themes, defaultColor? }`.
@@ -375,6 +381,11 @@ Adapter wrapping Prism (`prismjs`) into a synchronous `CodeHighlightFn` for [`co
 
 ```ts
 function prismHighlighter(prism: PrismLike): CodeHighlightFn
+
+interface PrismLike {
+  languages: Readonly<Record<string, unknown>>;
+  highlight(code: string, grammar: unknown, language: string): string;
+}
 ```
 
 - **Parameters:** `prism` exposing `languages` and `highlight(code, grammar, language)`.
@@ -410,5 +421,6 @@ function commonmarkSpec(options?: CommonMarkSpecOptions): Plugin
 | `breaks` | `boolean` | `false` | Renders soft line breaks (§6.8) as `<br>\n` instead of `\n`. |
 
 - **Presets:** None *(opt-in)*.
-- **Composition:** Pair with [`htmlEntities`](#htmlentities) for §2.5 entities and stack extension plugins (`frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `math`, `emojis`, `typography`, `footnotes`, `safeOutput`). Pairing with redundant core syntax plugins logs a one-time runtime `console.warn`.
+- **Composition:** Pair with [`htmlEntities`](#htmlentities) for §2.5 entities and stack extension plugins (`frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `math`, `emojis`, `typography`, `footnotes`, `safeOutput`).
+- **Redundant-plugin warning:** Pairing `commonmarkSpec()` with any of these 17 core syntax plugin IDs logs a one-time runtime `console.warn`: `bold`, `italics`, `emphasis`, `inlineCode`, `links`, `images`, `referenceLinks`, `headings`, `lists`, `blockquotes`, `codeBlocks`, `indentedCodeBlocks`, `hr`, `brs`, `htmlUnrestricted`, `htmlWhitelist`, `autolink`.
 - **Learn more:** [CommonMark Parity](/learn/commonmark-parity), [Security & Threat Models](/learn/security).

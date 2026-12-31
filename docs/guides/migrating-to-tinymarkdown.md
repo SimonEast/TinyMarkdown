@@ -90,6 +90,25 @@ Exact output:
   markdown="Visit https://example.com -- &quot;quoted&quot;&#10;&#10;Raw HTML is escaped: &lt;script&gt;alert(1)&lt;/script&gt;"
 />
 
+## Option Mapping (`marked` & `markdown-it`)
+
+Use this table to translate common `marked` and `markdown-it` options into TinyMarkdown plugins or presets:
+
+| Library | Option | TinyMarkdown equivalent |
+| :--- | :--- | :--- |
+| `marked` | `gfm: true` | `gfmSafe` (untrusted input) or `gfm` (trusted input) |
+| `marked` | `breaks: true` | `brs({ breaks: true })` |
+| `marked` | `pedantic: true` | No direct mode; use `commonmarkSpec()` for strict CommonMark 0.31.2 |
+| `marked` | `renderer` | Custom `BlockHook` / `InlineHook` / `RenderHook` — see [Write a Custom Plugin](/guides/writing-a-custom-plugin) |
+| `markdown-it` | `html: false` | Default **Safe Mode** (or `htmlWhitelist()` for safe subset tags) |
+| `markdown-it` | `html: true` | `htmlUnrestricted` *(trusted input only)* |
+| `markdown-it` | `breaks: true` | `brs({ breaks: true })` |
+| `markdown-it` | `linkify: true` | `autolink()` (included in `qa`, `gfmSafe`, `gfm`, and `vitepress`) |
+| `markdown-it` | `typographer: true` | `typography` (included in `qa`) |
+| `markdown-it` | `langPrefix` | Fixed `'language-'` on `codeBlocks` / `codeAnnotations`; rewrite in a `RenderHook` if needed |
+| `markdown-it` | `highlight` | `codeHighlight({ highlight })` with `shikiHighlighter()` or `prismHighlighter()` |
+| `markdown-it` | `quotes` | No locale-override option; `typography` uses standard English curly quotes |
+
 ## 3. Upgrade from TinyMarkdown v1 to v2
 
 TinyMarkdown v2 simplifies factory plugins, `id`-based preset overrides, and entity bundling. Check each breaking change below:

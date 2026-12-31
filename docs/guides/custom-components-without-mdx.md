@@ -5,9 +5,9 @@ description: Render styled or interactive custom HTML elements inside Markdown u
 
 # Embed Custom UI Components Without MDX
 
-Render interactive or styled custom UI components inside Markdown using `markdownInHtml`, `htmlWhitelist`, and native Web Components (Custom Elements) — with zero `eval` and full strict-CSP compatibility.
+Render interactive or styled custom UI components inside Markdown using `markdownInHtml`, `htmlWhitelist`, and native Web Components (Custom Elements) — with zero `eval` and strict CSP (Content Security Policy) compatibility.
 
-Full MDX shines at build time when you control every file, because it compiles JavaScript expressions (`{expr}`) and ESM imports directly into components. In the browser, though, evaluating arbitrary expressions via `new Function` breaks strict Content Security Policies, opens XSS risk on untrusted input, and adds substantial bundle weight (see the [Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for TinyMarkdown's build sizes). Pairing allowlisted custom elements with `markdownInHtml` and `htmlWhitelist` gives you structured UI blocks without executing code from Markdown.
+Full MDX (a format that mixes Markdown with JSX component syntax) shines at build time when you control every file, because it compiles JavaScript expressions (`{expr}`) and ESM imports directly into components. In the browser, though, evaluating arbitrary expressions via `new Function` breaks strict Content Security Policies, opens XSS risk on untrusted input, and adds substantial bundle weight (see the [Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for TinyMarkdown's build sizes). Pairing allowlisted custom elements with `markdownInHtml` and `htmlWhitelist` gives you structured UI blocks without executing code from Markdown.
 
 ## Prerequisites
 
@@ -122,7 +122,7 @@ renderInline('<span class="badge" markdown="span">**Beta**</span>').html();
 ## Edge cases & security gotchas
 
 ::: warning Default `id` and `class` differences
-`markdownInHtml()` permits `id`, `class`, `title`, `dir`, `lang`, `role`, `open`, `aria-*`, and `data-*` by default so layout wrappers work out of the box. `htmlWhitelist()` excludes `id` and `class` by default to prevent DOM clobbering and host-CSS collisions.
+`markdownInHtml()` permits `id`, `class`, `title`, `dir`, `lang`, `role`, `open`, `aria-*`, and `data-*` by default so layout wrappers work out of the box. `htmlWhitelist()` excludes `id` and `class` by default to prevent DOM clobbering (where user-chosen `id` attributes overwrite built-in browser globals like `window.location`) and host-CSS collisions.
 :::
 
 - **Narrow `allowedAttributes` for untrusted input:** Pass an explicit list without `id` or `class` when rendering user-submitted Markdown:
