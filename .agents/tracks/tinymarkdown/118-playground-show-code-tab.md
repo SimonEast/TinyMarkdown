@@ -1,7 +1,7 @@
 ---
 ID: 118
 Title: Playground "Show Code" Tab with Dynamic JS/TS Parsing Snippet & Active Module Options
-Status: claimed
+Status: resolved
 Priority: high
 Review: auto
 Type: feature
@@ -39,11 +39,11 @@ Track: tinymarkdown
 - **Keep `package.json` at `1.2.1`**.
 
 ## Acceptance Criteria
-- [ ] Playground right panel has a **"Show Code"** tab (`data-tab="code"`) with a **Copy** button and clean code view in both Light and Dark modes.
-- [ ] Generated JS/TS snippet omits the markdown input string itself (`const html = md(markdown).html();`), updates dynamically on every module/preset selection change, and produces valid, copy-pasteable JS/TS code.
-- [ ] Every active configurable factory module lists all of its available options as commented properties with their exact defaults (verified against `src/modules/*.ts`).
-- [ ] Unit tests (`demo/tests/code-snippet.test.ts`) and headless browser UI tests (`demo/tests/ui.test.ts`) pass.
-- [ ] `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures.
+- [x] Playground right panel has a **"Show Code"** tab (`data-tab="code"`) with a **Copy** button and clean code view in both Light and Dark modes.
+- [x] Generated JS/TS snippet omits the markdown input string itself (`const html = md(markdown).html();`), updates dynamically on every module/preset selection change, and produces valid, copy-pasteable JS/TS code.
+- [x] Every active configurable factory module lists all of its available options as commented properties with their exact defaults (verified against `src/modules/*.ts`).
+- [x] Unit tests (`demo/tests/code-snippet.test.ts`) and headless browser UI tests (`demo/tests/ui.test.ts`) pass.
+- [x] `npm run typecheck`, `npm run build`, `npm run build:site`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures.
 
 ## Changes made [2026-12-31]
 - **Model**: unknown
@@ -64,6 +64,8 @@ Track: tinymarkdown
 ## Verification brake
 *(Filled in after fresh `/verify-simon` pass)*
 
+- **2026-12-31 — Fresh `/verify-simon` Subagent: `PASS`** (commit `09d6c6a`, `aecbe08..HEAD`, Model: `unknown`). `npm run typecheck` (`0`), `npm run build` (`0`), `npm run build:site` (`0`), `npm run size:check` (Core **`982 bytes`**, Streaming **`1,008 bytes`**), `npx vitest run --no-color`: **`62/62` files, `4,013/4,013` tests** (incl. `13/13` `code-snippet.test.ts` and `19/19` headless `ui.test.ts`). All 17 factory modules verified against `src/modules/*.ts` & `src/internal/linkPolicy.ts`; strict `textContent` rendering confirmed. 0 Critical, 0 Major.
+
 ## Code improvement opportunities
 - **Share preset definitions between `demo/app.ts` and `demo/code-snippet.ts`**: `PRESET_DEFINITIONS` in `demo/code-snippet.ts` mirrors the preset ID sets in `demo/app.ts`; exporting a single shared map would prevent future drift when presets change.
 - **Fallback copy UX when Clipboard API is unavailable**: `setupCopySnippet()` silently returns on `navigator.clipboard.writeText` rejection; showing a brief `"Copy failed"` hint or selecting the `<code id="snippet-code">` text would improve non-HTTPS/restricted browser behavior.
@@ -78,7 +80,7 @@ Track: tinymarkdown
 6. `npx vitest run --no-color`
 
 ## Completion checklist (do not skip)
-- [ ] Implementation complete and committed on worktree branch
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] All acceptance criteria checked off individually
-- [ ] Merged `--no-ff` onto `main` and post-merge gates verified
+- [x] Implementation complete and committed on worktree branch
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] All acceptance criteria checked off individually
+- [x] Merged `--no-ff` onto `main` and post-merge gates verified
