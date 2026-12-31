@@ -7,6 +7,7 @@
 ## Current Strategic Focus
 - **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#130`: Homepage hero **Read the Docs** CTA + mobile (`<= 960px`) top-bar `Docs` link + footer `./docs/` fix + headless desktop/mobile UI test + upgraded dev-only `vitepress` `1.6.4` → `2.0.0-alpha.21` (`0` npm audit vulnerabilities, `63/63` files, `4,051/4,051` tests, Core `982 bytes` gz) — **resolved**
   - `#129`: Pre-`v2.0.0` delta security audit (`v1.2.1..ad7ae8f`) & hardening — `0` XSS vulnerabilities; fixed `VULN-014` ($O(N)$ trailing-HR precomputation in `src/modules/lists.ts`), `CAND-A-01` (`\u001A` strip in `src/internal/commonmark/render.ts`), `C-01` (`allowAnyScheme` check in `example-engine.ts`), `C-02` (least-privilege `deploy-pages.yml` permissions), `D-02` (dev-only `ws@8.23.4`), plus `SEC-27` in `docs/SECURITY.md` (`63/63` files, `4,050/4,050` tests, Core **`982 bytes`** gz, merge `5d3ef16`) — **resolved**
   - `#119`–`#128`: Complete **25-page VitePress Docs site** mounted at `/TinyMarkdown/docs/` (scaffolding + CI, `<LiveMarkdownExample>` / `<LiveStreamExample>` components + 32 unit tests, 3 Quick Starts, 8 Learn pages incl. HTML Entities & Security/Threat Models, 8 Use-Case Guides, 5 hand-written Reference pages covering `60/60` runtime exports, generalized bundle-size sweep, legacy `MODULES.md`/`PRESETS.md`/`RECIPES.md` migration, `scripts/check-docs.mjs` CI gate, plus full 3-persona clean-room `/ux-research` audit & fixes in `#126`–`#128`; `63/63` files, `4,045/4,045` tests, Core **`982 bytes`** gz) — **resolved** (merged `--no-ff` into `main` on 2027-01-01)
   - `#118`: Playground **"Show Code"** tab (`demo/code-snippet.ts`, `index.html`, `demo/app.ts`, `demo/styles.css`) with dynamic JS/TS parsing snippet, Copy button, Light/Dark styling, and commented option defaults across all 17 configurable factory modules (`62/62` files, `4,013/4,013` tests, Core **`982 bytes`** gz) — **resolved**
@@ -40,6 +41,7 @@
 - `#9 [Task]` `[x]` Full `/retro-simon` of all friction across the `#111`–`#116` wave (plus `/adaptive-skill` proposals) recorded in `.agents/overseer/friction.md` and delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
+- **AI-friendly Markdown docs / `llms.txt`** (research saved in `.agents/tracks/tinymarkdown/research/2027-01-01-ai-friendly-docs-llms-txt.md` — ready to ticket & implement zero-dep `scripts/build-llms.mjs` with build-time widget rendering if approved).
 - **`v2.0.0` release prep** (ready whenever CEO gives the green light; `package.json` still `1.2.1`).
 - **Advisory / Deprecation Process (CEO reminder):** Clarify the process for alerting npm users to vulnerable older versions (GitHub Security Advisories / GHSA, `npm deprecate`, and when to trigger `security-reporting`).
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
@@ -48,8 +50,8 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Remove 3 clean merged worktrees (`$HOME/work/TinyMarkdown-t118-show-code-tab`, `$HOME/work/TinyMarkdown-docs-vitepress-guide`, `$HOME/work/TinyMarkdown-t129-v2-security`) and 3 merged local branches (`agent/t118-show-code-tab`, `docs/vitepress-guide`, `agent/t129-v2-security`), plus optional remote branch delete `origin/docs/vitepress-guide`.
+- Remove 4 clean merged worktrees (`$HOME/work/TinyMarkdown-t118-show-code-tab`, `$HOME/work/TinyMarkdown-docs-vitepress-guide`, `$HOME/work/TinyMarkdown-t129-v2-security`, `$HOME/work/TinyMarkdown-t130-hero-docs-vp2`) and 4 merged local branches (`agent/t118-show-code-tab`, `docs/vitepress-guide`, `agent/t129-v2-security`, `agent/t130-hero-docs-vp2`), plus optional remote branch delete `origin/docs/vitepress-guide`.
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2027-01-01: Completed pre-`v2.0.0` delta security audit (`v1.2.1..ad7ae8f`, `0` XSS) and merged Ticket `#129` (`5d3ef16`, `--no-ff`) fixing `VULN-014` (`lists.ts` O(N) HR check) + 3 defense-in-depth items + dev-only `ws@8.23.4`. All post-merge gates passed (`63/63` files, `4,050/4,050` tests, `60/60` exports, `25` VitePress pages, Core `982 bytes` gz, `0` conformance delta). Ready for `v2.0.0` release prep.
+- 2027-01-01: Merged Ticket `#130` (hero/mobile Docs CTA + `vitepress@2.0.0-alpha.21`, `0` npm audit vulnerabilities, `4,051/4,051` tests) and saved AI-friendly docs / `llms.txt` research in `.agents/tracks/tinymarkdown/research/2027-01-01-ai-friendly-docs-llms-txt.md`. Ready for `llms.txt` implementation or `v2.0.0` release prep.
