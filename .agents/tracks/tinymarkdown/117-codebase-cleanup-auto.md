@@ -1,7 +1,7 @@
 ---
 ID: 117
 Title: Codebase Cleanup (--auto): Dead renderHtml Removal, dump-docs-stats Fixes & MODULES.md Size Sync
-Status: claimed
+Status: resolved
 Priority: medium
 Review: auto
 Type: task
@@ -19,7 +19,9 @@ Track: tinymarkdown
      - Update `countTestFiles()` to also scan `tests/` so it reports `61` automated test files (matching Vitest's `61` instead of `60`).
      - Add unit tests in `scripts/tests/dump-docs-stats.test.ts` verifying (a) `countTestFiles()` includes `tests/` `*.test.ts` files, and (b) `parsePresetMemberships()` preserves multi-option factory calls like `autolink({ emails: true, bareUrls: false })` inside `_commonmarkPlugins`.
   3. **Sync `docs/MODULES.md` individual module sizes**: Update every module's `- **Min + Gzip:**` size line in `docs/MODULES.md` to match the live `demo/build-stats.json` / `npm run docs:stats` values (formatted per `AGENTS.md`: `bytes` up to `1,536 bytes`, `KB` above `1.5 KB`).
-  4. **Update source ticket notes**: Note under Ticket `#115`'s `## Code improvement opportunities` that legacy `renderHtml` was removed in `#117` so it isn't harvested again.
+  4. **Update source ticket notes**: Note under Ticket `#115`'s `- **2026-12-31 — Fresh `/verify-simon` Subagent: `PASS`** (commit `ff1f024`, `211ae0c..HEAD`, Model: `unknown`). `npm run typecheck` (`0`), `npm run build` (`0`), `npm run size:check` (Core **`982 bytes`**, Streaming **`1,008 bytes`**), `npm run docs:stats` (`61` test files), `npx vitest run --no-color`: **`61/61` files, `3,999/3,999` tests**, `45/45` `docs/MODULES.md` sizes verified (`0` mismatches), `index.html` deprecated note removed. 0 Critical, 0 Major.
+
+## Code improvement opportunities` that legacy `renderHtml` was removed in `#117` so it isn't harvested again.
 
 ## Guardrails (Mandatory)
 - **Refactors MUST NOT lose test coverage or break existing functionality** (all `3,996+` tests must continue passing; only add tests, never drop or skip them).
@@ -28,11 +30,11 @@ Track: tinymarkdown
 - **No breaking public API changes** (`package.json` stays `1.2.1`).
 
 ## Acceptance Criteria
-- [ ] `renderHtml`, `renderInlines`, and `renderBlock` removed from `src/internal/commonmark/render.ts` with zero broken imports or tests.
-- [ ] `npm run docs:stats` reports `61` automated test files (matching Vitest's `61`), and `scripts/tests/dump-docs-stats.test.ts` tests both `tests/` counting and multi-option factory calls in `parsePresetMemberships()`.
-- [ ] Every module's `- **Min + Gzip:**` size in `docs/MODULES.md` matches live `demo/build-stats.json` / `npm run docs:stats` (formatted in `bytes` up to `1,536 bytes` and `KB` above `1.5 KB`).
-- [ ] Ticket `#115` updated to mark `renderHtml` removal resolved in `#117`.
-- [ ] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures and >= 3,996 tests.
+- [x] `renderHtml`, `renderInlines`, and `renderBlock` removed from `src/internal/commonmark/render.ts` with zero broken imports or tests.
+- [x] `npm run docs:stats` reports `61` automated test files (matching Vitest's `61`), and `scripts/tests/dump-docs-stats.test.ts` tests both `tests/` counting and multi-option factory calls in `parsePresetMemberships()`.
+- [x] Every module's `- **Min + Gzip:**` size in `docs/MODULES.md` matches live `demo/build-stats.json` / `npm run docs:stats` (formatted in `bytes` up to `1,536 bytes` and `KB` above `1.5 KB`).
+- [x] Ticket `#115` updated to mark `renderHtml` removal resolved in `#117`.
+- [x] `npm run typecheck`, `npm run build`, `npm run size:check`, and `npx vitest run --no-color` all pass with 0 failures and >= 3,996 tests.
 
 ## Changes made [2026-12-31]
 - **Model**: `unknown`
@@ -64,7 +66,7 @@ Track: tinymarkdown
 6. `npx vitest run --no-color`
 
 ## Completion checklist (do not skip)
-- [ ] Implementation complete and committed on worktree branch
-- [ ] Fresh `/verify-simon` subagent returned `PASS`
-- [ ] All acceptance criteria checked off individually
-- [ ] Merged `--no-ff` onto `main` and post-merge gates verified
+- [x] Implementation complete and committed on worktree branch
+- [x] Fresh `/verify-simon` subagent returned `PASS`
+- [x] All acceptance criteria checked off individually
+- [x] Merged `--no-ff` onto `main` and post-merge gates verified
