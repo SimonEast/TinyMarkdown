@@ -2,7 +2,7 @@
 
 - **Track:** `tinymarkdown`
 - **Type:** `refactor`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Review:** `auto` (CEO explicitly approved dropping `commonmarkFull`, keeping modular `commonmark` without entities, and decoupling `htmlEntities` from `commonmarkSpec` so `commonmarkSpec` defaults to no entities on 2026-12-31)
 - **Target Release:** `v2.0.0` (keep `package.json` at `1.2.1` until release prep; document `commonmarkFull` removal and `commonmarkSpec` + `htmlEntities` migration in `CHANGELOG.md` under `## [Unreleased]`; hold website `index.html` / `demo/showcase.ts` updates until Ticket `#116`)
 
@@ -52,7 +52,13 @@
 5. Check `tinyMarkdown(commonmarkSpec(), htmlEntitiesLite)('&copy; &ouml;').html()` returns `'<p>© &amp;ouml;</p>'`.
 
 ## Verification brake
-*(To be populated by a fresh `/verify-simon` subagent — stopped after Step 7 and handed back to parent)*
+- **2026-12-31 — Fresh `/verify-simon` subagent (`c_1e6d664e9f1634a8`, Model: `unknown`): `PASS`** on diff `420de5b..6be658f`.
+  - `npm run typecheck`: PASS (`0` errors)
+  - `npx vitest run --no-color`: PASS (`61/61` files, `3,958/3,958` tests, including `18/18` headless UI tests)
+  - `npm run build`: PASS
+  - `npm run size:check`: PASS (`Core Engine` `974 B` min+gz `<= 1,024 B`; `createMarkdownStream` `1,008 B` min+gz `<= 1,024 B`; `Presets Bundle` `24.14 KB` down from `32.18 KB`; standalone `commonmarkSpec` `8.48 KB` down from `15.86 KB`)
+  - `node tests/conformance/run.mjs`: PASS (`commonmarkSpecFull` `652/652` = `100.0%`, `commonmarkSpecSafe` `646/652` = `99.1%`, `0` delta across all 7 profiles)
+  - Zero static `htmlEntities` import in `commonmarkSpec`, live entity-obfuscated URL scheme blocking verified, JSDoc & `CHANGELOG.md` `v2.0.0` migration guide verified, `index.html` & `demo/showcase.ts` left untouched for `#116`.
 
 ## Code Improvement Opportunities
 - **Ticket `#116`:** Update `README.md`, `docs/MODULES.md`, `docs/PRESETS.md`, `docs/SECURITY.md`, `index.html`, and `demo/showcase.ts` to drop `commonmarkFull` (7 presets) and document `commonmarkSpec` + `htmlEntities` composition and new bundle sizes.
@@ -60,10 +66,10 @@
 - **Security note:** Without `htmlEntities` loaded, `commonmarkSpec` leaves `[click](&#106;avascript:alert(1))` as `<a href="&amp;#106;avascript:alert(1)">` (harmless relative path, not executable `javascript:`). That matches TinyMarkdown's other presets without `htmlEntities`.
 
 ## Completion checklist (do not skip)
-- [ ] `commonmarkFull` removed from `src/presets/index.ts` and all references updated cleanly
-- [ ] `htmlEntities` decoupled from `commonmarkSpec` via `context.data` (`ENTITY_DECODER_KEY`) with zero static import
-- [ ] `commonmarkSpec` standalone bundle size drops substantially (verified and recorded in bytes/KB)
-- [ ] `tinyMarkdown(commonmarkSpec, htmlEntities)` passes `652/652` (`100.0%`) and `646/652` (`99.1%`) CommonMark 0.31.2
-- [ ] `CHANGELOG.md` updated with `v2.0.0` breaking changes & migration snippets; `commonmarkSpec.ts` JSDoc updated
-- [ ] Full suite, typecheck, build, size check, and conformance pass (`npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run size:check`, `node tests/conformance/run.mjs`)
-- [ ] Fresh `/verify-simon` subagent `PASS` recorded
+- [x] `commonmarkFull` removed from `src/presets/index.ts` and all references updated cleanly
+- [x] `htmlEntities` decoupled from `commonmarkSpec` via `context.data` (`ENTITY_DECODER_KEY`) with zero static import
+- [x] `commonmarkSpec` standalone bundle size drops substantially (verified and recorded in bytes/KB)
+- [x] `tinyMarkdown(commonmarkSpec, htmlEntities)` passes `652/652` (`100.0%`) and `646/652` (`99.1%`) CommonMark 0.31.2
+- [x] `CHANGELOG.md` updated with `v2.0.0` breaking changes & migration snippets; `commonmarkSpec.ts` JSDoc updated
+- [x] Full suite, typecheck, build, size check, and conformance pass (`npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run size:check`, `node tests/conformance/run.mjs`)
+- [x] Fresh `/verify-simon` subagent `PASS` recorded
