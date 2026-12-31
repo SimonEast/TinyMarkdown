@@ -37,9 +37,6 @@ const LIST_MARKER_STICKY = /([ \t]*)([-*+]|\d{1,9}[.)])(?:([ \t]+)|$)/y;
  */
 const LIST_ANY_LINE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/m;
 
-/** Thematic break appearing as the content of a list item (CommonMark #61: `- * * *`). */
-const HR_REST_REGEX = /^(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
-
 /** ATX heading appearing immediately after a list marker (CommonMark #300: `- # Foo`). */
 const ATX_HEADING_REST_REGEX = /^(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/;
 
@@ -381,6 +378,36 @@ export const lists: Plugin = [
             let baseCol = 0;
             let isFirstInBlock = i === 0 && !wasAfterContainer;
 
+            // Precompute trailing thematic-break eligibility once per line from the right
+            // (VULN-014) so each same-line nested marker iteration checks HR rules in O(1)
+            // without calling `line.slice(restStart)` on every iteration.
+            // `hrRunStart` is the earliest index where `line.slice(hrRunStart)` contains only
+            // `hrChar` and `[ \t]`; `hrThirdLast` is the 3rd-from-last `hrChar` index (-1 if < 3).
+            let hrChar = '';
+            let hrRunStart = line.length;
+            let hrThirdLast = -1;
+            let hrCount = 0;
+            for (let p = line.length - 1; p >= firstRestStart; p--) {
+              const ch = line[p];
+              if (ch === ' ' || ch === '\t') {
+                hrRunStart = p;
+                continue;
+              }
+              if (!hrChar && (ch === '-' || ch === '*' || ch === '_')) {
+                hrChar = ch;
+                hrRunStart = p;
+                hrCount = 1;
+                continue;
+              }
+              if (ch === hrChar) {
+                hrRunStart = p;
+                hrCount += 1;
+                if (hrCount === 3) hrThirdLast = p;
+                continue;
+              }
+              break;
+            }
+
             while (true) {
               const indent = baseCol + measureIndent(curMatch[1], baseCol);
               const curMarker = curMatch[2];
@@ -428,10 +455,13 @@ export const lists: Plugin = [
                 }
               }
 
-              const rest = hasContent ? line.slice(restStart) : '';
-
               // Cluster A: thematic break inside list item (CommonMark #61: `- * * *`)
-              if (hasContent && HR_REST_REGEX.test(rest)) {
+              if (
+                hasContent &&
+                hrThirdLast >= restStart &&
+                restStart >= hrRunStart &&
+                line[restStart] === hrChar
+              ) {
                 pushLi('');
                 result.push(['hr']);
                 stack[stack.length - 1].hasTrailingBlock = true;
@@ -439,8 +469,8 @@ export const lists: Plugin = [
               }
 
               // Cluster A: ATX heading inside list item (CommonMark #300: `- # Foo`)
-              if (hasContent && rest[0] === '#') {
-                const atxMatch = rest.match(ATX_HEADING_REST_REGEX);
+              if (hasContent && line[restStart] === '#') {
+                const atxMatch = line.slice(restStart).match(ATX_HEADING_REST_REGEX);
                 if (atxMatch) {
                   const level = atxMatch[1].length;
                   const headingText = (atxMatch[2] ?? '')
@@ -468,7 +498,7 @@ export const lists: Plugin = [
                 }
               }
 
-              pushLi(rest);
+              pushLi(hasContent ? line.slice(restStart) : '');
               break;
             }
           } else if (i === 0 && stack.length > 0) {

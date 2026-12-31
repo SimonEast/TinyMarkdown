@@ -57,8 +57,10 @@ function isInTightList(node: AstNode): boolean {
  *   Phase 4 `escapeHtml` from double-escaping `&amp;`/`&lt;`/`&gt;`/`&quot;`.
  * - `\`: stashing prevents Core Engine's `BACKSLASH_ESCAPE_HOOK` (priority 20)
  *   from stripping literal CommonMark backslashes before ASCII punctuation.
+ * - `\u001A`: stripped defensively (CAND-A-01) so even a custom `ENTITY_DECODER_KEY`
+ *   provider that omits `0x1A` stripping cannot inject forged sentinel tokens.
  */
-const TEXT_STASH_REGEX = /[&<>"\\]/g;
+const TEXT_STASH_REGEX = /[&<>"\\\u001A]/g;
 
 function stashText(s: string, context: ParseContext): string {
   if (!TEXT_STASH_REGEX.test(s)) return s;
@@ -68,6 +70,7 @@ function stashText(s: string, context: ParseContext): string {
     if (ch === '<') return context.stash('&lt;');
     if (ch === '>') return context.stash('&gt;');
     if (ch === '"') return context.stash('&quot;');
+    if (ch === '\u001A') return '';
     return context.stash('\\');
   });
 }
