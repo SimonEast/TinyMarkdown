@@ -1044,4 +1044,58 @@ describe('Demo Playground UI (Headless Browser)', () => {
       await freshPage.close();
     }
   }, 20000);
+
+  test('hero Read the Docs CTA, mobile nav Docs link, and footer Docs link behave across desktop and mobile viewports', async () => {
+    const readDocsLinks = () =>
+      page.evaluate(() => {
+        const heroLink = Array.from(document.querySelectorAll('.hero-actions a')).find(
+          (el) => el.textContent?.trim() === 'Read the Docs',
+        );
+        const desktopNavDocs = document.querySelector('.nav-links a[href="./docs/"]');
+        const mobileNavDocs = document.querySelector('.nav-actions a.nav-mobile-docs');
+        const footerDocs = document.querySelector('.footer-links a[href="./docs/"]');
+
+        const isVisible = (el: Element | null) => {
+          if (!el) return false;
+          const style = getComputedStyle(el);
+          const rect = el.getBoundingClientRect();
+          return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+        };
+
+        return {
+          heroHref: heroLink?.getAttribute('href') ?? null,
+          heroVisible: isVisible(heroLink ?? null),
+          desktopNavVisible: isVisible(desktopNavDocs),
+          mobileNavHref: mobileNavDocs?.getAttribute('href') ?? null,
+          mobileNavVisible: isVisible(mobileNavDocs),
+          footerText: footerDocs?.textContent?.trim() ?? null,
+        };
+      });
+
+    const originalViewport = page.viewport();
+    try {
+      // Desktop viewport (1280x800): hero CTA visible, desktop nav Docs visible, mobile nav Docs hidden
+      await page.setViewport({ width: 1280, height: 800 });
+      const desktop = await readDocsLinks();
+      expect(desktop.heroHref).toBe('./docs/');
+      expect(desktop.heroVisible).toBe(true);
+      expect(desktop.desktopNavVisible).toBe(true);
+      expect(desktop.mobileNavHref).toBe('./docs/');
+      expect(desktop.mobileNavVisible).toBe(false);
+      expect(desktop.footerText).toBe('Docs');
+
+      // Mobile viewport (390x844): hero CTA visible, desktop nav collapsed, mobile nav Docs visible
+      await page.setViewport({ width: 390, height: 844 });
+      const mobile = await readDocsLinks();
+      expect(mobile.heroHref).toBe('./docs/');
+      expect(mobile.heroVisible).toBe(true);
+      expect(mobile.desktopNavVisible).toBe(false);
+      expect(mobile.mobileNavHref).toBe('./docs/');
+      expect(mobile.mobileNavVisible).toBe(true);
+    } finally {
+      if (originalViewport) {
+        await page.setViewport(originalViewport);
+      }
+    }
+  });
 });
