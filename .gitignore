@@ -4,3 +4,5 @@ dist-site
 coverage/
 .DS_Store
 *.log
+docs/.vitepress/cache
+docs/.vitepress/dist

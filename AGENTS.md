@@ -20,8 +20,10 @@ Additional agent skills are located in the parent folder at `../.agents/skills` 
 ## Repo structure
 - `src/` — Core parser engine (`engine.ts`, `types.ts`, `utils.ts`, `index.ts`), modular plugins (`src/modules/*.ts` + `src/modules/tests/*.test.ts`), and presets (`src/presets/`).
 - `demo/` — Interactive web demo, module registry, IR inspector, and headless UI tests (`demo/tests/ui.test.ts`).
+- `docs/` — VitePress documentation site mounted at `/TinyMarkdown/docs/` (plus legacy reference markdown excluded via `srcExclude` during migration).
+- `GLOSSARY.md` — Canonical TinyMarkdown terminology for user-facing docs.
 - `scripts/` — Build/verification helpers (e.g. `verify-size.mjs`).
-- `.agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`).
+- `.agents/` — Repo-specific agent conventions (`issue-tracker.md`, `triage-labels.md`, `domain.md`, [`docs-rules.md`](.agents/docs-rules.md)).
 - `.agents/tracks/` — Local issue tracker (`tinymarkdown/<NN>-<slug>.md`, `spec.md`, `map.md`, `prototypes/`, `research/`; standalone tasks in `general/`).
 - `.agents/overseer/` — Persistent Overseer state (`goals.md`, `state.md`, `friction.md`).
 
