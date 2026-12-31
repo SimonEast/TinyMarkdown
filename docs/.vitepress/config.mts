@@ -12,9 +12,6 @@ export default defineConfig({
   srcExclude: [
     'SECURITY.md',
     'RELEASE.md',
-    'MODULES.md',
-    'PRESETS.md',
-    'RECIPES.md',
   ],
   head: [
     [
@@ -32,7 +29,7 @@ export default defineConfig({
       { text: 'Quick Start', link: '/quick-start/browser' },
       { text: 'Learn', link: '/learn/why-tinymarkdown' },
       { text: 'Guides', link: '/guides/user-comments-and-chat' },
-      { text: 'Reference', link: '/#reference' },
+      { text: 'Reference', link: '/reference/core' },
     ],
     sidebar: [
       {
@@ -67,6 +64,16 @@ export default defineConfig({
           { text: 'Node.js, SSR & rehype', link: '/guides/node-ssr-and-rehype' },
           { text: 'Write a Custom Plugin', link: '/guides/writing-a-custom-plugin' },
           { text: 'Migrating to TinyMarkdown', link: '/guides/migrating-to-tinymarkdown' },
+        ],
+      },
+      {
+        text: 'Reference',
+        items: [
+          { text: 'Core API', link: '/reference/core' },
+          { text: 'Presets', link: '/reference/presets' },
+          { text: 'Streaming API', link: '/reference/streaming' },
+          { text: 'Core & Security Modules', link: '/reference/modules-core' },
+          { text: 'Extension & Utility Modules', link: '/reference/modules-extensions' },
         ],
       },
     ],

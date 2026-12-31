@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # TinyMarkdown Documentation
 
-TinyMarkdown is a tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. Its **Core Engine** weighs **982 bytes** gzipped and turns paragraphs into `<p>` tags; you opt in to headings, emphasis, links, tables, math, and **Streaming Buffer** rendering through tree-shakable plugins and presets.
+TinyMarkdown is a tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. Its **Core Engine** weighs under 1 KB gzipped and turns paragraphs into `<p>` tags; you opt in to headings, emphasis, links, tables, math, and **Streaming Buffer** rendering through tree-shakable plugins and presets. See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
 
 [Open the Interactive Playground](https://simoneast.github.io/TinyMarkdown/#playground){.btn-primary} [View on GitHub](https://github.com/SimonEast/TinyMarkdown){.btn-secondary}
 
@@ -42,11 +42,11 @@ Pick a **Quick Start** for your environment:
 Start here for the mental model behind how TinyMarkdown parses Markdown without bloat or surprises:
 
 - **[Why TinyMarkdown?](/learn/why-tinymarkdown):** bundle bloat, XSS defaults, and streaming flicker — plus when to reach for another tool.
-- **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how a 982-byte **Core Engine** composes with tree-shakable plugins and **Factory Plugins**.
+- **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how a sub-1 KB **Core Engine** composes with tree-shakable plugins and **Factory Plugins**.
 - **[Presets & Overriding Options](/learn/presets-and-options):** the 7 presets, the **Safe Mode** vs. trusted-input split, and last-plugin-wins option overrides.
 - **[6-Phase Pipeline & IR](/learn/pipeline-and-ir):** how **IR Tuples**, **Sentinel Stashes**, and Phase 4 escaping prevent cross-plugin XSS.
 - **[CommonMark Parity](/learn/commonmark-parity):** modular `commonmark` vs. composable `commonmarkSpec()` across the 652-example spec ladder.
-- **[HTML Entities](/learn/html-entities):** when to add `htmlEntitiesLite` (**1,056 bytes**) or `htmlEntities` (**7.67 KB**) and how escaping stays intact.
+- **[HTML Entities](/learn/html-entities):** when to add `htmlEntitiesLite` (a compact subset) or `htmlEntities` (the full HTML5 table) and how escaping stays intact.
 - **[LLM Streaming & Auto-Healing](/learn/streaming):** incremental **Streaming Buffers** and `completePartialMarkdown()` options.
 - **[Security & Threat Models](/learn/security):** XSS sandbox, ReDoS, amplification limits, tabnabbing, DOM clobbering, and client vs. server guardrails.
 
@@ -65,6 +65,12 @@ Task-focused recipes for common real-world apps:
 
 ## Reference {#reference}
 
-Exact API contracts, option defaults, bundle sizes, and syntax notes for every export across `tinymkdown`, `tinymkdown/presets`, and `tinymkdown/streaming`.
+API contracts, option defaults, and syntax notes for every export across `tinymkdown`, `tinymkdown/presets`, and `tinymkdown/streaming`:
 
-For canonical terms used across these docs, check [`GLOSSARY.md`](https://github.com/SimonEast/TinyMarkdown/blob/main/GLOSSARY.md) in the repository root.
+- **[Core API Reference](/reference/core):** `tinyMarkdown()`, `escapeHtml()`, `escapeAttr()`, `isSafeUrl()`, and core TypeScript types.
+- **[Presets Reference](/reference/presets):** all 7 unified presets, module membership matrix, security posture, and deprecated v1.1 aliases.
+- **[Streaming API Reference](/reference/streaming):** `createMarkdownStream()`, `completePartialMarkdown()`, and streaming options/types.
+- **[Core Syntax & Security Modules](/reference/modules-core):** standard block, inline, HTML allowlist, entity-lite, and output-hardening plugins.
+- **[Extension, CommonMark & Utility Modules](/reference/modules-extensions):** tables, inline extensions, docs extensions, code helpers, `htmlEntities`, and `commonmarkSpec()`.
+
+For exact build-time bundle sizes, see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats). For canonical terms used across these docs, check [`GLOSSARY.md`](https://github.com/SimonEast/TinyMarkdown/blob/main/GLOSSARY.md) in the repository root.

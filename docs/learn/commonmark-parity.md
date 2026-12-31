@@ -25,7 +25,7 @@ Notice why the **646 / 652 (`99.1%`)** step exists: the 6 tests that don't pass 
 
 ## Composing `commonmarkSpec()` with extensions
 
-Unlike monolithic spec parsers that return a locked HTML string, `commonmarkSpec()` (**8.88 KB** gzipped) emits real **IR Tuples**. That means you can stack TinyMarkdown extensions (`tables`, `taskLists`, `frontmatter`, `headingIds`, `alerts`, `math`, and `safeOutput`) right on top of it:
+Unlike monolithic spec parsers that return a locked HTML string, `commonmarkSpec()` (a compact opt-in module — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)) emits real **IR Tuples**. That means you can stack TinyMarkdown extensions (`tables`, `taskLists`, `frontmatter`, `headingIds`, `alerts`, `math`, and `safeOutput`) right on top of it:
 
 ```ts
 import { tinyMarkdown, commonmarkSpec, htmlEntities, tables } from 'tinymkdown';
@@ -84,7 +84,7 @@ Edit the Markdown below to test nested links (where CommonMark keeps only the in
 />
 
 ::: details Why isn't `htmlEntities` bundled inside `commonmarkSpec()`?
-Full HTML5 named entity decoding adds **7.67 KB** gzipped by itself. Keeping `htmlEntities` separate lets you skip that table when you don't need it, or swap in `htmlEntitiesLite` (**1,056 bytes** gzipped) for numeric references and 80 common entities.
+Full HTML5 named entity decoding adds several KB gzipped by itself. Keeping `htmlEntities` separate lets you skip that table when you don't need it, or swap in `htmlEntitiesLite` (around 1 KB gzipped) for numeric references and 80 common entities. See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
 :::
 
 Next: see when you need `htmlEntities` vs. `htmlEntitiesLite`, and how escaping and bundle size behave, in [HTML Entities: When You Need Them & Trade-Offs](/learn/html-entities).

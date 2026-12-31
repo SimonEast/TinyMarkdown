@@ -7,7 +7,7 @@ description: Render token-by-token AI responses smoothly with createMarkdownStre
 
 Streaming an LLM response token by token breaks naive Markdown rendering in two ways. First, re-parsing the entire message on every new chunk gets slower as the answer grows and wipes out the user's text selection. Second, half-finished tokens like `**bo` or `[docs](https://ex` flash ugly raw punctuation until the closing characters arrive.
 
-TinyMarkdown solves both from a standalone subpath, `tinymkdown/streaming`, with zero dependency on the **Core Engine** (**1,008 bytes** gzipped for `createMarkdownStream`; **4.38 KB** gzipped for the full streaming subpath).
+TinyMarkdown solves both from a standalone subpath, `tinymkdown/streaming`, with zero dependency on the **Core Engine** (around 1 KB gzipped for `createMarkdownStream` alone, or a few KB combined with `completePartialMarkdown` — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)).
 
 ## Streaming Buffer {#streaming-buffer}
 

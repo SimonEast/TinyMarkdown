@@ -21,7 +21,7 @@ import { gfmSafe } from 'tinymkdown/presets';
 import { createMarkdownStream, completePartialMarkdown } from 'tinymkdown/streaming';
 ```
 
-`tinymkdown/streaming` has zero dependency on the **Core Engine**. You can tree-shake `createMarkdownStream` (`1,008 bytes` gzipped) by itself, or include `completePartialMarkdown` (`4.38 KB` gzipped combined) to auto-heal unclosed inline formatting while chunks are still arriving.
+`tinymkdown/streaming` has zero dependency on the **Core Engine**. You can tree-shake `createMarkdownStream` (around 1 KB gzipped) by itself, or include `completePartialMarkdown` (a few KB gzipped combined) to auto-heal unclosed inline formatting while chunks are still arriving. See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time numbers.
 
 ## 2. Feed chunks and flush at the end
 

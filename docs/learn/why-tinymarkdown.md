@@ -13,7 +13,7 @@ TinyMarkdown exists to fix those three problems without asking you to learn a pl
 
 Drop a traditional all-in-one Markdown library into a client app and you ship its whole parser (tables, footnotes, HTML entities, reference links, and smart quotes), even when your users only type `**bold**` and links.
 
-TinyMarkdown flips that around. The **Core Engine** weighs **982 bytes** gzipped (minified + gzipped). Every bit of Markdown syntax lives in a separate tree-shakable **Plugin**, so a chat input ships only the rules you import, not a `13–50+ KB` monolith.
+TinyMarkdown flips that around. The **Core Engine** weighs under 1 KB gzipped. Every bit of Markdown syntax lives in a separate tree-shakable **Plugin**, so a chat input ships only the rules you import, not a `13–50+ KB` monolith.
 
 ## 2. XSS by default: safe rendering shouldn't be an afterthought {#xss-by-default}
 
@@ -33,26 +33,24 @@ Standard parsers were built for finished files. Feed them an LLM reply mid-sente
 
 TinyMarkdown ships a separate zero-dependency **Streaming Buffer** at `tinymkdown/streaming`:
 
-- `createMarkdownStream` (**1,008 bytes** gzipped) splits incoming chunks into locked `committed` blocks and one live `active` tail block, so earlier paragraphs stay put while users highlight text.
-- `completePartialMarkdown` (**4.38 KB** gzipped combined with `createMarkdownStream`) temporarily closes unclosed bold, inline code, links, and code fences during streaming so formatting doesn't jump around.
+- `createMarkdownStream` (around 1 KB gzipped) splits incoming chunks into locked `committed` blocks and one live `active` tail block, so earlier paragraphs stay put while users highlight text.
+- `completePartialMarkdown` (a few KB gzipped combined with `createMarkdownStream`) temporarily closes unclosed bold, inline code, links, and code fences during streaming so formatting doesn't jump around.
 
 ## At a glance
 
-Every number below is measured on the minified + gzipped library build:
+For exact build-time measurements, see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats):
 
 | Metric | Value |
 | :--- | :--- |
-| **Core Engine** (`tinyMarkdown` + utils) | **982 bytes** gzipped |
-| **Streaming** (`createMarkdownStream`) | **1,008 bytes** gzipped |
-| **Streaming subpath combined** (with `completePartialMarkdown`) | **4.38 KB** gzipped |
-| **Presets bundle** (all 7 presets combined, pre-tree-shaking) | **25.16 KB** gzipped |
-| **Full library** (all 44 modules, incl. opt-in `htmlEntities`) | **50.72 KB** gzipped |
+| **Core Engine** (`tinyMarkdown` + utils) | Under 1 KB gzipped |
+| **Streaming** (`createMarkdownStream`) | Around 1 KB gzipped |
+| **Streaming subpath combined** (with `completePartialMarkdown`) | A few KB gzipped |
 | **Modular plugins** | **44** modules |
 | **Presets** | **7** presets |
 | **Runtime dependencies** | **0** |
 
 ::: details Why is `htmlEntities` opt-in?
-Decoding all 2,125 HTML5 named entities (like `&amp;` or `&copy;`) requires a lookup table that weighs **7.67 KB** gzipped — nearly eight times the size of the **Core Engine**. Keeping it opt-in (alongside the lighter `htmlEntitiesLite` at **1,056 bytes** gzipped) means apps that rely on UTF-8 and browser entity rendering don't pay for a giant table they don't need.
+Decoding all 2,125 HTML5 named entities (like `&amp;` or `&copy;`) requires a lookup table many times larger than the **Core Engine**. Keeping it opt-in (alongside the compact `htmlEntitiesLite` subset) means apps that rely on UTF-8 and browser entity rendering don't pay for a giant table they don't need.
 :::
 
 ## When to reach for something else

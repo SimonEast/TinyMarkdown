@@ -66,7 +66,7 @@ For **Streaming Buffers** (`createMarkdownStream`), enforce a total byte or chun
 ## 4. Tabnabbing, DOM clobbering & UI redressing
 
 - **Reverse tabnabbing:** `htmlWhitelist`, `attrs`, `markdownInHtml`, and `safeOutput` automatically enforce `rel="noopener"` on `target="_blank"` links and strip `rel="opener"` unless you explicitly pass `allowOpener: true`.
-- **Uniform output policy with `safeOutput()`** (**1.67 KB** gzipped): apply `targetBlank`, `noopener`, `noreferrer`, `nofollow`, `ugc`, validated `referrerPolicy`, `lazyImages`, and global `idPrefix` across every plugin in one place:
+- **Uniform output policy with `safeOutput()`** (opt-in — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)): apply `targetBlank`, `noopener`, `noreferrer`, `nofollow`, `ugc`, validated `referrerPolicy`, `lazyImages`, and global `idPrefix` across every plugin in one place:
 
 ```ts
 import { tinyMarkdown, safeOutput } from 'tinymkdown';
@@ -118,4 +118,4 @@ TinyMarkdown runs identically in browsers and server runtimes with **zero runtim
 - **Keep dependencies patched** and never pass raw user HTML into `element.innerHTML` from unsafe presets.
 - **Report security vulnerabilities privately** through [GitHub Security Advisories](https://github.com/SimonEast/TinyMarkdown/security/advisories) rather than opening a public issue.
 
-You've now completed the entire Learn track — from the 982-byte **Core Engine** through **IR Tuples**, **CommonMark Parity**, **HTML Entities**, **Streaming Buffers**, and **Security**. Jump into a task-focused Quick Start: [Browser & Bundlers](/quick-start/browser), [LLM & Chat Streaming](/quick-start/streaming), or [Node.js, Deno, Bun & SSR](/quick-start/node-ssr).
+You've now completed the entire Learn track — from the sub-1 KB **Core Engine** through **IR Tuples**, **CommonMark Parity**, **HTML Entities**, **Streaming Buffers**, and **Security**. Jump into a task-focused Quick Start: [Browser & Bundlers](/quick-start/browser), [LLM & Chat Streaming](/quick-start/streaming), or [Node.js, Deno, Bun & SSR](/quick-start/node-ssr).

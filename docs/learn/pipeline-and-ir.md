@@ -1,6 +1,6 @@
 ---
 title: "How the 6-Phase Pipeline & IR Work"
-description: Understand TinyMarkdown's 6-phase parsing pipeline, IR tuples, and sentinel stashing — and why this flat design keeps the Core Engine at 982 bytes gzipped and blocks cross-plugin XSS.
+description: Understand TinyMarkdown's 6-phase parsing pipeline, IR tuples, and sentinel stashing — and why this flat design keeps the Core Engine under 1 KB gzipped and blocks cross-plugin XSS.
 ---
 
 # How the 6-Phase Pipeline & IR Work
@@ -82,7 +82,7 @@ Instead of building a heavy object-per-node AST, the **Core Engine** represents 
 - `content` is the block's text string (ready for inline parsing in Phases 3–5).
 - `attrs` is an optional object of element attributes (or omitted/`null` when there are none).
 
-A flat tuple array gives extensions like `tables`, `taskLists`, and `footnotes` a clean place to inspect or reshape blocks — without the memory overhead or class boilerplate of a full AST. That's a major reason the **Core Engine** stays at **982 bytes** gzipped.
+A flat tuple array gives extensions like `tables`, `taskLists`, and `footnotes` a clean place to inspect or reshape blocks — without the memory overhead or class boilerplate of a full AST. That's a major reason the **Core Engine** stays under 1 KB gzipped (see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)).
 
 ## Sentinel Stash {#sentinel-stash}
 

@@ -23,8 +23,8 @@ That means the browser never receives `&copy;`. It receives `&amp;copy;`, which 
 
 To turn HTML5 named and numeric character references into real characters (like `&copy;` → `©` or `&#x1F600;` → `😀`), add an **HTML Entity Decoder** plugin:
 
-- **`htmlEntitiesLite`** (**1,056 bytes** gzipped) — decodes all numeric decimal/hex references (`&#35;`, `&#x1F600;`), 37 security/URL syntax entities (`&amp;`, `&colon;`, `&Tab;`, `&sol;`, `&quot;`, and more), and 43 everyday publishing entities (`&copy;`, `&mdash;`, `&nbsp;`, `&trade;`, arrows, fractions, currency). Any other valid-syntax named entity (like `&eacute;`) passes through stashed so the browser still renders it natively in body text.
-- **`htmlEntities`** (**7.67 KB** gzipped) — includes the complete WHATWG table of all **2,125** HTML5 named entities alongside all numeric references.
+- **`htmlEntitiesLite`** (around 1 KB gzipped) — decodes all numeric decimal/hex references (`&#35;`, `&#x1F600;`), 37 security/URL syntax entities (`&amp;`, `&colon;`, `&Tab;`, `&sol;`, `&quot;`, and more), and 43 everyday publishing entities (`&copy;`, `&mdash;`, `&nbsp;`, `&trade;`, arrows, fractions, currency). Any other valid-syntax named entity (like `&eacute;`) passes through stashed so the browser still renders it natively in body text.
+- **`htmlEntities`** (several KB gzipped) — includes the complete WHATWG table of all **2,125** HTML5 named entities alongside all numeric references.
 
 ## When you actually need one
 
@@ -74,11 +74,11 @@ tinyMarkdown(links, htmlEntities)('[site](https://example.com/?a=1&amp;b=2)').ht
 
 | Plugin | Gzipped size | Named entities | Numeric entities |
 | :--- | :--- | :--- | :--- |
-| *(none)* | **0 bytes** | Escaped as literal `&amp;...;` | Escaped as literal `&amp;#...;` |
-| `htmlEntitiesLite` | **1,056 bytes** | 80 curated (passes others through in body text) | All decimal & hex |
-| `htmlEntities` | **7.67 KB** | All 2,125 HTML5 named entities | All decimal & hex |
+| *(none)* | **Zero extra size** | Escaped as literal `&amp;...;` | Escaped as literal `&amp;#...;` |
+| `htmlEntitiesLite` | **Around 1 KB gzipped** | 80 curated (passes others through in body text) | All decimal & hex |
+| `htmlEntities` | **Several KB gzipped** | All 2,125 HTML5 named entities | All decimal & hex |
 
-Full `htmlEntities` is nearly **8× larger** than the **982-byte Core Engine**. If you just want `&copy;`, `&mdash;`, `&nbsp;`, and emoji numeric codes, `htmlEntitiesLite` covers the 95% case at less than one-seventh the size.
+Full `htmlEntities` is many times larger than the sub-1 KB **Core Engine**. If you just want `&copy;`, `&mdash;`, `&nbsp;`, and emoji numeric codes, `htmlEntitiesLite` covers the common cases at a fraction of the size. See the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements.
 
 ### 2. Security and escaping stay intact
 

@@ -53,7 +53,7 @@ If users can submit the Markdown, always pick `basic`, `standard`, `qa`, or `gfm
 :::
 
 ::: details How big are the presets?
-All 7 presets combined weigh **25.16 KB** gzipped before tree-shaking. Because every preset initializer is marked `/*#__PURE__*/` and `package.json` sets `"sideEffects": false`, bundlers drop every preset you don't import — and if you only import individual plugins, you only pay for those modules.
+All 7 presets combined are a fraction of a typical monolithic parser — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build-time measurements. Because every preset initializer is marked `/*#__PURE__*/` and `package.json` sets `"sideEffects": false`, bundlers drop every preset you don't import — and if you only import individual plugins, you only pay for those modules.
 :::
 
 ## Overriding preset options (last plugin wins)

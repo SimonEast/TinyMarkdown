@@ -1,6 +1,6 @@
 ---
 title: "Core Engine & Modular Plugins"
-description: How TinyMarkdown's 982-byte Core Engine stays tiny by delegating every Markdown syntax rule to tree-shakable plugins and dual-callable Factory Plugins.
+description: How TinyMarkdown's sub-1 KB Core Engine stays tiny by delegating every Markdown syntax rule to tree-shakable plugins and dual-callable Factory Plugins.
 ---
 
 # Core Engine & Modular Plugins
@@ -15,7 +15,7 @@ You want the middle ground: a tiny safe base where each feature is a single, tre
 
 ## Core Engine {#core-engine}
 
-Calling `tinyMarkdown()` with zero arguments returns the **Core Engine** (**982 bytes** gzipped). By itself, it does three things:
+Calling `tinyMarkdown()` with zero arguments returns the **Core Engine** (under 1 KB gzipped — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)). By itself, it does three things:
 
 1. Splits blank-line-separated text into `<p>` paragraphs.
 2. Escapes raw HTML so untrusted tags stay harmless text.

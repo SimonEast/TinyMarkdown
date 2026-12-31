@@ -6,14 +6,14 @@ Most Markdown parsers ship every feature at once, even if your app only needs bo
 
 It's built to handle untrusted user input safely out of the box: raw HTML is escaped by default, dangerous links (`javascript:`, `vbscript:`, `data:`, `file:`, protocol-relative `//`) are blocked, and parsing runs in linear time so crafted input can't freeze your page.
 
-**[Try the live, interactive demo](https://simoneast.github.io/TinyMarkdown/)** · **[All 44 Modules (`docs/MODULES.md`)](docs/MODULES.md)** · **[7 Presets (`docs/PRESETS.md`)](docs/PRESETS.md)**
+**[Try the live, interactive demo](https://simoneast.github.io/TinyMarkdown/)** · **[Documentation](https://simoneast.github.io/TinyMarkdown/docs/)** · **[All 44 Modules](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core)** · **[7 Presets](https://simoneast.github.io/TinyMarkdown/docs/reference/presets)**
 
 ---
 
 ## Why TinyMarkdown?
 
 - **982 bytes gzipped core** — Intentionally minimal: out of the box, the core only gives you paragraph (`<p>`) tags, so you opt in to all other syntax via plugins. Zero dependencies, works in JavaScript and TypeScript (ESM, CommonJS, and built-in types), and tree-shakes cleanly (`sideEffects: false`).
-- **Only ship what you use** — 44 small plugins for headings, lists, tables, footnotes, alerts, math, code annotations, code groups, syntax highlighter connectors, safe HTML, output hardening, and more (see **[`docs/MODULES.md`](docs/MODULES.md)**). You pay zero bytes for features you don't import.
+- **Only ship what you use** — 44 small plugins for headings, lists, tables, footnotes, alerts, math, code annotations, code groups, syntax highlighter connectors, safe HTML, output hardening, and more (see **[Module Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core)**). You pay zero bytes for features you don't import.
 - **Safe by default** — Escapes raw HTML, blocks unsafe URLs, and avoids slow regex backtracking (see [`docs/SECURITY.md`](docs/SECURITY.md)).
 - **Streaming-ready for LLM UIs** — Opt-in `tinymkdown/streaming` (`completePartialMarkdown`) cleans up partial or truncated Markdown mid-stream by auto-closing open formatting/fences and stripping incomplete trailing tokens.
 - **Simple or full bold and italics** — Use the tiny `bold` + `italics` plugins (`527 bytes` combined) for simple UIs, or swap in `emphasis` (`1,147 bytes`) when you need nested formatting and stricter CommonMark rules.
@@ -64,11 +64,11 @@ TinyMarkdown ships 7 tree-shakable presets from `tinymkdown/presets` (all 12 leg
 - **`commonmark`** — Spec-aligned CommonMark without the full HTML5 entity table *(trusted input only; compose with opt-in `htmlEntities` for §2.5 HTML5 entities)*
 - **`vitepress`** — VitePress-compatible technical docs *(GFM + `frontmatter()`, `footnotes`, `emojis()`, `headingIds()`, `toc()`, `containers()`, `alerts()`, `attrs()`, `codeAnnotations()`, `codeGroups()`, `safeOutput()` — trusted input only)*
 
-See **[`docs/PRESETS.md`](docs/PRESETS.md)** for the full module matrix, security policies, and direct links to every module in **[`docs/MODULES.md`](docs/MODULES.md)**.
+See **[Presets Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/presets)** for the full module matrix, security policies, and direct links to every module in **[Module Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core)**.
 
 ### 3. Choose only the features you need
 
-With no plugins, `tinyMarkdown()` only outputs paragraph (`<p>`) tags. Import only the plugins your UI needs (headings, bold/italics, links, lists, tables, etc.) so your bundler drops the rest (see **[`docs/MODULES.md`](docs/MODULES.md)** for every module's syntax, HTML output, and options):
+With no plugins, `tinyMarkdown()` only outputs paragraph (`<p>`) tags. Import only the plugins your UI needs (headings, bold/italics, links, lists, tables, etc.) so your bundler drops the rest (see **[Module Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core)** for every module's syntax, HTML output, and options):
 
 ```js
 import { tinyMarkdown, bold, italics, links, inlineCode } from 'tinymkdown';
@@ -110,7 +110,7 @@ Each trailing-syntax pass can also be tuned individually on `completePartialMark
 - `incompleteAlerts?: 'strip' | 'keep'` (strips partial `> [!` alerts and `:::` container openers/closers)
 - `incompleteSetext?: 'strip' | 'keep'` (strips trailing `-`/`--`/`=`/`==` directly under a paragraph to prevent mid-line heading flips)
 
-All five block-level options default to `'strip'` when `stripTrailing: true` and `'keep'` otherwise. See **[`docs/MODULES.md#completepartialmarkdown`](docs/MODULES.md#completepartialmarkdown)** for all streaming options (including opt-in `mark` and `math`).
+All five block-level options default to `'strip'` when `stripTrailing: true` and `'keep'` otherwise. See **[Streaming API Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/streaming#completepartialmarkdown)** for all streaming options (including opt-in `mark` and `math`).
 
 ### Add tables, footnotes, autolinks, and safe HTML
 
@@ -176,7 +176,7 @@ const md = tinyMarkdown(
 const html = md('- [x] Ship **v1** with <kbd>Ctrl+C</kbd> support — see https://example.com').html();
 ```
 
-In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<style>`) are escaped and appear as plain text (e.g., `&lt;script&gt;`), and `on*` event handlers (like `onmouseover`), `style` and `srcdoc` attributes, and unsafe URLs (`javascript:`, `data:`, protocol-relative `//`, etc. — including inside `srcset`, `ping`, and custom URL attributes) are always stripped. Links with `target="_blank"` automatically receive `rel="noopener"` (with `rel="opener"` stripped unless `allowOpener: true`, plus opt-in `noreferrer` and `nofollow` — or use [`safeOutput()`](docs/MODULES.md#safeoutput) to enforce policies globally across all plugins).
+In `htmlWhitelist()`, unlisted tags (like `<script>`, `<iframe>`, `<svg>`, `<style>`) are escaped and appear as plain text (e.g., `&lt;script&gt;`), and `on*` event handlers (like `onmouseover`), `style` and `srcdoc` attributes, and unsafe URLs (`javascript:`, `data:`, protocol-relative `//`, etc. — including inside `srcset`, `ping`, and custom URL attributes) are always stripped. Links with `target="_blank"` automatically receive `rel="noopener"` (with `rel="opener"` stripped unless `allowOpener: true`, plus opt-in `noreferrer` and `nofollow` — or use [`safeOutput()`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#safeoutput) to enforce policies globally across all plugins).
 
 ### CommonMark
 
@@ -228,7 +228,7 @@ const md = tinyMarkdown(
 - **Using `rehype` / `hast` plugins:** Wire synchronous `rehype` transforms in ~10 lines with a `RenderHook` (`+0 bytes` to TinyMarkdown).
 - **Custom Components / Web Components:** Render interactive Custom Elements (`<my-callout markdown="1">`, `<my-badge />`) safely without a client-side MDX compiler using `markdownInHtml` + `htmlWhitelist`.
 
-See [`docs/RECIPES.md`](docs/RECIPES.md) for full copy-paste examples and security notes.
+See [Guides](https://simoneast.github.io/TinyMarkdown/docs/guides/node-ssr-and-rehype) for full copy-paste examples and security notes.
 
 ---
 
@@ -250,7 +250,7 @@ See [`docs/RECIPES.md`](docs/RECIPES.md) for full copy-paste examples and securi
 
 ## Bundle sizes and modules
 
-Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES.md`](docs/MODULES.md)** for full syntax examples, rendered HTML, and options for every module.
+Measured with `npm run size` (`terser` minified + gzipped). See **[Module Reference](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core)** for full syntax examples, rendered HTML, and options for every module.
 
 | Bundle | Minified | Min + Gzip |
 | :--- | :--- | :--- |
@@ -263,52 +263,52 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[`docs/MODULES
 
 | Module | Min + Gzip | Presets | What it adds |
 | :--- | :--- | :--- | :--- |
-| [`mark`](docs/MODULES.md#mark) | 168 bytes | — | `==highlighted==` text (`<mark>`) |
-| [`ins`](docs/MODULES.md#ins) | 171 bytes | — | `++inserted++` text (`<ins>`) |
-| [`strikethrough`](docs/MODULES.md#strikethrough) | 177 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | `~~deleted~~` text |
-| [`subSup`](docs/MODULES.md#subsup) | 219 bytes | — | `~subscript~` and `^superscript^` |
-| [`italics`](docs/MODULES.md#italics) | 243 bytes | `basic`, `standard`, `qa` | Simple `*italic*` / `_italic_` |
-| [`taskLists`](docs/MODULES.md#tasklists) | 265 bytes | `gfmSafe`, `gfm`, `vitepress` | `- [ ]` / `- [x]` checkboxes |
-| [`bold`](docs/MODULES.md#bold) | 284 bytes | `basic`, `standard`, `qa` | Simple `**bold**` / `__bold__` |
-| [`brs`](docs/MODULES.md#brs) | 289 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Hard line breaks (two trailing spaces or `\`); optional `{ breaks: true }` for soft line breaks |
-| [`hr`](docs/MODULES.md#hr) | 289 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `---` / `***` / `___` horizontal rules |
-| [`inlineCode`](docs/MODULES.md#inlinecode) | 476 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `` `code` `` and `` ``code`` `` spans |
-| [`typography`](docs/MODULES.md#typography) | 583 bytes | `qa` | Smart quotes, `--` en-dash, `---` em-dash, `...` |
-| [`headerlessTables`](docs/MODULES.md#headerlesstables) | 707 bytes | — | MultiMarkdown tables without a header row |
-| [`indentedCodeBlocks`](docs/MODULES.md#indentedcodeblocks) | 712 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | 4-space indented code blocks |
-| [`definitionLists`](docs/MODULES.md#definitionlists) | 723 bytes | — | MultiMarkdown (`:`) / Pandoc (`~`) `<dl>` definition lists |
-| [`headings`](docs/MODULES.md#headings) | 757 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `# Headings` and underlined (`===` / `---`) headings |
-| [`alerts`](docs/MODULES.md#alerts) | 778 bytes | `vitepress` | GitHub / Obsidian `> [!NOTE]` callout alerts |
-| [`tables`](docs/MODULES.md#tables) | 796 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | GFM pipe tables with column alignment |
-| [`frontmatter`](docs/MODULES.md#frontmatter) | 847 bytes | `vitepress` | Strips leading YAML (`---`) / TOML (`+++`) frontmatter |
-| [`codeBlocks`](docs/MODULES.md#codeblocks) | 878 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Fenced ```` ``` ```` and `~~~` code blocks |
-| [`codeHighlight`](docs/MODULES.md#codehighlight) | 948 bytes | — | Opt-in zero-dependency connector for Shiki, Prism, or custom synchronous highlighters |
-| [`createMarkdownStream`](docs/MODULES.md#createmarkdownstream) | 1,008 bytes | — | `tinymkdown/streaming` stateful block-buffered O(N) Markdown stream |
-| [`links`](docs/MODULES.md#links) | 1,029 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `[text](url "title")` links |
-| [`abbreviations`](docs/MODULES.md#abbreviations) | 1,054 bytes | — | MultiMarkdown `*[TERM]: Expansion` `<abbr>` definitions |
-| [`htmlEntitiesLite`](docs/MODULES.md#htmlentitieslite) | 1,056 bytes | — | Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through |
-| [`math`](docs/MODULES.md#math) | 1,105 bytes | — | Currency-safe `$...$` inline and `$$...$$` display TeX math |
-| [`emphasis`](docs/MODULES.md#emphasis) | 1,147 bytes | `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Full CommonMark bold & italic nesting |
-| [`containers`](docs/MODULES.md#containers) | 1,155 bytes | `vitepress` | VitePress `::: info`, `tip`, `warning`, `danger`, `details`, `raw` containers (`titles`, `{open}`, `{no-title}`) |
-| [`codeGroups`](docs/MODULES.md#codegroups) | 1,157 bytes | `vitepress` | Zero-JS tabbed code groups (`::: code-group ... :::`) with CSS radio tabs |
-| [`autolink`](docs/MODULES.md#autolink) | 1,179 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `<https://...>`, `<email>`, and bare URLs/domains |
-| [`footnotes`](docs/MODULES.md#footnotes) | 1,270 bytes | `vitepress` | MultiMarkdown `[^id]` and `^[inline]` footnotes |
-| [`headingIds`](docs/MODULES.md#headingids) | 1,303 bytes | `vitepress` | Auto-generated URL-safe heading `id` slugs & `#` anchors |
-| [`images`](docs/MODULES.md#images) | 1,304 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `![alt](src "title")` images |
-| [`emojis`](docs/MODULES.md#emojis) | 1,385 bytes | `vitepress` | GitHub `:shortcode:` emojis (116 built-in + custom map) |
-| [`blockquotes`](docs/MODULES.md#blockquotes) | 1,437 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Nested `>` blockquotes |
-| [`toc`](docs/MODULES.md#toc) | 1.64 KB | `vitepress` | Nested `<nav>` Table of Contents for `[[toc]]` / `[TOC]` |
-| [`safeOutput`](docs/MODULES.md#safeoutput) | 1.67 KB | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
-| [`htmlWhitelist`](docs/MODULES.md#htmlwhitelist) | 1.73 KB | `qa`, `gfmSafe` | Allowlist for safe HTML tags and attributes |
-| [`htmlUnrestricted`](docs/MODULES.md#htmlunrestricted) | 1.92 KB | `gfm`, `commonmark`, `vitepress` | Raw HTML blocks and inline tags (trusted input only) |
-| [`codeAnnotations`](docs/MODULES.md#codeannotations) | 2.36 KB | `vitepress` | VitePress fenced code annotations (`{1,4-6}`, `:line-numbers`, `[title]`, magic comments) |
-| [`lists`](docs/MODULES.md#lists) | 2.38 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Ordered, unordered, nested, tight, and loose lists |
-| [`markdownInHtml`](docs/MODULES.md#markdowninhtml) | 2.68 KB | — | Safe `<div markdown="1">` / `<span markdown="span">` containers |
-| [`referenceLinks`](docs/MODULES.md#referencelinks) | 3.11 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
-| [`completePartialMarkdown`](docs/MODULES.md#completepartialmarkdown) | 3.24 KB | — | `tinymkdown/streaming` partial/truncated Markdown cleaner for LLM UIs |
-| [`attrs`](docs/MODULES.md#attrs) | 3.27 KB | `vitepress` | Allowlisted `{.class #id key=val}` attributes (incl. `classes()`) |
-| [`htmlEntities`](docs/MODULES.md#htmlentities) | 7.67 KB | — | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
-| [`commonmarkSpec`](docs/MODULES.md#commonmarkspec) | 8.88 KB | — | Opt-in composable CommonMark 0.31.2 parser (`652 / 652` = `100.0%` parity, secure by default) |
+| [`mark`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#mark) | 168 bytes | — | `==highlighted==` text (`<mark>`) |
+| [`ins`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#ins) | 171 bytes | — | `++inserted++` text (`<ins>`) |
+| [`strikethrough`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#strikethrough) | 177 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | `~~deleted~~` text |
+| [`subSup`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#subsup) | 219 bytes | — | `~subscript~` and `^superscript^` |
+| [`italics`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#italics) | 243 bytes | `basic`, `standard`, `qa` | Simple `*italic*` / `_italic_` |
+| [`taskLists`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#tasklists) | 265 bytes | `gfmSafe`, `gfm`, `vitepress` | `- [ ]` / `- [x]` checkboxes |
+| [`bold`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#bold) | 284 bytes | `basic`, `standard`, `qa` | Simple `**bold**` / `__bold__` |
+| [`brs`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#brs) | 289 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Hard line breaks (two trailing spaces or `\`); optional `{ breaks: true }` for soft line breaks |
+| [`hr`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#hr) | 289 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `---` / `***` / `___` horizontal rules |
+| [`inlineCode`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#inlinecode) | 476 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `` `code` `` and `` ``code`` `` spans |
+| [`typography`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#typography) | 583 bytes | `qa` | Smart quotes, `--` en-dash, `---` em-dash, `...` |
+| [`headerlessTables`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#headerlesstables) | 707 bytes | — | MultiMarkdown tables without a header row |
+| [`indentedCodeBlocks`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#indentedcodeblocks) | 712 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | 4-space indented code blocks |
+| [`definitionLists`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#definitionlists) | 723 bytes | — | MultiMarkdown (`:`) / Pandoc (`~`) `<dl>` definition lists |
+| [`headings`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#headings) | 757 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `# Headings` and underlined (`===` / `---`) headings |
+| [`alerts`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#alerts) | 778 bytes | `vitepress` | GitHub / Obsidian `> [!NOTE]` callout alerts |
+| [`tables`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#tables) | 796 bytes | `qa`, `gfmSafe`, `gfm`, `vitepress` | GFM pipe tables with column alignment |
+| [`frontmatter`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#frontmatter) | 847 bytes | `vitepress` | Strips leading YAML (`---`) / TOML (`+++`) frontmatter |
+| [`codeBlocks`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#codeblocks) | 878 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Fenced ```` ``` ```` and `~~~` code blocks |
+| [`codeHighlight`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#codehighlight) | 948 bytes | — | Opt-in zero-dependency connector for Shiki, Prism, or custom synchronous highlighters |
+| [`createMarkdownStream`](https://simoneast.github.io/TinyMarkdown/docs/reference/streaming#createmarkdownstream) | 1,008 bytes | — | `tinymkdown/streaming` stateful block-buffered O(N) Markdown stream |
+| [`links`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#links) | 1,029 bytes | `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `[text](url "title")` links |
+| [`abbreviations`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#abbreviations) | 1,054 bytes | — | MultiMarkdown `*[TERM]: Expansion` `<abbr>` definitions |
+| [`htmlEntitiesLite`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlentitieslite) | 1,056 bytes | — | Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through |
+| [`math`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#math) | 1,105 bytes | — | Currency-safe `$...$` inline and `$$...$$` display TeX math |
+| [`emphasis`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#emphasis) | 1,147 bytes | `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Full CommonMark bold & italic nesting |
+| [`containers`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#containers) | 1,155 bytes | `vitepress` | VitePress `::: info`, `tip`, `warning`, `danger`, `details`, `raw` containers (`titles`, `{open}`, `{no-title}`) |
+| [`codeGroups`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#codegroups) | 1,157 bytes | `vitepress` | Zero-JS tabbed code groups (`::: code-group ... :::`) with CSS radio tabs |
+| [`autolink`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#autolink) | 1,179 bytes | `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | `<https://...>`, `<email>`, and bare URLs/domains |
+| [`footnotes`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#footnotes) | 1,270 bytes | `vitepress` | MultiMarkdown `[^id]` and `^[inline]` footnotes |
+| [`headingIds`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#headingids) | 1,303 bytes | `vitepress` | Auto-generated URL-safe heading `id` slugs & `#` anchors |
+| [`images`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#images) | 1,304 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Inline `![alt](src "title")` images |
+| [`emojis`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#emojis) | 1,385 bytes | `vitepress` | GitHub `:shortcode:` emojis (116 built-in + custom map) |
+| [`blockquotes`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#blockquotes) | 1,437 bytes | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Nested `>` blockquotes |
+| [`toc`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#toc) | 1.64 KB | `vitepress` | Nested `<nav>` Table of Contents for `[[toc]]` / `[TOC]` |
+| [`safeOutput`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#safeoutput) | 1.67 KB | — | Opt-in Phase-6b output hardening (`rel`, `targetBlank`, `referrerPolicy`, `lazyImages`, `idPrefix`) |
+| [`htmlWhitelist`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlwhitelist) | 1.73 KB | `qa`, `gfmSafe` | Allowlist for safe HTML tags and attributes |
+| [`htmlUnrestricted`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlunrestricted) | 1.92 KB | `gfm`, `commonmark`, `vitepress` | Raw HTML blocks and inline tags (trusted input only) |
+| [`codeAnnotations`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#codeannotations) | 2.36 KB | `vitepress` | VitePress fenced code annotations (`{1,4-6}`, `:line-numbers`, `[title]`, magic comments) |
+| [`lists`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#lists) | 2.38 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Ordered, unordered, nested, tight, and loose lists |
+| [`markdownInHtml`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#markdowninhtml) | 2.68 KB | — | Safe `<div markdown="1">` / `<span markdown="span">` containers |
+| [`referenceLinks`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#referencelinks) | 3.11 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
+| [`completePartialMarkdown`](https://simoneast.github.io/TinyMarkdown/docs/reference/streaming#completepartialmarkdown) | 3.24 KB | — | `tinymkdown/streaming` partial/truncated Markdown cleaner for LLM UIs |
+| [`attrs`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#attrs) | 3.27 KB | `vitepress` | Allowlisted `{.class #id key=val}` attributes (incl. `classes()`) |
+| [`htmlEntities`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#htmlentities) | 7.67 KB | — | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
+| [`commonmarkSpec`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#commonmarkspec) | 8.88 KB | — | Opt-in composable CommonMark 0.31.2 parser (`652 / 652` = `100.0%` parity, secure by default) |
 
 </details>
 

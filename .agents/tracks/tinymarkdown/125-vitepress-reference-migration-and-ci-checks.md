@@ -1,7 +1,7 @@
 # Ticket #125: Hand-Written Reference (5 Pages), Generalized Bundle-Size Sweep, Legacy Docs Migration & Automated Docs Checks
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `resolved`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -53,22 +53,48 @@ Replace exact byte/KB bundle stats in `docs/index.md`, `docs/quick-start/*.md`, 
   4. **URL list parity (`docs/urls.txt`):** Compares all built HTML routes in `dist-site/docs/` against committed `docs/urls.txt` (with a `--write-urls` flag to regenerate).
 
 ## Acceptance Criteria
-- [ ] All 5 hand-written Reference pages created (`core.md`, `presets.md`, `streaming.md`, `modules-core.md`, `modules-extensions.md`) covering 100% of public non-deprecated exports.
-- [ ] Earlier VitePress pages (`docs/index.md`, `docs/quick-start/*.md`, `docs/learn/*.md`) swept to remove exact byte/KB bundle stats.
-- [ ] Superseded `docs/MODULES.md`, `docs/PRESETS.md`, `docs/RECIPES.md` removed; `srcExclude` narrowed to `['SECURITY.md', 'RELEASE.md']`; `README.md` and `scripts/dump-docs-stats.mjs` updated cleanly.
-- [ ] `scripts/check-docs.mjs`, `docs/urls.txt`, `"docs:check"` script, and `.github/workflows/deploy-pages.yml` CI step added and passing.
-- [ ] `npm run typecheck`, `npm run build:site`, `npm run docs:check`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
+- [x] All 5 hand-written Reference pages created (`core.md`, `presets.md`, `streaming.md`, `modules-core.md`, `modules-extensions.md`) covering 100% of public non-deprecated exports.
+- [x] Earlier VitePress pages (`docs/index.md`, `docs/quick-start/*.md`, `docs/learn/*.md`) swept to remove exact byte/KB bundle stats.
+- [x] Superseded `docs/MODULES.md`, `docs/PRESETS.md`, `docs/RECIPES.md` removed; `srcExclude` narrowed to `['SECURITY.md', 'RELEASE.md']`; `README.md` and `scripts/dump-docs-stats.mjs` updated cleanly.
+- [x] `scripts/check-docs.mjs`, `docs/urls.txt`, `"docs:check"` script, and `.github/workflows/deploy-pages.yml` CI step added and passing.
+- [x] `npm run typecheck`, `npm run build:site`, `npm run docs:check`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2027-01-01]
+- **Model:** `unknown`
+- **Why:** Complete the VitePress docs site by adding the 5 hand-written Reference pages (100% public non-deprecated runtime export coverage), removing exact byte/KB bundle stats from VitePress pages, retiring superseded legacy docs (`MODULES.md`, `PRESETS.md`, `RECIPES.md`), and adding an automated `npm run docs:check` CI gate.
+- **Special things to note:**
+  - `scripts/dump-docs-stats.mjs` and `src/` tests had zero references to `docs/MODULES.md`, `docs/PRESETS.md`, or `docs/RECIPES.md`, so no script edits were required there.
+  - Security/input guardrail limits (`64 KB`, `128 KB`, `256 KB`, `64–256 KB`) and the `13–50+ KB` monolithic comparison range in `why-tinymarkdown.md` remain intentionally kept; exact bundle-size stats are banned by `scripts/check-docs.mjs`.
+  - Updated `index.html` links alongside `README.md` so no live public page points to deleted legacy Markdown files.
+- **Change outline:**
+  - **5 Reference pages (`docs/reference/`):** `core.md` (4 runtime exports + core types), `presets.md` (7 unified presets + matrix + deprecated aliases), `streaming.md` (2 runtime exports + types), `modules-core.md` (20 standard block/inline/HTML/security modules), `modules-extensions.md` (27 extension/code/entity/CommonMark modules) — `60/60` non-deprecated runtime exports covered with signatures, options/defaults, supported vs. not-supported syntax, and Learn links.
+  - **Bundle-size generalization sweep:** Updated `docs/index.md`, `docs/quick-start/streaming.md`, and `docs/learn/{commonmark-parity,core-and-plugins,html-entities,pipeline-and-ir,presets-and-options,security,streaming,why-tinymarkdown}.md` to replace exact byte/KB bundle stats with generalized phrasing linking to `https://simoneast.github.io/TinyMarkdown/#stats`.
+  - **Navigation & legacy docs migration:** Narrowed `srcExclude` in `docs/.vitepress/config.mts` to `['SECURITY.md', 'RELEASE.md']`, pointed nav `Reference` to `/reference/core`, added the `Reference` sidebar group, updated `docs/index.md` `#reference` links, migrated `README.md` and `index.html` links to the new VitePress pages, and removed `docs/MODULES.md`, `docs/PRESETS.md`, and `docs/RECIPES.md`.
+  - **Automated docs CI checks:** Added `scripts/check-docs.mjs` (export coverage, zero exact bundle stats, zero internal leaks, URL list parity), committed `docs/urls.txt` (25 URLs), added `"docs:check": "node scripts/check-docs.mjs"` to `package.json`, and wired `npm run docs:check` into `.github/workflows/deploy-pages.yml` after `npm run build:site`.
+
+## Steps to verify
+1. Run `npm run typecheck`, `npm run build:site`, and `npm run docs:check` — confirm `60/60` runtime exports covered, `25` VitePress pages scanned, and URL list in sync.
+2. Run `npm test`, `npm run size:check`, and `npm pack --dry-run` — confirm `63/63` test files (`4,045/4,045` tests) pass and tarball excludes `docs/`, `.github/`, and `scripts/`.
+3. Inspect `dist-site/docs/` — confirm `reference/{core,presets,streaming,modules-core,modules-extensions}.html` exist and no `MODULES.html`, `PRESETS.html`, `RECIPES.html`, `SECURITY.html`, or `RELEASE.html` are emitted.
+4. Confirm `git grep -nE 'MODULES\.md|PRESETS\.md|RECIPES\.md' -- README.md index.html docs/ src/ scripts/` returns no matches.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon`)*
+- **2027-01-01 — Fresh `/verify-simon` (`c_2933557fd60210b8`, Model: `unknown`, diff `5fbe3fd..working-tree`): `PASS`**
+  - `npm run typecheck`: PASS (`0`)
+  - `npm run build:site`: PASS (`21.53s`, zero dead links)
+  - `npm run docs:check`: PASS (`60/60` non-deprecated runtime exports covered, `25` VitePress pages scanned, URL list in sync)
+  - `npm test`: PASS (`63/63` files, `4,045/4,045` tests)
+  - `npm run size:check`: PASS (Core `982 B`, Streaming `1,008 B`)
+  - `npm pack --dry-run`: PASS (`30` files, excludes `docs/`, `.github/`, `scripts/`)
+  - Zero exact byte/KB bundle stats remaining across all VitePress pages; zero lingering `MODULES.md`/`PRESETS.md`/`RECIPES.md` references.
 
 ## Code improvement opportunities
-*(To be filled by `/verify-simon`)*
+- Add a lightweight Vitest unit test for `scripts/check-docs.mjs` helper functions (similar to `scripts/tests/dump-docs-stats.test.ts`) if its parsing rules grow more complex.
+- Consider extending `scripts/check-docs.mjs` to also check that every Reference heading entry includes at least one `/learn/` or `/guides/` link.
+- Remove unreachable `if (full === '50 KB' && line.includes('monolith')) continue;` branch in `scripts/check-docs.mjs:194` (not matched by `EXACT_SIZE_RE` on `50+ KB`).
+- Fix pre-existing `116` vs. `117` built-in emoji shortcode alias count in `README.md` (`docs/reference/modules-extensions.md` already lists the accurate `117` count).
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed on `docs/vitepress-guide`
+- [x] All acceptance criteria verified against real commands and built output
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed on `docs/vitepress-guide`
