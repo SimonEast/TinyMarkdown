@@ -76,7 +76,7 @@ Track: tinymarkdown
 
 ## Code improvement opportunities
 - Track backslash-escaped extension triggers (e.g. `\~`, `\$`, `\:`) on CommonMark AST text nodes or stash escaped punctuation during `parseInlines` so `\$x^2$` stays literal when `math()` is composed with `commonmarkSpec()`.
-- Remove the legacy `renderHtml` helper in `src/internal/commonmark/render.ts` once confirmed no external/internal callers need it (it is currently unused after `commonmarkSpec` switched to `renderToIR`).
+- ~~Remove the legacy `renderHtml` helper in `src/internal/commonmark/render.ts`~~ *(resolved in Ticket `#117` — removed `renderHtml`, `renderInlines`, and `renderBlock` after confirming zero callers)*.
 - Check if `tables` cell splitting needs awareness of stashed backslashes (`\|` inside a table cell rendered through `commonmarkSpec`).
 
 ## Steps to verify

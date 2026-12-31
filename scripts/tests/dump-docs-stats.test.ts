@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { formatSize, parseArgs, parsePresetMemberships } from '../dump-docs-stats.mjs';
+import { countTestFiles, formatSize, parseArgs, parsePresetMemberships } from '../dump-docs-stats.mjs';
 
 const REPO_ROOT = resolve(import.meta.dirname, '../..');
 const SCRIPT_PATH = resolve(REPO_ROOT, 'scripts/dump-docs-stats.mjs');
@@ -147,7 +148,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     expect(data.headline.presetsGzipKb).toBe((buildStats.bundles.presets.gzipBytes / 1024).toFixed(2));
     expect(data.headline.fullGzipKb).toBe((buildStats.bundles.full.gzipBytes / 1024).toFixed(2));
     expect(data.headline.commonmarkExamples).toBe(baseline.totalExamples);
-    expect(data.headline.testFileCount).toBeGreaterThan(0);
+    expect(data.headline.testFileCount).toBe(61);
 
     // Bundles
     expect(data.bundles.core.rawBytes).toBe(buildStats.bundles.core.rawBytes);
@@ -350,5 +351,43 @@ describe('parsePresetMemberships()', () => {
       'codeAnnotations',
       'codeGroups',
     ]);
+  });
+
+  test('preserves multi-option factory calls like autolink({ emails: true, bareUrls: false }) inside _commonmarkPlugins', () => {
+    const sample = `
+      const _commonmarkPlugins: Plugin[] = [
+        headings,
+        /*#__PURE__*/ autolink({ emails: true, bareUrls: false }),
+        htmlUnrestricted,
+      ];
+    `;
+    const result = parsePresetMemberships(sample);
+    expect([...result.commonmark]).toEqual(['headings', 'autolink', 'htmlUnrestricted']);
+  });
+});
+
+describe('countTestFiles()', () => {
+  test('counts *.test.ts files recursively across src/, demo/, scripts/, and tests/', () => {
+    const tempRoot = mkdtempSync(resolve(tmpdir(), 'tinymarkdown-docs-stats-'));
+    try {
+      for (const relPath of [
+        'src/modules/tests/a.test.ts',
+        'demo/tests/b.test.ts',
+        'scripts/tests/c.test.ts',
+        'tests/conformance/tests/d.test.ts',
+        'tests/conformance/helper.ts',
+      ]) {
+        const fullPath = resolve(tempRoot, relPath);
+        mkdirSync(resolve(fullPath, '..'), { recursive: true });
+        writeFileSync(fullPath, '// test fixture\n');
+      }
+      expect(countTestFiles(tempRoot)).toBe(4);
+    } finally {
+      rmSync(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  test('includes tests/ in the live repository count', () => {
+    expect(countTestFiles(REPO_ROOT)).toBe(61);
   });
 });

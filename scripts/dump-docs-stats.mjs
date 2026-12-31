@@ -333,13 +333,13 @@ function extractModuleJsdocSummary(moduleId, repoRoot = REPO_ROOT) {
 }
 
 /**
- * Recursively counts `*.test.ts` files across `src/`, `demo/`, and `scripts/`.
+ * Recursively counts `*.test.ts` files across `src/`, `demo/`, `scripts/`, and `tests/`.
  *
  * @param {string} [repoRoot=REPO_ROOT] - Repository root directory
  * @returns {number}
  */
-function countTestFiles(repoRoot = REPO_ROOT) {
-  const roots = ['src', 'demo', 'scripts'];
+export function countTestFiles(repoRoot = REPO_ROOT) {
+  const roots = ['src', 'demo', 'scripts', 'tests'];
   let count = 0;
 
   const walk = (dirPath) => {
