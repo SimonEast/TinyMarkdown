@@ -304,6 +304,31 @@ describe('combined links and images integration', () => {
       '[x](javascript:alert(1)) [y](<java\tscript:alert(1)>) [z](data:text/html,hi)',
       '<p>x y z</p>',
     ],
+    [
+      'supports balanced brackets inside link text',
+      '[array[0]](/docs)',
+      '<p><a href="/docs">array[0]</a></p>',
+    ],
+    [
+      'resolves innermost link when links are nested (CommonMark #518)',
+      '[foo [bar](/uri)](/uri)',
+      '<p>[foo <a href="/uri">bar</a>](/uri)</p>',
+    ],
+    [
+      'resolves innermost link across deeply nested brackets and emphasis (CommonMark #519)',
+      '[foo *[bar [baz](/uri)](/uri)*](/uri)',
+      '<p>[foo *[bar <a href="/uri">baz</a>](/uri)*](/uri)</p>',
+    ],
+    [
+      'strips innermost link inside nested image alt text (CommonMark #520)',
+      '![[[foo](uri1)](uri2)](uri3)',
+      '<p><img src="uri3" alt="[foo](uri2)" /></p>',
+    ],
+    [
+      'blocks dangerous scheme inside innermost nested link without nesting <a>',
+      '[outer [inner](javascript:alert(1))](/safe)',
+      '<p>[outer inner](/safe)</p>',
+    ],
   ])('inlineLinkParser edge case: %s', (_, input, expected) => {
     expect(md(input).html()).toBe(expected);
   });

@@ -557,6 +557,11 @@ describe('referenceLinks plugin', () => {
         '[bar][foo!]\n\n[foo\\!]: /url',
         '<p>[bar][foo!]</p>',
       ],
+      [
+        'resolves innermost reference link when reference links are nested (CommonMark #533)',
+        '[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri',
+        '<p>[foo *bar <a href="/uri">baz</a>*]<a href="/uri">ref</a></p>',
+      ],
     ])('%s', (_, input, expected) => {
       expect(mdEdge(input).html()).toBe(expected);
     });

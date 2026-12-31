@@ -290,19 +290,137 @@ function replaceRefLinks(
   let expandedBytes = (context.data.get(REF_EXPANDED_KEY) as number | undefined) ?? 0;
   if (expandedBytes >= maxExpandedBytes) return text;
   let out = '';
-  let i = 0;
   let anchorDepth = 0;
 
+  /** Emits a validated reference link/image or returns `null` when the expansion budget is exceeded. */
+  const renderDef = (labelText: string, def: RefLinkDef): string | null => {
+    if (!isSafeUrl(def.url)) return labelText;
+    const rawCost = def.url.length + (def.title?.length ?? 0);
+    if (expandedBytes + rawCost > maxExpandedBytes) return null;
+    const safeUrl = sanitizeDefAttr(encodeLinkDestination(def.url), context);
+    const titleAttr = def.title ? ` title="${sanitizeDefAttr(def.title, context)}"` : '';
+    const expansionCost = Math.max(rawCost, safeUrl.length + titleAttr.length);
+    if (expandedBytes + expansionCost > maxExpandedBytes) return null;
+    expandedBytes += expansionCost;
+    context.data.set(REF_EXPANDED_KEY, expandedBytes);
+    if (isImage) {
+      return `<img src="${safeUrl}" alt="${extractPlainAlt(labelText, context)}"${titleAttr} />`;
+    }
+    return `<a href="${safeUrl}"${titleAttr}>${labelText}</a>`;
+  };
+
+  if (!isImage) {
+    // Innermost-first stack scan for reference links (CommonMark §6.5, #533)
+    const stack: Array<{ pos: number; hasBang: boolean; hasAnchor: boolean }> = [];
+    let emittedUntil = 0;
+    let i = 0;
+
+    while (i < len) {
+      const ch = text[i];
+
+      // Step 1: Skip existing Phase-3 sentinels and Phase-5 HTML tags verbatim, tracking <a> depth (VULN-008)
+      if (ch === '\u001A') {
+        const sentEnd = text.indexOf('\u001A', i + 1);
+        if (sentEnd !== -1) {
+          const sentinel = text.slice(i, sentEnd + 1);
+          if (/^\u001A\d+\u001A$/.test(sentinel)) {
+            if (stack.length > 0 && /<a[\s>]/i.test(context.unstash?.(sentinel) ?? '')) {
+              stack[stack.length - 1].hasAnchor = true;
+            }
+            anchorDepth = updateAnchorDepth(sentinel, anchorDepth, context);
+            i = sentEnd + 1;
+            continue;
+          }
+        }
+      }
+      if (ch === '<') {
+        const tagEnd = text.indexOf('>', i + 1);
+        if (tagEnd !== -1) {
+          const tag = text.slice(i, tagEnd + 1);
+          if (stack.length > 0 && /^<a[\s>]/i.test(tag)) {
+            stack[stack.length - 1].hasAnchor = true;
+          }
+          anchorDepth = updateAnchorDepth(tag, anchorDepth, context);
+          i = tagEnd + 1;
+          continue;
+        }
+      }
+
+      if (anchorDepth > 0) {
+        i++;
+        continue;
+      }
+
+      if (ch === '[') {
+        // Do not collide with footnote references `[^id]`
+        if (text[i + 1] !== '^') {
+          stack.push({ pos: i, hasBang: i > 0 && text[i - 1] === '!', hasAnchor: false });
+        }
+        i++;
+        continue;
+      }
+
+      if (ch === ']' && stack.length > 0) {
+        const opener = stack.pop()!;
+        if (opener.hasAnchor && stack.length > 0) {
+          // Propagate inner <a> detection outward so outer `[...]` cannot wrap it (VULN-008)
+          stack[stack.length - 1].hasAnchor = true;
+        }
+        if (!opener.hasBang && !opener.hasAnchor) {
+          const labelText = text.slice(opener.pos + 1, i);
+          let keyRaw = labelText;
+          let endIdx = i + 1;
+
+          if (text[i + 1] === '[') {
+            let secondClose = -1;
+            const limit = Math.min(len, i + 2 + MAX_LABEL_LEN);
+            for (let k = i + 2; k < limit; k++) {
+              if (text[k] === '[') break;
+              if (text[k] === ']') {
+                secondClose = k;
+                break;
+              }
+            }
+            if (secondClose !== -1) {
+              if (secondClose > i + 2) {
+                keyRaw = text.slice(i + 2, secondClose);
+              }
+              endIdx = secondClose + 1;
+            }
+          }
+
+          const lookupKey = normalizeInlineLabel(keyRaw, context);
+          const def = lookupKey ? defs.get(lookupKey) : undefined;
+          if (def) {
+            const rendered = renderDef(labelText, def);
+            if (rendered === null) {
+              return out + text.slice(emittedUntil);
+            }
+            out += text.slice(emittedUntil, opener.pos) + rendered;
+            emittedUntil = endIdx;
+            i = endIdx;
+            // Inner link resolved: discard outer unclosed `[` entries so links never nest
+            stack.length = 0;
+            continue;
+          }
+        }
+      }
+
+      i++;
+    }
+
+    return emittedUntil === 0 ? text : out + text.slice(emittedUntil);
+  }
+
+  // Outermost-first scan for reference images so `extractPlainAlt` receives nested syntax verbatim
+  let i = 0;
   while (i < len) {
     const ch = text[i];
-
-    // Step 1: Skip existing Phase-3 sentinels and Phase-5 HTML tags verbatim, tracking <a> nesting depth (VULN-008)
     if (ch === '\u001A') {
       const sentEnd = text.indexOf('\u001A', i + 1);
       if (sentEnd !== -1) {
         const sentinel = text.slice(i, sentEnd + 1);
         if (/^\u001A\d+\u001A$/.test(sentinel)) {
-          if (!isImage) anchorDepth = updateAnchorDepth(sentinel, anchorDepth, context);
           out += sentinel;
           i = sentEnd + 1;
           continue;
@@ -312,65 +430,39 @@ function replaceRefLinks(
     if (ch === '<') {
       const tagEnd = text.indexOf('>', i + 1);
       if (tagEnd !== -1) {
-        const tag = text.slice(i, tagEnd + 1);
-        if (!isImage) anchorDepth = updateAnchorDepth(tag, anchorDepth, context);
-        out += tag;
+        out += text.slice(i, tagEnd + 1);
         i = tagEnd + 1;
         continue;
       }
     }
 
-    // Never create a nested link inside an existing <a>...</a>
-    if (!isImage && anchorDepth > 0) {
+    if (ch !== '!' || text[i + 1] !== '[') {
       out += ch;
       i++;
       continue;
     }
 
-    // Step 2: Locate candidate opening `[` (or `![` for images)
-    const isMatchStart = isImage
-      ? ch === '!' && text[i + 1] === '['
-      : ch === '[';
-
-    if (!isMatchStart) {
-      out += ch;
-      i++;
-      continue;
-    }
-
-    const openBracket = isImage ? i + 1 : i;
-    // Do not collide with footnote references `[^id]`
+    const openBracket = i + 1;
     if (text[openBracket + 1] === '^') {
       out += text.slice(i, openBracket + 1);
       i = openBracket + 1;
       continue;
     }
 
-    // Step 3: Find matching `]` for `[label]`, skipping sentinels and `<...>` tags while tracking nested brackets
     let closeBracket = -1;
     let depth = 0;
-    let containsAnchor = false;
     for (let j = openBracket + 1; j < len; j++) {
       const c = text[j];
       if (c === '\u001A') {
         const sentEnd = text.indexOf('\u001A', j + 1);
-        if (sentEnd !== -1) {
-          const sentinel = text.slice(j, sentEnd + 1);
-          if (/^\u001A\d+\u001A$/.test(sentinel)) {
-            if (!isImage && /<a[\s>]/i.test(context.unstash?.(sentinel) ?? '')) {
-              containsAnchor = true;
-            }
-            j = sentEnd;
-            continue;
-          }
+        if (sentEnd !== -1 && /^\u001A\d+\u001A$/.test(text.slice(j, sentEnd + 1))) {
+          j = sentEnd;
+          continue;
         }
       }
       if (c === '<') {
         const tagEnd = text.indexOf('>', j + 1);
         if (tagEnd !== -1) {
-          if (!isImage && /^<a[\s>]/i.test(text.slice(j, tagEnd + 1))) {
-            containsAnchor = true;
-          }
           j = tagEnd;
           continue;
         }
@@ -387,15 +479,13 @@ function replaceRefLinks(
       }
     }
 
-    if (closeBracket === -1 || (!isImage && containsAnchor)) {
+    if (closeBracket === -1) {
       out += text.slice(i, openBracket + 1);
       i = openBracket + 1;
       continue;
     }
 
     const labelText = text.slice(openBracket + 1, closeBracket);
-
-    // Step 4: Determine reference form — full `[text][id]`, collapsed `[id][]`, or shortcut `[id]`
     let keyRaw = labelText;
     let endIdx = closeBracket + 1;
 
@@ -425,31 +515,11 @@ function replaceRefLinks(
       continue;
     }
 
-    // Step 5: Enforce URL safety allowlist (`docs/SECURITY.md`) and expansion budget (VULN-012)
-    if (!isSafeUrl(def.url)) {
-      out += labelText;
-    } else {
-      const rawCost = def.url.length + (def.title?.length ?? 0);
-      if (expandedBytes + rawCost > maxExpandedBytes) {
-        // Leave remaining references unexpanded as plain text / raw label.
-        return out + text.slice(i);
-      }
-      const safeUrl = sanitizeDefAttr(encodeLinkDestination(def.url), context);
-      const titleAttr = def.title ? ` title="${sanitizeDefAttr(def.title, context)}"` : '';
-      const expansionCost = Math.max(rawCost, safeUrl.length + titleAttr.length);
-      if (expandedBytes + expansionCost > maxExpandedBytes) {
-        return out + text.slice(i);
-      }
-      expandedBytes += expansionCost;
-      context.data.set(REF_EXPANDED_KEY, expandedBytes);
-      if (isImage) {
-        const safeAlt = extractPlainAlt(labelText, context);
-        out += `<img src="${safeUrl}" alt="${safeAlt}"${titleAttr} />`;
-      } else {
-        out += `<a href="${safeUrl}"${titleAttr}>${labelText}</a>`;
-      }
+    const rendered = renderDef(labelText, def);
+    if (rendered === null) {
+      return out + text.slice(i);
     }
-
+    out += rendered;
     i = endIdx;
   }
 

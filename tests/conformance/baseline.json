@@ -4,9 +4,9 @@
   "totalExamples": 652,
   "profiles": {
     "standard": {
-      "passed": 447,
-      "failed": 205,
-      "passRate": "68.6%",
+      "passed": 455,
+      "failed": 197,
+      "passRate": "69.8%",
       "sections": {
         "Tabs": {
           "passed": 4,
@@ -29,9 +29,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 17,
+          "passed": 18,
           "total": 19,
-          "passRate": "89.5%"
+          "passRate": "94.7%"
         },
         "ATX headings": {
           "passed": 17,
@@ -79,14 +79,14 @@
           "passRate": "88.0%"
         },
         "List items": {
-          "passed": 29,
+          "passed": 30,
           "total": 48,
-          "passRate": "60.4%"
+          "passRate": "62.5%"
         },
         "Lists": {
-          "passed": 19,
+          "passed": 21,
           "total": 26,
-          "passRate": "73.1%"
+          "passRate": "80.8%"
         },
         "Inlines": {
           "passed": 1,
@@ -104,9 +104,9 @@
           "passRate": "65.9%"
         },
         "Links": {
-          "passed": 72,
+          "passed": 76,
           "total": 90,
-          "passRate": "80.0%"
+          "passRate": "84.4%"
         },
         "Images": {
           "passed": 22,
@@ -164,7 +164,6 @@
         40,
         41,
         48,
-        61,
         69,
         85,
         100,
@@ -231,7 +230,6 @@
         253,
         254,
         257,
-        263,
         264,
         270,
         271,
@@ -251,8 +249,6 @@
         309,
         313,
         318,
-        320,
-        321,
         324,
         344,
         346,
@@ -306,13 +302,9 @@
         500,
         503,
         506,
-        518,
-        519,
-        520,
         521,
         524,
         526,
-        533,
         534,
         535,
         536,
@@ -348,9 +340,9 @@
       ]
     },
     "fullSafe": {
-      "passed": 498,
-      "failed": 154,
-      "passRate": "76.4%",
+      "passed": 506,
+      "failed": 146,
+      "passRate": "77.6%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -373,9 +365,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 18,
+          "passed": 19,
           "total": 19,
-          "passRate": "94.7%"
+          "passRate": "100.0%"
         },
         "ATX headings": {
           "passed": 18,
@@ -423,14 +415,14 @@
           "passRate": "100.0%"
         },
         "List items": {
-          "passed": 33,
+          "passed": 34,
           "total": 48,
-          "passRate": "68.8%"
+          "passRate": "70.8%"
         },
         "Lists": {
-          "passed": 20,
+          "passed": 22,
           "total": 26,
-          "passRate": "76.9%"
+          "passRate": "84.6%"
         },
         "Inlines": {
           "passed": 1,
@@ -448,9 +440,9 @@
           "passRate": "68.9%"
         },
         "Links": {
-          "passed": 74,
+          "passed": 78,
           "total": 90,
-          "passRate": "82.2%"
+          "passRate": "86.7%"
         },
         "Images": {
           "passed": 22,
@@ -500,7 +492,6 @@
         39,
         40,
         41,
-        61,
         148,
         149,
         150,
@@ -544,7 +535,6 @@
         191,
         201,
         254,
-        263,
         264,
         270,
         271,
@@ -561,8 +551,6 @@
         308,
         309,
         318,
-        320,
-        321,
         324,
         344,
         346,
@@ -612,12 +600,8 @@
         500,
         503,
         506,
-        518,
-        519,
-        520,
         521,
         524,
-        533,
         534,
         535,
         536,
@@ -641,9 +625,9 @@
       ]
     },
     "fullCommonMark": {
-      "passed": 614,
-      "failed": 38,
-      "passRate": "94.2%",
+      "passed": 622,
+      "failed": 30,
+      "passRate": "95.4%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -666,9 +650,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 18,
+          "passed": 19,
           "total": 19,
-          "passRate": "94.7%"
+          "passRate": "100.0%"
         },
         "ATX headings": {
           "passed": 18,
@@ -716,14 +700,14 @@
           "passRate": "100.0%"
         },
         "List items": {
-          "passed": 33,
+          "passed": 34,
           "total": 48,
-          "passRate": "68.8%"
+          "passRate": "70.8%"
         },
         "Lists": {
-          "passed": 22,
+          "passed": 24,
           "total": 26,
-          "passRate": "84.6%"
+          "passRate": "92.3%"
         },
         "Inlines": {
           "passed": 1,
@@ -741,9 +725,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 82,
+          "passed": 86,
           "total": 90,
-          "passRate": "91.1%"
+          "passRate": "95.6%"
         },
         "Images": {
           "passed": 22,
@@ -781,9 +765,7 @@
         6,
         7,
         34,
-        61,
         254,
-        263,
         264,
         270,
         271,
@@ -798,18 +780,12 @@
         293,
         300,
         318,
-        320,
-        321,
         324,
         344,
         346,
         491,
         494,
         500,
-        518,
-        519,
-        520,
-        533,
         540,
         596,
         598,
@@ -818,9 +794,9 @@
       ]
     },
     "commonmark": {
-      "passed": 602,
-      "failed": 50,
-      "passRate": "92.3%",
+      "passed": 610,
+      "failed": 42,
+      "passRate": "93.6%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -843,9 +819,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 18,
+          "passed": 19,
           "total": 19,
-          "passRate": "94.7%"
+          "passRate": "100.0%"
         },
         "ATX headings": {
           "passed": 18,
@@ -893,14 +869,14 @@
           "passRate": "100.0%"
         },
         "List items": {
-          "passed": 33,
+          "passed": 34,
           "total": 48,
-          "passRate": "68.8%"
+          "passRate": "70.8%"
         },
         "Lists": {
-          "passed": 22,
+          "passed": 24,
           "total": 26,
-          "passRate": "84.6%"
+          "passRate": "92.3%"
         },
         "Inlines": {
           "passed": 1,
@@ -918,9 +894,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 80,
+          "passed": 84,
           "total": 90,
-          "passRate": "88.9%"
+          "passRate": "93.3%"
         },
         "Images": {
           "passed": 22,
@@ -968,9 +944,7 @@
         39,
         40,
         41,
-        61,
         254,
-        263,
         264,
         270,
         271,
@@ -985,8 +959,6 @@
         293,
         300,
         318,
-        320,
-        321,
         324,
         344,
         346,
@@ -995,10 +967,6 @@
         500,
         503,
         506,
-        518,
-        519,
-        520,
-        533,
         540,
         596,
         598,
@@ -1007,9 +975,9 @@
       ]
     },
     "commonmarkWithFullEntities": {
-      "passed": 614,
-      "failed": 38,
-      "passRate": "94.2%",
+      "passed": 622,
+      "failed": 30,
+      "passRate": "95.4%",
       "sections": {
         "Tabs": {
           "passed": 8,
@@ -1032,9 +1000,9 @@
           "passRate": "100.0%"
         },
         "Thematic breaks": {
-          "passed": 18,
+          "passed": 19,
           "total": 19,
-          "passRate": "94.7%"
+          "passRate": "100.0%"
         },
         "ATX headings": {
           "passed": 18,
@@ -1082,14 +1050,14 @@
           "passRate": "100.0%"
         },
         "List items": {
-          "passed": 33,
+          "passed": 34,
           "total": 48,
-          "passRate": "68.8%"
+          "passRate": "70.8%"
         },
         "Lists": {
-          "passed": 22,
+          "passed": 24,
           "total": 26,
-          "passRate": "84.6%"
+          "passRate": "92.3%"
         },
         "Inlines": {
           "passed": 1,
@@ -1107,9 +1075,9 @@
           "passRate": "100.0%"
         },
         "Links": {
-          "passed": 82,
+          "passed": 86,
           "total": 90,
-          "passRate": "91.1%"
+          "passRate": "95.6%"
         },
         "Images": {
           "passed": 22,
@@ -1147,9 +1115,7 @@
         6,
         7,
         34,
-        61,
         254,
-        263,
         264,
         270,
         271,
@@ -1164,18 +1130,12 @@
         293,
         300,
         318,
-        320,
-        321,
         324,
         344,
         346,
         491,
         494,
         500,
-        518,
-        519,
-        520,
-        533,
         540,
         596,
         598,

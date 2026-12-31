@@ -1,4 +1,11 @@
 import type { IRTuple, Plugin } from '../types';
+import { escapeHtml } from '../utils';
+
+/**
+ * Shared Symbol under `context.data` mapping `pre` / `blockquote` IRTuples to their
+ * leading column indentation (populated by `codeBlocks` and `blockquotes`).
+ */
+const BLOCK_INDENT_KEY = Symbol.for('tinymarkdown.blockIndent');
 
 interface ListContainer {
   tag: 'ul' | 'ol';
@@ -30,6 +37,16 @@ const LIST_MARKER_STICKY = /([ \t]*)([-*+]|\d{1,9}[.)])(?:([ \t]+)|$)/y;
  */
 const LIST_ANY_LINE = /^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/m;
 
+/** Thematic break appearing as the content of a list item (CommonMark #61: `- * * *`). */
+const HR_REST_REGEX = /^(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+
+/** ATX heading appearing immediately after a list marker (CommonMark #300: `- # Foo`). */
+const ATX_HEADING_REST_REGEX = /^(#{1,6})(?:[ \t]+(.*)|[ \t]*)$/;
+
+/** Fenced code block opening/closing lines after stripping container `contentIndent`. */
+const FENCE_OPEN_REST_REGEX = /^( {0,3})(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
+const FENCE_CLOSE_REST_REGEX = /^ {0,3}(`+|~+)[ \t]*$/;
+
 /**
  * Measures the column width of leading spaces and tabs starting from `startCol`,
  * expanding tabs to 4-column tab stops per CommonMark §2.2.
@@ -50,6 +67,31 @@ function measureIndent(str: string, startCol = 0): number {
 }
 
 /**
+ * Strips up to `targetCols` leading whitespace columns from `line`, respecting 4-column tab stops.
+ */
+function stripIndent(line: string, targetCols: number): string {
+  let col = 0;
+  let idx = 0;
+  while (idx < line.length && col < targetCols) {
+    const ch = line[idx];
+    if (ch === ' ') {
+      col += 1;
+      idx += 1;
+    } else if (ch === '\t') {
+      const nextCol = col + (4 - (col % 4));
+      if (nextCol > targetCols) {
+        return ' '.repeat(nextCol - targetCols) + line.slice(idx + 1);
+      }
+      col = nextCol;
+      idx += 1;
+    } else {
+      break;
+    }
+  }
+  return line.slice(idx);
+}
+
+/**
  * Lists plugin module.
  * Converts unordered (`-`, `*`, `+`) and ordered (`1.`, `1)`) markdown lists into
  * `['ul']`/`['ol']`, `['li', text]` (or `['li']` / `['p', ...]` / `['/li']` for loose lists),
@@ -62,11 +104,13 @@ function measureIndent(str: string, startCol = 0): number {
  * - Unordered lists (`- item`, `* item`, `+ item`) and ordered lists (`1. item`, `1) item`, 1–9 digits, custom `start="N"`)
  * - Nested lists via CommonMark `contentIndent` (spaces or 4-column tab stops) and same-line nesting (`- - nested`)
  * - Tight vs. loose list `<p>` wrapping, multi-paragraph indented continuations, empty items (`-`), and marker-change list splitting
+ * - Indented fenced code blocks (` ``` ` / `~~~`), indented blockquotes (`>`), thematic breaks (`- * * *`), and ATX headings (`- # Foo`) inside list items
  *
  * **Not supported:**
  * - Task list checkboxes (`- [ ] Todo`, `- [x] Done`) → use `taskLists` (alongside `lists`)
  * - Indented code blocks (4+ spaces beyond container) → use `indentedCodeBlocks`
- * - Definition lists (`Term\n: Definition`) or nested block containers (fenced code blocks / blockquotes) inside list items
+ * - Definition lists (`Term\n: Definition`) → use `definitionLists`
+ * - Same-line fenced code blocks inside list items (`- ```\n  b\n  ``` `) or Setext headings after list markers → use `commonmarkSpec`
  *
  * Example:
  * ```javascript
@@ -80,11 +124,15 @@ export const lists: Plugin = [
   {
     phase: 'block',
     priority: 50,
-    transform: (blocks) => {
+    transform: (blocks, context) => {
       const result: IRTuple[] = [];
       const stack: ListContainer[] = [];
       const looseItems = new Set<IRTuple>();
+      const indentMap = context?.data.get(BLOCK_INDENT_KEY) as
+        | WeakMap<IRTuple, number>
+        | undefined;
       let currentP: string[] = [];
+      let justAbsorbedContainer = false;
 
       // Step 1: Precompute the last block index containing a list marker in O(N) so
       // indented-code lookahead stays O(1) per block instead of O(N^2).
@@ -149,9 +197,9 @@ export const lists: Plugin = [
       };
 
       /**
-       * Attempts to attach a blank-line-separated indented continuation paragraph to the
-       * deepest open list container whose `contentIndent` accommodates `firstLine`.
-       * Returns `true` if attached, or closes all containers and returns `false`.
+       * Attempts to attach a blank-line-separated indented continuation paragraph (or
+       * raw 4+ space indented fenced code block / blockquote) to the deepest open list
+       * container whose `contentIndent` accommodates `firstLine`.
        */
       const tryAttachContinuation = (contLines: string[], blockIndex: number): boolean => {
         const lineIndent = measureIndent(contLines[0]);
@@ -165,6 +213,53 @@ export const lists: Plugin = [
 
         const current = stack[stack.length - 1];
         const lastLi = current.items[current.items.length - 1];
+
+        // Cluster A: raw 4+ space indented fenced code block or blockquote inside list item (#263)
+        if (lastLi && lineIndent >= current.contentIndent) {
+          const strippedFirst = stripIndent(contLines[0], current.contentIndent);
+          const fenceMatch = strippedFirst.match(FENCE_OPEN_REST_REGEX);
+          if (
+            fenceMatch &&
+            !(fenceMatch[2][0] === '`' && (fenceMatch[3] + fenceMatch[4]).includes('`'))
+          ) {
+            const fenceIndent = fenceMatch[1].length;
+            const fenceChar = fenceMatch[2][0];
+            const fenceLen = fenceMatch[2].length;
+            const safeLang = fenceMatch[3].split('&', 1)[0].replace(/[^a-zA-Z0-9_+#.;-]/g, '');
+            const codeLines: string[] = [];
+            for (let k = 1; k < contLines.length; k++) {
+              const inner = stripIndent(contLines[k], current.contentIndent);
+              const closeMatch = inner.match(FENCE_CLOSE_REST_REGEX);
+              if (closeMatch && closeMatch[1][0] === fenceChar && closeMatch[1].length >= fenceLen) {
+                break;
+              }
+              codeLines.push(
+                fenceIndent > 0 ? inner.replace(/^ +/, (m) => m.slice(fenceIndent)) : inner
+              );
+            }
+            const body = codeLines.length > 0 ? codeLines.join('\n') + '\n' : '';
+            current.hasTrailingBlock = true;
+            current.isLoose = true;
+            result.push([
+              'pre',
+              `<code${safeLang ? ` class="language-${safeLang}"` : ''}>${escapeHtml(body)}</code>`,
+              undefined,
+              true,
+            ]);
+            return true;
+          }
+          if (/^ {0,3}>(?:[ \t]|$)/.test(strippedFirst)) {
+            const innerLines = contLines.map((l) =>
+              stripIndent(l, current.contentIndent).replace(/^ {0,3}>[ \t]?/, '')
+            );
+            current.hasTrailingBlock = true;
+            current.isLoose = true;
+            result.push(['blockquote']);
+            result.push(['p', innerLines.join('\n')]);
+            result.push(['/blockquote']);
+            return true;
+          }
+        }
 
         // CommonMark §5.2 Rule 3: an empty list item followed by a blank line cannot absorb
         // subsequent indented blocks. Also defer 4+ space indented code blocks after a list
@@ -206,11 +301,45 @@ export const lists: Plugin = [
         const block = blocks[b];
         const [tag, content] = block;
         if (tag !== 'p' || typeof content !== 'string') {
+          // Cluster A: absorb indented `pre` or `blockquote` blocks produced by `codeBlocks`/`blockquotes`
+          if ((tag === 'pre' || tag === 'blockquote') && stack.length > 0) {
+            const blockIndent = indentMap?.get(block);
+            if (blockIndent !== undefined) {
+              while (stack.length > 0 && blockIndent < stack[stack.length - 1].contentIndent) {
+                popContainer();
+              }
+              if (stack.length > 0) {
+                flushP();
+                stack[stack.length - 1].hasTrailingBlock = true;
+                if (tag === 'pre' || content === '') {
+                  result.push(block);
+                } else {
+                  let bqDepth = 0;
+                  while (b < blocks.length) {
+                    const cur = blocks[b];
+                    result.push(cur);
+                    if (cur[0] === 'blockquote' && cur[1] !== '') bqDepth++;
+                    else if (cur[0] === '/blockquote') {
+                      bqDepth--;
+                      if (bqDepth <= 0) break;
+                    }
+                    b++;
+                  }
+                }
+                justAbsorbedContainer = true;
+                continue;
+              }
+            }
+          }
+          justAbsorbedContainer = false;
           closeAllContainers();
           flushP();
           result.push(block);
           continue;
         }
+
+        const wasAfterContainer = justAbsorbedContainer;
+        justAbsorbedContainer = false;
 
         if (!LIST_ANY_LINE.test(content)) {
           if (stack.length > 0 && tryAttachContinuation(content.split('\n'), b)) {
@@ -249,7 +378,7 @@ export const lists: Plugin = [
             let curMatch: RegExpExecArray = match;
             let restStart = firstRestStart;
             let baseCol = 0;
-            let isFirstInBlock = i === 0;
+            let isFirstInBlock = i === 0 && !wasAfterContainer;
 
             while (true) {
               const indent = baseCol + measureIndent(curMatch[1], baseCol);
@@ -298,6 +427,32 @@ export const lists: Plugin = [
                 }
               }
 
+              const rest = hasContent ? line.slice(restStart) : '';
+
+              // Cluster A: thematic break inside list item (CommonMark #61: `- * * *`)
+              if (hasContent && HR_REST_REGEX.test(rest)) {
+                pushLi('');
+                result.push(['hr']);
+                stack[stack.length - 1].hasTrailingBlock = true;
+                break;
+              }
+
+              // Cluster A: ATX heading inside list item (CommonMark #300: `- # Foo`)
+              if (hasContent && rest[0] === '#') {
+                const atxMatch = rest.match(ATX_HEADING_REST_REGEX);
+                if (atxMatch) {
+                  const level = atxMatch[1].length;
+                  const headingText = (atxMatch[2] ?? '')
+                    .replace(/^[ \t]+|[ \t]+$/g, '')
+                    .replace(/(?:^|[ \t])#+$/, '')
+                    .replace(/[ \t]+$/, '');
+                  pushLi('');
+                  result.push([`h${level}`, headingText]);
+                  stack[stack.length - 1].hasTrailingBlock = true;
+                  break;
+                }
+              }
+
               // Check for an immediate nested list marker on the same line (CommonMark #298–#299)
               if (hasContent) {
                 LIST_MARKER_STICKY.lastIndex = restStart;
@@ -312,7 +467,7 @@ export const lists: Plugin = [
                 }
               }
 
-              pushLi(hasContent ? line.slice(restStart) : '');
+              pushLi(rest);
               break;
             }
           } else if (i === 0 && stack.length > 0) {
@@ -367,13 +522,8 @@ export const lists: Plugin = [
 /**
  * Post-processes serialized HTML to ensure strict HTML5 list nesting
  * (`<li>Parent<ul><li>Child</li></ul></li>`), keeps compact `<li><p>...</p></li>` formatting
- * for loose list items, and keeps parent `<li>` open across trailing continuation paragraphs
- * emitted after a nested sublist.
- *
- * Subpattern breakdown:
- * - /^<[uo]l[ >]/: Matches opening `<ul>` or `<ol>` tag with boundary.
- * - /^<\/[uo]l>/: Matches closing `</ul>` or `</ol>` tag.
- * - /^<li[ >]/: Matches opening `<li>` tag with boundary.
+ * for loose list items, and keeps parent `<li>` open across trailing continuation blocks
+ * (`<pre>`, `<blockquote>`, `<hr>`, `<h1>`–`<h6>`, `<p>`) emitted inside a list item.
  */
 function fixListNesting(html: string): string {
   if (!html.includes('<ul') && !html.includes('<ol')) return html;
@@ -385,17 +535,33 @@ function fixListNesting(html: string): string {
   const result: string[] = [];
   // Tracks whether each active list container currently has an unclosed parent `<li>`
   const openLi: boolean[] = [];
+  // Tracks nesting depth inside <blockquote> / <pre> blocks within an open <li>
+  let nestedBlockDepth = 0;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmed = line.trim();
 
-    if (/^<[uo]l[ >]/.test(trimmed)) {
+    if (nestedBlockDepth > 0) {
+      if (/^<(?:blockquote|pre)[ >]/.test(trimmed) && !/<\/(?:blockquote|pre)>/.test(trimmed)) {
+        nestedBlockDepth++;
+      } else if (trimmed === '</blockquote>' || trimmed.includes('</pre>')) {
+        nestedBlockDepth--;
+      }
+      result.push(line);
+      continue;
+    }
+
+    if (/^<(?:[uo]l|blockquote|pre|hr|h[1-6])[ >]/.test(trimmed)) {
       if (result.length > 0 && result[result.length - 1].endsWith('</li>')) {
         result[result.length - 1] = result[result.length - 1].slice(0, -5);
         if (openLi.length > 0) openLi[openLi.length - 1] = true;
       }
-      openLi.push(false);
+      if (/^<[uo]l[ >]/.test(trimmed)) {
+        openLi.push(false);
+      } else if (/^<(?:blockquote|pre)[ >]/.test(trimmed) && !/<\/(?:blockquote|pre)>/.test(trimmed)) {
+        nestedBlockDepth++;
+      }
     } else if (/^<\/[uo]l>/.test(trimmed)) {
       if (openLi.pop()) {
         result.push('</li>');

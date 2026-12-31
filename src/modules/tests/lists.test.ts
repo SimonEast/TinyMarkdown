@@ -5,6 +5,10 @@ import { bold } from '../bold';
 import { italics } from '../italics';
 import { inlineCode } from '../inlineCode';
 import { links } from '../links';
+import { codeBlocks } from '../codeBlocks';
+import { blockquotes } from '../blockquotes';
+import { headings } from '../headings';
+import { hr } from '../hr';
 
 describe('lists plugin', () => {
   const md = tinyMarkdown(lists);
@@ -471,5 +475,63 @@ describe('lists ReDoS / linear-time O(N) safety', () => {
     expect(md(input).html()).toBe(
       '<ul>\n<li>first</li>\n</ul>\n<p>Standalone paragraph</p>\n<ul>\n<li>second</li>\n</ul>'
     );
+  });
+});
+
+describe('lists plugin — Cluster A container blocks in list items (Ticket #114)', () => {
+  const mdFull = tinyMarkdown(codeBlocks, blockquotes, headings, hr, lists);
+
+  test.each([
+    [
+      'fenced code block indented inside numbered list item without splitting list',
+      '1. Step one\n\n   ```js\n   const x = 1;\n   ```\n\n2. Step two',
+      '<ol>\n<li>Step one\n<pre><code class="language-js">const x = 1;\n</code></pre>\n</li>\n<li>Step two</li>\n</ol>',
+    ],
+    [
+      '4-space indented fenced code block and blockquote inside list item (CommonMark #263)',
+      '1.  foo\n\n    ```\n    bar\n    ```\n\n    baz\n\n    > bam',
+      '<ol>\n<li><p>foo</p>\n<pre><code>bar\n</code></pre>\n<p>baz</p>\n<blockquote>\n<p>bam</p>\n</blockquote>\n</li>\n</ol>',
+    ],
+    [
+      'blockquote indented inside tight list item (CommonMark #320)',
+      '* a\n  > b\n  >\n* c',
+      '<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n</li>\n<li>c</li>\n</ul>',
+    ],
+    [
+      'blockquote and fenced code block inside same tight list item (CommonMark #321)',
+      '- a\n  > b\n  ```\n  c\n  ```\n- d',
+      '<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n<pre><code>c\n</code></pre>\n</li>\n<li>d</li>\n</ul>',
+    ],
+    [
+      'thematic break inside list item (CommonMark #61)',
+      '- Foo\n- * * *',
+      '<ul>\n<li>Foo</li>\n<li>\n<hr>\n</li>\n</ul>',
+    ],
+    [
+      'ATX heading inside list item (CommonMark #300 first item)',
+      '- # Foo ###\n- Bar',
+      '<ul>\n<li>\n<h1>Foo</h1>\n</li>\n<li>Bar</li>\n</ul>',
+    ],
+    [
+      'top-level unindented fenced code block still closes list',
+      '- item\n\n```js\nconst y = 2;\n```',
+      '<ul>\n<li>item</li>\n</ul>\n<pre><code class="language-js">const y = 2;\n</code></pre>',
+    ],
+    [
+      'top-level unindented blockquote still closes list',
+      '- item\n\n> quote',
+      '<ul>\n<li>item</li>\n</ul>\n<blockquote>\n<p>quote</p>\n</blockquote>',
+    ],
+  ])('%s', (_, input, expected) => {
+    expect(mdFull(input).html()).toBe(expected);
+  });
+
+  test('sanitizes XSS info string and escapes HTML inside raw 4-space indented list fence', () => {
+    const input = '1.  intro\n\n    ```js&#x20;onerror=alert(1)\n    <script>alert(1)</script>\n    ```';
+    const html = mdFull(input).html();
+    expect(html).toContain('<code class="language-js">');
+    expect(html).not.toContain('onerror=');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
   });
 });

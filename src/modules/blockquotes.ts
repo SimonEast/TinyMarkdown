@@ -9,15 +9,21 @@ import type { IRTuple, ParseContext, Plugin } from '../types';
 const BQ_LAZY_LINES_KEY = Symbol.for('tinymarkdown.bq.lazyLines');
 
 /**
+ * Shared Symbol under `context.data` mapping `pre` / `blockquote` IRTuples to their
+ * leading column indentation so `lists` can absorb indented containers inside list items.
+ */
+const BLOCK_INDENT_KEY = Symbol.for('tinymarkdown.blockIndent');
+
+/**
  * Matches a blockquote line prefixed with `>`.
  *
  * Subpattern breakdown:
- * - ^ {0,3}: Allows 0 to 3 leading ASCII indentation spaces (tabs or 4+ spaces are indented code).
+ * - ^( {0,3}): Group 1 — 0 to 3 leading ASCII indentation spaces (tabs or 4+ spaces are indented code).
  * - >: Matches the blockquote marker character.
  * - [ \t]?: Consumes optional single space/tab after marker.
- * - (.*)$: Captures the inner content of the quoted line.
+ * - (.*)$: Group 2 — captures the inner content of the quoted line.
  */
-const BLOCKQUOTE_LINE_REGEX = /^ {0,3}>[ \t]?(.*)$/;
+const BLOCKQUOTE_LINE_REGEX = /^( {0,3})>[ \t]?(.*)$/;
 
 /**
  * Matches a fenced code block opening line (CommonMark §4.5), which interrupts an active
@@ -158,10 +164,22 @@ export const blockquotes: Plugin = [
         let currentP: string[] = [];
         let currentPStart = 0;
         let quoteLines: string[] = [];
+        let quoteIndent = -1;
         let lazyFlags: boolean[] = [];
         let inOpenParagraph = false;
         let openFenceChar = '';
         let openFenceLen = 0;
+
+        const recordIndent = (tuple: IRTuple, indent: number) => {
+          if (context && indent > 0) {
+            let map = context.data.get(BLOCK_INDENT_KEY) as WeakMap<IRTuple, number> | undefined;
+            if (!map) {
+              map = new WeakMap();
+              context.data.set(BLOCK_INDENT_KEY, map);
+            }
+            map.set(tuple, indent);
+          }
+        };
 
         const flushP = () => {
           if (currentP.length > 0) {
@@ -194,7 +212,9 @@ export const blockquotes: Plugin = [
 
             const activeLines = quoteLines.slice(start, end);
             const activeLazy = lazyFlags.slice(start, end);
+            const firstIndent = quoteIndent;
             quoteLines = [];
+            quoteIndent = -1;
             lazyFlags = [];
             inOpenParagraph = false;
             openFenceChar = '';
@@ -202,7 +222,9 @@ export const blockquotes: Plugin = [
 
             // CommonMark §5.1: empty `>` blockquotes render as `<blockquote></blockquote>` with no inner `<p>`
             if (activeLines.length === 0) {
-              pending.push([false, ['blockquote', '']]);
+              const emptyTuple: IRTuple = ['blockquote', ''];
+              recordIndent(emptyTuple, firstIndent);
+              pending.push([false, emptyTuple]);
               return;
             }
 
@@ -250,7 +272,9 @@ export const blockquotes: Plugin = [
             pushChunk();
 
             // Step 3: Enqueue opening tag, inner blocks to parse, and closing tag onto the work stack
-            pending.push([false, ['blockquote']]);
+            const openTuple: IRTuple = ['blockquote'];
+            recordIndent(openTuple, firstIndent);
+            pending.push([false, openTuple]);
             for (const innerBlock of innerBlocks) {
               pending.push([true, innerBlock]);
             }
@@ -263,7 +287,8 @@ export const blockquotes: Plugin = [
           const match = line.match(BLOCKQUOTE_LINE_REGEX);
           if (match) {
             flushP();
-            const inner = match[1];
+            if (quoteIndent === -1) quoteIndent = match[1].length;
+            const inner = match[2];
             quoteLines.push(inner);
             lazyFlags.push(false);
 
