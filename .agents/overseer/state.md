@@ -7,6 +7,7 @@
 ## Current Strategic Focus
 - **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#114`: Modular robustness upgrades — container blocks (fences, blockquotes, `<hr>`, headings) inside list items & innermost-first balanced nested links (`commonmark` + `htmlEntities` `614/652` → **`622/652`** = **`95.4%`**, `3,973/3,973` tests, Core **`974 bytes`** gz) — **resolved**
   - `#113`: Dropped redundant `commonmarkFull` preset (`Presets` `32.18 KB` → **`24.14 KB`** gz, `-25.0%`) and decoupled `htmlEntities` from `commonmarkSpec` via `ENTITY_DECODER_KEY` (`commonmarkSpec` `15.86 KB` → **`8.48 KB`** gz, `-46.5%`; `tinyMarkdown(commonmarkSpec, htmlEntities)` = `652/652` = `100.0%`) — **resolved**
   - `#112`: Readable Core Engine gzip optimization (`1,016 bytes` → **`974 bytes`** min+gz, `-42 bytes`, `50 bytes` headroom under `1,024 bytes`, `3,961/3,961` tests) — **resolved**
   - `#111`: Dual-callable zero-arg factory plugins, `brs({ breaks?: boolean })` & `commonmarkSpec({ breaks?: boolean })`, `id`-based last-plugin-wins preset overrides across all 18 configurable modules, dropped bare `Hook` input (`3,961/3,961` tests) — **resolved**
@@ -32,8 +33,7 @@
 - `#8 [Task]` `[x]` Full `/retro-simon` of the end-to-end audit & remediation process + `/adaptive-skill` improvement proposals delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
-- **Ticket `#114` (next):** Modular robustness upgrades (Clusters A + D: fenced code/blockquotes/`<hr>` inside list items in `lists.ts` + balanced/innermost-bracket links in `inlineLinkParser.ts`).
-- **Ticket `#115` (after `#114`):** Composable `commonmarkSpec` IR output (plus evaluating reuse of upgraded modular plugins + dev warning for incompatible core plugins).
+- **Ticket `#115` (next):** Composable `commonmarkSpec` IR output (plus evaluating reuse of upgraded modular plugins + dev warning for incompatible core plugins).
 - **Ticket `#116` (after `#115`):** Website (`index.html`, `demo/showcase.ts`) & `README.md` CommonMark messaging + stats refresh, then `v2.0.0` release prep.
 - **Advisory / Deprecation Process (CEO reminder):** Clarify the process for alerting npm users to vulnerable older versions (GitHub Security Advisories / GHSA, `npm deprecate`, and when to trigger `security-reporting`).
 - **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
@@ -42,8 +42,8 @@
 - None.
 
 ## Deferred Cleanup Queue
-- Remove 17 clean worktrees (`$HOME/work/TinyMarkdown-t97-m1`, `-t98-m2`, `-t99-cm-spec`, `-t67-stream`, `-t100-stream-audit`, `-t102-code-scanning`, `-t103-prepublish`, `-t104-streaming-site`, `-t105-site-polish`, `-t106-demo-polish`, `-t107-sec-stream-cm`, `-t108-sec-plugins`, `-t109-sec-demo-vite`, `-t110-sec-server`, `-t111-dual-plugins`, `-t112-core-opt`, `-t113-cm-cleanup`) and 17 merged local branches (`agent/t97-cm-autolink`, `agent/t98-cm-link-polish`, `agent/t99-commonmark-spec`, `agent/t67-markdown-stream`, `agent/t100-stream-audit`, `agent/t102-code-scanning`, `agent/t103-prepublish`, `agent/t104-streaming-site`, `agent/t105-site-polish`, `agent/t106-demo-polish`, `agent/t107-sec-stream-cm`, `agent/t108-sec-plugins`, `agent/t109-sec-demo-vite`, `agent/t110-sec-server`, `agent/t111-dual-plugins`, `agent/t112-core-opt`, `agent/t113-cm-cleanup`).
+- Remove 18 clean worktrees (`$HOME/work/TinyMarkdown-t97-m1`, `-t98-m2`, `-t99-cm-spec`, `-t67-stream`, `-t100-stream-audit`, `-t102-code-scanning`, `-t103-prepublish`, `-t104-streaming-site`, `-t105-site-polish`, `-t106-demo-polish`, `-t107-sec-stream-cm`, `-t108-sec-plugins`, `-t109-sec-demo-vite`, `-t110-sec-server`, `-t111-dual-plugins`, `-t112-core-opt`, `-t113-cm-cleanup`, `-t114-modular-robustness`) and 18 merged local branches (`agent/t97-cm-autolink`, `agent/t98-cm-link-polish`, `agent/t99-commonmark-spec`, `agent/t67-markdown-stream`, `agent/t100-stream-audit`, `agent/t102-code-scanning`, `agent/t103-prepublish`, `agent/t104-streaming-site`, `agent/t105-site-polish`, `agent/t106-demo-polish`, `agent/t107-sec-stream-cm`, `agent/t108-sec-plugins`, `agent/t109-sec-demo-vite`, `agent/t110-sec-server`, `agent/t111-dual-plugins`, `agent/t112-core-opt`, `agent/t113-cm-cleanup`, `agent/t114-modular-robustness`).
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2026-12-31: Ticket `#113` merged to `main` after fresh `/verify-simon` `PASS` (`commonmarkSpec` `15.86 KB` → **`8.48 KB`** gz, `-46.5%`; `Presets` `32.18 KB` → **`24.14 KB`** gz, `-25.0%`; Core `974 bytes` gz; `createMarkdownStream` `1,008 bytes` gz; `61/61` test files, `3,958/3,958` tests, `652/652` CommonMark 0.31.2 with `htmlEntities`). Next up: Ticket `#114` (modular robustness Clusters A + D) → `#115` (composable `commonmarkSpec` IR) → `#116` (website & `README.md` refresh).
+- 2026-12-31: Ticket `#114` merged to `main` (`b932f0a`) after fresh `/verify-simon` `PASS` (`commonmark` + `htmlEntities` `614/652` → **`622/652`** = **`95.4%`**, `3,973/3,973` tests, Core **`974 bytes`** gz, `createMarkdownStream` **`1,008 bytes`** gz). Next up: Ticket `#115` (composable `commonmarkSpec` IR) → `#116` (website & `README.md` refresh).
