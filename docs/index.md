@@ -44,6 +44,11 @@ Start here for the mental model behind how TinyMarkdown parses Markdown without 
 - **[Why TinyMarkdown?](/learn/why-tinymarkdown):** bundle bloat, XSS defaults, and streaming flicker — plus when to reach for another tool.
 - **[Core Engine & Modular Plugins](/learn/core-and-plugins):** how a 982-byte **Core Engine** composes with tree-shakable plugins and **Factory Plugins**.
 - **[Presets & Overriding Options](/learn/presets-and-options):** the 7 presets, the **Safe Mode** vs. trusted-input split, and last-plugin-wins option overrides.
+- **[6-Phase Pipeline & IR](/learn/pipeline-and-ir):** how **IR Tuples**, **Sentinel Stashes**, and Phase 4 escaping prevent cross-plugin XSS.
+- **[CommonMark Parity](/learn/commonmark-parity):** modular `commonmark` vs. composable `commonmarkSpec()` across the 652-example spec ladder.
+- **[HTML Entities](/learn/html-entities):** when to add `htmlEntitiesLite` (**1,056 bytes**) or `htmlEntities` (**7.67 KB**) and how escaping stays intact.
+- **[LLM Streaming & Auto-Healing](/learn/streaming):** incremental **Streaming Buffers** and `completePartialMarkdown()` options.
+- **[Security & Threat Models](/learn/security):** XSS sandbox, ReDoS, amplification limits, tabnabbing, DOM clobbering, and client vs. server guardrails.
 
 ## Guides {#guides}
 

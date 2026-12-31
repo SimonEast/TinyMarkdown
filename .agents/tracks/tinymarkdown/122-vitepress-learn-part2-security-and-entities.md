@@ -1,7 +1,7 @@
 # Ticket #122: Deep Learn Track — Pipeline, CommonMark, HTML Entities, Streaming & Security (5 Pages)
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `resolved`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -72,24 +72,39 @@
 - Run `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run`.
 
 ## Acceptance Criteria
-- [ ] All 5 deep Learn pages created (`pipeline-and-ir.md`, `commonmark-parity.md`, `html-entities.md`, `streaming.md`, `security.md`).
-- [ ] `pipeline-and-ir.md` includes a valid XML 1.0 inline SVG diagram of the 6-phase pipeline.
-- [ ] `html-entities.md` thoroughly explains when/why `htmlEntities` (and `htmlEntitiesLite`) is required, browser vs. Markdown decoding, bundle size (`7.67 KB` vs. `1,056 bytes`), and security/escaping repercussions, with a live `<LiveMarkdownExample>`.
-- [ ] `security.md` covers XSS (with interactive `<LiveMarkdownExample>` XSS sandbox), ReDoS/CPU DoS, output amplification/OOM, streaming DoS, tabnabbing/DOM clobbering, Client vs. Server/SSR threat model, and Defense-in-Depth checklist — with zero internal ticket/commit/agent leaks.
-- [ ] `docs/.vitepress/config.mts` sidebar and `docs/index.md` link all 5 pages with zero dead links.
-- [ ] Every code snippet verified against real `dist/` output; `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
+- [x] All 5 deep Learn pages created (`pipeline-and-ir.md`, `commonmark-parity.md`, `html-entities.md`, `streaming.md`, `security.md`).
+- [x] `pipeline-and-ir.md` includes a valid XML 1.0 inline SVG diagram of the 6-phase pipeline.
+- [x] `html-entities.md` thoroughly explains when/why `htmlEntities` (and `htmlEntitiesLite`) is required, browser vs. Markdown decoding, bundle size (`7.67 KB` vs. `1,056 bytes`), and security/escaping repercussions, with a live `<LiveMarkdownExample>`.
+- [x] `security.md` covers XSS (with interactive `<LiveMarkdownExample>` XSS sandbox), ReDoS/CPU DoS, output amplification/OOM, streaming DoS, tabnabbing/DOM clobbering, Client vs. Server/SSR threat model, and Defense-in-Depth checklist — with zero internal ticket/commit/agent leaks.
+- [x] `docs/.vitepress/config.mts` sidebar and `docs/index.md` link all 5 pages with zero dead links.
+- [x] Every code snippet verified against real `dist/` output; `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made 2026-12-31
+- **Model:** `unknown`
+- **Why:** Complete the deep **Learn** track (5 pages) covering TinyMarkdown's 6-phase pipeline & IR, CommonMark parity ladder, HTML entity decoding trade-offs, streaming auto-healing, and security & threat models.
+- **Special things to note:**
+  - Source inspection caught several exact API/spec details that differ from rough ticket shorthand and were documented accurately: `result.ir` is a property (not a method); `createMarkdownStream(parser, { heal: completePartialMarkdown })` returns `blocks()` with `{ committed, active }`; `htmlEntitiesLite` bundles **80 curated named entities** (37 security/URL syntax + 43 publishing) and passes unknown valid-syntax named entities through for browser rendering; `completePartialMarkdown()` leaves open fenced code blocks untouched and accepts 7 `incomplete*` options (`incompleteLinks`, `incompleteHtml`, `incompleteTables`, `incompleteHeadings`, `incompleteTaskLists`, `incompleteAlerts`, `incompleteSetext`) plus `stripTrailing`, `inlineCode`, `emphasis`, `strikethrough`, `links`, `mark`, and `math`.
+  - Under `gfmSafe` (without `htmlEntities`), `[obfuscated](&#106;avascript:alert(1))` escapes `&` to `&amp;#106;avascript:alert(1)` (a harmless relative URL); with `htmlEntities`/`htmlEntitiesLite`, it decodes `&#106;` before `isSafeUrl()` and unwraps to plain text.
+  - Inline SVG in `docs/learn/pipeline-and-ir.md` uses `--vp-c-*` tokens and parses cleanly as strict XML 1.0.
+  - Subagent spawning is unavailable in this environment, so execution stops here at Step 7 without self-verifying, changing ticket status, or committing — ready for parent Overseer to spawn a fresh `/verify-simon` subagent.
+- **Change outline:**
+  - Created `docs/learn/pipeline-and-ir.md` (homes for **IR Tuple** and **Sentinel Stash**, XML 1.0 inline SVG 6-phase pipeline diagram, `.ir` inspection Aside).
+  - Created `docs/learn/commonmark-parity.md` (CommonMark 0.31.2 652-example ladder from `tests/conformance/baseline.json`, composable `commonmarkSpec()` examples, duplicate-plugin warning, live `<LiveMarkdownExample>`).
+  - Created `docs/learn/html-entities.md` (home for **HTML Entity Decoder**, browser vs. Markdown decoding, `htmlEntitiesLite` **1,056 bytes** vs. `htmlEntities` **7.67 KB**, security/double-escaping & code-span behavior, live `<LiveMarkdownExample>`).
+  - Created `docs/learn/streaming.md` (home for **Streaming Buffer**, `createMarkdownStream(parser, { heal })`, `completePartialMarkdown()` options table, late-definition & server-memory Asides, live `<LiveStreamExample>`).
+  - Created `docs/learn/security.md` (XSS + live `<LiveMarkdownExample>` sandbox, ReDoS/CPU DoS, output amplification & streaming DoS, tabnabbing/DOM clobbering/`safeOutput()`, Client vs. Server/SSR threat model table, Defense-in-Depth checklist; zero internal ticket/`SEC-*`/`VULN-*`/commit leaks).
+  - Updated `docs/.vitepress/config.mts` sidebar and `docs/index.md` Learn links for all 5 pages.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon`)*
+- **Verdict:** `PASS` (2026-12-31, fresh `/verify-simon` re-verifier `c_1d37ab5a2e9673e7`, Model: `unknown`; initial pass `c_011283b4e5c2eda6` caught `html-entities.md:52` inline-code output comment mismatch, fixed and re-verified)
+- **Commands verified:** `dist/` snippet checks (all verbatim matches), XML 1.0 SVG check (`OK`), zero internal/audit/ticket leaks, `lint-docs` (exit 0), `npm run build:site` (PASS, zero dead links), `npm test` (`63/63` files, `4,045/4,045` tests), `npm run size:check` (Core `982 B`, Streaming `1,008 B`), `npm pack --dry-run` (30 files, zero `docs/`).
 
 ## Code improvement opportunities
-*(To be filled by `/verify-simon`)*
+- Optional polish: trim 1–2 em dashes in `docs/learn/html-entities.md` (6) and `docs/learn/security.md` (5).
+- Separately sync stale JSDoc size comment in `src/modules/htmlEntitiesLite.ts:90` (`1,022` → `1,056 bytes`).
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] `lint-docs` run on touched `.md` files
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed on `docs/vitepress-guide`
+- [x] All acceptance criteria verified against real commands and built output
+- [x] `lint-docs` run on touched `.md` files
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed on `docs/vitepress-guide`
