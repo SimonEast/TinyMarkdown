@@ -148,7 +148,7 @@ describe('scripts/dump-docs-stats.mjs CLI', () => {
     expect(data.headline.presetsGzipKb).toBe((buildStats.bundles.presets.gzipBytes / 1024).toFixed(2));
     expect(data.headline.fullGzipKb).toBe((buildStats.bundles.full.gzipBytes / 1024).toFixed(2));
     expect(data.headline.commonmarkExamples).toBe(baseline.totalExamples);
-    expect(data.headline.testFileCount).toBe(61);
+    expect(data.headline.testFileCount).toBe(62);
 
     // Bundles
     expect(data.bundles.core.rawBytes).toBe(buildStats.bundles.core.rawBytes);
@@ -388,6 +388,6 @@ describe('countTestFiles()', () => {
   });
 
   test('includes tests/ in the live repository count', () => {
-    expect(countTestFiles(REPO_ROOT)).toBe(61);
+    expect(countTestFiles(REPO_ROOT)).toBe(62);
   });
 });

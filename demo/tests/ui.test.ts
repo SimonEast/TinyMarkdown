@@ -950,4 +950,98 @@ describe('Demo Playground UI (Headless Browser)', () => {
       await freshPage.close();
     }
   }, 20000);
+
+  test('Show Code tab updates dynamically, copies snippet, and styles cleanly in light/dark mode', async () => {
+    const freshPage = await browser.newPage();
+    const freshPageErrors: Error[] = [];
+    const freshConsoleErrors: string[] = [];
+    freshPage.on('pageerror', (err) => freshPageErrors.push(err));
+    freshPage.on('console', (msg) => {
+      if (msg.type() === 'error') freshConsoleErrors.push(msg.text());
+    });
+
+    try {
+      await freshPage.goto(baseUrl, { waitUntil: 'networkidle0' });
+
+      // Mock clipboard.writeText to assert exact copied snippet without OS clipboard flakiness
+      await freshPage.evaluate(() => {
+        (window as unknown as { __copiedText?: string }).__copiedText = '';
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async (text: string) => {
+              (window as unknown as { __copiedText?: string }).__copiedText = text;
+            },
+          },
+        });
+      });
+
+      // Open Show Code tab
+      await freshPage.click('.tab-btn[data-tab="code"]');
+      const isPaneVisible = await freshPage.$eval('#tab-code', (el) => {
+        const style = getComputedStyle(el);
+        return el.classList.contains('active') && style.display !== 'none';
+      });
+      expect(isPaneVisible).toBe(true);
+
+      const initialCode = await freshPage.$eval('#snippet-code', (el) => el.textContent ?? '');
+      expect(initialCode).toContain("from 'tinymkdown'");
+      expect(initialCode).toContain('const html = md(markdown).html();');
+
+      // Toggle Core preset -> 0 modules
+      await freshPage.click('#btn-modules');
+      await freshPage.click('#preset-core');
+      const coreCode = await freshPage.$eval('#snippet-code', (el) => el.textContent ?? '');
+      expect(coreCode).toBe(
+        "import { tinyMarkdown } from 'tinymkdown';\n\nconst md = tinyMarkdown();\nconst html = md(markdown).html();",
+      );
+
+      // Switch to GFM Safe preset -> preset tip + configurable module options
+      await freshPage.click('#preset-gfm-safe');
+      const gfmSafeCode = await freshPage.$eval('#snippet-code', (el) => el.textContent ?? '');
+      expect(gfmSafeCode).toContain('matches the built-in `gfmSafe` preset');
+      expect(gfmSafeCode).toContain('autolink({');
+      expect(gfmSafeCode).toContain('// bareUrls: true, // default: true');
+
+      // Toggle a module checkbox manually (toc) -> preset tip disappears, toc options appear
+      await freshPage.click('#module-list input[data-module-id="toc"]');
+      const customCode = await freshPage.$eval('#snippet-code', (el) => el.textContent ?? '');
+      expect(customCode).not.toContain('matches the built-in `gfmSafe` preset');
+      expect(customCode).toContain('toc({');
+      expect(customCode).toContain('// minLevel: 2, // default: 2');
+
+      // Close modules popover so toolbar/header buttons are clickable
+      await freshPage.keyboard.press('Escape');
+
+      // Header stats badge shows line count
+      const headerStats = await freshPage.$eval('#header-stats', (el) => el.textContent?.trim() ?? '');
+      expect(headerStats).toMatch(/^\d+ lines$/);
+
+      // Light mode vs Dark mode computed background contrast check
+      const lightBg = await freshPage.$eval('.code-snippet-view', (el) => getComputedStyle(el).backgroundColor);
+      const themeBefore = await freshPage.evaluate(() => document.documentElement.getAttribute('data-theme'));
+      await freshPage.click('#btn-theme');
+      await freshPage.waitForFunction(
+        (prev) => document.documentElement.getAttribute('data-theme') !== prev,
+        {},
+        themeBefore,
+      );
+      const darkBg = await freshPage.$eval('.code-snippet-view', (el) => getComputedStyle(el).backgroundColor);
+      expect(darkBg).not.toBe(lightBg);
+
+      // Copy button copies exact snippet and updates label to 'Copied!'
+      await freshPage.click('#btn-copy-snippet');
+      const copied = await freshPage.evaluate(
+        () => (window as unknown as { __copiedText?: string }).__copiedText,
+      );
+      expect(copied).toBe(customCode);
+      const btnText = await freshPage.$eval('#btn-copy-snippet', (el) => el.textContent?.trim());
+      expect(btnText).toBe('Copied!');
+
+      expect(freshConsoleErrors).toEqual([]);
+      expect(freshPageErrors).toEqual([]);
+    } finally {
+      await freshPage.close();
+    }
+  }, 20000);
 });
