@@ -5,7 +5,7 @@ description: Stream Markdown chunks from fetch() ReadableStream or SSE endpoints
 
 # Build a Flicker-Free AI / LLM Streaming Chat
 
-Stream Markdown chunks from a `fetch()` `ReadableStream` or Server-Sent Events (SSE) endpoint into the DOM without flashing raw `**bold` or `[link](https://` syntax — and without breaking text selection on paragraphs that have already finished.
+Stream Markdown chunks from a browser `fetch()` `ReadableStream` (data arriving piece by piece) or Server-Sent Events (SSE, a one-way live HTTP event stream) endpoint into the DOM without flashing raw `**bold` or `[link](https://` syntax — and without breaking text selection on paragraphs that have already finished.
 
 ## Prerequisites
 
@@ -39,7 +39,7 @@ Passing `completePartialMarkdown` through the `heal` option keeps `createMarkdow
 | `strikethrough` | `true` | Auto-closes `~~` spans |
 | `incompleteLinks` | `'text'` (when `links: true`) | `'text'` shows label only, `'strip'` holds back partial links until `)` arrives, `'keep'` leaves raw syntax |
 | `incompleteHtml` | `true` | Strips trailing incomplete HTML tags (`<scr`, `<a href="..."`) instead of auto-closing `>` |
-| `stripTrailing` | `false` | Strips bare trailing openers (`#`, `*`, `:smi`, `&amp`, partial table headers, partial alerts/containers, partial task checkboxes, partial setext lines) |
+| `stripTrailing` | `false` | Strips bare trailing openers (`#`, `*`, `:smi`, `&amp`, partial table headers, partial alerts/containers, partial task checkboxes, partial underline-style "setext" heading lines) |
 | `math` | `false` | Opt-in auto-closing for unclosed `$$...$$` and `$...$` math (off by default to avoid currency `$` collisions) |
 
 ## 2. Inspect `committed` vs `active` blocks
@@ -77,7 +77,7 @@ Notice two details from that run:
 - With `incompleteLinks: 'strip'`, `[the guide](https://ex` stays hidden until the closing `)` arrives, avoiding a flash of unlinked text or partial URLs.
 - Calling `stream.flush()` at stream end skips `heal`. Because the backtick before `code` never closed, `flush()` emits literal `` `code `` instead of pretending it was a complete code span.
 
-A block only moves into `committed` once a complete blank-line separator is followed by the first line of the next block. That guarantees lists, indented code blocks, and multi-paragraph footnotes never split mid-block.
+A block only moves into `committed` once a complete blank line is followed by at least one newline-terminated (`\n`) line of the next block. Because none of the chunks above end with `\n` after `Checking **bold`, `# Summary` stays in `active` until a later line finishes (or `flush()` runs). That guarantees lists, indented code blocks, and multi-paragraph footnotes never split mid-block.
 
 ## 3. Wire a `fetch()` `ReadableStream` loop with abort support
 
@@ -181,11 +181,11 @@ refStream.flush();
   In your DOM sync function, handle the case where `committed.length` shrinks after `flush()` (as `syncDom` above does by clearing `committedNodes`).
 
 - **Fenced code blocks stay open while streaming:** While inside ```` ``` ```` or `~~~`, `createMarkdownStream` holds the block in `active` and skips inline emphasis/link healing inside it so your code lines stay intact until the closing fence arrives.
-- **Cancel and clean up cleanly:** Always pass `{ signal }` from an `AbortController` to `fetch()` and call `stream.reset()` inside `finally` (or before starting the next turn) so leftover fence state never bleeds into the next message.
+- **Cancel and clean up cleanly:** Always pass `{ signal }` from an `AbortController` to `fetch()` and call `stream.reset()` inside `finally` (or before starting the next turn) so leftover fence state never carries over into the next message.
 - **Cap total stream bytes on server relays:** Enforce a maximum byte ceiling (for example `256 KB` per assistant message) both on your proxy/relay server and in the client reader loop to protect memory against runaway or malicious streams.
 - **Pass `{ stream: true }` to `TextDecoder.decode()`:** Multi-byte UTF-8 characters (like emoji or accented letters) can split across `ReadableStream` chunk boundaries; `{ stream: true }` buffers incomplete byte sequences until the next chunk arrives.
 
 ::: tip Next steps
-- Read how `createMarkdownStream` tracks fence state and CRLF splits internally in [LLM Streaming & Auto-Healing](/learn/streaming).
+- Read how `createMarkdownStream` tracks fence state and Windows line endings (`\r\n`) split across chunks in [LLM Streaming & Auto-Healing](/learn/streaming).
 - Review **Safe Mode** guarantees for untrusted LLM responses in [Security & Threat Models](/learn/security).
 :::

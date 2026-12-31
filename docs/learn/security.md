@@ -42,30 +42,30 @@ Inspect both the **Rendered** and **HTML** tabs below. Notice how `gfmSafe` esca
 
 ## 2. ReDoS & algorithmic CPU DoS
 
-Catastrophic regex backtracking and $O(N^2)$ loops can freeze a browser tab — or stall every concurrent request sharing a Node.js event loop.
+A regular expression denial of service (**ReDoS**) happens when a slow regex retries millions of paths on crafted input. That and quadratic (`O(N²)`) loops — where doubling input size quadruples runtime — can freeze a browser tab or stall every concurrent request on a Node.js server.
 
 TinyMarkdown guards against both internally:
 
-- **Linear-time regexes:** patterns avoid overlapping alternations and nested quantifiers (for example, outer blank-line trimming uses disjoint character classes instead of overlapping `\s` and `\n`).
-- **Iterative block stacks:** deeply nested blockquotes (5,000+ levels) are parsed with an explicit stack so they never throw a call-stack overflow.
-- **Fast exits & caching:** inactive link brackets deactivate early, and unclosed HTML comment / CDATA scans cache end-of-file misses so repeated openers don't re-scan the document.
+- **Linear-time regexes:** patterns avoid overlapping choices and nested quantifiers (for example, outer blank-line trimming separates `\s` and `\n` so the engine doesn't backtrack).
+- **Iterative block stacks:** deeply nested blockquotes (5,000+ levels) use an explicit loop stack instead of recursion, so they never crash with a stack overflow.
+- **Fast exits & caching:** inactive link brackets stop matching early, and unclosed HTML comment or `CDATA` (raw XML/HTML data section) scans remember end-of-file misses so repeated openers don't re-scan the whole document.
 
-**Your guardrail:** still cap incoming HTTP body or Markdown input size (for example, **64–256 KB** for user-generated content) and enforce request timeouts or worker isolation for large untrusted uploads.
+**Your guardrail:** still cap incoming HTTP body or Markdown input size (for example, **64–256 KB** for user-generated content). Add request timeouts or worker isolation for large untrusted uploads.
 
 ## 3. Output amplification (heap OOM) & streaming DoS
 
-Tiny inputs can expand into huge HTML strings (a Markdown version of a "billion laughs" attack) using repeated reference link definitions or abbreviations.
+A tiny input can expand into a huge HTML string — often called a "billion laughs" attack — using repeated reference link definitions or abbreviations. That can exhaust process memory (out-of-memory, or OOM).
 
-TinyMarkdown bounds those expansions per parse:
+TinyMarkdown limits those expansions per parse:
 
 - Abbreviations cap individual title lengths at **`MAX_ABBR_TITLE_LEN = 512`**.
 - Expansion budgets cap total output growth at **`Math.max(inputLen * 10, 65_536)`** across `abbreviations`, `referenceLinks`, and `commonmarkSpec`.
 
-For **Streaming Buffers** (`createMarkdownStream`), enforce a total byte or chunk cap on your server and call `flush()` or `reset()` when a client disconnects so abandoned streams can't pin memory.
+For **Streaming Buffers** (`createMarkdownStream`), enforce a total byte or chunk cap on your server. Call `flush()` or `reset()` when a client disconnects so abandoned streams can't stay pinned in memory.
 
 ## 4. Tabnabbing, DOM clobbering & UI redressing
 
-- **Reverse tabnabbing:** `htmlWhitelist`, `attrs`, `markdownInHtml`, and `safeOutput` automatically enforce `rel="noopener"` on `target="_blank"` links and strip `rel="opener"` unless you explicitly pass `allowOpener: true`.
+- **Reverse tabnabbing:** When a link opens in a new tab (`target="_blank"`), older browsers could let the new page redirect the original tab to a phishing site. `htmlWhitelist`, `attrs`, `markdownInHtml`, and `safeOutput` automatically add `rel="noopener"` and strip `rel="opener"` unless you explicitly pass `allowOpener: true`.
 - **Uniform output policy with `safeOutput()`** (opt-in — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)): apply `targetBlank`, `noopener`, `noreferrer`, `nofollow`, `ugc`, validated `referrerPolicy`, `lazyImages`, and global `idPrefix` across every plugin in one place:
 
 ```ts
@@ -88,7 +88,7 @@ render('[Site](https://example.com) ![Pic](https://example.com/a.png)').html();
 // <p><a href="https://example.com" target="_blank" rel="noopener nofollow ugc" referrerpolicy="no-referrer">Site</a> <img src="https://example.com/a.png" alt="Pic" loading="lazy" referrerpolicy="no-referrer" /></p>
 ```
 
-- **DOM clobbering:** `htmlWhitelist()` omits `id` and `class` by default so user markup can't clobber globals like `window.location` or collide with host stylesheets. When you enable `headingIds`, prefix both generated and explicit IDs:
+- **DOM clobbering:** User-supplied `id` attributes can accidentally overwrite browser globals like `window.location` or collide with your page's CSS. `htmlWhitelist()` drops `id` and `class` by default to prevent that. When you enable `headingIds`, prefix both generated and explicit IDs:
 
 ```ts
 import { tinyMarkdown, headings, headingIds } from 'tinymkdown';
@@ -100,18 +100,18 @@ render('# Location').html();
 
 ## 5. Client-side vs. server-side (Node.js / SSR / Edge)
 
-TinyMarkdown runs identically in browsers and server runtimes with **zero runtime dependencies** and no filesystem, network, or `eval` calls. The blast radius differs between environments:
+TinyMarkdown runs identically in browsers and server runtimes with **zero runtime dependencies** and no filesystem, network, or `eval` calls. Still, the impact of one bad input differs between environments:
 
 | Threat vector | Browser | Node.js / SSR / Edge | Recommended caller guardrail |
 | :--- | :--- | :--- | :--- |
 | **Event-loop blocking (CPU DoS)** | Freezes one tab | Blocks all concurrent requests | Cap input size (64–256 KB) and set request timeouts |
 | **Output amplification (heap OOM)** | Affects one tab | Can crash the shared process | Cap total Markdown length before parsing |
 | **Stream buffer growth** | Bounded per tab | Can pin memory across connections | Cap bytes/chunks and call `flush()`/`reset()` on abort |
-| **SSR `<script>` breakout** | Usually DOM-inserted | Raw `</script>` inside inline JSON/HTML breaks out of `<script>` tags | Escape `<` as `\u003c` (and `\u2028`/`\u2029` if needed) when embedding in `<script>` |
+| **SSR `<script>` breakout** | Usually DOM-inserted | Raw `</script>` inside inline JSON/HTML closes the `<script>` tag early | Escape `<` as `\u003c` (and `\u2028`/`\u2029` if needed) when embedding in `<script>` |
 | **Non-string payloads** | Usually UI-bound | JSON APIs may send objects, arrays, or `null` | Check `typeof input === 'string'` before calling your parser |
-| **`\0` & lone UTF-16 surrogates** | Rarely fatal in DOM | Can trigger `URIError` or C-string truncation downstream | Strip `\0` bytes if passing HTML to native tools or databases |
+| **`\0` & lone UTF-16 surrogates** | Rarely fatal in DOM | Can throw `URIError` or cut strings short in C-based tools and databases | Strip `\0` bytes if passing HTML to native tools or databases |
 
-## 6. Defense-in-depth checklist
+## 6. Layered protection checklist
 
 - **Set a strict Content Security Policy (CSP)** such as `script-src 'self'` so even a bug in downstream code can't run inline scripts.
 - **Pair trusted-input modes with DOMPurify** whenever untrusted content might ever reach `htmlUnrestricted` or `commonmarkSpec({ allowRawHtml: true })`.

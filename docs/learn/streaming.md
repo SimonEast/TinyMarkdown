@@ -1,20 +1,20 @@
 ---
 title: "LLM Streaming & Auto-Healing"
-description: Render token-by-token AI responses smoothly with createMarkdownStream and completePartialMarkdown — without flicker, lost text selection, or quadratic re-parsing.
+description: Render token-by-token AI responses smoothly with createMarkdownStream and completePartialMarkdown — without flicker, lost text selection, or re-parsing earlier paragraphs on every chunk.
 ---
 
 # LLM Streaming & Auto-Healing
 
-Streaming an LLM response token by token breaks naive Markdown rendering in two ways. First, re-parsing the entire message on every new chunk gets slower as the answer grows and wipes out the user's text selection. Second, half-finished tokens like `**bo` or `[docs](https://ex` flash ugly raw punctuation until the closing characters arrive.
+Streaming an LLM (large language model / AI) response word by word breaks naive Markdown rendering in two ways. First, re-parsing the entire message on every new chunk gets slower as the answer grows and wipes out the user's text selection. Second, half-finished tokens like `**bo` or `[docs](https://ex` flash raw punctuation until the closing characters arrive.
 
-TinyMarkdown solves both from a standalone subpath, `tinymkdown/streaming`, with zero dependency on the **Core Engine** (around 1 KB gzipped for `createMarkdownStream` alone, or a few KB combined with `completePartialMarkdown` — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats)).
+TinyMarkdown solves both from a standalone subpath, `tinymkdown/streaming`, with zero dependency on the **Core Engine** (a lightweight helper — see the [live showcase Sizes & Parity panel](https://simoneast.github.io/TinyMarkdown/#stats) for exact build sizes).
 
 ## Streaming Buffer {#streaming-buffer}
 
 A **Streaming Buffer** (returned by `createMarkdownStream()`) splits incoming chunks into two buckets:
 
 - **`committed`** — finished top-level blocks (like a completed heading or paragraph). They're parsed once and locked in place, so earlier DOM nodes never flicker or lose text selection.
-- **`active`** — the single trailing block still receiving tokens. Only this tiny tail is re-parsed as chunks arrive, keeping work per token steady as the message grows.
+- **`active`** — the trailing block still receiving tokens (plus the previous block until the next newline-terminated line confirms a block boundary). Only this tail is re-parsed as chunks arrive, keeping work per token steady as the message grows.
 
 ```ts
 import { gfmSafe } from 'tinymkdown/presets';
@@ -39,7 +39,9 @@ console.log(stream.flush());
 // <p>Writing <strong>bold</strong> now.</p>
 ```
 
-When the stream finishes, `flush()` commits the remaining text *without* applying `heal` so intentionally unclosed markers stay honest, and clears `active` to `""`.
+**Why is `First para.` still in `active` above?** `createMarkdownStream` only locks a block into `committed` after it sees a blank line **and** at least one complete newline-terminated (`\n`) line of the next block. That one-block lookahead stops multi-paragraph lists, indented code blocks, and footnotes from splitting in half before the next line arrives. Here, `First para.\n` ends with a newline so `# Title` commits right away, while `Writing **bo` has no `\n` yet so `First para.` waits in `active`.
+
+When the stream finishes, `flush()` commits the remaining text *without* applying `heal` so intentionally unclosed markers stay literal, and clears `active` to `""`.
 
 ## Auto-healing with `completePartialMarkdown()`
 
@@ -67,12 +69,12 @@ Key options on `completePartialMarkdown(markdown, options?)`:
 | `strikethrough` | `true` | Auto-closes unclosed `~~` markers |
 | `incompleteLinks` | `'text'` *(via `links: true`)* | `'text'` unwraps `[label](url` to `label`; `'strip'` holds it back until closing `)`; `'keep'` leaves it untouched |
 | `incompleteHtml` | `true` | Strips trailing raw HTML fragments (`<scr`, `<a href="...`) instead of closing them with `>` |
-| `stripTrailing` | `false` | Strips bare EOF tokens that flash mid-stream (lone `<`, partial entities `&amp`, partial emoji `:smi`, lone `\`, unclosed `[text][ref`) and defaults the five block options below to `'strip'` |
+| `stripTrailing` | `false` | Strips bare trailing fragments that flash at the end of an incoming chunk (lone `<`, partial entities `&amp`, partial emoji `:smi`, lone `\`, unclosed `[text][ref`) and defaults the five block options below to `'strip'` |
 | `incompleteTables` | `'strip'` when `stripTrailing: true`, else `'keep'` | Holds back an incomplete pipe table header + partial separator row |
 | `incompleteHeadings` | `'strip'` when `stripTrailing: true`, else `'keep'` | Strips bare trailing `#`, `##`, `###` markers with no heading text yet |
 | `incompleteTaskLists` | `'strip'` when `stripTrailing: true`, else `'keep'` | Holds back partial checkbox prefixes (`- [`, `- [x`) until `]` arrives |
 | `incompleteAlerts` | `'strip'` when `stripTrailing: true`, else `'keep'` | Holds back partial `> [!NOTE` alert and `:::` container markers |
-| `incompleteSetext` | `'strip'` when `stripTrailing: true`, else `'keep'` | Holds back trailing `-`/`=` lines under paragraphs so headings don't flip mid-line |
+| `incompleteSetext` | `'strip'` when `stripTrailing: true`, else `'keep'` | Holds back trailing `-`/`=` lines under paragraphs so underline-style ("setext") headings don't flip mid-line |
 | `mark` | `false` | Auto-closes unclosed `==mark` highlights |
 | `math` | `false` | Auto-closes unclosed `$...$` and `$$...$$` math delimiters |
 

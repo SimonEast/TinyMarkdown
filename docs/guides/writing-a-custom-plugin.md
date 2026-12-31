@@ -51,7 +51,7 @@ export interface RenderHook {
 Choose the narrowest phase that fits your syntax:
 
 - **`block` (Phase 2):** Reshape **IR Tuples** (for example, turning a paragraph into a custom container or callout).
-- **`inline` (Phases 3 & 5):** Transform text inside leaf blocks. Priorities `< 40` run in Phase 3 (before Phase 4 `escapeHtml()`); priorities `>= 40` run in Phase 5 (after escaping).
+- **`inline` (Phases 3 & 5):** Transform text inside leaf blocks. Priorities `< 50` run in Phase 3 (before Phase 4 `escapeHtml()`); priorities `>= 50` run in Phase 5 (after escaping).
 - **`render` (Phase 6):** Post-process the final HTML string (see [Node.js, SSR & Edge Workers](/guides/node-ssr-and-rehype)).
 
 ## 2. Write a Block Hook over **IR Tuples**
@@ -94,7 +94,7 @@ Because `raw` (the 4th tuple element) is left `undefined`, TinyMarkdown still es
 
 For configurable syntax, export a function that accepts an optional `options` object and returns a `Plugin` array. When callers pass the function *without* parentheses (`tinyMarkdown(mentions)`), TinyMarkdown calls it with zero arguments automatically.
 
-Here's a safe `@mention` inline plugin modeled after built-in modules like `mark` and `brs`:
+Here's a safe `@mention` inline plugin modeled after built-in **Factory Plugins** like `brs` and `autolink`:
 
 ```ts
 import { tinyMarkdown, inlineCode, bold, isSafeUrl, escapeAttr, type Plugin } from 'tinymkdown';
@@ -108,12 +108,13 @@ export interface MentionsOptions {
 const isEscaped = (text: string, index: number): boolean => {
   let count = 0;
   for (let i = index - 1; i >= 0 && text[i] === '\\'; i--) count++;
-  return (count & 1) === 1;
+  return count % 2 === 1;
 };
 
 /**
- * Matches either an existing HTML tag (skipped untouched) or a leading/delimited @username.
- * Branches are disjoint so scanning stays linear-time (no ReDoS backtracking).
+ * Matches either an existing HTML tag (left untouched) or an @username at the start
+ * of text or after whitespace, `(`, or `>`.
+ * The two choices never match the same characters, so scanning stays fast even on long input.
  */
 const MENTION_REGEX = /(<[^<>]+>)|(?<=^|[\s(>])@([a-zA-Z0-9_-]+)/g;
 
@@ -153,16 +154,16 @@ renderTeam('Ping @carol and \\@dave').html();
 
 Notice how stamping the shared `id: 'mentions'` makes the second `mentions({ ... })` call cleanly replace the first ("last plugin wins"), so `@carol` links to `/team/carol` with `class="team-mention"`. Meanwhile, inline code stays protected by Phase-3 **Sentinel Stashes**, email addresses stay plain text, and `\@dave` stays unlinked.
 
-## Edge cases & security invariants
+## Edge cases & safety rules
 
 ::: warning Never emit unescaped user text after Phase 4
-If your plugin runs in Phase 3 (`priority < 40`) and emits trusted HTML tags, pass that HTML to `context.stash(html)` so Phase 4 skips it. If your plugin runs in Phase 5 or Phase 6 and inserts user-provided strings into attributes or text, escape them with `escapeAttr()` or `escapeHtml()`.
+If your plugin runs in Phase 3 (`priority < 50`) and emits trusted HTML tags, pass that HTML to `context.stash(html)` so Phase 4 skips it. If your plugin runs in Phase 5 or Phase 6 and inserts user-provided strings into attributes or text, escape them with `escapeAttr()` or `escapeHtml()`.
 :::
 
 - **Wrap single hooks in an array:** Always return `Hook[]` (`Plugin`) — bare single hook objects aren't accepted by `tinyMarkdown(...)`.
 - **Never match `\u001A` sentinels inside Phase-3 regexes:** TinyMarkdown wraps stashed code, escapes, and allowed HTML inside `\u001A<id>\u001A`. Exclude `\u001A` from broad character classes in Phase-3 scanners so you don't corrupt protected tokens.
 - **Check backslash escapes before matching delimiters:** On Phase-3 plugins, check `isEscaped(text, offset)` before consuming a delimiter so users can escape your syntax with `\`. (On Phase-5 plugins like `mentions` above, TinyMarkdown's backslash-escape hook runs in Phase 3 for ASCII punctuation; keeping `isEscaped` as a guard handles cases where no punctuation escaper is loaded.)
 - **Validate URLs and unstash first:** Whenever a plugin emits `href` or `src` from user input, call `context.unstash?.(rawUrl)` first (if it could contain a sentinel), verify `isSafeUrl(url)`, and finish with `escapeAttr(url)`.
-- **Keep regexes linear-time:** Avoid nested quantifiers (`(a+)+`) or overlapping alternations in inline scanners. Mirror built-in modules like `src/modules/mark.ts` by keeping branches disjoint (`<[^<>]+>` skips existing tags cleanly).
+- **Keep regexes fast on long input:** Avoid nested quantifiers (`(a+)+`) or overlapping alternatives that make the regex engine retry many paths (ReDoS). Follow built-in modules like [`mark`](/reference/modules-extensions#mark) by keeping each choice separate — `<[^<>]+>` skips existing HTML tags cleanly without matching plain text.
 
 Next: bringing an existing project over from another parser? Read [Migrate from `marked`, `markdown-it`, or TinyMarkdown v1](/guides/migrating-to-tinymarkdown).

@@ -35,9 +35,25 @@ md('```ts\nconst x = 1 < 2;\n```').html();
 // '<pre><code class="language-ts"><span class="tok-typescript">const x = 1 &lt; 2;\n</span></code></pre>'
 ```
 
-TinyMarkdown ships two zero-dependency adapters inside `codeHighlight.ts` so you don't have to write glue code:
+TinyMarkdown ships two zero-dependency adapters alongside `codeHighlight()` so you don't have to write glue code:
 
 - **Prism (`prismHighlighter`):** Returns inner `<code>` HTML. Pass your imported `Prism` instance with loaded grammars; missing grammars safely return `null` and fall back to escaped plain code.
+
+```ts
+import Prism from 'prismjs';
+import 'prismjs/components/prism-typescript';
+import { tinyMarkdown, codeBlocks, codeHighlight, prismHighlighter } from 'tinymkdown';
+
+const md = tinyMarkdown(
+  codeBlocks,
+  codeHighlight({
+    aliases: { ts: 'typescript' },
+    highlight: prismHighlighter(Prism),
+  }),
+);
+md('```ts\nconst count = 1;\n```').html();
+```
+
 - **Shiki (`shikiHighlighter`):** Returns a full `<pre class="shiki">...</pre>` replacement. Because `tinyMarkdown(...).html()` is synchronous, initialize Shiki *once* beforehand with `await createHighlighter(...)`, then pass the instance in:
 
 ```ts

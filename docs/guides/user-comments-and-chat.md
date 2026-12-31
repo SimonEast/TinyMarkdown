@@ -41,10 +41,10 @@ Chat and comment authors expect pressing Enter once to start a new line. Add `br
 
 Layer `safeOutput()` on top of your chosen preset to apply uniform link and DOM-safety rules across every rendered element:
 
-- `targetBlank: true` opens external `http(s):` links in a new tab and automatically adds `rel="noopener"` (unless you pass `noopener: false` or `allowOpener: true`).
-- `nofollow: true` and `ugc: true` mark external links as user-generated content for search engines.
+- `targetBlank: true` opens external `http(s):` links in a new tab and automatically adds `rel="noopener"` (stops the new tab from redirecting your page, known as *reverse tabnabbing*, unless you pass `noopener: false` or `allowOpener: true`).
+- `nofollow: true` and `ugc: true` tell search engines not to treat external links as endorsements (`ugc` means "user-generated content").
 - `referrerPolicy: 'no-referrer'` limits referrer headers on both `<a>` and `<img>` tags (validated against the standard HTML referrer-policy token list).
-- `idPrefix: 'comment-'` prefixes every `id` attribute (preventing DOM clobbering such as `#location` or `#document`).
+- `idPrefix: 'comment-'` prefixes every `id` attribute so user headings can't collide with your page's CSS or overwrite browser globals like `window.location` (*DOM clobbering*).
 
 If your comment form enables `headings`, pair `headingIds({ prefix: 'comment-', prefixExistingIds: true })` with `safeOutput()` so heading IDs and any permalink anchors stay synchronized with the same prefix.
 

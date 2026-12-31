@@ -86,7 +86,7 @@ A flat tuple array gives extensions like `tables`, `taskLists`, and `footnotes` 
 
 ## Sentinel Stash {#sentinel-stash}
 
-A **Sentinel Stash** is that numbered claim ticket: `\u001A<id>\u001A` (ASCII `SUB`, a non-printable control character).
+A **Sentinel Stash** is that numbered claim ticket: `\u001A<id>\u001A` (an invisible placeholder character, ASCII `SUB`, that normal text never uses).
 
 Two rules keep it airtight:
 
@@ -110,7 +110,7 @@ console.log(result.html());
 
 Notice the `\u001a0\u001a` sitting inside `result.ir` while `<strong>world</strong>` is already formatted. In Phase 6, TinyMarkdown replaces `\u001a0\u001a` with the original `<code>**not bold**</code>`.
 
-## Why Phase 4 prevents cross-plugin XSS by construction
+## Why Phase 4 prevents cross-plugin XSS automatically
 
 Without a central escaping phase, every single plugin author has to remember to escape raw `<script>` tags and quotes. One forgotten plugin breaks the entire parser.
 

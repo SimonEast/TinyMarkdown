@@ -5,9 +5,14 @@ description: Compare TinyMarkdown's modular commonmark preset with the composabl
 
 # CommonMark Parity: Modular vs. Spec Mode
 
-Most chat apps and blogs don't need every corner case of the CommonMark 0.31.2 specification — like tabs that expand mid-list or 17 levels of nested emphasis. Paying for those rules on a simple comment box wastes bytes.
+Most chat apps and blogs don't need every rare edge case of the **CommonMark 0.31.2** specification (the standard rulebook for how Markdown should behave) — like tabs that expand mid-list or 17 levels of nested emphasis. Paying for those rules on a simple comment box adds extra download size for little gain.
 
-When you *do* import Markdown written by other tools (or want predictable results on tricky nested lists and links), TinyMarkdown gives you a clear ladder from lightweight defaults up to **100.0% CommonMark 0.31.2 parity**.
+When you *do* import Markdown written by other tools (or want predictable results on tricky nested lists and links), TinyMarkdown gives you a clear step-by-step ladder from lightweight defaults up to **100.0% CommonMark 0.31.2 parity**.
+
+::: tip Which should I pick: `commonmark` preset vs. `commonmarkSpec()`?
+- **Pick `commonmark` (preset)** when you want tree-shakable, modular rules on **trusted** content and don't need every rare spec edge case. *(Note: it includes `htmlUnrestricted`, so don't use it on untrusted user input.)*
+- **Pick `commonmarkSpec()`** when you want near-100% spec compatibility, **Safe Mode** by default, or the ability to compose strict CommonMark parsing with extensions like `tables`, `taskLists`, or `safeOutput()`.
+:::
 
 ## The CommonMark 0.31.2 parity ladder
 
@@ -15,13 +20,13 @@ Every profile below is measured against all **652 official CommonMark 0.31.2 spe
 
 | Configuration | Pass rate | Safe for untrusted input? | What changes |
 | :--- | :--- | :--- | :--- |
-| `standard` | **455 / 652** (`69.8%`) | Yes | Everyday formatting without HTML blocks, indented code, or full tab-stop math |
+| `standard` | **455 / 652** (`69.8%`) | Yes | Everyday formatting without HTML blocks, indented code, or exact tab-width expansion |
 | `commonmark` *(preset)* | **610 / 652** (`93.6%`) | No (`htmlUnrestricted`) | Modular CommonMark rules without the HTML5 entity table |
 | `commonmark` + `htmlEntities` | **622 / 652** (`95.4%`) | No (`htmlUnrestricted`) | Modular tree-shakable rules plus full HTML5 named and numeric entities |
-| `commonmarkSpec()` + `htmlEntities` *(default safe)* | **646 / 652** (`99.1%`) | **Yes** | Full CommonMark structure, with raw HTML escaped and unsafe URL/info-string gates active |
-| `commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true })` + `htmlEntities` | **652 / 652** (`100.0%`) | **No** (trusted input only) | Enables the remaining 6 spec tests that require raw HTML, arbitrary URI schemes, or decoded fence info strings |
+| `commonmarkSpec()` + `htmlEntities` *(default safe)* | **646 / 652** (`99.1%`) | **Yes** | Full CommonMark structure, with raw HTML escaped and unsafe URL / fence-language gates active |
+| `commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true })` + `htmlEntities` | **652 / 652** (`100.0%`) | **No** (trusted input only) | Enables the remaining 6 spec tests that require raw HTML, unrestricted URL protocols (such as `javascript:` or `irc://`), or decoded HTML entities in the language label after ```` ``` ```` ("info strings") |
 
-Notice why the **646 / 652 (`99.1%`)** step exists: the 6 tests that don't pass in safe mode aren't parser bugs. They are intentional XSS gates blocking raw HTML blocks, arbitrary URI schemes (`javascript:`, `irc://`), and HTML entities inside fenced code info strings.
+Notice why the **646 / 652 (`99.1%`)** step exists: the 6 tests that don't pass in safe mode aren't parser bugs. They are intentional XSS gates blocking raw HTML blocks, unrestricted URL schemes (`javascript:`, `irc://`), and HTML entities inside fenced code language labels (info strings).
 
 ## Composing `commonmarkSpec()` with extensions
 
@@ -75,7 +80,7 @@ Stick to extensions (`tables`, `taskLists`, `frontmatter`, `headingIds`, `toc`, 
 
 ## Try `commonmarkSpec()` live
 
-Edit the Markdown below to test nested links (where CommonMark keeps only the inner link active), raw HTML escaping, and tight vs. loose lists under safe default `commonmarkSpec()`:
+Edit the Markdown below to test nested links (where CommonMark keeps only the inner link active), raw HTML escaping, and compact ("tight") vs. spaced ("loose") lists under safe default `commonmarkSpec()`:
 
 <LiveMarkdownExample
   title="commonmarkSpec() safe default"
