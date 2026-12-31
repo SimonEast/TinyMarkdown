@@ -160,11 +160,13 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
  */
 export const codeBlocks: Plugin = [
   {
+    id: 'codeBlocks',
     phase: 'block',
     priority: 20,
     transform: parseCodeBlocks,
   },
   {
+    id: 'codeBlocks',
     phase: 'block',
     priority: 28,
     // Omit `context` on the post-blockquote pass: stripped blockquote text no longer aligns

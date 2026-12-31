@@ -133,6 +133,7 @@ type WorkItem = [boolean, IRTuple];
  */
 export const blockquotes: Plugin = [
   {
+    id: 'blockquotes',
     phase: 'block',
     priority: 25,
     transform: (blocks: IRTuple[], context?: ParseContext): IRTuple[] => {

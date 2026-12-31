@@ -29,6 +29,7 @@ import { replaceInlineLinks } from '../internal/inlineLinkParser';
  */
 export const links: Plugin = [
   {
+    id: 'links',
     phase: 'inline',
     priority: 68,
     transform: (text, context) =>

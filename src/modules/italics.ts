@@ -32,6 +32,7 @@ const wrapItalic = (match: string, inner?: string) =>
  */
 export const italics: Plugin = [
   {
+    id: 'italics',
     phase: 'inline',
     priority: 75,
     transform: (text) =>

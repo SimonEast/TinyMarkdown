@@ -1,6 +1,12 @@
 import type { IRTuple, ParseContext, Plugin } from '../types';
 
 /**
+ * Shared Symbol storing the post-frontmatter document body in `context.data`
+ * so standalone block parsers (such as `commonmarkSpec`) parse the stripped source.
+ */
+export const FRONTMATTER_BODY_KEY = Symbol.for('tinymarkdown.frontmatter.body');
+
+/**
  * Configuration options for the `frontmatter` plugin factory.
  */
 export interface FrontmatterOptions {
@@ -217,6 +223,7 @@ export function frontmatter(options: FrontmatterOptions = {}): Plugin {
               nextNewline === -1
                 ? ''
                 : source.slice(nextNewline + 1).replace(LEADING_BLANK_LINES_REGEX, '');
+            context?.data?.set(FRONTMATTER_BODY_KEY, rest);
             if (!rest.trim()) return [];
             return rest
               .split(BLANK_LINE_SPLIT_REGEX)

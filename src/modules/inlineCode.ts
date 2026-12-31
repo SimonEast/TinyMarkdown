@@ -38,6 +38,7 @@ function runEnd(s: string, i: number): number {
  */
 export const inlineCode: Plugin = [
   {
+    id: 'inlineCode',
     phase: 'inline',
     priority: 10, // Runs early (Phase 3) before Phase 4 base escaping
     transform: (text, context) => {

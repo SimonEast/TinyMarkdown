@@ -27,6 +27,7 @@ import { extractPlainAlt, replaceInlineLinks } from '../internal/inlineLinkParse
  */
 export const images: Plugin = [
   {
+    id: 'images',
     phase: 'inline',
     priority: 65,
     transform: (text, context) =>

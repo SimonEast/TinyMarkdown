@@ -60,6 +60,7 @@ function parseHrBlock(block: IRTuple): IRTuple[] {
  */
 export const hr: Plugin = [
   {
+    id: 'hr',
     phase: 'block',
     priority: 35,
     transform: (blocks) => blocks.flatMap(parseHrBlock),

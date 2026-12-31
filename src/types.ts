@@ -84,6 +84,12 @@ export interface ParseContext {
    * allowing block plugins to inspect exact blank-line separators when needed.
    */
   readonly raw?: string;
+
+  /**
+   * Flattened lifecycle hooks registered on the current parser instance,
+   * enabling plugins (such as `commonmarkSpec`) to warn on incompatible pairings.
+   */
+  readonly hooks?: readonly Hook[];
 }
 
 /**

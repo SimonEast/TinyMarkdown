@@ -124,6 +124,7 @@ function parseIndentedCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRT
  */
 export const indentedCodeBlocks: Plugin = [
   {
+    id: 'indentedCodeBlocks',
     phase: 'block',
     priority: 55,
     transform: parseIndentedCodeBlocks,

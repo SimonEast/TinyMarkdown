@@ -2,28 +2,52 @@
  * Opt-in CommonMark 0.31.2 100% parity plugin module.
  *
  * Implements the full CommonMark 0.31.2 specification (all 26 sections, 652 / 652
- * examples when all three opt-in security flags are enabled) with zero changes to
- * Core Engine (`src/engine.ts`).
+ * examples when all three opt-in security flags are enabled) while emitting real
+ * TinyMarkdown `IRTuple[]` blocks (`h1`–`h6`, `p`, `ul`/`ol`/`li`, `blockquote`,
+ * `pre`, `hr`, etc.) so extension plugins compose cleanly on top of CommonMark parsing.
  *
- * Hooks into `tinyMarkdown()` via a Phase-2 `block` hook (`priority: 1`) that reads
- * `context.raw` and emits a collision-proof `\u001Acm` placeholder tuple (`isRaw: true`),
- * paired with a Phase-6b `render` hook (`priority: 99`) that emits the pre-rendered HTML
- * verbatim. Because `engine.ts` strips `\u001A` in Phase 1, user input can never forge
- * the placeholder.
+ * Hooks into `tinyMarkdown()` via a Phase-2 `block` hook (`priority: 6`, after
+ * `htmlEntities` at `0` and `frontmatter` at `5`) paired with a Phase-6b `render` hook
+ * (`priority: 1`, before `headingIds` at `30`, `codeHighlight` at `50`, `footnotes`
+ * at `60`, `toc` at `70`, and `safeOutput` at `95`).
  */
 
 import { parseBlocks } from '../internal/commonmark/blocks';
 import { parseInlines } from '../internal/commonmark/inlines';
-import { renderHtml } from '../internal/commonmark/render';
+import { normalizeCommonMarkHtml, renderToIR } from '../internal/commonmark/render';
 import { ENTITY_DECODER_KEY, type EntityDecoderFn } from '../internal/entityDecoder';
 import type { CommonMarkInternalOptions } from '../internal/commonmark/types';
 import type { Plugin } from '../types';
 
 /**
- * Per-render `context.data` key storing pre-rendered CommonMark HTML so Phase 6b
- * returns it verbatim without triggering Core Engine's `serializeIR` wrapper tags.
+ * Shared Symbol set by `frontmatter` (block priority `5`) containing the
+ * post-frontmatter document body. Referenced via `Symbol.for` to avoid static bundling.
  */
-const OUTPUT_KEY = Symbol.for('tinymarkdown.commonmarkSpec.output');
+const FRONTMATTER_BODY_KEY = Symbol.for('tinymarkdown.frontmatter.body');
+
+/**
+ * Core syntax plugin IDs that `commonmarkSpec` already implements internally.
+ * Pairing any of these with `commonmarkSpec` emits a one-time `console.warn`.
+ */
+const INCOMPATIBLE_CORE_PLUGIN_IDS = new Set([
+  'bold',
+  'italics',
+  'emphasis',
+  'inlineCode',
+  'links',
+  'images',
+  'referenceLinks',
+  'headings',
+  'lists',
+  'blockquotes',
+  'codeBlocks',
+  'indentedCodeBlocks',
+  'hr',
+  'brs',
+  'htmlUnrestricted',
+  'htmlWhitelist',
+  'autolink',
+]);
 
 /**
  * Configuration options for {@link commonmarkSpec}.
@@ -65,7 +89,7 @@ export interface CommonMarkSpecOptions {
 /**
  * Opt-in plugin achieving 100.0% CommonMark 0.31.2 spec parity (`652 / 652`) with
  * secure-by-default options (`allowRawHtml: false`, `allowAnyScheme: false`,
- * `allowEntityInfoString: false`, `breaks: false`).
+ * `allowEntityInfoString: false`, `breaks: false`) and composable `IRTuple[]` output.
  *
  * **Supported syntax:**
  * - Tabs (§2.2): exact 4-column tab stops and partially consumed tab expansion across blocks, lists, and block quotes
@@ -79,22 +103,26 @@ export interface CommonMarkSpecOptions {
  * - Inline/reference links (§6.3) & images (§6.4) with nested-link suppression and `isSafeUrl()` gating
  * - URI & email autolinks (§6.5), inline raw HTML (§6.6, gated by `allowRawHtml`)
  * - Hard line breaks (§6.7), soft line breaks (§6.8, `<br>\n` when `breaks: true`), textual content (§6.9)
+ * - Composable with extension plugins via real `IRTuple[]` output and stashed inline HTML (`frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `mark`, `ins`, `subSup`, `math`, `emojis`, `typography`, `footnotes`, `safeOutput`)
  *
  * **Not supported:**
  * - Built-in HTML entity decoding by default → pass `htmlEntities` alongside `commonmarkSpec()` for full 2,125-entry CommonMark §2.5 parity (`tinyMarkdown(commonmarkSpec(), htmlEntities)`), or `htmlEntitiesLite` for numeric + 80 common entities
  * - GFM extensions (tables → `tables`, strikethrough → `strikethrough`, task lists → `taskLists`, bare URL autolinks → `autolink`)
  * - MultiMarkdown extensions (footnotes → `footnotes`, definition lists → `definitionLists`, abbreviations → `abbreviations`)
  * - Frontmatter (`frontmatter`), math (`math`), alerts (`alerts`), containers (`containers`), heading IDs (`headingIds`), TOC (`toc`), typography (`typography`), emojis (`emojis`)
- * - Composing other TinyMarkdown inline/block plugins on top of the same parse (runs as a standalone spec-compliant pass; only `htmlEntities`/`htmlEntitiesLite` hook in via `ENTITY_DECODER_KEY`)
+ * - Pairing with redundant core syntax plugins (`bold`, `italics`, `emphasis`, `inlineCode`, `links`, `images`, `referenceLinks`, `headings`, `lists`, `blockquotes`, `codeBlocks`, `indentedCodeBlocks`, `hr`, `brs`, `htmlUnrestricted`, `htmlWhitelist`, `autolink`) or presets containing them (`standard`, `gfm`) — emits a runtime `console.warn`
  *
  * Example:
  * ```javascript
- * import { tinyMarkdown, commonmarkSpec, htmlEntities } from 'tinymkdown';
- * const md = tinyMarkdown(commonmarkSpec());
+ * import { tinyMarkdown, commonmarkSpec, htmlEntities, tables, taskLists } from 'tinymkdown';
+ * const md = tinyMarkdown(commonmarkSpec(), tables, taskLists);
  * md('# Hello *CommonMark*').html(); // '<h1>Hello <em>CommonMark</em></h1>'
  *
  * // Full 652/652 CommonMark §2.5 HTML5 entity decoding:
- * const mdWithEntities = tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }), htmlEntities);
+ * const mdWithEntities = tinyMarkdown(
+ *   commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }),
+ *   htmlEntities
+ * );
  * mdWithEntities('&copy; 2026').html(); // '<p>© 2026</p>'
  * ```
  */
@@ -106,34 +134,53 @@ export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
     allowEntityInfoString: opts.allowEntityInfoString === true,
     breaks: opts.breaks === true,
   };
+  let warnedIncompatible = false;
 
   return [
     {
       id: 'commonmarkSpec',
       phase: 'block',
-      priority: 1,
+      priority: 6, // After htmlEntities (0) and frontmatter (5); before extension block hooks (tables 40, taskLists 52, toc 56)
       transform: (_blocks, context) => {
-        const raw = context.raw ?? '';
+        if (!warnedIncompatible && context.hooks) {
+          warnedIncompatible = true;
+          const conflicts = Array.from(
+            new Set(
+              context.hooks
+                .map((h) => h.id)
+                .filter(
+                  (id): id is string =>
+                    typeof id === 'string' && INCOMPATIBLE_CORE_PLUGIN_IDS.has(id)
+                )
+            )
+          );
+          if (conflicts.length > 0) {
+            console.warn(
+              `[TinyMarkdown] commonmarkSpec already implements core CommonMark syntax. ` +
+                `Incompatible plugin(s) detected: ${conflicts.join(', ')}. ` +
+                `Remove these core plugins (or presets such as standard/gfm) when using commonmarkSpec().`
+            );
+          }
+        }
+
+        const stripped = context.data.get(FRONTMATTER_BODY_KEY);
+        const raw = typeof stripped === 'string' ? stripped : (context.raw ?? '');
+        if (!raw.trim()) return [];
+
         const decodeEntities = context.data.get(ENTITY_DECODER_KEY) as EntityDecoderFn | undefined;
         const runOptions = decodeEntities
           ? { ...internalOptions, decodeEntities }
           : internalOptions;
         const { doc, refmap } = parseBlocks(raw, runOptions);
         parseInlines(doc, refmap, decodeEntities);
-        const html = renderHtml(doc, runOptions, raw.length);
-        if (!html) return [];
-        context.data.set(OUTPUT_KEY, html);
-        return [['\u001Acm', undefined, undefined, true]];
+        return renderToIR(doc, runOptions, context, raw.length);
       },
     },
     {
       id: 'commonmarkSpec',
       phase: 'render',
-      priority: 99,
-      transform: (html, context) => {
-        const rendered = context.data.get(OUTPUT_KEY) as string | undefined;
-        return rendered !== undefined ? rendered : html;
-      },
+      priority: 1, // Normalize CommonMark tags/whitespace BEFORE headingIds (30), codeHighlight (50), footnotes (60), toc (70), safeOutput (95)
+      transform: (html) => normalizeCommonMarkHtml(html),
     },
   ];
 }
