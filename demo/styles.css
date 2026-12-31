@@ -1332,6 +1332,55 @@ textarea#md-input {
   color: var(--text);
 }
 
+.code-snippet-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--card-header-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.code-snippet-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.code-copy-btn {
+  background: var(--card-bg);
+  color: var(--text);
+  border: 1px solid var(--border-dark);
+  border-radius: 5px;
+  padding: 0.25rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.code-copy-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.code-copy-btn.copied {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success);
+}
+
+.code-snippet-view {
+  white-space: pre;
+  word-break: normal;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
 /* IR Tree & Phase Pipeline */
 .ir-tree-container {
   background: var(--card-bg);

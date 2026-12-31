@@ -207,6 +207,7 @@
                 <button type="button" class="tab-btn" data-tab="html">HTML</button>
                 <button type="button" class="tab-btn" data-tab="ir">IR Graph</button>
                 <button type="button" class="tab-btn" data-tab="pipeline">Phase Pipeline</button>
+                <button type="button" class="tab-btn" data-tab="code">Show Code</button>
               </div>
               <span class="stats-badge" id="header-stats">0 bytes</span>
             </div>
@@ -229,6 +230,17 @@
               <!-- Step-by-Step Phase Pipeline -->
               <div class="tab-pane" id="tab-pipeline">
                 <div class="pipeline-view" id="pipeline-container"></div>
+              </div>
+
+              <!-- Generated JS/TS Code Snippet -->
+              <div class="tab-pane" id="tab-code">
+                <div class="code-snippet-toolbar">
+                  <span class="code-snippet-hint">Copy-ready JS/TS setup for the currently selected modules</span>
+                  <button type="button" class="code-copy-btn" id="btn-copy-snippet" aria-label="Copy generated code snippet">
+                    Copy
+                  </button>
+                </div>
+                <pre class="html-view code-snippet-view"><code id="snippet-code"></code></pre>
               </div>
             </div>
           </div>

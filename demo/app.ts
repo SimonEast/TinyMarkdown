@@ -2,6 +2,7 @@ import 'katex/dist/katex.min.css';
 import { getDiscoveredModules, type DiscoveredModule } from './modules-registry';
 import { createInspectorParser, type IRSnapshot } from './inspector';
 import { formatSize, initShowcase } from './showcase';
+import { generateParserCode } from './code-snippet';
 import type { IRTuple } from '../src/types';
 import buildStatsRaw from './build-stats.json';
 
@@ -423,16 +424,19 @@ function saveActiveModules() {
 
 // State
 const activeModules = loadSavedModules();
-let currentTab: 'rendered' | 'html' | 'ir' | 'pipeline' = 'rendered';
+let currentTab: 'rendered' | 'html' | 'ir' | 'pipeline' | 'code' = 'rendered';
 let lastHtml = '';
 let lastTupleCount = 0;
 let lastStepCount = 0;
+let lastCodeSnippet = '';
 
 // DOM elements
 const inputEl = document.getElementById('md-input') as HTMLTextAreaElement | null;
 const inputStatsEl = document.getElementById('input-stats');
 const renderedViewEl = document.getElementById('view-rendered');
 const htmlCodeEl = document.getElementById('html-code');
+const snippetCodeEl = document.getElementById('snippet-code');
+const copySnippetBtnEl = document.getElementById('btn-copy-snippet') as HTMLButtonElement | null;
 const headerStatsEl = document.getElementById('header-stats');
 const irContainerEl = document.getElementById('ir-container');
 const pipelineContainerEl = document.getElementById('pipeline-container');
@@ -677,6 +681,9 @@ function updateHeaderStats() {
     headerStatsEl.textContent = `${lastTupleCount} tuples`;
   } else if (currentTab === 'pipeline') {
     headerStatsEl.textContent = `${lastStepCount} steps`;
+  } else if (currentTab === 'code') {
+    const lineCount = lastCodeSnippet ? lastCodeSnippet.split('\n').length : 0;
+    headerStatsEl.textContent = `${lineCount} lines`;
   }
 }
 
@@ -688,12 +695,11 @@ function renderMarkdown() {
   }
 
   // Get active plugins
-  const enabled = modules
-    .filter((m) => activeModules.has(m.id))
-    .map((m) => ({
-      name: m.name,
-      plugin: m.plugin,
-    }));
+  const enabledModules = modules.filter((m) => activeModules.has(m.id));
+  const enabled = enabledModules.map((m) => ({
+    name: m.name,
+    plugin: m.plugin,
+  }));
 
   const inspector = createInspectorParser(enabled);
   const result = inspector.parse(input);
@@ -719,6 +725,12 @@ function renderMarkdown() {
 
   // 4. Phase Pipeline
   renderPipeline(result.snapshots);
+
+  // 5. Generated JS/TS Code Snippet (textContent only for XSS safety)
+  lastCodeSnippet = generateParserCode(enabledModules.map((m) => m.id));
+  if (snippetCodeEl) {
+    snippetCodeEl.textContent = lastCodeSnippet;
+  }
 
   // Update header stats badge
   updateHeaderStats();
@@ -818,6 +830,29 @@ function setupTabs() {
   });
 }
 
+// Copy button handler for the Show Code tab
+function setupCopySnippet() {
+  if (!copySnippetBtnEl) return;
+  let resetTimer: number | undefined;
+  copySnippetBtnEl.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(lastCodeSnippet);
+    } catch {
+      // Clipboard API may be unavailable in restricted contexts; still surface feedback only on success
+      return;
+    }
+    copySnippetBtnEl.textContent = 'Copied!';
+    copySnippetBtnEl.classList.add('copied');
+    if (resetTimer !== undefined) {
+      window.clearTimeout(resetTimer);
+    }
+    resetTimer = window.setTimeout(() => {
+      copySnippetBtnEl.textContent = 'Copy';
+      copySnippetBtnEl.classList.remove('copied');
+    }, 1800);
+  });
+}
+
 // Theme toggle handler (Dark / Light mode)
 function setupTheme() {
   const btnTheme = document.getElementById('btn-theme');
@@ -849,6 +884,7 @@ initModulesUI();
 setupPresets();
 setupDropdowns();
 setupTabs();
+setupCopySnippet();
 setupTheme();
 
 if (inputEl) {
