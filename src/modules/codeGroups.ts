@@ -312,6 +312,7 @@ export function codeGroups(options: CodeGroupsOptions = {}): Plugin {
 
   return [
     {
+      id: 'codeGroups',
       phase: 'block',
       priority: 16,
       transform: (blocks, context) => parseCodeGroups(blocks, context, prefix),

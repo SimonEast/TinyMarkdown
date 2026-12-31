@@ -524,11 +524,13 @@ export function codeAnnotations(options: CodeAnnotationsOptions = {}): Plugin {
   const defaultLineNumbers = Boolean(options.lineNumbers);
   return [
     {
+      id: 'codeAnnotations',
       phase: 'block',
       priority: 19,
       transform: (blocks, context) => parseCodeAnnotations(blocks, defaultLineNumbers, context),
     },
     {
+      id: 'codeAnnotations',
       phase: 'block',
       priority: 27.5,
       // Omit `context` on the post-blockquote pass: stripped blockquote text no longer aligns

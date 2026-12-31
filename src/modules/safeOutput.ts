@@ -119,6 +119,7 @@ export function safeOutput(options: SafeOutputOptions = {}): Plugin {
 
   return [
     {
+      id: 'safeOutput',
       phase: 'render',
       // Runs after `headingIds` (30), `lists` (50), `footnotes` (60), `toc` (70), and `htmlUnrestricted` (90)
       priority: 95,

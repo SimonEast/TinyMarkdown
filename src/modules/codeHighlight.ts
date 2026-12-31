@@ -206,6 +206,7 @@ export function codeHighlight(options: CodeHighlightOptions = {}): Plugin {
 
   return [
     {
+      id: 'codeHighlight',
       phase: 'render',
       priority: 50,
       transform: (html) => {

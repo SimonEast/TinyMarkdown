@@ -61,7 +61,7 @@ const standardWithEmphasis: readonly Plugin[] = [
   images,
   referenceLinks,
   hr,
-  brs,
+  /*#__PURE__*/ brs(),
 ];
 
 const _basicPlugins: readonly Plugin[] = [
@@ -80,7 +80,7 @@ const _standardPlugins: readonly Plugin[] = [
   images,
   referenceLinks,
   hr,
-  brs,
+  /*#__PURE__*/ brs(),
 ];
 
 const _qaPlugins: readonly Plugin[] = [

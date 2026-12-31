@@ -112,6 +112,7 @@ export function alerts(options: AlertsOptions = {}): Plugin {
 
   return [
     {
+      id: 'alerts',
       phase: 'block',
       // Runs at 28.5: after `blockquotes` (25) and post-blockquote `codeBlocks` (28),
       // and before `headings` (30), `hr` (35), `tables` (40), and `lists` (50) so inner blocks parse cleanly.

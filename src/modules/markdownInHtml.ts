@@ -689,16 +689,19 @@ export function markdownInHtml(options: MarkdownInHtmlOptions = {}): Plugin {
 
   return [
     {
+      id: 'markdownInHtml',
       phase: 'block',
       priority: 18, // Runs before htmlUnrestricted (19) and codeBlocks (20) while shielding fenced code blocks
       transform: run,
     },
     {
+      id: 'markdownInHtml',
       phase: 'block',
       priority: 27, // Runs after blockquotes (25) and before post-blockquote htmlUnrestricted (27.5) / codeBlocks (28)
       transform: (blocks) => (blocks.some(([tag]) => tag === 'blockquote') ? run(blocks) : blocks),
     },
     {
+      id: 'markdownInHtml',
       phase: 'block',
       priority: 99, // Restores shielded `<p markdown="span">` leaf tuples right before Phase 3 inline hooks
       transform: (blocks) =>

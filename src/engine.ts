@@ -66,15 +66,32 @@ function serializeIR(blocks: IRTuple[]): string {
  * @returns Callable parser function with attached `.render()` method
  */
 export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
-  // Step 1: Flatten plugin inputs (arrays and `.plugins`-carrying presets), sort once by priority, and partition
-  const unpack = (items: readonly unknown[]): Hook[] =>
-    items.flatMap((x) => {
+  // Step 1: Flatten plugin inputs (callable presets, zero-arg factories, and nested arrays)
+  // with "last plugin wins" deduplication for leaf hook arrays sharing an `id`.
+  const isArr = Array.isArray;
+  const isHook = (h: unknown): h is Hook => !!h && typeof h === 'object' && 'phase' in h;
+  let flattened: Hook[] = [];
+  const unpack = (items: readonly unknown[]): void => {
+    for (const x of items) {
       const p = x && (x as { plugins?: unknown }).plugins;
-      return Array.isArray(x) ? unpack(x) : Array.isArray(p) ? unpack(p) : [x as Hook];
-    });
-  const flattened = unpack(plugins).filter(
-    (h): h is Hook => Boolean(h) && typeof h === 'object' && 'phase' in h
-  );
+      // Branch 1: Callable presets expose `.plugins`; check before `typeof x === 'function'`
+      // so presets unpack their plugin list instead of being invoked as parser functions.
+      if (isArr(p)) unpack(p);
+      // Branch 2: Zero-arg-capable factory plugin (e.g. `tinyMarkdown(brs)`).
+      else if (typeof x === 'function') unpack([x()]);
+      // Branch 3: Array input — either a leaf Plugin (every item is a Hook) or a nested list.
+      else if (isArr(x)) {
+        if (x.length && x.every(isHook)) {
+          // Leaf Plugin: remove earlier hooks sharing any truthy `id` so the last plugin wins.
+          flattened = flattened.filter((f) => !f.id || !x.some((h) => h.id === f.id)).concat(x);
+        } else {
+          unpack(x);
+        }
+      }
+      // Branch 4: Bare single Hook objects and falsy values are intentionally ignored (v2.0.0).
+    }
+  };
+  unpack(plugins);
 
   const blockHooks: BlockHook[] = [];
   const preInlineHooks: InlineHook[] = [];

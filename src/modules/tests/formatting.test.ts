@@ -117,6 +117,21 @@ describe('Inline formatting modules (bold, italics, brs)', () => {
       md(adversarial).html();
       expect(performance.now() - start).toBeLessThan(500);
     });
+
+    test.each([
+      ['bare brs keeps soft break as newline', tinyMarkdown(brs), 'Line 1\nLine 2', '<p>Line 1\nLine 2</p>'],
+      ['brs() keeps soft break as newline', tinyMarkdown(brs()), 'Line 1\nLine 2', '<p>Line 1\nLine 2</p>'],
+      ['brs({ breaks: false }) keeps soft break as newline', tinyMarkdown(brs({ breaks: false })), 'Line 1\nLine 2', '<p>Line 1\nLine 2</p>'],
+      ['strict boolean check ignores truthy non-boolean breaks', tinyMarkdown(brs({ breaks: 'true' as unknown as boolean })), 'Line 1\nLine 2', '<p>Line 1\nLine 2</p>'],
+      ['brs({ breaks: true }) converts soft break to <br>', tinyMarkdown(brs({ breaks: true })), 'Line 1\nLine 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['brs({ breaks: true }) trims spaces around soft break', tinyMarkdown(brs({ breaks: true })), 'foo \n  baz', '<p>foo<br>\nbaz</p>'],
+      ['brs({ breaks: true }) does not double <br> on 2-space hard break', tinyMarkdown(brs({ breaks: true })), 'Line 1  \nLine 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['brs({ breaks: true }) does not double <br> on backslash hard break', tinyMarkdown(brs({ breaks: true })), 'Line 1\\\nLine 2', '<p>Line 1<br>\nLine 2</p>'],
+      ['brs({ breaks: true }) does not add <br> on single-line block', tinyMarkdown(brs({ breaks: true })), 'Only one line', '<p>Only one line</p>'],
+      ['brs({ breaks: true }) converts multiple soft breaks without trailing <br>', tinyMarkdown(brs({ breaks: true })), 'a\nb\nc   ', '<p>a<br>\nb<br>\nc</p>'],
+    ])('%s', (_, parser, input, expected) => {
+      expect(parser(input).html()).toBe(expected);
+    });
   });
 
   describe('Formatting with inline code protection', () => {

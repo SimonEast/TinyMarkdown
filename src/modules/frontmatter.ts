@@ -159,6 +159,7 @@ export function frontmatter(options: FrontmatterOptions = {}): Plugin {
 
   return [
     {
+      id: 'frontmatter',
       phase: 'block',
       priority: 5, // Runs before all other block hooks (htmlUnrestricted 19, codeBlocks 20, headings 30, hr 35)
       transform(blocks: IRTuple[], context: ParseContext): IRTuple[] {

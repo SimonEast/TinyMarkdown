@@ -142,6 +142,7 @@ export function math(options: MathOptions = {}): Plugin {
 
   return [
     {
+      id: 'math',
       phase: 'block',
       priority: 28.5, // After codeBlocks (20/28) & blockquotes (25); before referenceLinks (29) & headings (30)
       transform: (blocks: IRTuple[]): IRTuple[] => {
@@ -220,6 +221,7 @@ export function math(options: MathOptions = {}): Plugin {
       },
     },
     {
+      id: 'math',
       phase: 'inline',
       priority: 12, // Phase 3: after inlineCode (10), before htmlWhitelist (15) & BACKSLASH_ESCAPE_HOOK (20)
       transform: (text, context) => {

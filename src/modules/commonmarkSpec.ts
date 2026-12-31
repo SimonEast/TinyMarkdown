@@ -51,12 +51,20 @@ export interface CommonMarkSpecOptions {
    * @default false
    */
   allowEntityInfoString?: boolean;
+
+  /**
+   * When `true`, renders soft line breaks (§6.8) as `<br>\n` instead of `\n`
+   * (GitHub/GFM comment rendering). When `false` (default), preserves strict
+   * CommonMark 0.31.2 conformance (652 / 652).
+   * @default false
+   */
+  breaks?: boolean;
 }
 
 /**
  * Opt-in plugin achieving 100.0% CommonMark 0.31.2 spec parity (`652 / 652`) with
  * secure-by-default options (`allowRawHtml: false`, `allowAnyScheme: false`,
- * `allowEntityInfoString: false`).
+ * `allowEntityInfoString: false`, `breaks: false`).
  *
  * **Supported syntax:**
  * - Tabs (§2.2): exact 4-column tab stops and partially consumed tab expansion across blocks, lists, and block quotes
@@ -69,7 +77,7 @@ export interface CommonMarkSpecOptions {
  * - Code spans (§6.1), emphasis & strong emphasis (§6.2) with full Unicode flanking & Rule of 3
  * - Inline/reference links (§6.3) & images (§6.4) with nested-link suppression and `isSafeUrl()` gating
  * - URI & email autolinks (§6.5), inline raw HTML (§6.6, gated by `allowRawHtml`)
- * - Hard line breaks (§6.7), soft line breaks (§6.8), textual content (§6.9)
+ * - Hard line breaks (§6.7), soft line breaks (§6.8, `<br>\n` when `breaks: true`), textual content (§6.9)
  *
  * **Not supported:**
  * - GFM extensions (tables → `tables`, strikethrough → `strikethrough`, task lists → `taskLists`, bare URL autolinks → `autolink`)
@@ -90,10 +98,12 @@ export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
     allowRawHtml: opts.allowRawHtml === true,
     allowAnyScheme: opts.allowAnyScheme === true,
     allowEntityInfoString: opts.allowEntityInfoString === true,
+    breaks: opts.breaks === true,
   };
 
   return [
     {
+      id: 'commonmarkSpec',
       phase: 'block',
       priority: 1,
       transform: (_blocks, context) => {
@@ -107,6 +117,7 @@ export function commonmarkSpec(options: CommonMarkSpecOptions = {}): Plugin {
       },
     },
     {
+      id: 'commonmarkSpec',
       phase: 'render',
       priority: 99,
       transform: (html, context) => {
