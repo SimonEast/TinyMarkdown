@@ -1,7 +1,7 @@
 # Ticket #124: Use-Case Guides Part 2 (4 Pages)
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `claimed`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -65,11 +65,29 @@
 - [ ] `docs/.vitepress/config.mts` (`Guides` sidebar) and `docs/index.md` (`#guides`) link all 8 guides with zero dead links.
 - [ ] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
-## Changes made
-*(To be filled by implementer)*
+## Changes made [2027-01-01]
+- **Model:** unknown
+- **Why:** Complete the final 4 task-first Use-Case Guides (`custom-components-without-mdx`, `node-ssr-and-rehype`, `writing-a-custom-plugin`, `migrating-to-tinymarkdown`) and wire them into the VitePress sidebar and docs homepage.
+- **Special things to note:**
+  - Verified all runnable code snippets and HTML output comments directly against `./dist/index.js` and `./dist/presets.js`.
+  - Kept exact byte/KB bundle size stats out of all 4 new pages, linking to `https://simoneast.github.io/TinyMarkdown/#stats` instead (per `.agents/docs-rules.md`).
+  - `src/modules/highlight.ts` does not exist in this repo; referenced `src/modules/mark.ts` as the clean inline-plugin reference alongside `src/modules/brs.ts`. Also noted that `isEscaped` is internal in `src/utils.ts` (not re-exported from `src/index.ts`), so the custom `mentions` plugin example defines a small inline `isEscaped` helper.
+  - Subagent spawning (`invoke_subagent`) is unavailable in this environment, so verification is handed back to the parent Overseer without committing or updating ticket status.
+- **Change outline:**
+  - Added `docs/guides/custom-components-without-mdx.md` (with `<LiveMarkdownExample>` for `markdownInHtml` + `htmlWhitelist` allowlists).
+  - Added `docs/guides/node-ssr-and-rehype.md` (`RenderHook`, synchronous `rehype`, async post-processing, SSR `<script>` JSON escaping, NUL/surrogate caveats).
+  - Added `docs/guides/writing-a-custom-plugin.md` (`BlockHook`, `InlineHook`, `RenderHook`, dual-callable `mentions` factory plugin with `id` override, security invariants).
+  - Added `docs/guides/migrating-to-tinymarkdown.md` (`marked`, `markdown-it`, and TinyMarkdown v1 → v2 breaking changes, plus `<LiveMarkdownExample>`).
+  - Updated `docs/.vitepress/config.mts` (`Guides` sidebar) and `docs/index.md` (`#guides` links) to include all 8 guides.
+
+## Steps to verify
+- Run `npm run build:site` and open `/TinyMarkdown/docs/guides/custom-components-without-mdx`, `/guides/node-ssr-and-rehype`, `/guides/writing-a-custom-plugin`, and `/guides/migrating-to-tinymarkdown` in preview.
+- Test the `<LiveMarkdownExample>` embeds on `custom-components-without-mdx` (verify unlisted tags and `onclick` handlers are stripped/escaped) and `migrating-to-tinymarkdown` (verify `gfmSafe` + `typography` output).
+- Confirm all 8 guides appear in both the left `Guides` sidebar and `docs/index.md` `#guides` section with zero dead links.
+- Confirm zero exact byte/KB bundle stats appear in the 4 new guide pages.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon`)*
+*(To be filled by fresh `/verify-simon` — handed off to parent Overseer)*
 
 ## Code improvement opportunities
 *(To be filled by `/verify-simon`)*

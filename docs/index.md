@@ -58,6 +58,10 @@ Task-focused recipes for common real-world apps:
 - **[LLM & AI streaming chat](/guides/llm-streaming-chat):** flicker-free incremental rendering from `fetch()` streams with `tinymkdown/streaming`.
 - **[Syntax highlighting & math](/guides/syntax-highlighting-and-math):** synchronous Prism/Shiki hooks, `codeAnnotations`, and safe KaTeX equations.
 - **[Docs site & blog](/guides/docs-site-and-blog):** frontmatter, tables, task lists, heading anchors, TOCs, callout alerts, footnotes, and tabbed code groups.
+- **[Custom components without MDX](/guides/custom-components-without-mdx):** allowlisted Web Components via `markdownInHtml` and `htmlWhitelist` with zero `eval`.
+- **[Node.js, SSR & `rehype`](/guides/node-ssr-and-rehype):** synchronous `RenderHook` transforms, async post-processing, and SSR hydration escaping.
+- **[Write a custom plugin](/guides/writing-a-custom-plugin):** block hooks, inline hooks, and dual-callable **Factory Plugins** with `id` overrides.
+- **[Migrating to TinyMarkdown](/guides/migrating-to-tinymarkdown):** side-by-side moves from `marked`, `markdown-it`, and TinyMarkdown v1 to v2.
 
 ## Reference {#reference}
 
