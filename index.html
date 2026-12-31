@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TinyMarkdown — Tiny, Safe, Modular Markdown Parser, Suitable for AI/LLMs</title>
-  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 957 bytes gzipped core with 44 tree-shakable plugins and 8 presets.">
+  <meta name="description" content="A tiny, zero-dependency, XSS-safe Markdown-to-HTML parser for JavaScript and TypeScript. 982 bytes gzipped core with 44 tree-shakable plugins and 7 presets.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='ui-monospace,monospace' font-size='14' font-weight='700' fill='%23ffffff'%3Emd%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./demo/styles.css">
 </head>
@@ -19,7 +19,7 @@
         </a>
         <div class="nav-meta-pills" id="nav-meta-pills">
           <span class="badge-pill" data-stat="pkg-version">%PKG_VERSION%</span>
-          <span class="badge-pill badge-success" id="core-size-badge" data-stat="core-size-badge">Core: 957 bytes gzipped</span>
+          <span class="badge-pill badge-success" id="core-size-badge" data-stat="core-size-badge">Core: 982 bytes gzipped</span>
         </div>
       </div>
 
@@ -60,7 +60,7 @@
       <div class="site-container hero-inner">
         <div class="hero-meta-pills" id="hero-meta-pills">
           <span class="badge-pill" data-stat="pkg-version">%PKG_VERSION%</span>
-          <span class="badge-pill badge-success" id="hero-core-size-badge" data-stat="core-size-badge">Core: 957 bytes gzipped</span>
+          <span class="badge-pill badge-success" id="hero-core-size-badge" data-stat="core-size-badge">Core: 982 bytes gzipped</span>
         </div>
 
         <div class="hero-eyebrow">
@@ -76,7 +76,7 @@
         <h1 class="hero-title">A tiny, safe Markdown parser — built for custom bundles &amp; LLM streaming</h1>
 
         <p class="hero-subtitle">
-          TinyMarkdown is a tiny markdown-to-HTML engine (<strong data-stat="core-size">957 bytes</strong> minified + gzipped) for JavaScript/TypeScript with a large library of optional modules that support headings, bold/italics, links, lists, tables, math, emojis, and much more. Fully <a href="https://dev.to/hongster85/tree-shaking-understand-in-3-minutes-2h29" target="_blank" rel="noopener noreferrer">tree-shakable</a>, with common presets including CommonMark and GitHub Flavored Markdown. Avoids <a href="https://community.owasp.org/attacks/xss/" target="_blank" rel="noopener noreferrer">XSS</a> and <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">ReDoS</a>, dangerous URLs are blocked, and AI replies stream flicker-free with
+          TinyMarkdown is a tiny markdown-to-HTML engine (<strong data-stat="core-size">982 bytes</strong> minified + gzipped) for JavaScript/TypeScript with a large library of optional modules that support headings, bold/italics, links, lists, tables, math, emojis, and much more. Fully <a href="https://dev.to/hongster85/tree-shaking-understand-in-3-minutes-2h29" target="_blank" rel="noopener noreferrer">tree-shakable</a>, with common presets including CommonMark and GitHub Flavored Markdown. Avoids <a href="https://community.owasp.org/attacks/xss/" target="_blank" rel="noopener noreferrer">XSS</a> and <a href="https://community.owasp.org/attacks/Regular_expression_Denial_of_Service_-_ReDoS" target="_blank" rel="noopener noreferrer">ReDoS</a>, dangerous URLs are blocked, and AI replies stream flicker-free with
           <code>tinymkdown/streaming</code>. Zero dependencies.
         </p>
 
@@ -110,7 +110,7 @@
 
         <div class="hero-stats" aria-label="Key metrics">
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="core-size">957 bytes</span>
+            <span class="hero-stat-value" data-stat="core-size">982 bytes</span>
             <span class="hero-stat-label">Core gzipped</span>
           </div>
           <div class="hero-stat">
@@ -122,8 +122,8 @@
             <span class="hero-stat-label">Runtime dependencies</span>
           </div>
           <div class="hero-stat">
-            <span class="hero-stat-value" data-stat="cm-full-rate">94.2%</span>
-            <span class="hero-stat-label">CommonMark 0.31.2 opt-in</span>
+            <span class="hero-stat-value" data-stat="cm-full-rate">100%</span>
+            <span class="hero-stat-label">CommonMark 0.31.2 (opt-in)</span>
           </div>
         </div>
       </div>
@@ -249,7 +249,7 @@
 
         <div class="features-grid">
           <article class="feature-card">
-            <h3><span data-stat="core-size">957 bytes</span> gzipped core</h3>
+            <h3><span data-stat="core-size">982 bytes</span> gzipped core</h3>
             <p>
               Intentionally minimal: out of the box, the core only gives you paragraph (<code>&lt;p&gt;</code>) tags, so
               you opt in to headings, bold/italics, links, lists, tables, and more via plugins. Zero dependencies,
@@ -260,9 +260,9 @@
           <article class="feature-card">
             <h3><span data-stat="module-count">44</span> modular plugins</h3>
             <p>
-              Pick from 8 tree-shakable presets (<code>basic</code>, <code>standard</code>, <code>qa</code>,
+              Pick from 7 tree-shakable presets (<code>basic</code>, <code>standard</code>, <code>qa</code>,
               <code>gfmSafe</code> for GitHub Issues &amp; PRs, <code>gfm</code>, <code>commonmark</code>,
-              <code>commonmarkFull</code>, <code>vitepress</code>) or compose individual plugins — every preset is both
+              <code>vitepress</code>) or compose individual plugins — every preset is both
               callable and composable via <code>tinyMarkdown(preset, ...)</code>.
             </p>
           </article>
@@ -278,8 +278,8 @@
           <article class="feature-card">
             <h3>Two-tier emphasis, MultiMarkdown &amp; LLM streaming</h3>
             <p>
-              Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-size">515 bytes</span>
-              combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-size">1,143 bytes</span>)
+              Use tiny <code>bold</code> + <code>italics</code> (<span data-stat="simple-emphasis-size">527 bytes</span>
+              combined) for simple UIs, or swap in <code>emphasis</code> (<span data-stat="full-emphasis-size">1,147 bytes</span>)
               for nested CommonMark rules. Extras follow MultiMarkdown syntax, and opt-in
               <code>tinymkdown/streaming</code> (<code>completePartialMarkdown</code>) cleans up partial or truncated
               Markdown mid-stream — auto-closing open formatting and stripping incomplete trailing tokens for LLM UIs.
@@ -296,7 +296,7 @@
           <div class="section-kicker">LLM &amp; Chat Streaming</div>
           <h2 class="section-title" id="streaming-title">Flicker-free streaming for AI &amp; chat UIs</h2>
           <p class="section-lead">
-            Opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong> gzipped) +
+            Opt-in <code>createMarkdownStream</code> (<strong>1,008 bytes</strong> gzipped) +
             <code>completePartialMarkdown</code> from <code>tinymkdown/streaming</code> parse text in a fast single
             pass. Finished blocks lock in place so your text selection never jumps while only the paragraph being
             typed updates.
@@ -385,7 +385,7 @@
         <!-- Tab 1: Presets -->
         <div class="qs-panel active" id="qs-panel-presets" role="tabpanel">
           <div class="qs-panel-header">
-            <span class="qs-panel-title">8 tree-shakable presets — callable directly &amp; composable with extra plugins</span>
+            <span class="qs-panel-title">7 tree-shakable presets — callable directly &amp; composable with extra plugins</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
           <pre><code>import { tinyMarkdown, basic, qa, gfmSafe, vitepress, math } from 'tinymkdown';
@@ -404,7 +404,7 @@ const docs = tinyMarkdown(vitepress, math());
 const docsHtml = docs('::: tip\n$E = mc^2$\n:::').html();</code></pre>
           <p class="qs-note">
             Also available: <code>standard</code>, plus trusted-input presets (<code>gfm</code>,
-            <code>commonmark</code>, <code>commonmarkFull</code>). All 14 legacy v1.1 names remain exported as
+            <code>commonmark</code>). All 12 legacy v1.1 names remain exported as
             <code>@deprecated</code> aliases.
             See <a href="https://github.com/SimonEast/TinyMarkdown/blob/main/docs/PRESETS.md" target="_blank" rel="noopener noreferrer"><code>docs/PRESETS.md</code></a>
             for the full module matrix and safety policies, and
@@ -437,7 +437,7 @@ const html = md('Check **this** out: `npm i tinymkdown`').html();
           </div>
           <pre><code>import {
   tinyMarkdown,
-  standardPreset,
+  standard,
   tables,
   headerlessTables,
   taskLists,
@@ -448,7 +448,7 @@ const html = md('Check **this** out: `npm i tinymkdown`').html();
 } from 'tinymkdown';
 
 const md = tinyMarkdown(
-  ...standardPreset,
+  standard,
   tables,
   headerlessTables,
   taskLists,
@@ -500,47 +500,51 @@ const html = md('- [x] Ship **v1** with &lt;kbd&gt;Ctrl+C&lt;/kbd&gt; support �
         <!-- Tab 4: CommonMark Opt-in -->
         <div class="qs-panel" id="qs-panel-commonmark" role="tabpanel">
           <div class="qs-warning">
-            <strong>Warning:</strong> <code>htmlUnrestricted</code> allows full raw HTML tags, so only use it with trusted
-            input (like your own Markdown files). For user input, use <code>htmlWhitelist()</code> instead.
+            <strong>Security default:</strong> <code>commonmarkSpec()</code> escapes all raw HTML and blocks unsafe URLs
+            by default (<strong>99.1%</strong> / 646 of 652). Enable <code>allowRawHtml</code>,
+            <code>allowAnyScheme</code>, and <code>allowEntityInfoString</code> only for trusted input.
           </div>
           <div class="qs-panel-header">
-            <span class="qs-panel-title">Swap bold + italics for emphasis to maximize CommonMark 0.31.2 parity</span>
+            <span class="qs-panel-title">Composable CommonMark 0.31.2 parser with real IR output</span>
             <button type="button" class="qs-copy-btn">Copy</button>
           </div>
           <pre><code>import {
   tinyMarkdown,
-  headings,
-  links,
-  referenceLinks,
-  lists,
-  codeBlocks,
-  indentedCodeBlocks,
-  blockquotes,
-  images,
-  hr,
-  brs,
-  inlineCode,
-  emphasis,         // full CommonMark bold &amp; italic nesting (replaces bold + italics)
-  autolink,
-  htmlUnrestricted, // trusted input only
+  commonmarkSpec,
+  htmlEntities,
+  tables,
+  taskLists,
+  footnotes,
+  safeOutput,
 } from 'tinymkdown';
 
+// XSS-safe by default; compose with htmlEntities for full §2.5 entity decoding
 const md = tinyMarkdown(
-  headings,
-  emphasis,
-  links,
-  referenceLinks,
-  lists,
-  codeBlocks,
-  indentedCodeBlocks,
-  blockquotes,
-  images,
-  hr,
-  brs,
-  inlineCode,
-  autolink({ emails: true, bareUrls: false }),
-  htmlUnrestricted,
+  commonmarkSpec(),
+  htmlEntities,
+  // Optional extensions compose cleanly on top of commonmarkSpec IR tuples:
+  tables,
+  taskLists,
+  footnotes,
+  safeOutput({ targetBlank: true, noreferrer: true }),
+);
+
+// Trusted input only — full 652 / 652 (100.0%) CommonMark 0.31.2 parity:
+const specExact = tinyMarkdown(
+  commonmarkSpec({
+    allowRawHtml: true,
+    allowAnyScheme: true,
+    allowEntityInfoString: true,
+  }),
+  htmlEntities,
 );</code></pre>
+          <p class="qs-note">
+            <code>commonmarkSpec</code> emits real IR tuples so extension plugins compose directly:
+            <code>frontmatter</code>, <code>tables</code>, <code>taskLists</code>, <code>headingIds</code>,
+            <code>toc</code>, <code>codeHighlight</code>, <code>strikethrough</code>, <code>math</code>,
+            <code>emojis</code>, <code>typography</code>, <code>footnotes</code>, and <code>safeOutput</code>.
+            Pairing it with redundant core plugins (like <code>bold</code> or <code>headings</code>) logs a runtime warning.
+          </p>
         </div>
       </div>
     </section>
@@ -571,9 +575,9 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>Size (min + gzip)</strong></td>
                 <td class="col-tinymd">
-                  <strong data-stat="core-size">957 bytes</strong> core &middot;
-                  <strong data-stat="presets-size">31.91 KB</strong> all 8 presets &middot;
-                  <strong data-stat="full-size">48.12 KB</strong> full
+                  <strong data-stat="core-size">982 bytes</strong> core &middot;
+                  <strong data-stat="presets-size">25.16 KB</strong> all 7 presets &middot;
+                  <strong data-stat="full-size">50.72 KB</strong> full
                 </td>
                 <td>~14–15 KB core &middot; ~22 KB w/ GFM</td>
                 <td>~12–14 KB</td>
@@ -614,7 +618,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>LLM / Chat streaming</strong></td>
                 <td class="col-tinymd">
-                  <strong>Yes</strong> — opt-in <code>createMarkdownStream</code> (<strong>1,010 bytes</strong>) + <code>completePartialMarkdown</code> for flicker-free, single-pass streaming that keeps your text selection steady
+                  <strong>Yes</strong> — opt-in <code>createMarkdownStream</code> (<strong>1,008 bytes</strong>) + <code>completePartialMarkdown</code> for flicker-free, single-pass streaming that keeps your text selection steady
                 </td>
                 <td>No built-in streaming healer</td>
                 <td>No built-in streaming healer</td>
@@ -623,7 +627,7 @@ const md = tinyMarkdown(
               <tr>
                 <td><strong>CommonMark <span data-stat="cm-version">0.31.2</span> tests</strong></td>
                 <td class="col-tinymd">
-                  <strong data-stat="cm-full-rate">94.2%</strong> modular &middot; <strong>100%</strong> opt-in <code>commonmarkSpec</code>
+                  <strong>100%</strong> <em>(via <code>commonmarkSpec</code>)</em>
                 </td>
                 <td><strong>100%</strong></td>
                 <td>~95%+</td>
@@ -652,8 +656,8 @@ const md = tinyMarkdown(
           <div class="section-kicker">Verified Numbers</div>
           <h2 class="section-title" id="stats-title">Bundle sizes &amp; CommonMark parity</h2>
           <p class="section-lead">
-            Backed by <strong>3,877 automated tests</strong> (96.06% line, 91.24% branch, and 98.93% function coverage across <code>src/</code>)
-            and <strong>94.2%</strong> modular CommonMark 0.31.2 parity (<strong>614 / 652</strong> examples, 18 sections at 100%; <strong>100%</strong> with opt-in <code>commonmarkSpec</code>) across 8 tree-shakable presets and 44 modules.
+            Backed by <strong>3,996 automated tests</strong> across 61 test files
+            and <strong>100.0%</strong> CommonMark 0.31.2 parity (<strong>652 / 652</strong> examples, opt-in via <code>commonmarkSpec</code>) across 7 tree-shakable presets and 44 modules.
           </p>
         </div>
 
@@ -698,9 +702,12 @@ const md = tinyMarkdown(
               CommonMark <span data-stat="cm-version">0.31.2</span> (<span data-stat="cm-total">652</span> examples)
             </h3>
             <div class="conformance-list" id="conformance-profiles"></div>
+            <p class="table-footnote">
+              Lighter modular presets (<code>basic</code>, <code>standard</code>, <code>gfmSafe</code>, <code>commonmark</code>) intentionally omit raw HTML or the 7.67 KB HTML5 entity table to stay compact and safe.
+            </p>
 
             <div class="highlights-box">
-              <p class="highlights-label">High-coverage areas (CommonMark opt-in, 18 sections at 100%):</p>
+              <p class="highlights-label">CommonMark 0.31.2 spec sections (opt-in <code>commonmarkSpec</code>):</p>
               <div class="highlights-grid" id="conformance-highlights"></div>
             </div>
           </div>

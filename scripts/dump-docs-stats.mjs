@@ -28,7 +28,7 @@ const KB_THRESHOLD_BYTES = 1536; // 1.5 KB
 // ============================================================================
 
 /**
- * Canonical ordering of all 8 tree-shakable presets exported from
+ * Canonical ordering of all 7 tree-shakable presets exported from
  * `src/presets/index.ts`, mapping short display keys to their internal plugin array names.
  */
 const PRESET_DEFINITIONS = [
@@ -81,18 +81,28 @@ const MODULE_SUMMARIES = {
  */
 const CONFORMANCE_PROFILE_ROWS = [
   {
+    key: 'commonmarkSpecFull',
+    label:
+      '`commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true })` + `htmlEntities` *(opt-in, trusted input)*',
+  },
+  {
+    key: 'commonmarkSpecSafe',
+    label:
+      '`commonmarkSpec({ allowRawHtml: true })` + `htmlEntities` *(opt-in, URL & info-string security gates active)*',
+  },
+  {
     key: 'fullCommonMark',
     label:
-      '`standardPreset` (swapping `bold` + `italics` → `emphasis`) + `tables`, `indentedCodeBlocks`, `autolink`, `htmlUnrestricted`, `htmlEntities`',
+      '`commonmark` + `tables`, `htmlEntities` *(modular, trusted input)*',
   },
   {
     key: 'fullSafe',
     label:
-      '`standardPreset` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink`, `htmlWhitelist()` *(XSS-safe)*',
+      '`standard` + `tables`, `headerlessTables`, `indentedCodeBlocks`, `footnotes`, `autolink()`, `htmlWhitelist()` *(XSS-safe)*',
   },
   {
     key: 'standard',
-    label: '`tinyMarkdownStandard` *(minimal default preset)*',
+    label: '`standard` *(minimal default preset)*',
   },
 ];
 
@@ -181,7 +191,7 @@ function readRequiredJson(relativePath, hint, repoRoot = REPO_ROOT) {
  *   gfmSafe: Set<string>,
  *   gfm: Set<string>,
  *   commonmark: Set<string>,
- *   commonmarkWithFullEntities: Set<string>,
+ *   vitepress: Set<string>,
  * }}
  */
 export function parsePresetMemberships(source) {
@@ -204,7 +214,10 @@ export function parsePresetMemberships(source) {
     // - \/\/[^\n]*: Single-line `//` comment.
     // - \/\*[\s\S]*?\*\/: Multi-line `/* ... */` comment.
     const body = match[1].replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+    // Strip parenthesized factory arguments (e.g. `autolink({ emails: true, bareUrls: false })`)
+    // before splitting on commas so multi-option calls stay intact as a single token.
     return body
+      .replace(/\([^)]*\)/g, '')
       .split(',')
       .map((token) => token.trim())
       .filter(Boolean);

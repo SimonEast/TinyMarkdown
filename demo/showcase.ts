@@ -39,6 +39,8 @@ interface ConformanceBaseline {
     standard: ConformanceProfile;
     fullSafe: ConformanceProfile;
     fullCommonMark: ConformanceProfile;
+    commonmarkSpecSafe: ConformanceProfile;
+    commonmarkSpecFull: ConformanceProfile;
   };
 }
 
@@ -53,108 +55,184 @@ const KB_THRESHOLD_BYTES = 1536; // 1.5 KB
 
 /**
  * Concise 7-preset membership and descriptions for every module in `src/modules/`,
- * matching `README.md`. Sizes are merged dynamically from `demo/build-stats.json`.
+ * matching `README.md`. Sizes are merged dynamically from live build metrics.
  */
 const MODULE_META: Record<string, ModuleMeta> = {
+  mark: {
+    presets: [],
+    summary: '==highlighted== text (<mark>)',
+  },
+  ins: {
+    presets: [],
+    summary: '++inserted++ text (<ins>)',
+  },
   strikethrough: {
-    presets: ['qa', 'gfmSafe', 'gfm'],
+    presets: ['qa', 'gfmSafe', 'gfm', 'vitepress'],
     summary: '~~deleted~~ text',
+  },
+  subSup: {
+    presets: [],
+    summary: '~subscript~ and ^superscript^',
   },
   italics: {
     presets: ['basic', 'standard', 'qa'],
     summary: 'Simple *italic* / _italic_',
   },
+  taskLists: {
+    presets: ['gfmSafe', 'gfm', 'vitepress'],
+    summary: '- [ ] / - [x] checkboxes',
+  },
   bold: {
     presets: ['basic', 'standard', 'qa'],
     summary: 'Simple **bold** / __bold__',
   },
-  taskLists: {
-    presets: ['gfmSafe', 'gfm'],
-    summary: '- [ ] / - [x] checkboxes',
-  },
   brs: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: 'Hard line breaks (two trailing spaces or \\)',
   },
   hr: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: '--- / *** / ___ horizontal rules',
+  },
+  inlineCode: {
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: '`code` and ``code`` spans',
   },
   typography: {
     presets: ['qa'],
     summary: 'Smart quotes, -- en-dash, --- em-dash, ...',
   },
-  blockquotes: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: 'Nested > blockquotes',
-  },
-  inlineCode: {
-    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: '`code` and ``code`` spans',
-  },
-  headings: {
-    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: '# Headings and underlined (=== / ---) headings',
-  },
-  indentedCodeBlocks: {
-    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: '4-space indented code blocks',
-  },
   headerlessTables: {
     presets: [],
     summary: 'MultiMarkdown tables without a header row',
   },
+  indentedCodeBlocks: {
+    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: '4-space indented code blocks',
+  },
+  definitionLists: {
+    presets: [],
+    summary: 'MultiMarkdown (:) / Pandoc (~) <dl> definition lists',
+  },
+  headings: {
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: '# Headings and underlined (=== / ---) headings',
+  },
+  alerts: {
+    presets: ['vitepress'],
+    summary: 'GitHub / Obsidian > [!NOTE] callout alerts',
+  },
   tables: {
-    presets: ['qa', 'gfmSafe', 'gfm'],
+    presets: ['qa', 'gfmSafe', 'gfm', 'vitepress'],
     summary: 'GFM pipe tables with column alignment',
   },
+  frontmatter: {
+    presets: ['vitepress'],
+    summary: 'Strips leading YAML (---) / TOML (+++) frontmatter',
+  },
   codeBlocks: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: 'Fenced ``` and ~~~ code blocks',
   },
+  codeHighlight: {
+    presets: [],
+    summary: 'Zero-dependency connector for Shiki, Prism, or custom highlighters',
+  },
   links: {
-    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['basic', 'standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: 'Inline [text](url "title") links',
   },
-  footnotes: {
+  abbreviations: {
     presets: [],
-    summary: 'MultiMarkdown [^id] footnotes',
+    summary: 'MultiMarkdown *[TERM]: Expansion <abbr> definitions',
   },
-  images: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: 'Inline ![alt](src "title") images',
+  htmlEntitiesLite: {
+    presets: [],
+    summary: 'Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through',
   },
-  autolink: {
-    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: '<https://...>, <email>, and bare URLs/domains',
+  math: {
+    presets: [],
+    summary: 'Currency-safe $...$ inline and $$...$$ display TeX math',
   },
   emphasis: {
-    presets: ['gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: 'Full CommonMark bold & italic nesting',
+  },
+  containers: {
+    presets: ['vitepress'],
+    summary: 'VitePress ::: info, tip, warning, danger, details, raw containers',
+  },
+  codeGroups: {
+    presets: ['vitepress'],
+    summary: 'Zero-JS tabbed code groups (::: code-group ... :::)',
+  },
+  autolink: {
+    presets: ['qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: '<https://...>, <email>, and bare URLs/domains',
+  },
+  footnotes: {
+    presets: ['vitepress'],
+    summary: 'MultiMarkdown [^id] and ^[inline] footnotes',
+  },
+  headingIds: {
+    presets: ['vitepress'],
+    summary: 'Auto-generated URL-safe heading id slugs & # anchors',
+  },
+  images: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: 'Inline ![alt](src "title") images',
+  },
+  emojis: {
+    presets: ['vitepress'],
+    summary: 'GitHub :shortcode: emojis (116 built-in + custom map)',
+  },
+  blockquotes: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: 'Nested > blockquotes',
+  },
+  toc: {
+    presets: ['vitepress'],
+    summary: 'Nested <nav> Table of Contents for [[toc]] / [TOC]',
+  },
+  safeOutput: {
+    presets: [],
+    summary: 'Phase-6b output hardening (rel, targetBlank, referrerPolicy, lazyImages, idPrefix)',
   },
   htmlWhitelist: {
     presets: ['qa', 'gfmSafe'],
     summary: 'Allowlist for safe HTML tags and attributes',
   },
-  lists: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
-    summary: 'Ordered, unordered, nested, tight, and loose lists',
-  },
   htmlUnrestricted: {
-    presets: ['gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['gfm', 'commonmark', 'vitepress'],
     summary: 'Raw HTML blocks and inline tags (trusted input only)',
   },
+  codeAnnotations: {
+    presets: ['vitepress'],
+    summary: 'VitePress fenced code annotations ({1,4-6}, :line-numbers, [title], magic comments)',
+  },
+  lists: {
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
+    summary: 'Ordered, unordered, nested, tight, and loose lists',
+  },
+  markdownInHtml: {
+    presets: [],
+    summary: 'Safe <div markdown="1"> / <span markdown="span"> containers',
+  },
   referenceLinks: {
-    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'commonmarkWithFullEntities'],
+    presets: ['standard', 'qa', 'gfmSafe', 'gfm', 'commonmark', 'vitepress'],
     summary: 'Reference links & images ([text][id], [id][], [id], ![alt][id])',
   },
+  attrs: {
+    presets: ['vitepress'],
+    summary: 'Allowlisted {.class #id key=val} attributes (incl. classes())',
+  },
   htmlEntities: {
-    presets: ['commonmarkWithFullEntities'],
+    presets: [],
     summary: 'Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities',
   },
-  htmlEntitiesLite: {
+  commonmarkSpec: {
     presets: [],
-    summary: 'Lightweight opt-in decoder for numeric + 80 security/publishing named entities with browser pass-through',
+    summary: 'Opt-in composable CommonMark 0.31.2 parser (652/652 = 100%, secure by default)',
   },
 };
 
@@ -218,7 +296,9 @@ function hydrateInlineStats() {
     'full-emphasis-size': formatSize(fullEmphasisBytes),
     'cm-version': conformance.version,
     'cm-total': String(conformance.totalExamples),
-    'cm-full-rate': conformance.profiles.fullCommonMark.passRate,
+    'cm-spec-full-rate': conformance.profiles.commonmarkSpecFull.passRate,
+    'cm-spec-safe-rate': conformance.profiles.commonmarkSpecSafe.passRate,
+    'cm-full-rate': conformance.profiles.commonmarkSpecFull.passRate.replace(/\.0%$/, '%'),
     'cm-safe-rate': conformance.profiles.fullSafe.passRate,
     'cm-standard-rate': conformance.profiles.standard.passRate,
   };
@@ -247,7 +327,7 @@ function renderBundleSummaryTable() {
     },
     {
       name: 'Presets Bundle',
-      detail: 'all 8 presets combined, pre-tree-shaking',
+      detail: 'all 7 presets combined, pre-tree-shaking',
       metric: buildStats.bundles.presets,
     },
     {
@@ -350,25 +430,18 @@ function renderConformanceSection() {
       tone: 'primary' | 'safe' | 'muted';
     }> = [
       {
-        label: 'CommonMark opt-in',
+        label: 'commonmarkSpec (full opt-in, trusted input)',
         description:
-          'standardPreset (emphasis) + tables, indentedCodeBlocks, autolink, htmlUnrestricted, htmlEntities',
-        profile: conformance.profiles.fullCommonMark,
+          'tinyMarkdown(commonmarkSpec({ allowRawHtml: true, allowAnyScheme: true, allowEntityInfoString: true }), htmlEntities) — full spec parity',
+        profile: conformance.profiles.commonmarkSpecFull,
         tone: 'primary',
       },
       {
-        label: 'Full XSS-safe',
+        label: 'commonmarkSpec (XSS-safe default)',
         description:
-          'standardPreset + tables, headerlessTables, indentedCodeBlocks, footnotes, autolink, htmlWhitelist()',
-        profile: conformance.profiles.fullSafe,
+          'Intentional security win: URL & fenced-code info-string security gates stay active by default (only 6 intentionally blocked XSS/scheme spec examples)',
+        profile: conformance.profiles.commonmarkSpecSafe,
         tone: 'safe',
-      },
-      {
-        label: 'tinyMarkdownStandard',
-        description:
-          'Minimal default preset (leaves out raw HTML, indented code, autolinks, and nested emphasis)',
-        profile: conformance.profiles.standard,
-        tone: 'muted',
       },
     ];
 
@@ -438,7 +511,7 @@ function renderConformanceSection() {
       'Lists',
     ];
 
-    const sections = conformance.profiles.fullCommonMark.sections;
+    const sections = conformance.profiles.commonmarkSpecFull.sections;
     for (const name of featuredSections) {
       const stats = sections[name];
       if (!stats) continue;

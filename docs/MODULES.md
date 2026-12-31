@@ -27,7 +27,7 @@ For pre-bundled combinations, see **[`docs/PRESETS.md`](./PRESETS.md)**. For sec
 Parses ATX-style headings (`#`–`######`) and Setext-style underlined headings (`===` / `---`) into `<h1>`–`<h6>`.
 
 - **Min + Gzip:** `750 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -64,7 +64,7 @@ Setext H2
 Parses fenced code blocks (` ``` ` or `~~~`, 3+ fence characters) into `<pre><code>...</code></pre>` with optional `class="language-*"`.
 
 - **Min + Gzip:** `761 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -94,7 +94,7 @@ const sum = (a: number, b: number) => a + b;
 Parses 4-space or tab-indented code blocks (CommonMark §4.4) into `<pre><code>...</code></pre>`.
 
 - **Min + Gzip:** `706 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -124,7 +124,7 @@ console.log(a);
 Parses `>`-prefixed lines into `<blockquote>...</blockquote>`, including arbitrary nesting and CommonMark §5.1 lazy continuation lines.
 
 - **Min + Gzip:** `1,347 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -158,7 +158,7 @@ const md = tinyMarkdown(blockquotes);
 Parses unordered (`-`, `*`, `+`) and ordered (`1.`, `1)`) lists into `<ul>`/`<ol>` and `<li>`, supporting CommonMark §5.2–5.3 nesting, custom `start="N"`, marker-change splitting, and tight vs. loose `<p>` wrapping.
 
 - **Min + Gzip:** `1.58 KB`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -316,7 +316,7 @@ const md = tinyMarkdown(tables, headerlessTables);
 Parses thematic break dividers (`---`, `***`, `___`, with optional spaces/tabs between markers) into `<hr>`.
 
 - **Min + Gzip:** `285 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -407,7 +407,7 @@ This is *italic* and _also italic_.
 Full CommonMark §6.2 linear-time delimiter-stack emphasis and strong-emphasis parser. Drop-in replacement for [`bold`](#bold) + [`italics`](#italics).
 
 - **Min + Gzip:** `1,143 bytes`
-- **Included in presets:** `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -542,7 +542,7 @@ Water is H~2~O and area is r^2^ (or foo~a\ b~).
 Parses single- and multi-backtick code spans (`` `code` ``, ``` ``code with `tick` `` ```) into `<code>...</code>`, shielding contents from HTML and inline Markdown hooks.
 
 - **Min + Gzip:** `472 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -569,7 +569,7 @@ Run `npm install tinymkdown` or ``use `backticks` safely``.
 Parses inline Markdown links (`[text](url)` and `[text](url "title")`) into `<a href="...">text</a>` with built-in URL protocol validation.
 
 - **Min + Gzip:** `884 bytes`
-- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `basic`, `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -596,7 +596,7 @@ See [TinyMarkdown](https://simoneast.github.io/TinyMarkdown/ "Live Demo").
 Parses CommonMark §4.7 / §6.5 reference-style links and images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`, `![id][]`, `![id]`) using `[id]: url "title"` definitions.
 
 - **Min + Gzip:** `2.44 KB`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -626,7 +626,7 @@ Read the [Docs][docs] or view ![Logo][logo].
 Converts CommonMark §6.5 angle-bracket autolinks (`<https://...>`) and optional bare URLs, emails, and common-TLD domains into clickable `<a>` links.
 
 - **Min + Gzip:** `1,171 bytes`
-- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** Factory function `autolink(options?)`
 
 | Option | Type | Default | Description |
@@ -659,7 +659,7 @@ Visit https://example.com or email hi@example.com.
 Parses inline image syntax (`![alt](src)` and `![alt](src "title")`) into `<img src="..." alt="..." />` with URL protocol allowlisting and plain-text `alt` extraction.
 
 - **Min + Gzip:** `1,001 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -686,7 +686,7 @@ const md = tinyMarkdown(images);
 Converts two trailing ASCII spaces or a trailing backslash before a newline into `<br>\n` (CommonMark §6.7–6.8) and normalizes leading/trailing paragraph line spaces.
 
 - **Min + Gzip:** `256 bytes`
-- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -781,7 +781,7 @@ Passes arbitrary CommonMark §4.6 HTML blocks (Types 1–7) and §6.6 inline raw
 > **Security Warning — Trusted Input Only:** `htmlUnrestricted` allows `<script>`, `<iframe>`, `<style>`, and event handlers verbatim. Never use it on untrusted user input — use [`htmlWhitelist`](#htmlwhitelist) instead.
 
 - **Min + Gzip:** `1.92 KB`
-- **Included in presets:** `gfm`, `commonmark`, `commonmarkFull`, `vitepress`
+- **Included in presets:** `gfm`, `commonmark`, `vitepress`
 - **Options:** None
 
 ```js
@@ -852,8 +852,8 @@ const md = tinyMarkdown(markdownInHtml(), bold, lists);
 
 Full CommonMark §2.5 decoder for decimal (`&#35;`), hexadecimal (`&#x1F600;`), and all 2,125 WHATWG HTML5 named character references (`&copy;`, `&mdash;`, `&AElig;`, etc.).
 
-- **Min + Gzip:** `7.63 KB`
-- **Included in presets:** `commonmarkFull`
+- **Min + Gzip:** `7.67 KB`
+- **Included in presets:** None *(opt-in)*
 - **Options:** None
 
 ```js
@@ -901,6 +901,21 @@ Copyright &copy; 2026 &mdash; caf&eacute; &#x1F600;
 ```
 
 **Notes & companion modules:** Always decodes the 37 security-critical entities (`&colon;`, `&Tab;`, `&sol;`, etc.) so obfuscated URLs like `javascript&colon;` are caught by `isSafeUrl()`. For full 2,125-entry HTML5 decoding in non-browser or spec-conformance environments, use [`htmlEntities`](#htmlentities).
+
+### `commonmarkSpec`
+
+Opt-in composable CommonMark 0.31.2 parser (`652 / 652` = `100.0%` parity with trusted-input flags; `646 / 652` = `99.1%` with URL & info-string security gates active) that emits real TinyMarkdown `IRTuple[]` blocks so extension plugins compose directly.
+
+- **Min + Gzip:** `8.88 KB`
+- **Included in presets:** None *(opt-in)*
+- **Options:** Factory function `commonmarkSpec(options?)` (`allowRawHtml`, `allowAnyScheme`, `allowEntityInfoString`, `breaks` — all default `false`)
+
+```js
+import { tinyMarkdown, commonmarkSpec, htmlEntities, tables, taskLists } from 'tinymkdown';
+const md = tinyMarkdown(commonmarkSpec(), htmlEntities, tables, taskLists);
+```
+
+**Notes & companion modules:** Compose with [`htmlEntities`](#htmlentities) for §2.5 HTML5 named + numeric character references, or [`htmlEntitiesLite`](#htmlentitieslite) for a compact browser decoder. Extension plugins (`frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `mark`, `ins`, `subSup`, `math`, `emojis`, `typography`, `footnotes`, `safeOutput`) compose directly on top of `commonmarkSpec` IR output. Pairing it with redundant core syntax plugins (such as `bold`, `italics`, `emphasis`, `headings`, `links`, `lists`, `codeBlocks`, `hr`, `brs`, `htmlUnrestricted`, `htmlWhitelist`, or `autolink`) logs a one-time runtime `console.warn`.
 
 ---
 

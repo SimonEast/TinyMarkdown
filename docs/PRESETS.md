@@ -1,13 +1,13 @@
 # TinyMarkdown Presets Reference
 
-TinyMarkdown ships **8 tree-shakable presets** from `tinymkdown/presets` (also re-exported from `tinymkdown`). Under the unified single-name API, **every preset is both callable and composable**:
+TinyMarkdown ships **7 tree-shakable presets** from `tinymkdown/presets` (also re-exported from `tinymkdown`). Under the unified single-name API, **every preset is both callable and composable**:
 
 - **Call directly:** `gfmSafe('# Hello').html()`
 - **Compose with extra plugins:** `tinyMarkdown(gfmSafe, footnotes, math())` *(unpacks `.plugins` automatically)*
 
 Because the package sets `"sideEffects": false` and marks preset initializers as `/*#__PURE__*/`, modern bundlers (Vite, Rollup, esbuild, webpack) drop every preset and module you don't import.
 
-> **Backward compatibility:** All 14 legacy v1.1 names (`basicPreset`..`commonmarkWithFullEntitiesPreset`, `tinyMarkdownBasic`..`tinyMarkdownCommonmarkWithFullEntities`) remain exported as `@deprecated` aliases.
+> **Backward compatibility:** All 12 legacy v1.1 names (`basicPreset`..`commonmarkPreset`, `tinyMarkdownBasic`..`tinyMarkdownCommonmark`) remain exported as `@deprecated` aliases.
 
 For syntax examples, rendered HTML output, options, and bundle sizes for every individual module (including opt-in extensions and `tinymkdown/streaming`), see **[`docs/MODULES.md`](./MODULES.md)**.
 
@@ -23,10 +23,9 @@ For syntax examples, rendered HTML output, options, and bundle sizes for every i
 | `gfmSafe` | **GitHub Issues & Pull Requests**, untrusted user docs | [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) (safe) |
 | `gfm` | Trusted GitHub READMEs & static sites | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
 | `commonmark` | Spec-aligned CommonMark (without full HTML5 entity table) | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
-| `commonmarkFull` | Full CommonMark parity incl. §2.5 HTML5 entities | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
 | `vitepress` | VitePress-compatible technical docs & guides | [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) *(trusted only)* |
 
-*Only `commonmarkFull` includes the full `htmlEntities` table.*
+*Compose [`commonmark`](./MODULES.md#htmlentities) or [`commonmarkSpec()`](./MODULES.md#commonmarkspec) with opt-in `htmlEntities` (`7.67 KB` gzipped) for full §2.5 HTML5 entity decoding.*
 
 ---
 
@@ -93,7 +92,7 @@ const html = gfmSafe([
 
 ## Trusted-Input Presets (`htmlUnrestricted`)
 
-> ⚠️ **Security Warning:** `gfm`, `commonmark`, `commonmarkFull`, and `vitepress` include [`htmlUnrestricted`](./MODULES.md#htmlunrestricted), which passes raw HTML (including `<script>` tags and event handlers) through verbatim. **Only use these presets with trusted input** (such as your own repository READMEs or static site Markdown files). For untrusted user input, use `gfmSafe`, `qa`, or `standard` instead (or swap `htmlUnrestricted` for `htmlWhitelist()`).
+> ⚠️ **Security Warning:** `gfm`, `commonmark`, and `vitepress` include [`htmlUnrestricted`](./MODULES.md#htmlunrestricted), which passes raw HTML (including `<script>` tags and event handlers) through verbatim. **Only use these presets with trusted input** (such as your own repository READMEs or static site Markdown files). For untrusted user input, use `gfmSafe`, `qa`, or `standard` instead (or swap `htmlUnrestricted` for `htmlWhitelist()`).
 
 ### `gfm`
 
@@ -113,16 +112,6 @@ Spec-aligned CommonMark 0.31.2 preset without the full HTML5 named entity lookup
 import { commonmark } from 'tinymkdown/presets';
 
 const html = commonmark('***Nested emphasis*** and <https://example.com>').html();
-```
-
-### `commonmarkFull`
-
-Full CommonMark 0.31.2 parity preset including CommonMark §2.5 numeric and HTML5 named entity decoding ([`htmlEntities`](./MODULES.md#htmlentities), 2,125 named entities).
-
-```js
-import { commonmarkFull } from 'tinymkdown/presets';
-
-const html = commonmarkFull('&copy; 2026 &mdash; TinyMarkdown').html();
 ```
 
 ### `vitepress`
@@ -146,40 +135,39 @@ const docs = tinyMarkdown(vitepress, math(), codeHighlight({ highlight: myFn }))
 
 ## Module Membership Matrix
 
-| Module | `basic` | `standard` | `qa` | `gfmSafe` | `gfm` | `commonmark` | `commonmarkFull` | `vitepress` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [`headings`](./MODULES.md#headings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`links`](./MODULES.md#links) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`inlineCode`](./MODULES.md#inlinecode) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`bold`](./MODULES.md#bold) + [`italics`](./MODULES.md#italics) | ✓ | ✓ | ✓ | — | — | — | — | — |
-| [`emphasis`](./MODULES.md#emphasis) *(CommonMark)* | — | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`lists`](./MODULES.md#lists) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`codeBlocks`](./MODULES.md#codeblocks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`blockquotes`](./MODULES.md#blockquotes) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`images`](./MODULES.md#images) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`referenceLinks`](./MODULES.md#referencelinks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`hr`](./MODULES.md#hr) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`brs`](./MODULES.md#brs) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| [`tables`](./MODULES.md#tables) | — | — | ✓ | ✓ | ✓ | — | — | ✓ |
-| [`strikethrough`](./MODULES.md#strikethrough) | — | — | ✓ | ✓ | ✓ | — | — | ✓ |
-| [`taskLists`](./MODULES.md#tasklists) | — | — | — | ✓ | ✓ | — | — | ✓ |
-| [`typography`](./MODULES.md#typography) | — | — | ✓ | — | — | — | — | — |
-| [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) | — | — | ✓ | ✓ | — | — | — | — |
-| [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) | — | — | — | — | ✓ | ✓ | ✓ | ✓ |
-| [`htmlEntities`](./MODULES.md#htmlentities) | — | — | — | — | — | — | ✓ | — |
-| [`frontmatter()`](./MODULES.md#frontmatter) | — | — | — | — | — | — | — | ✓ |
-| [`footnotes`](./MODULES.md#footnotes) | — | — | — | — | — | — | — | ✓ |
-| [`emojis()`](./MODULES.md#emojis) | — | — | — | — | — | — | — | ✓ |
-| [`headingIds()`](./MODULES.md#headingids) | — | — | — | — | — | — | — | ✓ |
-| [`toc()`](./MODULES.md#toc) | — | — | — | — | — | — | — | ✓ |
-| [`containers()`](./MODULES.md#containers) | — | — | — | — | — | — | — | ✓ |
-| [`alerts()`](./MODULES.md#alerts) | — | — | — | — | — | — | — | ✓ |
-| [`attrs()`](./MODULES.md#attrs) | — | — | — | — | — | — | — | ✓ |
-| [`codeAnnotations()`](./MODULES.md#codeannotations) | — | — | — | — | — | — | — | ✓ |
-| [`codeGroups()`](./MODULES.md#codegroups) | — | — | — | — | — | — | — | ✓ |
-| [`safeOutput()`](./MODULES.md#safeoutput) | — | — | — | — | — | — | — | ✓ |
+| Module | `basic` | `standard` | `qa` | `gfmSafe` | `gfm` | `commonmark` | `vitepress` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [`headings`](./MODULES.md#headings) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`links`](./MODULES.md#links) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`inlineCode`](./MODULES.md#inlinecode) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`bold`](./MODULES.md#bold) + [`italics`](./MODULES.md#italics) | ✓ | ✓ | ✓ | — | — | — | — |
+| [`emphasis`](./MODULES.md#emphasis) *(CommonMark)* | — | — | — | ✓ | ✓ | ✓ | ✓ |
+| [`lists`](./MODULES.md#lists) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`codeBlocks`](./MODULES.md#codeblocks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`blockquotes`](./MODULES.md#blockquotes) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`images`](./MODULES.md#images) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`referenceLinks`](./MODULES.md#referencelinks) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`hr`](./MODULES.md#hr) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`brs`](./MODULES.md#brs) | — | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`indentedCodeBlocks`](./MODULES.md#indentedcodeblocks) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`autolink()`](./MODULES.md#autolink) | — | — | ✓ | ✓ | ✓ | ✓ | ✓ |
+| [`tables`](./MODULES.md#tables) | — | — | ✓ | ✓ | ✓ | — | ✓ |
+| [`strikethrough`](./MODULES.md#strikethrough) | — | — | ✓ | ✓ | ✓ | — | ✓ |
+| [`taskLists`](./MODULES.md#tasklists) | — | — | — | ✓ | ✓ | — | ✓ |
+| [`typography`](./MODULES.md#typography) | — | — | ✓ | — | — | — | — |
+| [`htmlWhitelist()`](./MODULES.md#htmlwhitelist) | — | — | ✓ | ✓ | — | — | — |
+| [`htmlUnrestricted`](./MODULES.md#htmlunrestricted) | — | — | — | — | ✓ | ✓ | ✓ |
+| [`frontmatter()`](./MODULES.md#frontmatter) | — | — | — | — | — | — | ✓ |
+| [`footnotes`](./MODULES.md#footnotes) | — | — | — | — | — | — | ✓ |
+| [`emojis()`](./MODULES.md#emojis) | — | — | — | — | — | — | ✓ |
+| [`headingIds()`](./MODULES.md#headingids) | — | — | — | — | — | — | ✓ |
+| [`toc()`](./MODULES.md#toc) | — | — | — | — | — | — | ✓ |
+| [`containers()`](./MODULES.md#containers) | — | — | — | — | — | — | ✓ |
+| [`alerts()`](./MODULES.md#alerts) | — | — | — | — | — | — | ✓ |
+| [`attrs()`](./MODULES.md#attrs) | — | — | — | — | — | — | ✓ |
+| [`codeAnnotations()`](./MODULES.md#codeannotations) | — | — | — | — | — | — | ✓ |
+| [`codeGroups()`](./MODULES.md#codegroups) | — | — | — | — | — | — | ✓ |
+| [`safeOutput()`](./MODULES.md#safeoutput) | — | — | — | — | — | — | ✓ |
 
 ---
 
@@ -206,4 +194,3 @@ const html = md('Shipped in v1.2[^1].\n\n[^1]: Safe for untrusted user docs.').h
 | `gfmSafePreset`, `tinyMarkdownGfmSafe` | `gfmSafe` |
 | `gfmPreset`, `tinyMarkdownGfm` | `gfm` |
 | `commonmarkPreset`, `tinyMarkdownCommonmark` | `commonmark` |
-| `commonmarkWithFullEntitiesPreset`, `tinyMarkdownCommonmarkWithFullEntities` | `commonmarkFull` |
