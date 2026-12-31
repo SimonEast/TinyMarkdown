@@ -2,7 +2,7 @@
 
 TinyMarkdown starts with a **982 bytes** (minified + gzipped) core engine that intentionally renders only `<p>` paragraphs out of the box. Every other piece of Markdown syntax is an opt-in, tree-shakable module — anything you don't import is dropped by your bundler (`"sideEffects": false`).
 
-All modules are exported from `'tinymkdown'`. The streaming helper is available from both `'tinymkdown/streaming'` (recommended for tree-shaking) and `'tinymkdown'`.
+All modules are exported from `'tinymkdown'`. The streaming utilities (`createMarkdownStream`, `completePartialMarkdown`) are available from `'tinymkdown/streaming'` (standalone subpath with zero core dependency — usable with `'tinymkdown/presets'` or other Markdown libraries) or directly from `'tinymkdown'`.
 
 For pre-bundled combinations, see **[`docs/PRESETS.md`](./PRESETS.md)**. For security policies and XSS protections, see **[`docs/SECURITY.md`](./SECURITY.md)**.
 
