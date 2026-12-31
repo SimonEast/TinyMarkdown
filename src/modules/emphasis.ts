@@ -284,6 +284,7 @@ function parseEmphasis(text: string, context: ParseContext): string {
  */
 export const emphasis: Plugin = [
   {
+    id: 'emphasis',
     phase: 'inline',
     priority: 69,
     transform: parseEmphasis,

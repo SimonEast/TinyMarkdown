@@ -122,6 +122,7 @@ function stripIndent(line: string, targetCols: number): string {
  */
 export const lists: Plugin = [
   {
+    id: 'lists',
     phase: 'block',
     priority: 50,
     transform: (blocks, context) => {

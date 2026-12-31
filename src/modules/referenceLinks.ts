@@ -561,6 +561,7 @@ function replaceRefLinks(
  */
 export const referenceLinks: Plugin = [
   {
+    id: 'referenceLinks',
     phase: 'block',
     priority: 29, // After codeBlocks (20/28) & blockquotes (25); before headings (30) & footnotes (35)
     transform: (blocks, context) => {

@@ -403,6 +403,7 @@ function stashInlineRawHtml(text: string, context: ParseContext): string {
  */
 export const htmlUnrestricted: Plugin = [
   {
+    id: 'htmlUnrestricted',
     phase: 'block',
     priority: 19, // Before codeBlocks (20) so Type 6/7 HTML blocks consume following fences (#161) while shielding active fences
     transform: (blocks, context) => parseHtmlBlocks(blocks, context, true),

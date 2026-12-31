@@ -42,6 +42,7 @@ const wrapBold = (match: string, inner?: string) =>
  */
 export const bold: Plugin = [
   {
+    id: 'bold',
     phase: 'inline',
     priority: 70,
     transform: (text) =>

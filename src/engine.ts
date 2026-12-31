@@ -143,6 +143,7 @@ export function tinyMarkdown(...plugins: PluginInput[]): ParserInstance {
       unstash,
       data: new Map<string | symbol, unknown>(),
       raw: normalized,
+      hooks: flattened,
     };
 
     // Phase 1b: Block Partitioning (split by blank lines into paragraphs)

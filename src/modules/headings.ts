@@ -193,6 +193,7 @@ function parseHeadingBlock(block: IRTuple, context?: ParseContext): IRTuple[] {
  */
 export const headings: Plugin = [
   {
+    id: 'headings',
     phase: 'block',
     priority: 30,
     transform: (blocks, context) => blocks.flatMap((block) => parseHeadingBlock(block, context)),

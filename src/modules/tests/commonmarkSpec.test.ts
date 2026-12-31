@@ -1,5 +1,33 @@
-import { describe, expect, test } from 'vitest';
-import { commonmarkSpec, htmlEntities, htmlEntitiesLite, tinyMarkdown } from '../../index';
+import { describe, expect, test, vi } from 'vitest';
+import {
+  blockquotes,
+  bold,
+  codeBlocks,
+  codeHighlight,
+  commonmarkSpec,
+  emojis,
+  footnotes,
+  frontmatter,
+  headingIds,
+  headings,
+  htmlEntities,
+  htmlEntitiesLite,
+  ins,
+  italics,
+  links,
+  lists,
+  mark,
+  math,
+  safeOutput,
+  strikethrough,
+  subSup,
+  tables,
+  taskLists,
+  tinyMarkdown,
+  toc,
+  typography,
+} from '../../index';
+import { gfm, standard } from '../../presets';
 
 describe('commonmarkSpec — secure by default', () => {
   const md = tinyMarkdown(commonmarkSpec());
@@ -332,5 +360,281 @@ describe('commonmarkSpec — DoS & stack safety', () => {
       commonmarkSpec({ breaks: 1 as unknown as boolean })
     );
     expect(mdTruthyBreaks.render('line 1\nline 2')).toBe('<p>line 1\nline 2</p>');
+  });
+});
+
+describe('commonmarkSpec — real IRTuple[] output (#115)', () => {
+  const md = tinyMarkdown(commonmarkSpec());
+
+  test('emits structured IR tuples instead of opaque \\u001Acm placeholder', () => {
+    const doc = [
+      '# Title',
+      '',
+      'Paragraph',
+      '',
+      '---',
+      '',
+      '> Quoted',
+      '',
+      '- a',
+      '- b',
+      '',
+      '3. third',
+      '',
+      '```js',
+      'const x = 1;',
+      '```',
+    ].join('\n');
+
+    const { ir } = md(doc);
+    const tags = ir.map((t) => t[0]);
+
+    expect(tags).not.toContain('\u001Acm');
+    expect(tags).toEqual([
+      'h1',
+      'p',
+      'hr',
+      'blockquote',
+      'p',
+      '/blockquote',
+      'ul',
+      'li',
+      'li',
+      '/ul',
+      'ol',
+      'li',
+      '/ol',
+      'pre',
+    ]);
+    expect(ir[0][1]).toBe('Title');
+    expect(ir[1][1]).toBe('Paragraph');
+    expect(ir[10][2]).toEqual({ start: 3 });
+    expect(ir[13][1]).toBe('<code class="language-js">const x = 1;\n</code>');
+  });
+
+  test('emits clean single-tuple li for tight lists and nested container tuples for loose/nested lists', () => {
+    const tight = md('- one\n- two').ir;
+    expect(tight).toEqual([
+      ['ul', undefined, undefined],
+      ['li', 'one', undefined],
+      ['li', 'two', undefined],
+      ['/ul'],
+    ]);
+
+    const loose = md('- one\n\n- two').ir;
+    expect(loose.map((t) => t[0])).toEqual(['ul', 'li', 'p', '/li', 'li', 'p', '/li', '/ul']);
+  });
+});
+
+describe('commonmarkSpec — extension plugin composition (#115)', () => {
+  test('composes with frontmatter (YAML, TOML, frontmatter-only, and non-frontmatter HR banner)', () => {
+    let captured = '';
+    let capturedFormat = '';
+    const md = tinyMarkdown(
+      frontmatter({
+        onFrontmatter: (raw, format) => {
+          captured = raw;
+          capturedFormat = format;
+        },
+      }),
+      commonmarkSpec()
+    );
+
+    expect(md('---\ntitle: Hello\n---\n\n# World').html()).toBe('<h1>World</h1>');
+    expect(captured).toBe('title: Hello');
+    expect(capturedFormat).toBe('yaml');
+
+    expect(md('+++\nname = "demo"\n+++\n\nBody').html()).toBe('<p>Body</p>');
+    expect(captured).toBe('name = "demo"');
+    expect(capturedFormat).toBe('toml');
+
+    // Frontmatter-only document produces empty output
+    const empty = md('---\ntitle: Only\n---');
+    expect(empty.html()).toBe('');
+    expect(empty.ir).toEqual([]);
+
+    // Non-frontmatter HR banner is left untouched for CommonMark
+    expect(md('---\n__Banner__\n---').html()).toBe('<hr />\n<h2><strong>Banner</strong></h2>');
+  });
+
+  test('composes with tables preserving stashed CommonMark inline HTML inside cells', () => {
+    const md = tinyMarkdown(commonmarkSpec(), tables);
+    const html = md('| Name | Note |\n| :--- | ---: |\n| *Alice* | `ok` |').html();
+    expect(html).toContain('<table>');
+    expect(html).toContain('<th align="left">Name</th>');
+    expect(html).toContain('<th align="right">Note</th>');
+    expect(html).toContain('<td align="left"><em>Alice</em></td>');
+    expect(html).toContain('<td align="right"><code>ok</code></td>');
+  });
+
+  test('composes with taskLists for tight and loose lists', () => {
+    const md = tinyMarkdown(commonmarkSpec(), taskLists);
+    const tight = md('- [ ] Todo\n- [x] Done\n- [X] Also done').html();
+    expect(tight).toContain('<li><input type="checkbox" disabled> Todo</li>');
+    expect(tight).toContain('<li><input type="checkbox" checked disabled> Done</li>');
+    expect(tight).toContain('<li><input type="checkbox" checked disabled> Also done</li>');
+
+    const loose = md('- [ ] First\n\n- [x] Second').html();
+    expect(loose).toContain('<input type="checkbox" disabled> First');
+    expect(loose).toContain('<input type="checkbox" checked disabled> Second');
+  });
+
+  test('composes with headingIds and toc', () => {
+    const md = tinyMarkdown(commonmarkSpec(), headingIds(), toc());
+    const html = md('[TOC]\n\n## Alpha\n\n### Beta').html();
+    expect(html).toContain('<h2 id="alpha">Alpha</h2>');
+    expect(html).toContain('<h3 id="beta">Beta</h3>');
+    expect(html).toContain('href="#alpha"');
+    expect(html).toContain('href="#beta"');
+  });
+
+  test('composes with codeHighlight', () => {
+    const md = tinyMarkdown(
+      commonmarkSpec(),
+      codeHighlight({
+        highlight: (code, lang) => `<span class="hl-${lang}">${code}</span>`,
+      })
+    );
+    const html = md('```js\nconst a = 1;\n```').html();
+    expect(html).toBe('<pre><code class="language-js"><span class="hl-js">const a = 1;\n</span></code></pre>');
+  });
+
+  test('composes with inline extensions without corrupting code spans or link URLs', () => {
+    const md = tinyMarkdown(
+      commonmarkSpec(),
+      strikethrough,
+      mark,
+      ins,
+      subSup,
+      math(),
+      emojis(),
+      typography
+    );
+
+    const prose = md('~~del~~ ==hi== ++add++ H~2~O x^2^ $a+b$ :smile: a--b').html();
+    expect(prose).toContain('<del>del</del>');
+    expect(prose).toContain('<mark>hi</mark>');
+    expect(prose).toContain('<ins>add</ins>');
+    expect(prose).toContain('<sub>2</sub>');
+    expect(prose).toContain('<sup>2</sup>');
+    expect(prose).toContain('class="math');
+    expect(prose).toContain('😄');
+    expect(prose).toContain('–');
+
+    // Extension inline hooks work inside CommonMark emphasis too
+    expect(md('*~~nested~~*').html()).toBe('<p><em><del>nested</del></em></p>');
+
+    // Code spans stay completely protected from every extension inline hook
+    const code = md('`~~del~~ ==hi== ++add++ H~2~O x^2^ $a+b$ :smile: a--b`').html();
+    expect(code).toBe('<p><code>~~del~~ ==hi== ++add++ H~2~O x^2^ $a+b$ :smile: a--b</code></p>');
+
+    // Link URLs and titles stay completely protected from every extension inline hook
+    const link = md(
+      '[~~text~~](https://example.com/~~a~~/$b$/:smile:/a--b "~~t~~")'
+    ).html();
+    expect(link).toBe(
+      '<p><a href="https://example.com/~~a~~/$b$/:smile:/a--b" title="~~t~~"><del>text</del></a></p>'
+    );
+  });
+
+  test('composes with footnotes', () => {
+    const md = tinyMarkdown(commonmarkSpec(), footnotes);
+    const html = md('Text[^1].\n\n[^1]: Note text.').html();
+    expect(html).toContain('class="footnote-ref"');
+    expect(html).toContain('Note text.');
+  });
+
+  test('composes with safeOutput hardening policies', () => {
+    const md = tinyMarkdown(
+      commonmarkSpec(),
+      headingIds(),
+      safeOutput({
+        targetBlank: true,
+        nofollow: true,
+        ugc: true,
+        lazyImages: true,
+        referrerPolicy: 'no-referrer',
+        idPrefix: 'doc-',
+      })
+    );
+
+    const html = md('# Heading\n\n[Ext](https://example.com) ![Pic](https://example.com/p.png)').html();
+    expect(html).toContain('id="doc-heading"');
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noopener nofollow ugc"');
+    expect(html).toContain('referrerpolicy="no-referrer"');
+    expect(html).toContain('loading="lazy"');
+  });
+});
+
+describe('commonmarkSpec — incompatible plugin warnings (#115)', () => {
+  test.each([
+    ['bold', [bold], 'bold'],
+    ['italics', [italics], 'italics'],
+    ['lists', [lists], 'lists'],
+    ['headings', [headings], 'headings'],
+    ['links', [links], 'links'],
+    ['codeBlocks', [codeBlocks], 'codeBlocks'],
+    ['blockquotes', [blockquotes], 'blockquotes'],
+    ['standard preset', [standard], 'bold'],
+    ['gfm preset', [gfm], 'lists'],
+  ])('warns once per instance when combined with %s', (_label, extra, expectedName) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const md = tinyMarkdown(commonmarkSpec(), ...extra);
+      md('hello');
+      md('world');
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0]).toContain('commonmarkSpec');
+      expect(warn.mock.calls[0][0]).toContain(expectedName);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test('does not warn when combined only with compatible extension plugins', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const md = tinyMarkdown(
+        commonmarkSpec(),
+        htmlEntities,
+        frontmatter(),
+        tables,
+        taskLists,
+        headingIds(),
+        toc(),
+        strikethrough,
+        math(),
+        emojis(),
+        typography,
+        footnotes,
+        safeOutput()
+      );
+      md('# Hello');
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
+describe('commonmarkSpec — IR security & escaping isolation (#115)', () => {
+  test('strips forged \\u001Acmh / \\u001Acmp / \\u001Acmb sentinel sequences from user input', () => {
+    const md = tinyMarkdown(commonmarkSpec());
+    const out = md('<\u001Acmh><script>alert(1)</script></\u001Acmh>').html();
+    expect(out).not.toContain('<script>');
+    expect(out).toContain('&lt;script&gt;');
+  });
+
+  test('does not double-unescape literal CommonMark backslashes before ASCII punctuation', () => {
+    const md = tinyMarkdown(commonmarkSpec());
+    expect(md('\\\\!').html()).toBe('<p>\\!</p>');
+    expect(md('\\\\*em*').html()).toBe('<p>\\<em>em</em></p>');
+  });
+
+  test('does not double-decode &amp;copy; when paired with htmlEntities', () => {
+    const md = tinyMarkdown(commonmarkSpec(), htmlEntities);
+    expect(md('&amp;copy;').html()).toBe('<p>&amp;copy;</p>');
+    expect(md('&copy;').html()).toBe('<p>©</p>');
   });
 });
