@@ -2,6 +2,12 @@ import type { IRTuple, ParseContext, Plugin } from '../types';
 import { escapeHtml, recoverRawGap } from '../utils';
 
 /**
+ * Shared Symbol under `context.data` mapping `pre` / `blockquote` IRTuples to their
+ * leading column indentation so `lists` can absorb indented containers inside list items.
+ */
+const BLOCK_INDENT_KEY = Symbol.for('tinymarkdown.blockIndent');
+
+/**
  * Matches a candidate opening fence of a code block (3 or more backticks or tildes).
  */
 const OPEN_FENCE_REGEX = /^( {0,3})(`{3,}|~{3,})[ \t]*(\S*)(.*)$/;
@@ -44,12 +50,21 @@ function parseCodeBlocks(blocks: IRTuple[], context?: ParseContext): IRTuple[] {
             : codeLines
           ).join('\n') + '\n'
         : '';
-    result.push([
+    const preTuple: IRTuple = [
       'pre',
       `<code${safeLang ? ` class="language-${safeLang}"` : ''}>${escapeHtml(body)}</code>`,
       undefined,
       true,
-    ]);
+    ];
+    if (context && fenceIndent > 0) {
+      let map = context.data.get(BLOCK_INDENT_KEY) as WeakMap<IRTuple, number> | undefined;
+      if (!map) {
+        map = new WeakMap();
+        context.data.set(BLOCK_INDENT_KEY, map);
+      }
+      map.set(preTuple, fenceIndent);
+    }
+    result.push(preTuple);
     inCodeBlock = false;
     fenceIndent = 0;
     codeLines = [];

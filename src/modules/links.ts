@@ -10,13 +10,14 @@ import { replaceInlineLinks } from '../internal/inlineLinkParser';
  * **Supported syntax:**
  * - Inline links with optional title: `[Google](https://google.com)`, `[Google](https://google.com "Search")`, `[Google](https://google.com 'Search')`
  * - Angle-bracket destinations (`[link](<https://example.com/a b>)`), balanced nested parentheses in bare URLs (up to 32 levels), and empty destinations (`[]()`, `[link]()`)
- * - Single-level nested brackets in link text (`[link [foo]](/uri)`) and escaped punctuation in URLs/titles
+ * - Balanced nested brackets in link text (`[array[0]](/docs)`) and innermost-first resolution for nested links (`[foo [bar](/a)](/b)` → `[foo <a href="/a">bar</a>](/b)`)
+ * - Escaped punctuation in URLs/titles
  *
  * **Not supported:**
  * - Reference-style links (`[text][id]`, `[id][]`, `[id]`) → use `referenceLinks`
  * - Bare URL or email autolinks (`https://example.com`, `<https://example.com>`, `user@example.com`) → use `autolink`
  * - Inline images (`![alt](url)`) → use `images`
- * - Parenthesized titles (`[text](url (title))`) or deeply nested brackets (`> 1` level) inside link text
+ * - Nested `<a>` inside `<a>` (per CommonMark §6.3, the innermost link wins)
  *
  * Example:
  * ```javascript
