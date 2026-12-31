@@ -1,7 +1,7 @@
 # Ticket #124: Use-Case Guides Part 2 (4 Pages)
 
 - **Track:** `tinymarkdown`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Priority:** `high`
 - **Type:** `docs`
 - **Review:** `auto` *(lands on feature branch `docs/vitepress-guide`)*
@@ -59,11 +59,11 @@
 - Run `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run`.
 
 ## Acceptance Criteria
-- [ ] All 4 Use-Case Guide pages created (`custom-components-without-mdx.md`, `node-ssr-and-rehype.md`, `writing-a-custom-plugin.md`, `migrating-to-tinymarkdown.md`).
-- [ ] Zero exact byte/KB bundle size stats in the 4 pages (generalized phrasing + `#stats` link only).
-- [ ] Every runnable code snippet verified against real `dist/` output; interactive `<LiveMarkdownExample>` embedded where helpful.
-- [ ] `docs/.vitepress/config.mts` (`Guides` sidebar) and `docs/index.md` (`#guides`) link all 8 guides with zero dead links.
-- [ ] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
+- [x] All 4 Use-Case Guide pages created (`custom-components-without-mdx.md`, `node-ssr-and-rehype.md`, `writing-a-custom-plugin.md`, `migrating-to-tinymarkdown.md`).
+- [x] Zero exact byte/KB bundle size stats in the 4 pages (generalized phrasing + `#stats` link only).
+- [x] Every runnable code snippet verified against real `dist/` output; interactive `<LiveMarkdownExample>` embedded where helpful.
+- [x] `docs/.vitepress/config.mts` (`Guides` sidebar) and `docs/index.md` (`#guides`) link all 8 guides with zero dead links.
+- [x] `lint-docs`, `npm run build:site`, `npm test`, `npm run size:check`, and `npm pack --dry-run` all pass.
 
 ## Changes made [2027-01-01]
 - **Model:** unknown
@@ -87,13 +87,15 @@
 - Confirm zero exact byte/KB bundle stats appear in the 4 new guide pages.
 
 ## Verification brake
-*(To be filled by fresh `/verify-simon` — handed off to parent Overseer)*
+- **Verdict:** `PASS` (2026-12-31, fresh `/verify-simon` subagent `c_6a455430b4873663`, Model: `unknown`)
+- **Commands verified:** `16/16` code snippets verified byte-for-byte against `dist/`, zero exact byte/KB bundle stats, zero internal/ticket leaks, `lint-docs` (0 findings), `npm run build:site` (PASS, zero dead links), `npm test` (`63/63` files, `4,045/4,045` tests), `npm run size:check` (Core `982 B`, Streaming `1,008 B`), `npm pack --dry-run` (30 files, zero `docs/`).
 
 ## Code improvement opportunities
-*(To be filled by `/verify-simon`)*
+- Optional polish: replace internal repo path `src/modules/mark.ts` on `writing-a-custom-plugin.md:166` with the module name or GitHub URL.
+- Optional polish: add a 2-line `encodeURI` `try/catch` snippet on `node-ssr-and-rehype.md:139`.
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] `lint-docs` run on touched `.md` files
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed on `docs/vitepress-guide`
+- [x] All acceptance criteria verified against real commands and built output
+- [x] `lint-docs` run on touched `.md` files
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed on `docs/vitepress-guide`
