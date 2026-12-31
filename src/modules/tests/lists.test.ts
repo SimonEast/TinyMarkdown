@@ -463,11 +463,37 @@ describe('lists ReDoS / linear-time O(N) safety', () => {
       '- '.repeat(1000) + 'deep',
       500,
     ],
+    [
+      '10,000 same-line nested list markers (VULN-014 O(N))',
+      '- '.repeat(10000) + 'deep',
+      500,
+    ],
   ])('%s completes within budget', (_, input, budgetMs) => {
     const start = performance.now();
     md(input).html();
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(budgetMs);
+  });
+
+  test('VULN-014: same-line nested marker HR check preserves parity and scales linearly', () => {
+    // Thematic break parity inside list items after removing per-iteration slice/regex
+    expect(md('- * * *').html()).toBe('<ul>\n<li>\n<hr>\n</li>\n</ul>');
+    expect(md('- - - -').html()).toBe('<ul>\n<li>\n<hr>\n</li>\n</ul>');
+    expect(md('- _ _ _   ').html()).toBe('<ul>\n<li>\n<hr>\n</li>\n</ul>');
+    expect(md('- - - - x').html()).toContain('<li>x</li>');
+    expect(md('- * *').html()).toBe('<ul>\n<li>\n<ul>\n<li>\n<ul>\n<li></li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>');
+
+    // Linear scaling sanity check: 20k vs 10k repeated '- ' prefixes
+    const input10k = '- '.repeat(10000) + 'deep';
+    const input20k = '- '.repeat(20000) + 'deep';
+    md(input10k).html(); // warm up JIT
+    const t1Start = performance.now();
+    md(input10k).html();
+    const t1 = performance.now() - t1Start;
+    const t2Start = performance.now();
+    md(input20k).html();
+    const t2 = performance.now() - t2Start;
+    expect(t2).toBeLessThan(Math.max(t1 * 2.5, 25));
   });
 
   test('closes active list when blank-line-separated unindented paragraph precedes another list item', () => {

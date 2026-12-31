@@ -105,6 +105,20 @@ describe('example-engine', () => {
         },
         true,
       ],
+      [
+        {
+          modules: ['commonmarkSpec'],
+          moduleOptions: { commonmarkSpec: { allowAnyScheme: false } },
+        },
+        false,
+      ],
+      [
+        {
+          modules: ['commonmarkSpec'],
+          moduleOptions: { commonmarkSpec: { allowAnyScheme: true } },
+        },
+        true,
+      ],
     ] as const)('isUnsafeRawHtmlConfig(%j) === %s', (config, expected) => {
       expect(isUnsafeRawHtmlConfig(config)).toBe(expected);
       const rendered = renderExampleMarkdown('hello', config);

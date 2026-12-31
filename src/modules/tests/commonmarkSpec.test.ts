@@ -626,6 +626,25 @@ describe('commonmarkSpec — IR security & escaping isolation (#115)', () => {
     expect(out).toContain('&lt;script&gt;');
   });
 
+  test('CAND-A-01: stashText defensively strips \\u001A even from a custom ENTITY_DECODER_KEY provider', () => {
+    const customDecoderPlugin = [
+      {
+        phase: 'block' as const,
+        priority: 0,
+        transform: (blocks: string[], context: { data: Map<symbol, unknown> }) => {
+          context.data.set(Symbol.for('tinymarkdown.entityDecoder'), (text: string) =>
+            text.replace(/&#x1A;/gi, '\u001A').replace(/&#26;/g, '\u001A')
+          );
+          return blocks;
+        },
+      },
+    ];
+    const md = tinyMarkdown(customDecoderPlugin, commonmarkSpec());
+    const out = md('a&#x1A;0&#26;b').html();
+    expect(out).toBe('<p>a0b</p>');
+    expect(out).not.toContain('\u001A');
+  });
+
   test('does not double-unescape literal CommonMark backslashes before ASCII punctuation', () => {
     const md = tinyMarkdown(commonmarkSpec());
     expect(md('\\\\!').html()).toBe('<p>\\!</p>');

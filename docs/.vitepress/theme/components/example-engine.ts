@@ -71,7 +71,8 @@ const SANDBOX_WARNING =
 
 /**
  * Returns `true` when the given configuration passes arbitrary raw HTML through
- * verbatim, requiring sandboxed iframe preview in documentation pages.
+ * verbatim or allows arbitrary URL schemes (`commonmarkSpec({ allowAnyScheme: true })`),
+ * requiring sandboxed iframe preview in documentation pages.
  */
 export function isUnsafeRawHtmlConfig(config: ExampleConfig = {}): boolean {
   if (config.preset && UNSAFE_PRESETS.has(config.preset)) {
@@ -83,7 +84,8 @@ export function isUnsafeRawHtmlConfig(config: ExampleConfig = {}): boolean {
   }
   if (
     modules.includes('commonmarkSpec') &&
-    config.moduleOptions?.commonmarkSpec?.allowRawHtml === true
+    (config.moduleOptions?.commonmarkSpec?.allowRawHtml === true ||
+      config.moduleOptions?.commonmarkSpec?.allowAnyScheme === true)
   ) {
     return true;
   }
