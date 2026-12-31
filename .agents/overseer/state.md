@@ -32,6 +32,7 @@
 - `#6 [Task]` `[x]` Ticket `#110`: Patch server-side findings (`VULN-011`, `VULN-012`, `VULN-013`) and document Server-Side vs. Client-Side Threat Model + `SEC-26` in `docs/SECURITY.md` — verified `PASS`, merged to `main`.
 - `#7 [Task]` `[x]` Post-merge closeout: Private audit report updated, full post-merge gates passing, pushed to `main` & `.agents`.
 - `#8 [Task]` `[x]` Full `/retro-simon` of the end-to-end audit & remediation process + `/adaptive-skill` improvement proposals delivered to CEO.
+- `#9 [Task]` `[ ]` Full `/retro-simon` of all friction across the `#111`–`#116` wave (plus `/adaptive-skill` proposals) after `#116` merges and pushes.
 
 ## Queued Next (Reminders for CEO)
 - **Ticket `#116` (next):** Website (`index.html`, `demo/showcase.ts`) & `README.md` CommonMark messaging + stats refresh, then `v2.0.0` release prep.
