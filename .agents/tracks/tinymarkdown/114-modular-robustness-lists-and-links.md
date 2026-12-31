@@ -2,7 +2,7 @@
 
 - **Track:** `tinymarkdown`
 - **Type:** `feature`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Review:** `auto` (CEO explicitly approved the 4-ticket sequence `#113` → `#114` → `#115` → `#116` on 2026-12-31)
 
 ## Executive Summary & Action Steps
@@ -74,12 +74,19 @@
 5. Spot-check security: `src/tests/security-audit-2026-12-30.test.ts` (54/54) and `src/tests/cross-library-security.test.ts` (334/334) pass.
 
 ## Verification brake
-*(Handed back to coordinator/user: subagent spawning tool `invoke_subagent` is unavailable in this session; Ticket #114 remains `Status: claimed` for fresh `/verify-simon` pass.)*
+- **2026-12-31 — Fresh `/verify-simon` subagent (`c_1171571c400239da`, Model: `unknown`): `PASS`** on diff `b329b37..3ea0c25`.
+  - `npm run typecheck`: PASS (`0` errors)
+  - `npx vitest run --no-color`: PASS (`61/61` files, `3,973/3,973` tests, including `18/18` headless UI tests, `54/54` `security-audit-2026-12-30`, `334/334` `cross-library-security`)
+  - `npm run build`: PASS
+  - `npm run size:check`: PASS (`Core Engine` `974 B` min+gz `<= 1,024 B`, `+0 B`; `createMarkdownStream` `1,008 B` min+gz `<= 1,024 B`)
+  - `node tests/conformance/run.mjs`: PASS (`+8` examples across modular profiles → `622/652` = `95.4%`; `Thematic breaks` `19/19` = `100.0%`; `commonmarkSpecFull` `652/652` = `100.0%`; `0` regressions)
+  - Live XSS/escaping, `VULN-008`, and linear $O(N)$ scaling probes verified.
 
 ## Code Improvement Opportunities
 - Consider trimming `lists.ts` size slightly in a follow-up if desired (e.g., sharing `FENCE_OPEN_REGEX`/`FENCE_CLOSE_REGEX` helper with `codeBlocks.ts` via `src/internal/` to avoid duplicating the fence regexes and `safeLang` filter).
 - Update `index.html` and `demo/showcase.ts` stats/copy in Ticket #116 as planned.
 - Note: `src/modules/lists.ts` test helper in `lists.test.ts` could add a test for deeply nested blockquotes inside a list item (`- item\n  > outer\n  > > inner`) to stress `nestedBlockDepth` in `fixListNesting`.
+- Verifier non-blocking observations: (1) pre-existing same-line `while (true)` list marker nesting loop (`"- ".repeat(n)`) scales super-linearly (`n=6000: 220ms`) — worth a depth cap in a future hardening pass; (2) CommonMark §5.2 Rule 3 empty-list-item ordering in `tryAttachContinuation` for raw 4-space fences after `-\n\n`.
 
 ## Completion checklist (do not skip)
 - [x] Cluster D (balanced brackets & innermost-bracket link precedence: `#518`, `#519`, `#520`, `#533`) implemented and tested
@@ -87,4 +94,4 @@
 - [x] `tests/conformance/baseline.json` updated (zero regressions on any profile; `commonmarkSpecFull` stays `652/652`)
 - [x] Exact before/after bundle sizes and CommonMark scores recorded; Core Engine remains `974 bytes <= 1,024 bytes` gz
 - [x] Full suite passes (`npm run typecheck`, `npx vitest run --no-color`, `npm run build`, `npm run size:check`, `node tests/conformance/run.mjs`)
-- [ ] Fresh `/verify-simon` subagent `PASS` recorded
+- [x] Fresh `/verify-simon` subagent `PASS` recorded
