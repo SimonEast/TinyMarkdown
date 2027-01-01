@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-31T07:49:06.601Z",
+  "updatedAt": "2027-01-01T03:04:33.171Z",
   "bundles": {
     "core": {
       "rawBytes": 1860,
       "gzipBytes": 982
     },
     "full": {
-      "rawBytes": 144878,
-      "gzipBytes": 51933
+      "rawBytes": 145030,
+      "gzipBytes": 52020
     },
     "presets": {
-      "rawBytes": 71370,
-      "gzipBytes": 25766
+      "rawBytes": 71505,
+      "gzipBytes": 25849
     },
     "createMarkdownStream": {
       "rawBytes": 2089,
@@ -68,8 +68,8 @@
       "gzipBytes": 948
     },
     "commonmarkSpec": {
-      "rawBytes": 27299,
-      "gzipBytes": 9095
+      "rawBytes": 27316,
+      "gzipBytes": 9104
     },
     "containers": {
       "rawBytes": 2413,
@@ -152,8 +152,8 @@
       "gzipBytes": 1029
     },
     "lists": {
-      "rawBytes": 5863,
-      "gzipBytes": 2439
+      "rawBytes": 6000,
+      "gzipBytes": 2506
     },
     "mark": {
       "rawBytes": 191,

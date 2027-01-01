@@ -236,7 +236,7 @@ See [Guides](https://simoneast.github.io/TinyMarkdown/docs/guides/node-ssr-and-r
 
 | Feature | TinyMarkdown | [`micromark`](https://github.com/micromark/micromark) | [`marked`](https://github.com/markedjs/marked) | [`markdown-it`](https://github.com/markdown-it/markdown-it) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Size (minified + gzipped)** | **982 bytes** core · **25.16 KB** all 7 presets · **50.72 KB** full *(all 44 modules)* | ~14–15 KB core · ~22 KB w/ GFM | ~12–14 KB | ~28–33 KB |
+| **Size (minified + gzipped)** | **982 bytes** core · **25.24 KB** all 7 presets · **50.80 KB** full *(all 44 modules)* | ~14–15 KB core · ~22 KB w/ GFM | ~12–14 KB | ~28–33 KB |
 | **Only bundle what you use** | **Yes** (44 individual plugins) | Partial (monolithic CommonMark core; GFM/MDX extensions are separate packages) | No (all-in-one core + extensions) | Partial (core rules + plugins) |
 | **Dependencies** | **0** | 18 (`micromark-util-*`, `decode-named-character-reference`, etc.) | 0 | 3 (`uc.micro`, `entities`, `linkify-it`, etc.) |
 | **Escapes raw HTML by default** | **Yes** (raw HTML is escaped unless you opt in) | Yes (`allowDangerousHtml: false` by default) | No (passes raw HTML through; needs [DOMPurify](https://github.com/cure53/DOMPurify)) | Yes (`html: false` by default) |
@@ -255,8 +255,8 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[Module Refere
 | Bundle | Minified | Min + Gzip |
 | :--- | :--- | :--- |
 | **Core Engine** (`tinyMarkdown` + utils) | 1.82 KB | **982 bytes** |
-| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | 69.70 KB | **25.16 KB** |
-| **Full Library** (all 44 modules, incl. opt-in `htmlEntities` & `commonmarkSpec`) | 141.48 KB | **50.72 KB** |
+| **Presets Bundle** (all 7 presets combined, pre-tree-shaking) | 69.83 KB | **25.24 KB** |
+| **Full Library** (all 44 modules, incl. opt-in `htmlEntities` & `commonmarkSpec`) | 141.63 KB | **50.80 KB** |
 
 <details>
 <summary>Individual module sizes (all 44 modules + streaming, minified + gzipped)</summary>
@@ -302,13 +302,13 @@ Measured with `npm run size` (`terser` minified + gzipped). See **[Module Refere
 | [`htmlWhitelist`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlwhitelist) | 1.73 KB | `qa`, `gfmSafe` | Allowlist for safe HTML tags and attributes |
 | [`htmlUnrestricted`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#htmlunrestricted) | 1.92 KB | `gfm`, `commonmark`, `vitepress` | Raw HTML blocks and inline tags (trusted input only) |
 | [`codeAnnotations`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#codeannotations) | 2.36 KB | `vitepress` | VitePress fenced code annotations (`{1,4-6}`, `:line-numbers`, `[title]`, magic comments) |
-| [`lists`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#lists) | 2.38 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Ordered, unordered, nested, tight, and loose lists |
+| [`lists`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#lists) | 2.45 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Ordered, unordered, nested, tight, and loose lists |
 | [`markdownInHtml`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#markdowninhtml) | 2.68 KB | — | Safe `<div markdown="1">` / `<span markdown="span">` containers |
 | [`referenceLinks`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-core#referencelinks) | 3.11 KB | `standard`, `qa`, `gfmSafe`, `gfm`, `commonmark`, `vitepress` | Reference links & images (`[text][id]`, `[id][]`, `[id]`, `![alt][id]`) |
 | [`completePartialMarkdown`](https://simoneast.github.io/TinyMarkdown/docs/reference/streaming#completepartialmarkdown) | 3.24 KB | — | `tinymkdown/streaming` partial/truncated Markdown cleaner for LLM UIs |
 | [`attrs`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#attrs) | 3.27 KB | `vitepress` | Allowlisted `{.class #id key=val}` attributes (incl. `classes()`) |
 | [`htmlEntities`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#htmlentities) | 7.67 KB | — | Strictly opt-in CommonMark §2.5 decoder for numeric and all 2,125 HTML5 named entities |
-| [`commonmarkSpec`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#commonmarkspec) | 8.88 KB | — | Opt-in composable CommonMark 0.31.2 parser (`652 / 652` = `100.0%` parity, secure by default) |
+| [`commonmarkSpec`](https://simoneast.github.io/TinyMarkdown/docs/reference/modules-extensions#commonmarkspec) | 8.89 KB | — | Opt-in composable CommonMark 0.31.2 parser (`652 / 652` = `100.0%` parity, secure by default) |
 
 </details>
 
