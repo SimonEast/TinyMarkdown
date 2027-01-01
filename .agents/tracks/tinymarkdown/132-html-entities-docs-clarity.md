@@ -1,7 +1,7 @@
 # Ticket #132: Revise `docs/learn/html-entities.md` for Clarity, Source-vs-Rendered Labels & Security Rationale
 
 - **Track:** `tinymarkdown`
-- **Status:** `ready`
+- **Status:** `claimed`
 - **Priority:** `medium`
 - **Type:** `docs`
 - **Review:** `auto`
@@ -33,3 +33,32 @@
 - [ ] All acceptance criteria verified against real commands and built output
 - [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
 - [ ] Ticket status updated and committed
+
+## Changes made [2027-01-01]
+- **Model:** unknown
+- **Why:** Make `docs/learn/html-entities.md` immediately scannable with a 5-second decision TL;DR, unmistakable Markdown/HTML source/Browser display labels, a concrete security explanation for encoding every `&`, and clear guidance for small custom entity subsets.
+- **Special things to note:**
+  - All example `.html()` outputs were verified directly against the built `./dist/index.js` bundle (`none`, `htmlEntitiesLite`, and `htmlEntities`) rather than hand-typed.
+  - Zero exact byte/KB bundle sizes and zero internal ticket numbers appear in `docs/learn/html-entities.md` (passes `docs:check`).
+  - Ticket remains `Status: claimed` and uncommitted pending independent `/verify-simon` verification by the parent Overseer.
+- **Change outline:**
+  - `docs/learn/html-entities.md`:
+    - Added opening `**TL;DR:**` paragraph with the *"If X then do Y... If not then do Z..."* decision rule.
+    - Reworked every example (opening example, security examples, 3-way comparison, link URLs, code spans) to explicitly label **Markdown input**, **HTML source**, and **Browser displays**.
+    - Added a dedicated *Why TinyMarkdown encodes every `&`* section with concrete tag/URL bypass (`&#60;script&#62;alert(1)&#60;/script&#62;`, `javascript&colon;alert(1)`) and attribute-quote (`&quot;`) examples, contrasted against decode-then-validate-then-re-escape in `htmlEntitiesLite` / `htmlEntities`.
+    - Added a `::: tip Only need a handful of entities?` callout noting `htmlEntitiesLite` (80 curated entities) as the smallest built-in decoder, linking to `/guides/writing-a-custom-plugin` for tiny Phase-3 inline plugins, and mentioning a planned custom-subset option without referencing internal ticket IDs.
+
+## Steps to verify
+1. Open `docs/learn/html-entities.md` (or `/TinyMarkdown/docs/learn/html-entities` after `npm run build:site`).
+2. Confirm the first paragraph gives an immediate *"If your authors write HTML entities... If your authors type Unicode characters directly..."* decision rule.
+3. Verify every example distinguishes **Markdown input**, **HTML source**, and **Browser displays** (including the opening example, `&#60;script&#62;` and `&quot;` security examples, 3-way comparison, link URLs, `javascript&colon;` decoder example, and backtick code span).
+4. Confirm the *Only need a handful of entities?* callout links cleanly to `/guides/writing-a-custom-plugin` with no internal ticket numbers.
+5. Run `npm run build:site`, `npm run docs:check`, and `npx vitest run --no-color docs/.vitepress/theme/components/example-engine.test.ts` and confirm all pass.
+
+## Verification brake
+*(Pending fresh `/verify-simon` subagent run by parent Overseer.)*
+
+## Code improvement opportunities
+- A reusable `docs:verify-snippets` check could automatically execute TypeScript/HTML output examples in `docs/learn/` against `./dist/index.js` so doc outputs cannot drift from runtime behavior.
+- Add a brief worked code snippet showing a 3-entity Phase-3 inline plugin on `docs/guides/writing-a-custom-plugin.md` (or link directly to a section anchor once one exists).
+
