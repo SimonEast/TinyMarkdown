@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Breaking Changes (Targeting v2.0.0)
+## [2.0.0] - 2027-01-01
+
+### Breaking Changes
 - **`brs` is now a dual-callable factory function (`brs(options?)`) (`#111`)**:
   - Passing `brs` directly to `tinyMarkdown(brs)` **still works** with no change.
   - **Migration:** If you spread or index `brs` as a `Plugin` array, call it first:
@@ -49,6 +51,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Soft-to-hard line breaks (`breaks: true`) on `brs` and `commonmarkSpec` (`#111`)**: Converts single `\n` soft line breaks inside paragraphs/blocks into `<br>\n` (matching GitHub/chat-style rendering) while keeping `breaks: false` as the secure CommonMark-conformant default (`652 / 652`) and never emitting double `<br><br>`.
 - **Dual-callable zero-arg factory plugins (`#111`)**: All configurable factory plugins can now be passed to `tinyMarkdown(...)` with or without `()` (e.g. `tinyMarkdown(brs)`, `tinyMarkdown(autolink)`, `tinyMarkdown(attrs)`, `tinyMarkdown(headingIds)`).
 - **`id`-based "last plugin wins" preset overrides (`#111`)**: All 18 configurable factory modules stamp a shared `id` on every returned hook so overriding a preset default cleanly replaces all earlier hooks from that plugin (e.g. `tinyMarkdown(standard, brs({ breaks: true }))`, `tinyMarkdown(gfmSafe, autolink({ bareUrls: false }))`, `tinyMarkdown(vitepress, headingIds({ anchor: false }))`).
+- **Composable `commonmarkSpec` IR output (`#115`)**: `commonmarkSpec` now emits real `IRTuple[]` trees with stashed inline HTML/escapes and `frontmatter` coordination so extension plugins (`frontmatter`, `tables`, `taskLists`, `headingIds`, `toc`, `codeHighlight`, `strikethrough`, `math`, `emojis`, `typography`, `footnotes`, `safeOutput`) compose directly on top, while redundant core plugins emit a one-time `console.warn`.
+- **Modular CommonMark robustness upgrades (`#114`)**: Added container blocks (fences, blockquotes, `<hr>`, headings) inside list items and innermost-first balanced nested links, lifting modular `commonmark` + `htmlEntities` from `614 / 652` (`94.2%`) to **`622 / 652` (`95.4%`)**.
+- **25-page VitePress documentation site & AI-friendly Markdown docs (`#119`–`#128`, `#130`–`#132`)**: Published full interactive documentation at `https://simoneast.github.io/TinyMarkdown/docs/` covering all 60 non-deprecated runtime exports, embedded `<LiveMarkdownExample>` / `<LiveStreamExample>` widgets, `npm run docs:check` CI validation, and build-time AI-friendly Markdown outputs (`llms.txt`, `docs/llms.txt`, `docs/llms-full.txt`, and 25 per-page `.md` twins).
+- **Playground "Show Code" tab (`#118`)**: Added a live JS/TS snippet generator with Copy button and commented option defaults across all 17 configurable factory modules in the interactive Playground.
+
+### Changed
+- **Core Engine gzip optimization (`#112`, `#115`)**: Reclaimed `42 bytes` of gzip headroom with readable engine simplifications (`982 bytes` min+gzip, `42 bytes` under the `1,024 bytes` budget).
+- **Dead-code cleanup (`#117`)**: Removed unused legacy renderers (`-267` lines in `src/internal/commonmark/render.ts`) and synchronized module size tables.
+
+### Security
+- **Pre-`v2.0.0` delta security hardening (`#129`, `SEC-27`)**: Precomputed trailing thematic-break lines in $O(N)$ inside `src/modules/lists.ts` (`VULN-014`), stripped literal `\u001A` sentinels in `src/internal/commonmark/render.ts` (`CAND-A-01`), enforced `allowAnyScheme` in the docs example engine (`C-01`), tightened GitHub Pages workflow permissions (`C-02`), and upgraded dev tooling (`ws`, `vitepress`) to maintain `0` `npm audit` vulnerabilities.
 
 ## [1.2.1] - 2026-12-30
 
@@ -121,7 +134,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Safe-by-default rendering**: Raw HTML is escaped by default unless explicitly opted in via `htmlWhitelist()` (strict tag/attribute allowlist) or `htmlUnrestricted` (trusted input only).
 - **XSS & DoS hardening**: Strict URL protocol allowlists blocking `javascript:`, `vbscript:`, `data:`, and `file:` schemes across links, images, autolinks, and `htmlWhitelist()`; sentinel stash isolation; linear-time parsing with ReDoS guardrails; and an adversarial XSS/obfuscation regression suite (see `docs/SECURITY.md`).
 
-[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/SimonEast/TinyMarkdown/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.1...v2.0.0
 [1.2.1]: https://github.com/SimonEast/TinyMarkdown/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/SimonEast/TinyMarkdown/compare/v1.0.1...v1.1.0
