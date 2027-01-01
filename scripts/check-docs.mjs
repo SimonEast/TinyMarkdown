@@ -223,6 +223,57 @@ if (!existsSync(DIST_DOCS_DIR)) {
   }
 }
 
+// 5. AI-friendly docs (`llms.txt`, `llms-full.txt`, per-page `.md` twins)
+const DIST_SITE_DIR = resolve(REPO_ROOT, 'dist-site');
+const UNRESOLVED_WIDGET_RE = /<(?:LiveMarkdownExample|LiveStreamExample)\b/;
+const requiredLlmsFiles = [
+  { path: resolve(DIST_SITE_DIR, 'llms.txt'), label: 'dist-site/llms.txt' },
+  { path: resolve(DIST_DOCS_DIR, 'llms.txt'), label: 'dist-site/docs/llms.txt' },
+  { path: resolve(DIST_DOCS_DIR, 'llms-full.txt'), label: 'dist-site/docs/llms-full.txt' },
+];
+
+for (const { path, label } of requiredLlmsFiles) {
+  if (!existsSync(path)) {
+    failures.push(`Missing ${label} — run "npm run build:site" to generate AI docs.`);
+  } else {
+    const content = readFileSync(path, 'utf8');
+    if (content.trim().length === 0) {
+      failures.push(`Empty ${label}`);
+    } else if (UNRESOLVED_WIDGET_RE.test(content)) {
+      failures.push(`Unresolved widget tag found in ${label}`);
+    }
+  }
+}
+
+let verifiedMdTwinCount = 0;
+if (existsSync(URLS_FILE)) {
+  const urlsForMd = readFileSync(URLS_FILE, 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  for (const url of urlsForMd) {
+    const route = url.replace(/^\/TinyMarkdown\/docs\/?/, '').replace(/\/+$/, '');
+    const relMd = route === '' ? 'index.md' : `${route}.md`;
+    const mdPath = resolve(DIST_DOCS_DIR, relMd);
+    const label = `dist-site/docs/${relMd}`;
+    if (!existsSync(mdPath)) {
+      failures.push(`Missing per-page Markdown twin ${label}`);
+      continue;
+    }
+    const content = readFileSync(mdPath, 'utf8');
+    if (content.trim().length === 0) {
+      failures.push(`Empty per-page Markdown twin ${label}`);
+      continue;
+    }
+    if (UNRESOLVED_WIDGET_RE.test(content)) {
+      failures.push(`Unresolved widget tag found in ${label}`);
+      continue;
+    }
+    verifiedMdTwinCount++;
+  }
+}
+
 if (failures.length > 0) {
   console.error(`\ndocs:check FAILED (${failures.length} issue${failures.length === 1 ? '' : 's'}):\n`);
   for (const issue of failures) {
@@ -232,5 +283,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `docs:check PASSED — ${expectedExports.size}/${expectedExports.size} runtime exports covered, ${mdFiles.length} VitePress pages scanned, URL list in sync.`,
+  `docs:check PASSED — ${expectedExports.size}/${expectedExports.size} runtime exports covered, ${mdFiles.length} VitePress pages scanned, URL list in sync, ${verifiedMdTwinCount} Markdown twins + llms.txt verified.`,
 );
