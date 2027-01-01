@@ -23,6 +23,26 @@ export default defineConfig({
       },
     ],
   ],
+  transformHead({ pageData }) {
+    const mdPath = pageData.relativePath.replace(/\\/g, '/');
+    return [
+      [
+        'link',
+        {
+          rel: 'describedby',
+          href: '/TinyMarkdown/docs/llms.txt',
+        },
+      ],
+      [
+        'link',
+        {
+          rel: 'alternate',
+          type: 'text/markdown',
+          href: `/TinyMarkdown/docs/${mdPath}`,
+        },
+      ],
+    ];
+  },
   themeConfig: {
     nav: [
       { text: 'Home / Playground', link: 'https://simoneast.github.io/TinyMarkdown/', target: '_self' },
