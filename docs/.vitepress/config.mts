@@ -111,7 +111,7 @@ export default defineConfig({
     footer: {
       message: 'Released under the MIT License.',
       copyright:
-        '<a href="https://github.com/SimonEast/TinyMarkdown/issues/new?title=Docs%3A%20">Suggest a doc improvement</a>',
+        '<a href="https://github.com/SimonEast/TinyMarkdown/issues/new?title=Docs%3A%20">Suggest a doc improvement</a> &middot; <a href="/TinyMarkdown/docs/llms.txt">llms.txt</a>',
     },
   },
   vite: {
