@@ -7,6 +7,9 @@
 ## Current Strategic Focus
 - **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
 - **Completed on `main`**:
+  - `#131`: Deployed AI-friendly Markdown docs (`dist-site/llms.txt`, `dist-site/docs/llms.txt`, `dist-site/docs/llms-full.txt`, 25 per-page `.md` twins) via zero-dependency `scripts/build-llms.mjs` expanding all 16 embedded Vue widgets at build time, `transformHead` `<link rel="describedby">` / `<link rel="alternate" type="text/markdown">` tags, `docs:check` guard, and 18 unit tests (`64/64` files, `4,069/4,069` tests, Core `982 bytes` gz) — **resolved**
+  - `#132`: Revised `docs/learn/html-entities.md` for clarity (clear top `If X → Y / If not → Z` TL;DR, explicit **Markdown input** / **HTML source** / **Browser displays** labels on all examples, concrete security rationale for encoding every `&`, and custom subset guidance) — **resolved**
+  - `#133`: Logged backlog ticket (`Status: open`) for configurable small custom HTML entity subset support (`htmlEntitiesLite` currently uses a fixed 80-entity table)
   - `#130`: Homepage hero **Read the Docs** CTA + mobile (`<= 960px`) top-bar `Docs` link + footer `./docs/` fix + headless desktop/mobile UI test + upgraded dev-only `vitepress` `1.6.4` → `2.0.0-alpha.21` (`0` npm audit vulnerabilities, `63/63` files, `4,051/4,051` tests, Core `982 bytes` gz) — **resolved**
   - `#129`: Pre-`v2.0.0` delta security audit (`v1.2.1..ad7ae8f`) & hardening — `0` XSS vulnerabilities; fixed `VULN-014` ($O(N)$ trailing-HR precomputation in `src/modules/lists.ts`), `CAND-A-01` (`\u001A` strip in `src/internal/commonmark/render.ts`), `C-01` (`allowAnyScheme` check in `example-engine.ts`), `C-02` (least-privilege `deploy-pages.yml` permissions), `D-02` (dev-only `ws@8.23.4`), plus `SEC-27` in `docs/SECURITY.md` (`63/63` files, `4,050/4,050` tests, Core **`982 bytes`** gz, merge `5d3ef16`) — **resolved**
   - `#119`–`#128`: Complete **25-page VitePress Docs site** mounted at `/TinyMarkdown/docs/` (scaffolding + CI, `<LiveMarkdownExample>` / `<LiveStreamExample>` components + 32 unit tests, 3 Quick Starts, 8 Learn pages incl. HTML Entities & Security/Threat Models, 8 Use-Case Guides, 5 hand-written Reference pages covering `60/60` runtime exports, generalized bundle-size sweep, legacy `MODULES.md`/`PRESETS.md`/`RECIPES.md` migration, `scripts/check-docs.mjs` CI gate, plus full 3-persona clean-room `/ux-research` audit & fixes in `#126`–`#128`; `63/63` files, `4,045/4,045` tests, Core **`982 bytes`** gz) — **resolved** (merged `--no-ff` into `main` on 2027-01-01)
@@ -41,17 +44,17 @@
 - `#9 [Task]` `[x]` Full `/retro-simon` of all friction across the `#111`–`#116` wave (plus `/adaptive-skill` proposals) recorded in `.agents/overseer/friction.md` and delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
-- **AI-friendly Markdown docs / `llms.txt`** (research saved in `.agents/tracks/tinymarkdown/research/2027-01-01-ai-friendly-docs-llms-txt.md` — ready to ticket & implement zero-dep `scripts/build-llms.mjs` with build-time widget rendering if approved).
 - **`v2.0.0` release prep** (ready whenever CEO gives the green light; `package.json` still `1.2.1`).
+- **VitePress 2 alpha watch:** Watch `vitepress@2.0.0-alpha.21` (dev-only) for any build, search, or routing quirks; revert to `1.6.4` if unstable.
 - **Advisory / Deprecation Process (CEO reminder):** Clarify the process for alerting npm users to vulnerable older versions (GitHub Security Advisories / GHSA, `npm deprecate`, and when to trigger `security-reporting`).
-- **Backlog (`#101`)**: Expose optional `sourcepos` offsets on `commonmarkSpec` to power the future standalone Markdown prose-vs-code search/replace CLI (`mdgrep`).
+- **Backlog (`#133`, `#101`)**: Configurable small custom HTML entity subset (`#133`); optional `sourcepos` offsets on `commonmarkSpec` for future standalone `mdgrep` CLI (`#101`).
 
 ## Pending CEO Decisions
 - None.
 
 ## Deferred Cleanup Queue
-- Remove 4 clean merged worktrees (`$HOME/work/TinyMarkdown-t118-show-code-tab`, `$HOME/work/TinyMarkdown-docs-vitepress-guide`, `$HOME/work/TinyMarkdown-t129-v2-security`, `$HOME/work/TinyMarkdown-t130-hero-docs-vp2`) and 4 merged local branches (`agent/t118-show-code-tab`, `docs/vitepress-guide`, `agent/t129-v2-security`, `agent/t130-hero-docs-vp2`), plus optional remote branch delete `origin/docs/vitepress-guide`.
+- Remove 6 clean merged worktrees (`$HOME/work/TinyMarkdown-t118-show-code-tab`, `$HOME/work/TinyMarkdown-docs-vitepress-guide`, `$HOME/work/TinyMarkdown-t129-v2-security`, `$HOME/work/TinyMarkdown-t130-hero-docs-vp2`, `$HOME/work/TinyMarkdown-t131-ai-docs-llms-txt`, `$HOME/work/TinyMarkdown-t132-html-entities-docs`) and 6 merged local branches (`agent/t118-show-code-tab`, `docs/vitepress-guide`, `agent/t129-v2-security`, `agent/t130-hero-docs-vp2`, `agent/t131-ai-docs-llms-txt`, `agent/t132-html-entities-docs`), plus optional remote branch delete `origin/docs/vitepress-guide`.
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2027-01-01: Merged Ticket `#130` (hero/mobile Docs CTA + `vitepress@2.0.0-alpha.21`, `0` npm audit vulnerabilities, `4,051/4,051` tests) and saved AI-friendly docs / `llms.txt` research in `.agents/tracks/tinymarkdown/research/2027-01-01-ai-friendly-docs-llms-txt.md`. Ready for `llms.txt` implementation or `v2.0.0` release prep.
+- 2027-01-01: Merged `#131` (AI-friendly Markdown docs + `llms.txt`, `64/64` files, `4,069/4,069` tests, Core `982 bytes` gz), `#132` (`docs/learn/html-entities.md` clarity rewrite), and logged `#133` (custom small HTML entity subset backlog); updated `vitepress-docs` skill in `.agents`. Ready for `v2.0.0` release prep or `#133`.
