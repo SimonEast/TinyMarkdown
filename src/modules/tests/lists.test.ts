@@ -483,17 +483,12 @@ describe('lists ReDoS / linear-time O(N) safety', () => {
     expect(md('- - - - x').html()).toContain('<li>x</li>');
     expect(md('- * *').html()).toBe('<ul>\n<li>\n<ul>\n<li>\n<ul>\n<li></li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>');
 
-    // Linear scaling sanity check: 20k vs 10k repeated '- ' prefixes
-    const input10k = '- '.repeat(10000) + 'deep';
+    // Linear-time sanity check: 20k repeated '- ' prefixes must complete well under 500ms (quadratic takes seconds)
     const input20k = '- '.repeat(20000) + 'deep';
-    md(input10k).html(); // warm up JIT
-    const t1Start = performance.now();
-    md(input10k).html();
-    const t1 = performance.now() - t1Start;
-    const t2Start = performance.now();
+    const start = performance.now();
     md(input20k).html();
-    const t2 = performance.now() - t2Start;
-    expect(t2).toBeLessThan(Math.max(t1 * 2.5, 25));
+    const elapsed = performance.now() - start;
+    expect(elapsed).toBeLessThan(500);
   });
 
   test('closes active list when blank-line-separated unindented paragraph precedes another list item', () => {

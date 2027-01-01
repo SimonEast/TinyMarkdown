@@ -801,7 +801,9 @@ function setupStreamingShowcase() {
     }
     state = 'streaming';
     updateStatusUI('streaming', renderedCommittedCount);
-    timerId = window.setInterval(step, TICK_MS);
+    const tickOverride = (window as unknown as { __TINYMD_STREAM_TICK_MS__?: number }).__TINYMD_STREAM_TICK_MS__;
+    const tickMs = typeof tickOverride === 'number' && tickOverride > 0 ? tickOverride : TICK_MS;
+    timerId = window.setInterval(step, tickMs);
   }
 
   toggleBtn.addEventListener('click', () => {

@@ -1919,6 +1919,23 @@ textarea#md-input {
     padding-right: 1rem;
   }
 
+  .site-nav-inner {
+    gap: 0.5rem;
+  }
+
+  .brand-link {
+    font-size: 1rem;
+  }
+
+  .nav-actions {
+    gap: 0.4rem;
+  }
+
+  .nav-github-link {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.8rem;
+  }
+
   .nav-meta-pills,
   .site-nav .badge-pill {
     display: none;

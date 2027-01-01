@@ -794,6 +794,11 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const streamSection = await page.$('#streaming');
     expect(streamSection).not.toBeNull();
 
+    // Speed up streaming tick interval in headless test (still exercises real setInterval + createMarkdownStream)
+    await page.evaluate(() => {
+      (window as unknown as { __TINYMD_STREAM_TICK_MS__?: number }).__TINYMD_STREAM_TICK_MS__ = 5;
+    });
+
     // Pause mid-stream? First replay from start to test Play/Pause deterministically
     await page.click('#btn-stream-replay');
     await page.waitForFunction(
@@ -897,6 +902,10 @@ describe('Demo Playground UI (Headless Browser)', () => {
     const unhealedHtml = await page.$eval('#stream-active', (el) => el.innerHTML);
     expect(unhealedHtml).toContain('**unclosed bold');
     expect(unhealedHtml).not.toContain('<strong>unclosed bold</strong>');
+
+    await page.evaluate(() => {
+      delete (window as unknown as { __TINYMD_STREAM_TICK_MS__?: number }).__TINYMD_STREAM_TICK_MS__;
+    });
 
     await page.click('#stream-heal-toggle');
     const rehealedHtml = await page.$eval('#stream-active', (el) => el.innerHTML);
