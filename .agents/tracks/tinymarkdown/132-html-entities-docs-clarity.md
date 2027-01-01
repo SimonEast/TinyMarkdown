@@ -1,7 +1,7 @@
 # Ticket #132: Revise `docs/learn/html-entities.md` for Clarity, Source-vs-Rendered Labels & Security Rationale
 
 - **Track:** `tinymarkdown`
-- **Status:** `claimed`
+- **Status:** `resolved`
 - **Priority:** `medium`
 - **Type:** `docs`
 - **Review:** `auto`
@@ -23,16 +23,16 @@
   5. **Verify:** Run `npm run build:site`, `npm run docs:check`, and `npx vitest run --no-color` (must pass `docs:check` with zero exact byte/KB bundle stats and zero internal leaks!).
 
 ## Acceptance Criteria
-- [ ] Top paragraph opens with a clear *"If X then do Y... If not then do Z..."* decision summary.
-- [ ] Every example in `docs/learn/html-entities.md` clearly distinguishes **Markdown input**, **HTML source**, and **Browser displays**.
-- [ ] Includes a clear, concrete explanation (with simple attack examples) of *why* TinyMarkdown encodes every `&` instead of skipping `&something;` patterns or only encoding spaced ` & `.
-- [ ] Clearly explains the built-in options (`none` vs `htmlEntitiesLite` vs `htmlEntities`) and how to handle a tiny custom subset of entities today without mentioning internal ticket IDs.
-- [ ] `npm run build:site` and `npm run docs:check` pass cleanly (no exact byte/KB bundle stats in VitePress prose).
+- [x] Top paragraph opens with a clear *"If X then do Y... If not then do Z..."* decision summary.
+- [x] Every example in `docs/learn/html-entities.md` clearly distinguishes **Markdown input**, **HTML source**, and **Browser displays**.
+- [x] Includes a clear, concrete explanation (with simple attack examples) of *why* TinyMarkdown encodes every `&` instead of skipping `&something;` patterns or only encoding spaced ` & `.
+- [x] Clearly explains the built-in options (`none` vs `htmlEntitiesLite` vs `htmlEntities`) and how to handle a tiny custom subset of entities today without mentioning internal ticket IDs.
+- [x] `npm run build:site` and `npm run docs:check` pass cleanly (no exact byte/KB bundle stats in VitePress prose).
 
 ## Completion checklist (do not skip)
-- [ ] All acceptance criteria verified against real commands and built output
-- [ ] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
-- [ ] Ticket status updated and committed
+- [x] All acceptance criteria verified against real commands and built output
+- [x] Fresh `/verify-simon` `PASS` recorded in `## Verification brake`
+- [x] Ticket status updated and committed
 
 ## Changes made [2027-01-01]
 - **Model:** unknown
@@ -56,7 +56,7 @@
 5. Run `npm run build:site`, `npm run docs:check`, and `npx vitest run --no-color docs/.vitepress/theme/components/example-engine.test.ts` and confirm all pass.
 
 ## Verification brake
-*(Pending fresh `/verify-simon` subagent run by parent Overseer.)*
+- **2027-01-01 — Fresh `/verify-simon` (`PASS`)**: Subagent ID `c_7d5c9428a65c551d` (Model: `unknown`) independently audited `e2ad856..HEAD` (`2` files, `+103 / -22`), verified all 13 code/HTML output examples directly against `./dist/index.js` (`12/12` exact-match assertions passed), verified top TL;DR, source-vs-rendered labels, security rationale, zero internal leaks/exact byte stats, and passed `npm run build:site`, `npm run docs:check`, and `example-engine.test.ts` (`34/34`).
 
 ## Code improvement opportunities
 - A reusable `docs:verify-snippets` check could automatically execute TypeScript/HTML output examples in `docs/learn/` against `./dist/index.js` so doc outputs cannot drift from runtime behavior.
