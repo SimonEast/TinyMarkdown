@@ -5,7 +5,7 @@
 - **Last updated**: 2027-01-01
 
 ## Current Strategic Focus
-- **Targeting `v2.0.0` on `main`** (`v1.2.1` currently live on npm & GitHub Releases): Landed Ticket `#111` (dual-callable zero-arg factory plugins, `breaks: true` on `brs` & `commonmarkSpec`, `id`-based last-plugin-wins preset overrides, dropped bare single-`Hook` input, `v2.0.0` migration guide in `CHANGELOG.md`).
+- **`v2.0.0` tagged & ready for npm publish** (awaiting CEO `npm publish --access public`, then post-publish smoke check & GitHub Release; `v1.2.1` currently live on npm).
 - **Completed on `main`**:
   - `#131`: Deployed AI-friendly Markdown docs (`dist-site/llms.txt`, `dist-site/docs/llms.txt`, `dist-site/docs/llms-full.txt`, 25 per-page `.md` twins) via zero-dependency `scripts/build-llms.mjs` expanding all 16 embedded Vue widgets at build time, `transformHead` `<link rel="describedby">` / `<link rel="alternate" type="text/markdown">` tags, `docs:check` guard, and 18 unit tests (`64/64` files, `4,069/4,069` tests, Core `982 bytes` gz) — **resolved**
   - `#132`: Revised `docs/learn/html-entities.md` for clarity (clear top `If X → Y / If not → Z` TL;DR, explicit **Markdown input** / **HTML source** / **Browser displays** labels on all examples, concrete security rationale for encoding every `&`, and custom subset guidance) — **resolved**
@@ -44,7 +44,7 @@
 - `#9 [Task]` `[x]` Full `/retro-simon` of all friction across the `#111`–`#116` wave (plus `/adaptive-skill` proposals) recorded in `.agents/overseer/friction.md` and delivered to CEO.
 
 ## Queued Next (Reminders for CEO)
-- **`v2.0.0` release prep** (ready whenever CEO gives the green light; `package.json` still `1.2.1`).
+- **`v2.0.0` publish & post-publish finish:** CEO runs `git pull && npm publish --access public` locally, then agent runs post-publish smoke check and creates GitHub Release `v2.0.0`.
 - **VitePress 2 alpha watch:** Watch `vitepress@2.0.0-alpha.21` (dev-only) for any build, search, or routing quirks; revert to `1.6.4` if unstable.
 - **Advisory / Deprecation Process (CEO reminder):** Clarify the process for alerting npm users to vulnerable older versions (GitHub Security Advisories / GHSA, `npm deprecate`, and when to trigger `security-reporting`).
 - **Backlog (`#133`, `#101`)**: Configurable small custom HTML entity subset (`#133`); optional `sourcepos` offsets on `commonmarkSpec` for future standalone `mdgrep` CLI (`#101`).
@@ -57,4 +57,4 @@
 - *(4 older unmerged local-only branches remain untouched: `agent/t49-html-entities`, `agent/t54-docs-stats`, `agent/t55-gh-pages`, `agent/t56-npm-prep`.)*
 
 ## Rolling Handoff Note
-- 2027-01-01: Merged `#131` (AI-friendly Markdown docs + `llms.txt`, `64/64` files, `4,069/4,069` tests, Core `982 bytes` gz), `#132` (`docs/learn/html-entities.md` clarity rewrite), and logged `#133` (custom small HTML entity subset backlog); updated `vitepress-docs` skill in `.agents`. Ready for `v2.0.0` release prep or `#133`.
+- 2027-01-01: Completed `v2.0.0` release prep (refreshed stats, finalized `CHANGELOG.md`, bumped & tagged `v2.0.0`, verified all gates: `64/64` files, `4,069/4,069` tests, `0` npm audit vulns, Core `982 bytes` gz, clean 30-file tarball). Pushed with `--follow-tags`; awaiting CEO `npm publish --access public`.
